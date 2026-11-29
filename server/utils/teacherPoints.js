@@ -50,8 +50,10 @@ export function createTeacherPointsRoute(db) {
       }))()
       res.json({ success: true, synced: results.length, results })
     } catch (err) {
-      if (!(err instanceof RejectedPointsRecord)) throw err
-      res.status(409).json({ success: false, error: err.message, rejectedEventId: err.eventId })
+      if (err instanceof RejectedPointsRecord) {
+        return res.status(409).json({ success: false, error: err.message, rejectedEventId: err.eventId })
+      }
+      return res.status(409).json({ success: false, error: '积分批次写入失败，请核对后重试' })
     }
   }
 }
