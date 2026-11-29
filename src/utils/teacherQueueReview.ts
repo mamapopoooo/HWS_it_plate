@@ -1,9 +1,3 @@
-interface QueueReview {
-  attempt?: string
-  inFlight?: string[]
-  rejectedEventId?: string
-}
-
 let database: Promise<IDBDatabase> | undefined
 
 function openDatabase() {
@@ -18,26 +12,31 @@ function openDatabase() {
   })
 }
 
-// 同一教师的提交资格与移除资格在不同标签页之间串行检查。
-export async function updateQueueReview<T>(teacherId: string, update: (state: QueueReview) => T): Promise<T> {
+// 读写事务跨标签页独占，页面关闭时由浏览器终止。短请求维持事务至同步回执完成。
+export async function withQueueReview<T>(teacherId: string, run: () => T | Promise<T>): Promise<T> {
   const db = await openDatabase()
   return new Promise((resolve, reject) => {
     const transaction = db.transaction('review', 'readwrite')
     const store = transaction.objectStore('review')
     let result: T
     let failure: unknown
-    const request = store.get(teacherId)
-    request.onsuccess = () => {
-      const state: QueueReview = request.result ?? {}
-      try {
-        result = update(state)
-        store.put(state, teacherId)
-      } catch (error) {
-        failure = error
-        transaction.abort()
+    let started = false
+    let finished = false
+    function keepAlive() {
+      const request = store.get(teacherId)
+      request.onsuccess = () => {
+        if (!started) {
+          started = true
+          Promise.resolve().then(run).then(
+            (value) => { result = value; finished = true },
+            (error) => { failure = error; finished = true },
+          )
+        }
+        if (!finished) keepAlive()
       }
     }
-    transaction.oncomplete = () => resolve(result)
+    keepAlive()
+    transaction.oncomplete = () => failure ? reject(failure) : resolve(result)
     transaction.onabort = () => reject(failure ?? transaction.error)
   })
 }

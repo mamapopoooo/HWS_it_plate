@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 const mocks = vi.hoisted(() => ({ updateStudent: vi.fn(), deleteStudent: vi.fn(), syncPoints: vi.fn(), importStudents: vi.fn() }))
 vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn() }) }))
 vi.mock('@/utils/teacherQueueReview', () => ({
-  updateQueueReview: async (_teacher: string, update: (state: object) => unknown) => update({}),
+  withQueueReview: async (_teacher: string, run: () => unknown) => run(),
 }))
 vi.mock('@/api/adapter', () => ({
   fetchClasses: async () => [{ id: 'demo', name: '示例班' }],

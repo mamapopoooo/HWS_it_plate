@@ -11,7 +11,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { fetchClassStudents, fetchClasses, fetchEvaluations, importStudents, syncPoints, updateStudent, deleteStudent } from '@/api/adapter'
 import { DEMO_CLASSES } from '@/api/demo'
-import { updateQueueReview } from '@/utils/teacherQueueReview'
+import { withQueueReview } from '@/utils/teacherQueueReview'
 import type { ClassRow, EvaluationRow, ImportRow, PointsRecord, TeacherStudent } from '@/api/types'
 
 const router = useRouter()
@@ -26,6 +26,7 @@ function currentTeacherId(): string {
 const teacherId = currentTeacherId()
 const teacherToken = localStorage.getItem('token')
 const queueKey = 'mojing-teacher-points-' + teacherId
+const rejectionKey = queueKey + '-rejection'
 function restoreQueue(): PointsRecord[] {
   try { const rows = JSON.parse(localStorage.getItem(queueKey) || '[]'); return Array.isArray(rows) ? rows : [] } catch { return [] }
 }
@@ -34,6 +35,7 @@ const syncing = ref(false)
 const flash = ref<string | null>(null)
 const sessionChanged = ref(teacherId === 'anonymous')
 const rejectedEventId = ref<string>()
+let rejectionProof = ''
 const rejectedRecord = computed(() => pending.value.find((record) => record.eventId === rejectedEventId.value))
 
 function checkTeacherSession() {
@@ -239,12 +241,12 @@ function addPoints(s: TeacherStudent, delta: number) {
 async function removeRejectedRecord(eventId: string) {
   if (syncing.value || !checkTeacherSession() || rejectedEventId.value !== eventId) return
   try {
-    const removed = await updateQueueReview(teacherId, (state) => {
-      if (!checkTeacherSession() || state.inFlight?.length || state.rejectedEventId !== eventId) return false
+    const removed = await withQueueReview(teacherId, () => {
+      if (!checkTeacherSession() || !rejectionProof || localStorage.getItem(rejectionKey) !== rejectionProof) return false
       const remaining = restoreQueue().filter((record) => record.eventId !== eventId)
+      localStorage.removeItem(rejectionKey)
       localStorage.setItem(queueKey, JSON.stringify(remaining))
       pending.value = remaining
-      state.rejectedEventId = undefined
       return true
     })
     rejectedEventId.value = undefined
@@ -259,49 +261,36 @@ async function flush() {
   syncing.value = true
   studentError.value = ''
   rejectedEventId.value = undefined
-  let batch: PointsRecord[] = []
-  let failedEventId: string | undefined
-  const attempt = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('')
+  rejectionProof = ''
   try {
-    batch = await updateQueueReview(teacherId, (state) => {
-      if (!checkTeacherSession()) return []
-      const records = restoreQueue().slice(0, 200)
-      if (records.length) {
-        state.attempt = attempt
-        state.inFlight = [...(state.inFlight ?? []), attempt]
-        state.rejectedEventId = undefined
-      }
-      return records
-    })
-    if (!batch.length || !checkTeacherSession()) return
-    if (!await syncPoints(batch)) throw new Error('积分回执不完整，队列保留供核对')
-    const ids = new Set(batch.map(r => r.eventId))
-    const remaining = restoreQueue().filter(r => !ids.has(r.eventId))
-    localStorage.setItem(queueKey, JSON.stringify(remaining))
-    pending.value = remaining
-    if (checkTeacherSession()) await loadStudents()
-  } catch (err) {
-    if (!checkTeacherSession()) return
-    const response = (err as { response?: { status?: number; data?: { success?: boolean; rejectedEventId?: string } } })?.response
-    const eventId = response?.data?.rejectedEventId
-    showStudentError(err)
-    if (response?.status === 409 && response.data?.success === false && eventId && batch.some((record) => record.eventId === eventId)) {
-      failedEventId = eventId
-    }
-  } finally {
-    if (batch.length) {
+    const submitted = await withQueueReview(teacherId, async () => {
+      if (!checkTeacherSession()) return false
+      const batch = restoreQueue().slice(0, 200)
+      if (!batch.length) return false
+      localStorage.removeItem(rejectionKey)
       try {
-        const confirmed = await updateQueueReview(teacherId, (state) => {
-          state.inFlight = state.inFlight?.filter((id) => id !== attempt)
-          if (state.attempt !== attempt || state.inFlight?.length || !failedEventId) return false
-          state.rejectedEventId = failedEventId
-          return true
-        })
-        if (confirmed) rejectedEventId.value = failedEventId
-      } catch {
-        if (checkTeacherSession()) studentError.value = '无法保存提交状态，请检查浏览器存储后重试'
+        if (!await syncPoints(batch)) throw new Error('积分回执不完整，队列保留供核对')
+      } catch (err) {
+        if (!checkTeacherSession()) return false
+        const response = (err as { response?: { status?: number; data?: { success?: boolean; rejectedEventId?: string } } })?.response
+        const eventId = response?.data?.rejectedEventId
+        if (response?.status === 409 && response.data?.success === false && eventId && batch.some((record) => record.eventId === eventId)) {
+          rejectionProof = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('')
+          localStorage.setItem(rejectionKey, rejectionProof)
+          rejectedEventId.value = eventId
+        }
+        throw err
       }
-    }
+      const ids = new Set(batch.map(r => r.eventId))
+      const remaining = restoreQueue().filter(r => !ids.has(r.eventId))
+      localStorage.setItem(queueKey, JSON.stringify(remaining))
+      pending.value = remaining
+      return true
+    })
+    if (submitted && checkTeacherSession()) await loadStudents()
+  } catch (err) {
+    if (checkTeacherSession()) showStudentError(err)
+  } finally {
     syncing.value = false
   }
 }
