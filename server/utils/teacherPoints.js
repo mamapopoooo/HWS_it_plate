@@ -29,7 +29,7 @@ export function createTeacherPointsRoute(db) {
         }
         const student = db.prepare(`SELECT u.id,u.game_points,s.id AS student_id,s.total_points FROM users u
           JOIN students s ON s.student_no=u.username WHERE u.username=? AND u.role='student' AND COALESCE(u.is_guest,0)=0`).get(r.studentNo)
-        if (!student) throw new Error('学号没有有效的名单与学生身份')
+        if (!student) throw new Error('学号没有有效的名单与学生身份；可能已改学号或删除，请刷新名单并核对待提交记录，不要直接改写已发送事件')
         const balance = student.game_points + r.amount
         const total = (student.total_points ?? 0) + r.amount
         if (!Number.isSafeInteger(balance) || balance < 0 || !Number.isSafeInteger(total)) throw new Error('余额不足或超出范围，整批未提交')
