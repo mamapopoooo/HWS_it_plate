@@ -45,10 +45,20 @@ function publish(root, stageRoot, outputs, { verify = false } = {}) {
       fs.copyFileSync(resolveFile(stageRoot, outputs[i].path), backup[i].file);
     }
   } catch (error) {
+    const rollbackErrors = [];
     for (const item of written.reverse()) {
-      if (item.data) fs.writeFileSync(item.file, item.data);
-      else if (fs.existsSync(item.file)) fs.unlinkSync(item.file);
+      try {
+        if (item.data) fs.writeFileSync(item.file, item.data);
+        else if (fs.existsSync(item.file)) fs.unlinkSync(item.file);
+      } catch (rollbackError) {
+        rollbackErrors.push({ file: item.file, error: rollbackError });
+      }
     }
+    if (rollbackErrors.length) throw new AggregateError(
+      [error, ...rollbackErrors.map(item => item.error)],
+      '写入失败：' + error.message + '；回滚失败：' + rollbackErrors.map(item => item.file + '（' + item.error.message + '）').join('、'),
+      { cause: error }
+    );
     throw error;
   }
 }

@@ -7,3 +7,13 @@ test('覆盖参数不能绕过他人目标的哈希保护',()=>fixture(root=>{as
 test('verify-only全批比较，不写正式文件',()=>fixture((root,stage)=>{for(const f of ['a','b'])fs.copyFileSync(path.join(root,f),path.join(stage,f));const outputs=['a','b'].map(f=>({path:f,sha256:hash(path.join(root,f))}));publish(root,stage,outputs,{verify:true});assert.equal(fs.readFileSync(path.join(root,'b'),'utf8'),'old-b');fs.writeFileSync(path.join(stage,'b'),'bad');assert.throws(()=>publish(root,stage,outputs,{verify:true}),/隔离复跑结果/);assert.equal(fs.readFileSync(path.join(root,'a'),'utf8'),'old-a')}));
 test('后项暂存文件异常时正式文件完全不动',()=>fixture((root,stage)=>{const outputs=['a','b'].map(f=>({path:f,sha256:hash(path.join(root,f))}));fs.copyFileSync(path.join(root,'a'),path.join(stage,'a'));assert.throws(()=>publish(root,stage,outputs),/隔离复跑结果/);assert.equal(fs.readFileSync(path.join(root,'a'),'utf8'),'old-a')}));
 test('I/O中断时回滚本批已经开始的写入',()=>fixture((root,stage)=>{for(const f of ['a','b'])fs.copyFileSync(path.join(root,f),path.join(stage,f));const outputs=['a','b'].map(f=>({path:f,sha256:hash(path.join(root,f))}));const original=fs.copyFileSync;let n=0;fs.copyFileSync=(src,dst)=>{if(++n===2)throw Error('模拟写入失败');return original(src,dst)};try{assert.throws(()=>publish(root,stage,outputs),/模拟写入失败/)}finally{fs.copyFileSync=original}assert.equal(fs.readFileSync(path.join(root,'a'),'utf8'),'old-a');assert.equal(fs.readFileSync(path.join(root,'b'),'utf8'),'old-b')}));
+test('单项恢复失败后继续恢复其他文件并保留原错误',()=>fixture((root,stage)=>{
+ fs.unlinkSync(path.join(root,'a'));fs.copyFileSync(path.join(root,'b'),path.join(stage,'b'));
+ const outputs=['a','b'].map(f=>({path:f,sha256:hash(path.join(stage,f))}));
+ const originalCopy=fs.copyFileSync,originalWrite=fs.writeFileSync;let copies=0,caught;
+ fs.copyFileSync=(src,dst)=>{if(++copies===2)throw Error('原始复制权限错误');return originalCopy(src,dst)};
+ fs.writeFileSync=(file,...args)=>{if(file===path.join(root,'b'))throw Error('恢复B权限错误');return originalWrite(file,...args)};
+ try{publish(root,stage,outputs)}catch(error){caught=error}finally{fs.copyFileSync=originalCopy;fs.writeFileSync=originalWrite}
+ assert(caught instanceof AggregateError);assert.match(caught.message,/恢复B权限错误/);assert.match(caught.cause.message,/原始复制权限错误/);assert.equal(caught.errors.length,2);
+ assert.equal(fs.existsSync(path.join(root,'a')),false);assert.equal(fs.readFileSync(path.join(root,'b'),'utf8'),'old-b');
+}));
