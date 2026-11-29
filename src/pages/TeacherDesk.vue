@@ -11,6 +11,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { fetchClassStudents, fetchClasses, fetchEvaluations, importStudents, syncPoints, updateStudent, deleteStudent } from '@/api/adapter'
 import { DEMO_CLASSES } from '@/api/demo'
+import { updateQueueReview } from '@/utils/teacherQueueReview'
 import type { ClassRow, EvaluationRow, ImportRow, PointsRecord, TeacherStudent } from '@/api/types'
 
 const router = useRouter()
@@ -235,13 +236,19 @@ function addPoints(s: TeacherStudent, delta: number) {
   flash.value = `${s.name} ${delta > 0 ? '+' : ''}${delta} 待提交`
 }
 
-function removeRejectedRecord(eventId: string) {
+async function removeRejectedRecord(eventId: string) {
   if (syncing.value || !checkTeacherSession() || rejectedEventId.value !== eventId) return
-  const remaining = restoreQueue().filter((record) => record.eventId !== eventId)
   try {
-    localStorage.setItem(queueKey, JSON.stringify(remaining))
-    pending.value = remaining
+    const removed = await updateQueueReview(teacherId, (state) => {
+      if (!checkTeacherSession() || state.inFlight?.length || state.rejectedEventId !== eventId) return false
+      const remaining = restoreQueue().filter((record) => record.eventId !== eventId)
+      localStorage.setItem(queueKey, JSON.stringify(remaining))
+      pending.value = remaining
+      state.rejectedEventId = undefined
+      return true
+    })
     rejectedEventId.value = undefined
+    if (!removed && checkTeacherSession()) studentError.value = '提交状态已变化，请先核对待同步记录'
   } catch {
     studentError.value = '无法更新待提交记录，请检查浏览器存储'
   }
@@ -249,12 +256,24 @@ function removeRejectedRecord(eventId: string) {
 
 async function flush() {
   if (syncing.value || !checkTeacherSession()) return
-  const batch = restoreQueue().slice(0, 200)
-  if (!batch.length) return
   syncing.value = true
   studentError.value = ''
   rejectedEventId.value = undefined
+  let batch: PointsRecord[] = []
+  let failedEventId: string | undefined
+  const attempt = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('')
   try {
+    batch = await updateQueueReview(teacherId, (state) => {
+      if (!checkTeacherSession()) return []
+      const records = restoreQueue().slice(0, 200)
+      if (records.length) {
+        state.attempt = attempt
+        state.inFlight = [...(state.inFlight ?? []), attempt]
+        state.rejectedEventId = undefined
+      }
+      return records
+    })
+    if (!batch.length || !checkTeacherSession()) return
     if (!await syncPoints(batch)) throw new Error('积分回执不完整，队列保留供核对')
     const ids = new Set(batch.map(r => r.eventId))
     const remaining = restoreQueue().filter(r => !ids.has(r.eventId))
@@ -265,11 +284,24 @@ async function flush() {
     if (!checkTeacherSession()) return
     const response = (err as { response?: { status?: number; data?: { success?: boolean; rejectedEventId?: string } } })?.response
     const eventId = response?.data?.rejectedEventId
-    if (response?.status === 409 && response.data?.success === false && eventId && batch.some((record) => record.eventId === eventId)) {
-      rejectedEventId.value = eventId
-    }
     showStudentError(err)
+    if (response?.status === 409 && response.data?.success === false && eventId && batch.some((record) => record.eventId === eventId)) {
+      failedEventId = eventId
+    }
   } finally {
+    if (batch.length) {
+      try {
+        const confirmed = await updateQueueReview(teacherId, (state) => {
+          state.inFlight = state.inFlight?.filter((id) => id !== attempt)
+          if (state.attempt !== attempt || state.inFlight?.length || !failedEventId) return false
+          state.rejectedEventId = failedEventId
+          return true
+        })
+        if (confirmed) rejectedEventId.value = failedEventId
+      } catch {
+        if (checkTeacherSession()) studentError.value = '无法保存提交状态，请检查浏览器存储后重试'
+      }
+    }
     syncing.value = false
   }
 }
