@@ -4,11 +4,11 @@
  *
  * 用法：node scripts/check-art.mjs
  * 读取 docs/seeds/pets.json 与 tiers.json，按品阶形态数推算应有张数，
- * 检查 public/pets/{id}/form{N}.png 是否存在；角色皮肤同理。
+ * 校验配置中的正式资源路径，未配置宠物形态沿用 PNG 约定。
  *
  * 退出码：0 = 齐全；1 = 有缺口（便于接入 CI/构建前检查）
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 
 const read = (p) => JSON.parse(readFileSync(p, 'utf8'))
 const pets = read('docs/seeds/pets.json').pets
@@ -17,6 +17,16 @@ const skins = read('docs/seeds/skins.json').skins
 
 const formCountOf = (tier) => tiers.find((t) => t.tier === tier)?.formCount ?? 1
 const shortId = (id) => id.replace(/^pet_/, '')
+
+function hasPublicArt(url) {
+  const pathname = url?.split(/[?#]/, 1)[0]
+  const base = '/pet-garden/'
+  if (!pathname?.startsWith(base)) return false
+  const relative = pathname.slice(base.length)
+  if (relative.includes('\\') || relative.split('/').some((part) => !part || part === '.' || part === '..')) return false
+  const file = statSync(`public/${relative}`, { throwIfNoEntry: false })
+  return Boolean(file?.isFile() && file.size > 0)
+}
 
 const missingPets = []
 const missingByTier = {}
@@ -27,8 +37,8 @@ for (const p of pets) {
   expectedPets += forms
   const miss = []
   for (let n = 1; n <= forms; n++) {
-    const path = `public/pets/${shortId(p.id)}/form${n}.png`
-    if (!existsSync(path)) miss.push(n)
+    const url = p.formImages?.[String(n)] || `/pet-garden/pets/${shortId(p.id)}/form${n}.png`
+    if (!hasPublicArt(url)) miss.push(n)
   }
   if (miss.length > 0) {
     missingPets.push({ id: p.id, name: p.name, tier: p.tier, style: p.style, miss })
@@ -36,7 +46,7 @@ for (const p of pets) {
   }
 }
 
-const missingSkins = skins.filter((s) => !existsSync(`public/characters/${s.id.replace(/^skin_/, '')}.png`))
+const missingSkins = skins.filter((s) => !hasPublicArt(s.image))
 
 /* ---------- 输出 ---------- */
 const done = expectedPets - missingPets.reduce((s, x) => s + x.miss.length, 0)
@@ -63,7 +73,7 @@ if (missingSkins.length > 0) {
 const totalGap = missingPets.reduce((s, x) => s + x.miss.length, 0) + missingSkins.length
 console.log('\n=== 结果 ===')
 if (totalGap === 0) {
-  console.log('立绘齐全，可以发布')
+  console.log('立绘文件齐全')
   process.exit(0)
 }
 console.log(`共缺 ${totalGap} 张。规格与命名见 docs/美术生产指南-v3.md`)

@@ -76,7 +76,7 @@ async function call(method, path, body) {
 
 say('== 0. 新表的外键声明与清单归属 ==')
 expect('teacher_point_events 声明的外键条数', '事实', db.prepare('SELECT * FROM pragma_foreign_key_list(?)').all('teacher_point_events').length, 0)
-expect('USER_DATA_TABLES 是否收录 teacher_point_events', '缺口', USER_DATA_TABLES.includes('teacher_point_events'), false)
+expect('去重账本排除在级联删除清单之外', '防线成立', USER_DATA_TABLES.includes('teacher_point_events'), false)
 
 say('')
 say('== 1. 建学生 → 教师加 7 分（真实路由） ==')
@@ -100,8 +100,8 @@ say('== 2. 我的只读盘点漏没漏这张表 ==')
 const refs = studentRefs('990000901')
 // 注意：单条新增会顺带建 trainers 行（roster.js:170 附近），所以盘点里本来就有 1 行 trainers。
 // 第一版脚本我漏算了它，把预期写成只有流水 1 行 —— 那是我的预期错，不是系统缺陷，已按实测更正。
-expect('盘点报告的资产表名（不含去重账本）', '缺口', refs.assets.map((a) => a.table).sort(), ['game_points_records', 'trainers'])
-expect('盘点报告的资产行数（账本那 1 行没被数进去）', '缺口', refs.assetRows, 2)
+expect('盘点报告的可删除资产表名', '事实', refs.assets.map((a) => a.table).sort(), ['game_points_records', 'trainers'])
+expect('盘点报告的可删除资产行数', '事实', refs.assetRows, 2)
 expect('旧 v1 删除入口仍被身份挡住', '防线成立', (await call('DELETE', `/api/students/${sid}`)).status, 409)
 expect('studentDeletable 判定', '防线成立', studentDeletable(refs), false)
 
@@ -109,14 +109,16 @@ say('')
 say('== 3. 名单管理删除后，去重账本与流水是否一致 ==')
 const purged = await call('DELETE', `/api/v3/roster/students/${sid}`, { confirm: true })
 expect('v3 删除成功', '前置', purged.status, 200)
-expect('删除后：账本留存 / 流水已清 / 身份已清', '缺口', [
+expect('删除后：账本留存 / 流水已清 / 身份已清', '防线成立', [
   count('SELECT COUNT(*) n FROM teacher_point_events WHERE user_id=?', uid),
   count('SELECT COUNT(*) n FROM game_points_records WHERE user_id=?', uid),
   count('SELECT COUNT(*) n FROM users WHERE id=?', uid)
 ], [1, 0, 0])
-expect('账本行的 user_id 已成孤儿（查无此身份）', '缺口',
+expect('账本仍保存已删除身份的原始 user_id', '事实',
   count('SELECT COUNT(*) n FROM teacher_point_events e LEFT JOIN users u ON u.id=e.user_id WHERE e.user_id=? AND u.id IS NULL', uid), 1)
-expect('删除回执是否提到留存的账本行', '缺口', Object.keys(purged.data).sort(), ['dataRows', 'success', 'userId'])
+expect('盘点单列积分去重账本行', '防线成立', refs.ledgerRows, 1)
+expect('删除回执单列留存账本行', '防线成立', purged.data.keptLedgerRows, 1)
+expect('单删的已删除资产数排除留存账本', '防线成立', purged.data.dataRows, 2)
 
 say('')
 say('== 4. 同学号重新入库后重放旧 eventId：Codex 的防重还成不成立 ==')
@@ -154,11 +156,19 @@ expect('改学号后余额与累计跟着走', '防线成立', [
   one("SELECT total_points t FROM students WHERE student_no='990000903'").t
 ], [7, 7])
 
+const sidAgain = one("SELECT id FROM students WHERE student_no='990000901'").id
+const batch = await call('POST', '/api/v3/roster/bulk', { action: 'delete', ids: [sid2, sidAgain], confirm: true })
+expect('批删只累计本批身份的留存账本行', '防线成立',
+  [batch.status, batch.data?.deleted, batch.data?.keptLedgerRows], [200, 2, 2])
+expect('批删的已删除资产数排除留存账本', '防线成立', batch.data?.dataRows, 4)
+expect('批删后所有历史事件仍在', '防线成立',
+  count('SELECT COUNT(*) n FROM teacher_point_events'), 3)
+
 say('')
 const bad = results.filter((r) => !r.pass)
 say(`===== D17 取证：${results.length - bad.length}/${results.length} 条与预期一致 =====`)
 say(`  其中「防线成立」${results.filter((r) => r.kind === '防线成立' && r.pass).length} 条（Codex 的防重与占用保护有效，不夸大成漏洞）`)
-say(`  「缺口」${results.filter((r) => r.kind === '缺口' && r.pass).length} 条（盘点漏表 / 账本孤儿 / 回执不提 / 改学号卡队列）`)
+say(`  已确认待处理的跨模块场景：${results.filter((r) => r.kind === '缺口' && r.pass).length} 条（改学号后的旧队列）`)
 if (bad.length) for (const b of bad) say(`  ❌ 与预期不符：${b.name}`)
 say('  说明：本脚本不改任何业务代码；teacher_point_events 的处置需先交方案（Codex 2026-11-16 指令）。')
 

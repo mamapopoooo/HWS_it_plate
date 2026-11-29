@@ -10,8 +10,7 @@
 
 import { db } from '../db.js'
 
-// 按 user_id 挂的学生游戏资产表。v3 加表时这里要一起加，
-// 否则 roster.js 的级联清理和这里的引用盘点会各拿一份清单，迟早对不上。
+// 按 user_id 挂且允许级联删除的学生资产。积分去重账本单独盘点并保留。
 export const USER_DATA_TABLES = [
   'trainers', 'characters', 'player_pets', 'player_skins', 'player_character_skins',
   'player_fragments', 'player_items', 'player_quests', 'player_achievements',
@@ -43,6 +42,11 @@ function countOr(sql, params, acc, table) {
   return db.prepare(sql).get(...params).n
 }
 
+export function countTeacherLedgerRows(userId, refs = { missingTables: [] }) {
+  return countOr('SELECT COUNT(*) AS n FROM teacher_point_events WHERE user_id = ?',
+    [userId], refs, 'teacher_point_events')
+}
+
 /**
  * 某个学号牵连了哪些登录身份与游戏数据。
  * 只数「确实存在」的东西，缺表记进 missingTables，不假装数是 0。
@@ -52,7 +56,7 @@ export function studentRefs(studentNo) {
   const no = String(studentNo ?? '').trim()
   const refs = {
     studentNo: no, identities: [], legacyUsernames: [], assets: [], assetRows: 0,
-    records: { evaluations: 0, badges: 0 }, missingTables: []
+    records: { evaluations: 0, badges: 0 }, ledgerRows: 0, missingTables: []
   }
   if (!no) return refs
 
@@ -69,6 +73,7 @@ export function studentRefs(studentNo) {
   }
 
   for (const { id } of refs.identities) {
+    refs.ledgerRows += countTeacherLedgerRows(id, refs)
     for (const table of USER_DATA_TABLES) {
       const n = countOr(`SELECT COUNT(*) AS n FROM ${table} WHERE user_id = ?`, [id], refs, table)
       if (n) pushAsset(refs, table, n)

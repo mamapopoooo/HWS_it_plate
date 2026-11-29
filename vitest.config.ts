@@ -5,6 +5,7 @@ import { resolve } from 'path'
 export default defineConfig({
   plugins: [vue()],
   test: {
+    env: { PET_GARDEN_DB: ':memory:' },
     environment: 'happy-dom',
     globals: true,
     coverage: {
