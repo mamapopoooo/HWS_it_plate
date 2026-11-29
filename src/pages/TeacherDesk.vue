@@ -265,10 +265,11 @@ async function flush() {
   rejectedEventId.value = undefined
   rejectionProof = ''
   try {
-    const submitted = await withQueueReview(teacherId, async () => {
+    const shouldRefresh = await withQueueReview(teacherId, async () => {
       if (!checkTeacherSession()) return false
       const batch = restoreQueue().filter((record) => eligibleIds.has(record.eventId))
-      if (!batch.length) return false
+      // 等锁期间另一页可能已处理这批记录，余额仍需与服务端核对。
+      if (!batch.length) return true
       localStorage.removeItem(rejectionKey)
       try {
         if (!await syncPoints(batch)) throw new Error('积分回执不完整，队列保留供核对')
@@ -289,7 +290,7 @@ async function flush() {
       pending.value = remaining
       return true
     })
-    if (submitted && checkTeacherSession()) await loadStudents()
+    if (shouldRefresh && checkTeacherSession()) await loadStudents()
   } catch (err) {
     if (checkTeacherSession()) showStudentError(err)
   } finally {
