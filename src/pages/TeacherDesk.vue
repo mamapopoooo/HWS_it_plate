@@ -10,7 +10,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { fetchClassStudents, fetchClasses, fetchEvaluations, importStudents, syncPoints, updateStudent, deleteStudent } from '@/api/adapter'
-import { DEMO_CLASSES } from '@/api/demo'
+import { DEMO_CLASSES, DEMO_STUDENTS } from '@/api/demo'
 import { withQueueReview } from '@/utils/teacherQueueReview'
 import type { ClassRow, EvaluationRow, ImportRow, PointsRecord, TeacherStudent } from '@/api/types'
 
@@ -33,13 +33,19 @@ function restoreQueue(): PointsRecord[] {
 const pending = ref<PointsRecord[]>(restoreQueue())
 const syncing = ref(false)
 const flash = ref<string | null>(null)
-const sessionChanged = ref(teacherId === 'anonymous')
+const signedOut = teacherId === 'anonymous' || teacherId === 'guest'
+const demoPreview = import.meta.env.DEV && signedOut && new URLSearchParams(location.search).get('preview') === '1'
+const sessionChanged = ref(signedOut)
 const rejectedEventId = ref<string>()
 let rejectionProof = ''
 const rejectedRecord = computed(() => pending.value.find((record) => record.eventId === rejectedEventId.value))
 
+function isOriginalSession() {
+  return currentTeacherId() === teacherId && localStorage.getItem('token') === teacherToken
+}
+
 function checkTeacherSession() {
-  if (currentTeacherId() !== teacherId || localStorage.getItem('token') !== teacherToken) sessionChanged.value = true
+  if (!isOriginalSession()) sessionChanged.value = true
   if (!sessionChanged.value) return true
   studentError.value = '登录身份已改变，请重新打开教师页面'
   flash.value = null
@@ -47,7 +53,7 @@ function checkTeacherSession() {
 }
 
 function onStorage(event: StorageEvent) {
-  if (event.key === 'user' || event.key === 'token' || event.key === null) checkTeacherSession()
+  if ((event.key === 'user' || event.key === 'token' || event.key === null) && !(demoPreview && isOriginalSession())) checkTeacherSession()
   if (event.key === queueKey && !sessionChanged.value) pending.value = restoreQueue()
 }
 
@@ -65,6 +71,7 @@ const className = computed(
 )
 
 async function loadClasses() {
+  if (demoPreview) return
   classes.value = await fetchClasses()
   if (!activeClassId.value || !classes.value.some((c) => c.id === activeClassId.value)) {
     activeClassId.value = classes.value[0]?.id ?? ''
@@ -72,12 +79,13 @@ async function loadClasses() {
 }
 
 let rosterRequest = 0
+const canReadRoster = () => demoPreview ? isOriginalSession() : checkTeacherSession()
 async function loadStudents() {
   const classId = activeClassId.value
   const request = ++rosterRequest
-  if (!classId || !checkTeacherSession()) return
-  const rows = await fetchClassStudents(classId)
-  if (request === rosterRequest && classId === activeClassId.value && checkTeacherSession()) students.value = rows
+  if (!classId || !canReadRoster()) return
+  const rows = demoPreview ? DEMO_STUDENTS : await fetchClassStudents(classId)
+  if (request === rosterRequest && classId === activeClassId.value && canReadRoster()) students.value = rows
 }
 
 onMounted(async () => {
