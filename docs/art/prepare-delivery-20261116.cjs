@@ -3,6 +3,9 @@ const fs=require('node:fs'),path=require('node:path');
 const sharp=require(process.env.GPT_ART_SHARP_MODULE || 'sharp');
 const iq=require(process.env.GPT_ART_IMAGE_Q_MODULE || 'image-q');
 const root=path.resolve(__dirname,'../..');
+const os=require('node:os');
+const {preflight,publish}=require('./delivery-io-20261129.cjs');
+const lock=require('./delivery-20261116/inputs.lock.json');
 const batch=[
  ['qinglong','20261113/qinglong-form1.png','pets/qinglong/form1.png'],
  ['baihu','20261116/baihu-form1.png','pets/baihu/form1.png'],
@@ -16,7 +19,7 @@ const batch=[
  ['outfit_f','20261113/outfit_f.png','art-delivery/20261116/outfit_f.png',true],
 ];
 function clean(data,w,h){
- // 去掉低透明度光晕；半透明过渡保留为平滑alpha。
+ // 先以128阈值二值化去光晕；抗锯齿的半透明由后续重采样生成。
  for(let k=3;k<data.length;k+=4)data[k]=data[k]<128?0:255;
  const visited=new Uint8Array(w*h),queue=new Int32Array(w*h);let largest=0;const comps=[];
  for(let p=0;p<w*h;p++){if(visited[p]||!data[p*4+3])continue;let head=0,tail=1;queue[0]=p;visited[p]=1;const pixels=[];
@@ -29,6 +32,10 @@ function clean(data,w,h){
  return data;
 }
 (async()=>{
+ const verify=process.argv.includes('--verify-only');
+ preflight(root,lock.inputs,lock.outputs,{replace:process.argv.includes('--replace-owned'),verify});
+ const stage=fs.mkdtempSync(path.join(os.tmpdir(),'mojing-art-delivery-'));
+ try {
  const report=[],tiles=[];
  for(const [id,src,dst,character] of batch){
   const source=path.join(root,'public/art-review',src);const {data,info}=await sharp(source).ensureAlpha().raw().toBuffer({resolveWithObject:true});clean(data,info.width,info.height);
@@ -41,18 +48,25 @@ function clean(data,w,h){
   const canvasRaw=await sharp(canvas).ensureAlpha().raw().toBuffer();
   for(let k=0;k<canvasRaw.length;k+=4){let a=canvasRaw[k+3];canvasRaw[k+3]=a<16?0:a>239?255:Math.round(a/16)*16;if(!canvasRaw[k+3])canvasRaw.fill(0,k,k+4)}
   console.log('canvas',id,[...canvasRaw.subarray(0,4)]);
-  for(colors of [128,96,64,48,32,24,16]){const points=iq.utils.PointContainer.fromUint8Array(canvasRaw,W,H);const palette=iq.buildPaletteSync([points],{colors,paletteQuantization:'wuquant'});const mapped=iq.applyPaletteSync(points,palette,{imageQuantization:'nearest'});const raw=Buffer.from(mapped.toUint8Array());for(let k=0;k<raw.length;k+=4){raw[k+3]=canvasRaw[k+3];if(!raw[k+3])raw.fill(0,k,k+4)}output=await sharp(raw,{raw:{width:W,height:H,channels:4}}).png({palette:false,compressionLevel:9,adaptiveFiltering:false}).toBuffer();console.log(id,colors,output.length);if(output.length<=250000)break}
-  if(output.length>250000)throw Error(id+' over size budget');
-  const dest=path.join(root,'public',dst);if(fs.existsSync(dest)&&!process.argv.includes('--replace-owned'))throw Error('Existing target: '+dest);
+  for(colors of [128,96,64,48,32,24,16]){const points=iq.utils.PointContainer.fromUint8Array(canvasRaw,W,H);const palette=iq.buildPaletteSync([points],{colors,paletteQuantization:'wuquant'});const mapped=iq.applyPaletteSync(points,palette,{imageQuantization:'nearest'});const raw=Buffer.from(mapped.toUint8Array());for(let k=0;k<raw.length;k+=4){raw[k+3]=canvasRaw[k+3];if(!raw[k+3])raw.fill(0,k,k+4)}output=await sharp(raw,{raw:{width:W,height:H,channels:4}}).png({palette:false,compressionLevel:9,adaptiveFiltering:false}).toBuffer();console.log(id,colors,output.length);if(output.length<250000)break}
+  if(output.length>=250000)throw Error(id+' over size budget');
+  const dest=path.join(stage,'public',dst);
   fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,output);
   const pix=await sharp(output).ensureAlpha().raw().toBuffer();let minA=255,maxA=0,minX=W,minY=H,maxX=0,maxY=0,border=0;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const a=pix[(y*W+x)*4+3];minA=Math.min(minA,a);maxA=Math.max(maxA,a);if(a){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);if(x===0||y===0||x===W-1||y===H-1)border++}}
   report.push({id,source:'public/art-review/'+src,path:'public/'+dst,width:W,height:H,bytes:output.length,colors,quality,alpha:[minA,maxA],bounds:[minX,minY,maxX+1,maxY+1],subjectHeight:(maxY-minY+1)/H,bottomMargin:(H-maxY-1)/H,nonTransparentBorderPixels:border,pngColorType:output[25]});
   const thumb=await sharp(output).resize({width:220,height:240,fit:'inside'}).toBuffer();const meta=await sharp(thumb).metadata();
   for(const bg of ['#f5f6f4','#202927'])tiles.push(await sharp({create:{width:260,height:290,channels:3,background:bg}}).composite([{input:thumb,left:Math.round((260-meta.width)/2),top:20}]).png().toBuffer());
-  fs.mkdirSync(path.join(root,'docs/art/delivery-20261116/64px'),{recursive:true});await sharp(output).resize(64,64,{fit:'inside'}).png().toFile(path.join(root,'docs/art/delivery-20261116/64px',id+'.png'));
+  fs.mkdirSync(path.join(stage,'docs/art/delivery-20261116/64px'),{recursive:true});await sharp(output).resize(64,64,{fit:'inside'}).png().toFile(path.join(stage,'docs/art/delivery-20261116/64px',id+'.png'));
  }
- const out=path.join(root,'docs/art/delivery-20261116');fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'measurements.json'),JSON.stringify(report,null,2));
+ const out=path.join(stage,'docs/art/delivery-20261116');fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'measurements.json'),JSON.stringify(report,null,2));
  await sharp({create:{width:1040,height:Math.ceil(tiles.length/4)*290,channels:3,background:'#d5dad5'}}).composite(tiles.map((input,i)=>({input,left:(i%4)*260,top:Math.floor(i/4)*290}))).png().toFile(path.join(out,'light-dark-contact-sheet.png'));
- console.log(JSON.stringify(report,null,2));
+ await require('./make-delivery-preview-20261116.cjs').generatePreview(out,stage);
+ publish(root,stage,lock.outputs,{verify});
+ console.log(verify?'隔离复跑通过：22个PNG逐字节一致，2个文本按LF换行一致；工作区未写入':'完整批次已核验并替换');
+ } finally {
+  // stage由mkdtemp直接返回，且必须位于指定临时目录下，不能接受外部删除目标。
+  if(path.dirname(stage)!==os.tmpdir()||!path.basename(stage).startsWith('mojing-art-delivery-'))throw Error('异常暂存目录');
+  fs.rmSync(stage,{recursive:true,force:true});
+ }
 })().catch(e=>{console.error(e);process.exitCode=1});

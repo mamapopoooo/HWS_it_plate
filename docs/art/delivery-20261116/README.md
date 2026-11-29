@@ -34,6 +34,17 @@
 
 ## 复跑与复验
 
-工具版本使用本机独立工具目录的sharp与image-q，不加入应用依赖。不需要API、模型或生产访问。prepare-delivery-20261116.cjs与make-delivery-preview-20261116.cjs位于上级目录，通过GPT_ART_SHARP_MODULE / GPT_ART_IMAGE_Q_MODULE指定这两个模块的本地路径即可复跑。首次运行拒绝覆盖已存在目标；--replace-owned只供确认本批自有目标后重处理。
+工具固定为Node 22.16.0、sharp 0.35.5、image-q 4.0.0，独立安装，不加入应用依赖。不需要API、模型或生产访问。prepare-delivery-20261116.cjs与make-delivery-preview-20261116.cjs位于上级目录，通过GPT_ART_SHARP_MODULE / GPT_ART_IMAGE_Q_MODULE指定模块路径。
+默认拒绝已有目标。推荐--verify-only：在临时目录生成十张素材、测量和预览，再逐项核对锁定哈希，不写正式文件。--replace-owned也只允许覆盖inputs.lock.json中哈希仍匹配的本批输出。全部输入和目标预检后才生成，整批生成核验后才写入；普通I/O失败有回滚，不声称跨文件断电原子性。
+
+## 2026-11-29本机Codex复审后修订
+
+本机独立只读Codex实测认可十张素材可接入；白虎有可接受的减色损失，未发现明显光晕、主体部件脱落或收费皮肤误绑。原审核原文见../codex-review-round1-20261129.md，不冒充原总审核聊天的正式FEEDBACK。
+已修复其P2意见：预检所有源/目标、哈希归属保护、暂存完整批次后统一提交、写失败回滚、严格 `<250000` bytes门槛、alpha处理注释；蒙版先以128二值化，抗锯齿alpha来自后续缩放，绝不称源半透明全部无损保留。
+原交接中的“≤250000”由本节严格小于口径替代。隔离复跑已确认22个PNG逐字节一致，测量JSON和HTML按LF换行一致；不因Windows CRLF产生伪差异。五种批前检查/失败回滚测试通过。
+
+五张额外原稿来自dev-gpt-art的db55cbe，路径为public/art-review/20261116/{baihu-form1,zhuque-form1,xuanwu-obsidian-form1,yinyu-blackgold-form1,yangyu-form1}.png；其余五张来自20261113目录。新干净交付分支dev-gpt-art-delivery-20261129已包含全部源图，可完整复跑；仅取旧d2dc737则缺这五张源图，不能声称自包含。十源图和24输出的SHA256都在inputs.lock.json。
+
+DSH实际取图有两个已确认例外，不能再承诺“所有入口合入即自动读取”：GameLobby的阴鱼演示位仍为旧white-tiger/lv8.png；artPreview.ts的青龙/素衣开发覆盖优先于正式文件。请DSH改走正式取图、取消这三项开发覆盖，并修正Pets.vue每次error重建回退索引导致的循环；不存在_placeholder.png不能当终止兜底。业务代码归DSH，本美术提交不抢改。
 
 DSH需在最新整合基线选择性取本批美术提交（不要整分支合并此前未收口的UI主题补丁），实看大厅/图鉴/角色页、64px、移动端、深浅底、form2缺图回退及换装基线；总审核记录复验结论到本人FEEDBACK。本批未操作生产、未改背景视频或海报。

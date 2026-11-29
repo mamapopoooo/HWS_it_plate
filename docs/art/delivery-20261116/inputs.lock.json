@@ -1,0 +1,150 @@
+{
+  "sourceCommit": "db55cbe",
+  "artifactCommit": "d2dc737a06f624cb68ce5c950f8f5556ea22ac96",
+  "tools": {
+    "node": "22.16.0",
+    "sharp": "0.35.5",
+    "imageQ": "4.0.0"
+  },
+  "inputs": [
+    {
+      "path": "public/art-review/20261113/qinglong-form1.png",
+      "sha256": "4a1ba7f44f6d9d0b6b1fcfdeeef216c85c80d1a28ef6b85916c1cb9d2b73fa44"
+    },
+    {
+      "path": "public/art-review/20261116/baihu-form1.png",
+      "sha256": "92caf0bdc64ff77a1b110317f333e068eb0914ca7733d0021da7751d65a78dfa"
+    },
+    {
+      "path": "public/art-review/20261116/zhuque-form1.png",
+      "sha256": "6a664780d1c0246b56e95218ac1591825605e296613c13e14d05583b283e3106"
+    },
+    {
+      "path": "public/art-review/20261116/xuanwu-obsidian-form1.png",
+      "sha256": "36c9ec55e8900718b2531c85d26e6cd872cd4983afb0af1f197ea0f50be7f2cb"
+    },
+    {
+      "path": "public/art-review/20261116/yinyu-blackgold-form1.png",
+      "sha256": "5da42be9ee94cc22893c5bf812e3a2cb719d2848ca60aef5564ac104c60d6254"
+    },
+    {
+      "path": "public/art-review/20261116/yangyu-form1.png",
+      "sha256": "d1392e84bcbe4a8b6437e4482694b92319013c9958f37394d8c9d97d0b3e635b"
+    },
+    {
+      "path": "public/art-review/20261113/base_m-plain.png",
+      "sha256": "e089cbb35cc72b67e774ef9bceecf726c2d78bbb0a9a4d8bd3968260211d5c9a"
+    },
+    {
+      "path": "public/art-review/20261113/base_f-plain.png",
+      "sha256": "9cbc1e8fea151845377e20c5a084c478284d79fb18e02bd661ab7d6b4f066241"
+    },
+    {
+      "path": "public/art-review/20261113/outfit_m.png",
+      "sha256": "dc49b6df31a71595216b9c07f3a7f1cc071b216140d6d08820508b2ee60e68af"
+    },
+    {
+      "path": "public/art-review/20261113/outfit_f.png",
+      "sha256": "68fa994a38f05c188ba65e0cd178188ac677737c27648ed72c260350d1d9c042"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "public/pets/qinglong/form1.png",
+      "sha256": "797ea07e6e369685e461486cf36bc8eaf9c174f0bfb5540d928846c009bb981c"
+    },
+    {
+      "path": "public/pets/baihu/form1.png",
+      "sha256": "267ffa9555f89d3c668c23d69468cceb2e7002fa3a6959744f61cf8905309c97"
+    },
+    {
+      "path": "public/pets/zhuque/form1.png",
+      "sha256": "7061261f0f103fa06dddaa792068241bab4e828bd006f105a8936b4afbf72475"
+    },
+    {
+      "path": "public/pets/xuanwu/form1.png",
+      "sha256": "9f49dae6c9301789ab90794733f120fcd9260463559cbc47232bdaeeaaa8abdf"
+    },
+    {
+      "path": "public/pets/yinyu/form1.png",
+      "sha256": "88e7160657e7c767521f47a8ac7389f25c3cc4c803ecd4872454129ae26ad4a2"
+    },
+    {
+      "path": "public/pets/yangyu/form1.png",
+      "sha256": "533a3f35f94c1f64746c0573472e6f8a74173065ae8b9f630c64cbc2af1abeea"
+    },
+    {
+      "path": "public/characters/base_m.png",
+      "sha256": "836fb40a3c9324bc2825900c149c5adc65a9e8cc0f27360cc2eafd9a10d5d8ea"
+    },
+    {
+      "path": "public/characters/base_f.png",
+      "sha256": "49f4eb7b54684111df393d4d3508da6033f3d5189a4b858f01272656500d5ada"
+    },
+    {
+      "path": "public/art-delivery/20261116/outfit_m.png",
+      "sha256": "6469821d489d95341e1a89a32fd1a3ffd98bb6cb89afd745d5d89db7df92e6f8"
+    },
+    {
+      "path": "public/art-delivery/20261116/outfit_f.png",
+      "sha256": "e9bec176d4639cf5c338d680693a54389b1cbd17070672f28ba466a68bb3c01b"
+    },
+    {
+      "path": "docs/art/delivery-20261116/64px/qinglong.png",
+      "sha256": "e6997b97640ddadbb47a38c92ba3af55931b9b6ffbd76b0cac5a057fc5c7b4fc"
+    },
+    {
+      "path": "docs/art/delivery-20261116/64px/baihu.png",
+      "sha256": "dcaff870571061c3609f4fee52343bac14cbb04b545d3b278104ad5333731b01"
+    },
+    {
+      "path": "docs/art/delivery-20261116/64px/zhuque.png",
+      "sha256": "bae72d0e3c2783dc91ae0e0265f268ab110201110f2ef9105a01dfa648c7c885"
+    },
+    {
+      "path": "docs/art/delivery-20261116/64px/xuanwu.png",
+      "sha256": "d0aecd7ae1731f76acf3f2eb7458199d9a4ff13c8196cd4ca1acfc213a9a57b8"
+    },
+    {
+      "path": "docs/art/delivery-20261116/64px/yinyu.png",
+      "sha256": "55fcaa0631b978bd4fe4b9556c322703d23039120affcf3636285231230448a9"
+    },
+    {
+      "path": "docs/art/delivery-20261116/64px/yangyu.png",
+      "sha256": "23d9d31798646ef17567947276945eeb7fddaa38dcfbb346d613d2b246bf4807"
+    },
+    {
+      "path": "docs/art/delivery-20261116/64px/base_m.png",
+      "sha256": "5ec1f2c575313ea0375dd1b501f7b352f20a0b1c58e7bf03e19f46c281bac717"
+    },
+    {
+      "path": "docs/art/delivery-20261116/64px/base_f.png",
+      "sha256": "ec17345ce8c286f5cfee7aeb2498da6c12c2a9cf325c5a58bdc4814add08539e"
+    },
+    {
+      "path": "docs/art/delivery-20261116/64px/outfit_m.png",
+      "sha256": "de0fc7575a12c505c43a764f07ab6b727d27dea88a0eee8de94a4e91ebae06e6"
+    },
+    {
+      "path": "docs/art/delivery-20261116/64px/outfit_f.png",
+      "sha256": "5641f4dbc94304bb1816692fcb2c60897852bd7496a0dc8a651836eea8633153"
+    },
+    {
+      "path": "docs/art/delivery-20261116/measurements.json",
+      "sha256": "29a567688b179c8eafc7a6d39621a181b2485ce1b46c014a174bc36bb52b45bf"
+    },
+    {
+      "path": "docs/art/delivery-20261116/preview.html",
+      "sha256": "640d87dbb7c7099bd878c24120e3f3b3864be9116b533d3875d0d4f660b7ab6d"
+    },
+    {
+      "path": "docs/art/delivery-20261116/64px-contact-sheet.png",
+      "sha256": "e55349c281c20be44ef260995a2b036c5356d256a4ca7723dd280c9a77a0aa10"
+    },
+    {
+      "path": "docs/art/delivery-20261116/light-dark-contact-sheet.png",
+      "sha256": "f5d9eed82c4c070e166a83e399ae3ac655647b508774bd798883205e411988c3"
+    }
+  ],
+  "textHashNormalization": "LF for JSON/HTML only; PNG byte-exact"
+}
