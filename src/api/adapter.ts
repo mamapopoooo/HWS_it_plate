@@ -442,7 +442,11 @@ function pickClassStudents(data: unknown): TeacherStudent[] | null {
 }
 
 /** 某班学生名单 */
-export async function fetchClassStudents(classId: string): Promise<TeacherStudent[]> {
+export async function fetchClassStudents(classId: string, { demoOnly = false } = {}): Promise<TeacherStudent[]> {
+  if (import.meta.env.DEV && demoOnly) {
+    const classIndex = DEMO_CLASSES.findIndex((item) => item.id === classId)
+    return DEMO_STUDENTS.filter((_, index) => index % DEMO_CLASSES.length === classIndex)
+  }
   return tryGet(`/classes/${classId}/students`, pickClassStudents, DEMO_STUDENTS)
 }
 

@@ -10,7 +10,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { fetchClassStudents, fetchClasses, fetchEvaluations, importStudents, syncPoints, updateStudent, deleteStudent } from '@/api/adapter'
-import { DEMO_CLASSES, DEMO_STUDENTS } from '@/api/demo'
+import { DEMO_CLASSES } from '@/api/demo'
 import { withQueueReview } from '@/utils/teacherQueueReview'
 import type { ClassRow, EvaluationRow, ImportRow, PointsRecord, TeacherStudent } from '@/api/types'
 
@@ -84,7 +84,7 @@ async function loadStudents() {
   const classId = activeClassId.value
   const request = ++rosterRequest
   if (!classId || !canReadRoster()) return
-  const rows = demoPreview ? DEMO_STUDENTS : await fetchClassStudents(classId)
+  const rows = await fetchClassStudents(classId, { demoOnly: demoPreview })
   if (request === rosterRequest && classId === activeClassId.value && canReadRoster()) students.value = rows
 }
 
