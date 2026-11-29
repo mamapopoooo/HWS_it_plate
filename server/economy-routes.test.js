@@ -6,6 +6,7 @@ import { generateToken } from './utils/token.js'
 import { readFileSync } from 'node:fs'
 
 let db, server, base
+const luwuImage = '/pet-garden/pets/luwu/form1.webp?v=fixture'
 beforeAll(async () => {
   db = new Database(':memory:')
   db.exec(`CREATE TABLE users(id TEXT PRIMARY KEY, username TEXT UNIQUE, password_hash TEXT, role TEXT,
@@ -18,7 +19,9 @@ beforeAll(async () => {
     ;(await import('./game/migrate-v2.js')).migrateV2()
     ;(await import('./game/migrate-v3.js')).migrateV3()
     ;(await import('./game/migrate-roster.js')).migrateRoster()
-    ;(await import('./game/import-seeds.js')).importSeeds()
+    const petsData = JSON.parse(readFileSync(new URL('../docs/seeds/pets.json', import.meta.url), 'utf8'))
+    petsData.pets.find((pet) => pet.id === 'pet_luwu').formImages = { '1': luwuImage }
+    ;(await import('./game/import-seeds.js')).importSeeds({ petsData })
   } finally { log.mockRestore() }
   const app = express()
   app.use(express.json())
@@ -56,13 +59,13 @@ async function call(path, body, id = 'demo-user', method) {
 const points = () => db.prepare("SELECT game_points FROM users WHERE id='demo-user'").get().game_points
 
 it('我的宠物保留种子配置的 WebP 地址与版本参数', async () => {
-  const { pets } = JSON.parse(readFileSync(new URL('../docs/seeds/pets.json', import.meta.url), 'utf8'))
-  const luwu = pets.find((pet) => pet.id === 'pet_luwu')
-  expect(luwu.formImages['1']).toMatch(/\.webp\?v=/)
-  db.prepare("UPDATE player_pets SET template_id = ? WHERE id = 'demo-pet'").run(luwu.id)
+  db.prepare("UPDATE player_pets SET template_id = 'pet_luwu' WHERE id = 'demo-pet'").run()
   const result = await call('/api/v3/pets/my')
   expect(result.status).toBe(200)
-  expect(result.data.pets[0].formImages).toEqual(luwu.formImages)
+  expect(result.data.pets[0].formImages).toEqual({
+    '1': luwuImage,
+    '2': '/pet-garden/pets/luwu/form2.png',
+  })
 })
 
 describe('年级榜参数与分组', () => {

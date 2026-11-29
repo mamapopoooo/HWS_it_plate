@@ -23,7 +23,7 @@ function hasPublicArt(url) {
   const base = '/pet-garden/'
   if (!pathname?.startsWith(base)) return false
   const relative = pathname.slice(base.length)
-  if (!relative || relative.includes('\\') || relative.split('/').some((part) => part === '..')) return false
+  if (relative.includes('\\') || relative.split('/').some((part) => !part || part === '.' || part === '..')) return false
   const file = statSync(`public/${relative}`, { throwIfNoEntry: false })
   return Boolean(file?.isFile() && file.size > 0)
 }
