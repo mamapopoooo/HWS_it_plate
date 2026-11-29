@@ -22,11 +22,16 @@ export async function withQueueReview<T>(teacherId: string, run: () => T | Promi
     let failure: unknown
     let started = false
     let finished = false
+    const deadline = setTimeout(() => {
+      failure = new Error('另一标签页正在处理待同步记录，请稍后重试')
+      transaction.abort()
+    }, 2500)
     function keepAlive() {
       const request = store.get(teacherId)
       request.onsuccess = () => {
         if (!started) {
           started = true
+          clearTimeout(deadline)
           Promise.resolve().then(run).then(
             (value) => { result = value; finished = true },
             (error) => { failure = error; finished = true },
@@ -36,7 +41,14 @@ export async function withQueueReview<T>(teacherId: string, run: () => T | Promi
       }
     }
     keepAlive()
-    transaction.oncomplete = () => failure ? reject(failure) : resolve(result)
-    transaction.onabort = () => reject(failure ?? transaction.error)
+    transaction.oncomplete = () => {
+      clearTimeout(deadline)
+      if (finished && !failure) resolve(result)
+      else reject(failure ?? new Error('待同步记录暂不可用'))
+    }
+    transaction.onabort = () => {
+      clearTimeout(deadline)
+      reject(failure ?? transaction.error)
+    }
   })
 }

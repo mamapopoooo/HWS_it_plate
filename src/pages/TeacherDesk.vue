@@ -252,12 +252,14 @@ async function removeRejectedRecord(eventId: string) {
     rejectedEventId.value = undefined
     if (!removed && checkTeacherSession()) studentError.value = '提交状态已变化，请先核对待同步记录'
   } catch {
-    studentError.value = '无法更新待提交记录，请检查浏览器存储'
+    studentError.value = '暂时无法移除待提交记录，请稍后重试'
   }
 }
 
 async function flush() {
   if (syncing.value || !checkTeacherSession()) return
+  const eligibleIds = new Set(restoreQueue().slice(0, 200).map((record) => record.eventId))
+  if (!eligibleIds.size) return
   syncing.value = true
   studentError.value = ''
   rejectedEventId.value = undefined
@@ -265,7 +267,7 @@ async function flush() {
   try {
     const submitted = await withQueueReview(teacherId, async () => {
       if (!checkTeacherSession()) return false
-      const batch = restoreQueue().slice(0, 200)
+      const batch = restoreQueue().filter((record) => eligibleIds.has(record.eventId))
       if (!batch.length) return false
       localStorage.removeItem(rejectionKey)
       try {
