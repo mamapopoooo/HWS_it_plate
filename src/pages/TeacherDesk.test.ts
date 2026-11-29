@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 const mocks = vi.hoisted(() => ({ updateStudent: vi.fn(), deleteStudent: vi.fn(), syncPoints: vi.fn(), importStudents: vi.fn() }))
 vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn() }) }))
@@ -8,7 +8,11 @@ vi.mock('@/api/adapter', () => ({
   fetchEvaluations: async () => [], ...mocks,
 }))
 import TeacherDesk from './TeacherDesk.vue'
-afterEach(() => vi.clearAllMocks())
+beforeEach(() => localStorage.setItem('user', JSON.stringify({ id: 'test-teacher' })))
+afterEach(() => {
+  localStorage.removeItem('user')
+  vi.clearAllMocks()
+})
 it('导入409保留粘贴内容及原名单，零新增也不伪造卡片', async () => {
   const wrapper = mount(TeacherDesk)
   const button = (text: string) => wrapper.findAll('button').find(b => b.text() === text)!

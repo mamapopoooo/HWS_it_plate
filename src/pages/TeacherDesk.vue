@@ -23,6 +23,7 @@ function currentTeacherId(): string {
   try { return JSON.parse(localStorage.getItem('user') || '{}').id || 'anonymous' } catch { return 'anonymous' }
 }
 const teacherId = currentTeacherId()
+const teacherToken = localStorage.getItem('token')
 const queueKey = 'mojing-teacher-points-' + teacherId
 function restoreQueue(): PointsRecord[] {
   try { const rows = JSON.parse(localStorage.getItem(queueKey) || '[]'); return Array.isArray(rows) ? rows : [] } catch { return [] }
@@ -31,11 +32,11 @@ const pending = ref<PointsRecord[]>(restoreQueue())
 const syncing = ref(false)
 const flash = ref<string | null>(null)
 const sessionChanged = ref(teacherId === 'anonymous')
-const rejectedIds = ref(new Set<string>())
-const rejectedRecords = computed(() => pending.value.filter((record) => rejectedIds.value.has(record.eventId)))
+const rejectedEventId = ref<string>()
+const rejectedRecord = computed(() => pending.value.find((record) => record.eventId === rejectedEventId.value))
 
 function checkTeacherSession() {
-  if (currentTeacherId() !== teacherId) sessionChanged.value = true
+  if (currentTeacherId() !== teacherId || localStorage.getItem('token') !== teacherToken) sessionChanged.value = true
   if (!sessionChanged.value) return true
   studentError.value = '登录身份已改变，请重新打开教师页面'
   flash.value = null
@@ -43,7 +44,7 @@ function checkTeacherSession() {
 }
 
 function onStorage(event: StorageEvent) {
-  if (event.key === 'user' || event.key === null) checkTeacherSession()
+  if (event.key === 'user' || event.key === 'token' || event.key === null) checkTeacherSession()
   if (event.key === queueKey && !sessionChanged.value) pending.value = restoreQueue()
 }
 
@@ -102,7 +103,7 @@ function parseRows(text: string): ImportRow[] {
 }
 
 async function doImport() {
-  if (importing.value) return
+  if (importing.value || !checkTeacherSession()) return
   const rows = parseRows(importText.value)
   if (rows.length === 0) {
     importMsg.value = '没解析出学生，请每行一个「学号 姓名」'
@@ -169,6 +170,7 @@ function showStudentError(err: unknown) {
 }
 
 function startEdit(s: TeacherStudent) {
+  if (!checkTeacherSession()) return
   studentError.value = ''
   editingId.value = s.id
   editName.value = s.name
@@ -182,7 +184,7 @@ function cancelEdit() {
 }
 
 async function saveEdit(s: TeacherStudent) {
-  if (studentSaving.value) return
+  if (studentSaving.value || !checkTeacherSession()) return
   const name = editName.value.trim()
   if (!name) return
   const studentNo = editNo.value.trim()
@@ -201,7 +203,7 @@ async function saveEdit(s: TeacherStudent) {
 }
 
 async function removeStudent(s: TeacherStudent) {
-  if (studentSaving.value) return
+  if (studentSaving.value || !checkTeacherSession()) return
   // 第一下只做确认，第二下才删，避免误触
   if (confirmDeleteId.value !== s.id) {
     confirmDeleteId.value = s.id
@@ -234,11 +236,12 @@ function addPoints(s: TeacherStudent, delta: number) {
 }
 
 function removeRejectedRecord(eventId: string) {
-  if (syncing.value || !checkTeacherSession() || !rejectedIds.value.has(eventId)) return
+  if (syncing.value || !checkTeacherSession() || rejectedEventId.value !== eventId) return
   const remaining = restoreQueue().filter((record) => record.eventId !== eventId)
   try {
     localStorage.setItem(queueKey, JSON.stringify(remaining))
     pending.value = remaining
+    rejectedEventId.value = undefined
   } catch {
     studentError.value = '无法更新待提交记录，请检查浏览器存储'
   }
@@ -250,7 +253,7 @@ async function flush() {
   if (!batch.length) return
   syncing.value = true
   studentError.value = ''
-  rejectedIds.value = new Set()
+  rejectedEventId.value = undefined
   try {
     if (!await syncPoints(batch)) throw new Error('积分回执不完整，队列保留供核对')
     const ids = new Set(batch.map(r => r.eventId))
@@ -260,9 +263,10 @@ async function flush() {
     if (checkTeacherSession()) await loadStudents()
   } catch (err) {
     if (!checkTeacherSession()) return
-    const response = (err as { response?: { status?: number; data?: { success?: boolean } } })?.response
-    if (response?.status === 409 && response.data?.success === false) {
-      rejectedIds.value = new Set(batch.map((record) => record.eventId))
+    const response = (err as { response?: { status?: number; data?: { success?: boolean; rejectedEventId?: string } } })?.response
+    const eventId = response?.data?.rejectedEventId
+    if (response?.status === 409 && response.data?.success === false && eventId && batch.some((record) => record.eventId === eventId)) {
+      rejectedEventId.value = eventId
     }
     showStudentError(err)
   } finally {
@@ -298,7 +302,7 @@ function back() {
           待同步 <span class="num">{{ pending.length }}</span>
         </button>
         <button class="gw-seal" @click="toggleFlow">{{ showFlow ? '收起流水' : '积分流水' }}</button>
-        <button class="gw-seal" @click="showImport = true">导入学生</button>
+        <button v-if="!sessionChanged" class="gw-seal" @click="showImport = true">导入学生</button>
         <!-- 名单管理复用现有 /admin/students 页，不新建第二份名单页（Codex 2026-11-13 指示） -->
         <button class="gw-seal" @click="router.push('/admin/students')">名单管理</button>
         <button class="gw-seal" @click="goReview">造物审核</button>
@@ -307,12 +311,12 @@ function back() {
     </header>
 
     <!-- 班级切换 -->
-    <section v-if="!sessionChanged && rejectedRecords.length" class="flow gw-scroll" aria-label="被拒绝的积分批次">
+    <section v-if="!sessionChanged && rejectedRecord" class="flow gw-scroll" aria-label="被拒绝的积分批次">
       <div class="gw-scroll-head">被拒绝的积分批次</div>
       <p class="flow__empty">按学号和分值核对后移除有误的记录，再提交其余记录。移除只影响本机待同步队列。</p>
-      <div v-for="record in rejectedRecords" :key="record.eventId" class="flow__row">
-        <span>{{ record.studentNo }} · {{ record.amount > 0 ? '+' : '' }}{{ record.amount }} 分</span>
-        <button class="stu__btn" :disabled="syncing" @click="removeRejectedRecord(record.eventId)">移除待提交记录</button>
+      <div class="flow__row">
+        <span>{{ rejectedRecord.studentNo }} · {{ rejectedRecord.amount > 0 ? '+' : '' }}{{ rejectedRecord.amount }} 分</span>
+        <button class="stu__btn" :disabled="syncing" @click="removeRejectedRecord(rejectedRecord.eventId)">移除待提交记录</button>
       </div>
     </section>
 
@@ -331,7 +335,7 @@ function back() {
     </nav>
 
     <!-- 导入面板 -->
-    <section v-if="showImport" class="import gw-scroll">
+    <section v-if="showImport && !sessionChanged" class="import gw-scroll">
       <div class="gw-scroll-head">
         <span>批量导入学生 · {{ className }}</span>
         <em class="import__hint">每行一个「学号 姓名」，也可只写姓名</em>
@@ -371,7 +375,7 @@ function back() {
       <article v-for="s in students" :key="s.id" class="stu">
         <div class="stu__top">
           <span class="stu__seal">{{ s.name.slice(-1) }}</span>
-          <button class="stu__who" title="点击编辑学生" @click="startEdit(s)">
+          <button class="stu__who" :disabled="sessionChanged" title="点击编辑学生" @click="startEdit(s)">
             <span class="stu__name">{{ s.name }}</span>
             <span class="stu__no num">{{ s.studentNo || '—' }}</span>
           </button>
@@ -379,7 +383,7 @@ function back() {
         </div>
 
         <!-- 编辑态：改名 / 改学号 / 删除 -->
-        <div v-if="editingId === s.id" class="stu__edit">
+        <div v-if="editingId === s.id && !sessionChanged" class="stu__edit">
           <input v-model="editName" class="stu__input" placeholder="姓名" />
           <input v-model="editNo" class="stu__input num" placeholder="学号" />
           <div class="stu__edit-ops">
