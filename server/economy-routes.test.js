@@ -3,6 +3,7 @@ import { beforeAll, beforeEach, afterAll, describe, expect, it, vi } from 'vites
 import Database from 'better-sqlite3'
 import express from 'express'
 import { generateToken } from './utils/token.js'
+import { readFileSync } from 'node:fs'
 
 let db, server, base
 beforeAll(async () => {
@@ -53,6 +54,16 @@ async function call(path, body, id = 'demo-user', method) {
   return { status: response.status, data: await response.json() }
 }
 const points = () => db.prepare("SELECT game_points FROM users WHERE id='demo-user'").get().game_points
+
+it('我的宠物保留种子配置的 WebP 地址与版本参数', async () => {
+  const { pets } = JSON.parse(readFileSync(new URL('../docs/seeds/pets.json', import.meta.url), 'utf8'))
+  const luwu = pets.find((pet) => pet.id === 'pet_luwu')
+  expect(luwu.formImages['1']).toMatch(/\.webp\?v=/)
+  db.prepare("UPDATE player_pets SET template_id = ? WHERE id = 'demo-pet'").run(luwu.id)
+  const result = await call('/api/v3/pets/my')
+  expect(result.status).toBe(200)
+  expect(result.data.pets[0].formImages).toEqual(luwu.formImages)
+})
 
 describe('年级榜参数与分组', () => {
   it('未知指标包括原型名明确拒绝', async () => {

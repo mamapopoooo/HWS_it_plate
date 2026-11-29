@@ -65,7 +65,7 @@ export function importSeeds() {
     const stats = tierBaseStats[p.tier] || tierBaseStats[1]
     const formImages = {}
     for (let f = 1; f <= (tiersData.tiers[p.tier - 1]?.formCount || 2); f++) {
-      formImages[f] = `/pet-garden/pets/${p.id.replace('pet_', '')}/form${f}.png`
+      formImages[f] = p.formImages?.[String(f)] || `/pet-garden/pets/${p.id.replace(/^pet_/, '')}/form${f}.png`
     }
     upsertPet.run(
       p.id, p.name,
