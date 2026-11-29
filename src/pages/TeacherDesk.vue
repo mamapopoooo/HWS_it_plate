@@ -71,9 +71,13 @@ async function loadClasses() {
   }
 }
 
+let rosterRequest = 0
 async function loadStudents() {
-  if (!activeClassId.value) return
-  students.value = await fetchClassStudents(activeClassId.value)
+  const classId = activeClassId.value
+  const request = ++rosterRequest
+  if (!classId || !checkTeacherSession()) return
+  const rows = await fetchClassStudents(classId)
+  if (request === rosterRequest && classId === activeClassId.value && checkTeacherSession()) students.value = rows
 }
 
 onMounted(async () => {
@@ -81,7 +85,10 @@ onMounted(async () => {
   await loadStudents()
 })
 
-watch(activeClassId, loadStudents)
+watch(activeClassId, () => {
+  students.value = []
+  void loadStudents()
+})
 
 /**
  * 解析粘贴名单：每行「学号 姓名」或只有「姓名」。
