@@ -15,7 +15,7 @@ it('关闭并重新打开SQLite后，丢响应的同事件仍不重复记分',()
       INSERT INTO users VALUES('teacher','teacher','admin',0,0),('student','990001','student',10,0);
       INSERT INTO students VALUES('s','990001',10);`)
     migrateTeacherPoints(db)
-    const req={userId:'teacher',body:{records:[{eventId:'persistent-event-0001',studentNo:'990001',amount:5,reason:'测试'}]}}
+    const req={userId:'teacher',body:{expectedTeacherId:'teacher',records:[{version:2,studentId:'s',userId:'student',eventId:'persistent-event-0001',studentNo:'990001',amount:5,reason:'测试'}]}}
     let response
     const res={status:()=>res,json:r=>{response=r}}
     createTeacherPointsRoute(db)(req,res)

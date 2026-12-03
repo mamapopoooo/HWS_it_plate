@@ -444,8 +444,8 @@ describe('QD-12 v1 批量导入：整批预检 + 一个事务，旧响应保留'
 
 it('D17完整启动库：删除披露留存去重账本，旧事件重放不重复入账', async () => {
   db.prepare("UPDATE users SET role='admin' WHERE id='u-teacher'").run()
-  const record={eventId:'d17-ledger-event-0001',studentNo:NO(1),amount:5,reason:'示例课堂'}
-  const send=()=>call('/api','/test-sync',{body:{records:[record]}})
+  const record={version:2,studentId:'s-1',userId:'u-101',eventId:'d17-ledger-event-0001',studentNo:NO(1),amount:5,reason:'示例课堂'}
+  const send=()=>call('/api','/test-sync',{body:{expectedTeacherId:'u-teacher',records:[record]}})
   expect((await send()).status).toBe(200)
   const refs=(await import('./utils/rosterRefs.js')).studentRefs(NO(1))
   expect(refs.ledgerRows).toBe(1)

@@ -88,8 +88,49 @@ describe('年级榜参数与分组', () => {
 })
 
 describe('教师持久事件与事务', () => {
-  const event = () => ({ eventId:crypto.randomUUID(),studentNo:'0001',amount:5,reason:'示例课堂' })
-  const send = records => call('/api/v2/teacher/sync-points',{ records },'demo-teacher')
+  const event = () => ({ version:2,studentId:'s1',userId:'demo-user',eventId:crypto.randomUUID(),studentNo:'0001',amount:5,reason:'示例课堂' })
+  const send = records => call('/api/v2/teacher/sync-points',{ records,expectedTeacherId:'demo-teacher' },'demo-teacher')
+  it('跨账号提交时拒绝原教师队列，不写任何积分', async () => {
+    const r=await call('/api/v2/teacher/sync-points',{records:[event()],expectedTeacherId:'another-teacher'},'demo-teacher')
+    expect(r).toMatchObject({status:403,data:{code:'TEACHER_CHANGED'}})
+    expect(points()).toBe(1000)
+  })
+  it('改号后旧快照仍只入原实例，原学号分配给新人不误投', async () => {
+    const r=event()
+    db.exec("UPDATE students SET student_no='0002' WHERE id='s1'; UPDATE users SET username='0002' WHERE id='demo-user'; INSERT INTO users(id,username,role,game_points) VALUES('new-user','0001','student',0); INSERT INTO students(id,student_no,name,class_id,total_points) VALUES('new-student','0001','示例新生','c7',0)")
+    expect((await send([r])).status).toBe(200)
+    expect(points()).toBe(1005)
+    expect(db.prepare("SELECT game_points FROM users WHERE id='new-user'").get().game_points).toBe(0)
+  })
+  it('原实例消失则整批拒绝，不能把同号重建档案当原学生', async () => {
+    db.exec("UPDATE students SET id='replacement' WHERE id='s1'")
+    expect(await send([event()])).toMatchObject({status:409,data:{code:'IDENTITY_CHANGED'}})
+    expect(points()).toBe(1000)
+    expect(db.prepare('SELECT COUNT(*) n FROM game_points_records').get().n).toBe(0)
+  })
+  it('旧事件只可核对已有原样账本，禁止旧未入账事件按学号写入', async () => {
+    const {version,studentId,userId,...old}=event()
+    expect(await send([old])).toMatchObject({status:409,data:{code:'LEGACY_REVIEW_REQUIRED'}})
+    db.prepare('INSERT INTO teacher_point_events VALUES(?,?,?,?,?)').run(old.eventId,'demo-teacher',JSON.stringify([old.studentNo,old.amount,old.reason]),'deleted-user',Date.now())
+    expect((await send([old])).data.results[0].status).toBe('duplicate')
+    expect(await send([{...old,version:2,studentId:'s1',userId:'demo-user'}])).toMatchObject({status:409,data:{code:'EVENT_CONFLICT'}})
+    expect(points()).toBe(1000)
+  })
+  it('绑定错误与有效记录混批时全回滚', async () => {
+    expect((await send([event(),{...event(),studentId:'missing'}])).status).toBe(409)
+    expect(points()).toBe(1000)
+  })
+  it('暂停开关和能力探测有效，普通学生拿不到名单实例标识', async () => {
+    expect((await call('/api/v2/teacher/sync-points/capabilities',undefined,'demo-teacher')).data).toMatchObject({contractVersion:'teacher-points.v2',stableIdentity:true})
+    expect((await call('/api/v2/teacher/sync-points/capabilities')).status).toBe(403)
+    const rows=(await call('/api/classes/c7/students',undefined,'demo-teacher')).data.students
+    expect(rows[0]).toMatchObject({studentId:'s1',userId:'demo-user'})
+    db.exec("UPDATE classes SET user_id='demo-user' WHERE id='c7'")
+    const ordinary=(await call('/api/classes/c7/students')).data.students
+    expect(ordinary[0].userId).toBeUndefined()
+    process.env.TEACHER_POINTS_PAUSED='1'
+    try { expect((await send([event()])).status).toBe(503);expect(points()).toBe(1000) } finally { delete process.env.TEACHER_POINTS_PAUSED }
+  })
   it('同事件重复只记一次，消费余额与累计分独立', async () => {
     const r=event()
     expect((await send([r])).status).toBe(200)
@@ -101,7 +142,7 @@ describe('教师持久事件与事务', () => {
     expect(points()).toBe(1005)
   })
   it('批次含未知学生或扣款不足时整批回滚', async () => {
-    expect((await send([event(),{...event(),studentNo:'missing'}])).status).toBe(409)
+    expect((await send([event(),{...event(),userId:'missing'}])).status).toBe(409)
     expect(points()).toBe(1000)
     expect((await send([event(),{...event(),amount:-10000}])).status).toBe(409)
     expect(points()).toBe(1000)

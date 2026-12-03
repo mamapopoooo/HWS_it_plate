@@ -52,8 +52,9 @@ router.get('/:classId/students', authMiddleware, (req, res) => {
     return res.status(403).json({ error: '无权访问此班级' })
   }
   // 旧字段只增不删：课堂累计仍保留，教师余额与HUD统一读取游戏账本。
-  const students = db.prepare(`SELECT s.*, COALESCE(u.game_points,0) AS game_points
-    FROM students s LEFT JOIN users u ON u.username=s.student_no AND u.role='student'
+  const admin = db.prepare('SELECT role FROM users WHERE id=?').get(req.userId)?.role === 'admin'
+  const students = db.prepare(`SELECT s.*, COALESCE(u.game_points,0) AS game_points ${admin ? ',s.id AS studentId,u.id AS userId' : ''}
+    FROM students s LEFT JOIN users u ON u.username=s.student_no AND u.role='student' AND COALESCE(u.is_guest,0)=0
     WHERE s.class_id=? ORDER BY s.name`).all(req.params.classId)
   res.json({ students })
 })
