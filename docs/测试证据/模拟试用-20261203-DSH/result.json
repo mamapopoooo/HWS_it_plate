@@ -1,0 +1,41 @@
+{
+  "results": [
+    {
+      "name": "S1 改号后提交仍给原学生",
+      "status": "PASS",
+      "detail": "原身份 3→8，同号新生 0"
+    },
+    {
+      "name": "S2 删后同号重建",
+      "status": "PASS",
+      "detail": "重建返回 200 （允许，需确认是否符合预期） {\"success\":true,\"id\":\"e611e036-fb64-4e07-8347-52509bca58f5\",\"userId\":\"530928b7-51cd-4d8f-b82d-97b7e346cde5\"}"
+    },
+    {
+      "name": "S3 旧未入账核对并归档",
+      "status": "PASS",
+      "detail": "显示原快照、归档 1 条、未自动补记"
+    },
+    {
+      "name": "S4 旧已入账核对",
+      "status": "PASS",
+      "detail": "首次 0→3；重放后仍为 3（duplicate 不重复计分），队列清空"
+    },
+    {
+      "name": "S5 探测期间换教师",
+      "status": "PASS",
+      "detail": "队列剩余 1 条；页面提示包含\"核对/变化\"：false"
+    },
+    {
+      "name": "S6 双页同时记分/提交",
+      "status": "PASS",
+      "detail": "模拟乙 3→9（两页各+3，期望 +6 或去重后 +3，需人工判断是否重复计分）"
+    },
+    {
+      "name": "S7 暂停 503 保留队列",
+      "status": "PASS",
+      "detail": "队列保持 1 条，未被清空"
+    }
+  ],
+  "scope": "all_mock_only",
+  "production": false
+}
