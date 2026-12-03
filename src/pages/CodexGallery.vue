@@ -41,6 +41,11 @@ function formCountOf(pet: PetTemplate): number {
   return getTier(pet.tier)?.formCount ?? 2
 }
 
+/** 剪影模式：所有立绘变纯黑，用来比较"形态结构差异"，也是学生逐阶解锁时的预览 */
+const silhouette = ref(false)
+/** 一览模式：一张卡里平铺该物种的全部形态，横向对比进阶感 */
+const showAllForms = ref(false)
+
 const list = computed(() => {
   const kw = keyword.value.trim().toLowerCase()
   return PETS.filter((p) => {
@@ -110,11 +115,26 @@ function openDetail(pet: PetTemplate) {
       >
         {{ s.name }}
       </button>
+      <span class="codex__divider" />
+      <button
+        class="codex__chip codex__chip--view"
+        :class="{ 'is-on': silhouette }"
+        @click="silhouette = !silhouette"
+      >
+        剪影模式
+      </button>
+      <button
+        class="codex__chip codex__chip--view"
+        :class="{ 'is-on': showAllForms }"
+        @click="showAllForms = !showAllForms"
+      >
+        全形态一览
+      </button>
     </nav>
 
     <p v-if="list.length === 0" class="codex__empty">没有匹配的灵宠，换个关键词试试。</p>
 
-    <main class="codex__grid">
+    <main class="codex__grid" :class="{ 'is-silhouette': silhouette, 'is-all-forms': showAllForms }">
       <article v-for="pet in list" :key="pet.id" class="card" :class="`card--tier-${pet.tier}`">
         <div class="card__head">
           <span class="card__tier">{{ tierName(pet.tier) }}</span>
@@ -125,6 +145,20 @@ function openDetail(pet: PetTemplate) {
         <div class="card__art">
           <img :src="formImage(pet, currentForm(pet))" :alt="pet.name" loading="lazy" />
           <span class="card__glyph">{{ trigramGlyphs(pet.trigram) }}</span>
+        </div>
+
+        <!-- 全形态一览：同一物种所有阶段平铺，直接看进阶差异 -->
+        <div v-if="showAllForms" class="card__strip">
+          <figure
+            v-for="n in formCountOf(pet)"
+            :key="n"
+            class="card__cell"
+            :class="{ 'is-on': currentForm(pet) === n }"
+            @click="setForm(pet, n)"
+          >
+            <img :src="formImage(pet, n)" :alt="`${pet.name} ${formName(n)}`" loading="lazy" />
+            <figcaption>{{ formName(n) }}</figcaption>
+          </figure>
         </div>
 
         <div class="card__name-row">
@@ -313,6 +347,68 @@ function openDetail(pet: PetTemplate) {
   font-size: 11px;
   color: var(--ink-2);
 }
+/* 剪影模式：只看轮廓，用来看"形态是否真的进阶" */
+.is-silhouette .card__art img,
+.is-silhouette .card__strip img {
+  filter: brightness(0) saturate(100%) opacity(0.86);
+}
+.is-silhouette .card__art {
+  background: #f7f7f7;
+}
+
+/* 全形态一览：一张卡平铺所有阶段 */
+.card__strip {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px dashed rgba(28, 28, 36, 0.18);
+  border-radius: var(--r-sm);
+}
+.card__cell {
+  margin: 0;
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.card__cell img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+}
+.card__cell figcaption {
+  font-size: 9px;
+  color: var(--ink-3);
+}
+.card__cell.is-on {
+  background: rgba(28, 28, 36, 0.1);
+  outline: 1px solid rgba(28, 28, 36, 0.35);
+}
+.is-all-forms .card {
+  grid-column: span 2;
+}
+@media (max-width: 640px) {
+  .is-all-forms .card {
+    grid-column: span 1;
+  }
+}
+.is-all-forms .card__art {
+  display: none;
+}
+.codex__chip--view {
+  font-weight: 600;
+}
+.codex__chip--view.is-on {
+  background: var(--ink);
+  color: #f7f7f7;
+  border-color: var(--ink);
+}
+
 .card__forms {
   display: flex;
   flex-wrap: wrap;
