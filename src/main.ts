@@ -7,6 +7,7 @@ import './style.css'
 import './styles/tokens.css'
 import './styles/game.css'
 import './styles/battle.css'
+import './styles/ink-theme.css'
 
 const app = createApp(App)
 app.use(createPinia())

@@ -24,6 +24,9 @@ const onAvatar = () => emit('avatar')
 
 <template>
   <header class="hud gw-paper">
+    <router-link to="/lobby" class="hud__brand" aria-label="墨境首页">
+      <span class="hud__brand-seal">墨</span><span>墨境<small>山海养成手札</small></span>
+    </router-link>
     <div
       class="hud__seal"
       :class="`hud__seal--${gender}`"
