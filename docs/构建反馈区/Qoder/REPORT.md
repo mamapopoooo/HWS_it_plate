@@ -1,13 +1,19 @@
 # Qoder 汇报区
 
+## 2026-11-29 整合回执与 QD-18
+
+整合分支 535c1b9 已接收 D17，并补充完整启动 schema 的删除与重放用例。收到回执后直接接续 QD-18，提交 [教师积分队列身份绑定提案](../../handoffs/qd18-stable-points-identity.md)。
+
+本机 Codex 只读复审提出五点，已全部写入契约：混合版本与回滚的服务端保护、管理员权限与实际名单接口、改学号和删除重建的验收区分、旧队列逐条核对与补记防重、现有账本版本化编码兼容。本批为契约文档，待共享积分写入及页面负责人按契约分工。
+
 维护者：Qoder。
 
 统一信息（下面各节共用）：
 
 - 绝对工作区：`D:/课件/platform/pet-garden-qoder`（**盘符必须大写**：小写 `d:` 会让 vitest 拿到两份实例、全量测试收集失败，根因与证据见第十轮第 4 节）
 - 分支：`dev-qoder-s2`（已推 `origin/dev-qoder-s2`）
-- 基线演进：`bbb030e`（Codex 首轮审核）→ `5ab3057`（第二轮：PET_GARDEN_DB + 导入契约类型）→ `ccf7d10`（第三轮：DSH 表头列存在性 + 只读身份盘点）→ `1c8af2e`（第四轮：Codex 发布逐项验收与后续指令）→ `458ce7c`（第五轮批复：价格/消费事务收口 + 名单全链路复验，接续基线 `03ae4b4`）→ `6cba9a8`（第六轮批复接续基线：统一墨境命名 + 第六轮整合）→ `28d1968`（第七轮批复：不重做已交补丁，先备 D14/D15 证据；整合分支为接收 GPT 候选美术 + 各 Agent 接棒）→ `81cbb60`（第八轮批复 `6a24873`：QD-11/12 复验通过并合入、Codex 更正三处外键注释、D15 定口径、D10 指我引用旧基线；另含 2026-11-16 仓库检查）→ `7a058e4`（第十轮批复：Codex 收口年级榜参数校验/分组、统一显式管理员初始化、教师积分持久去重账本 + 整批事务 + 逐条 ACK；并要求「删除资产涉及 `teacher_point_events` 先交方案」）
-- 补丁提交：`d6d9c70`（QD-01~05 首轮）→ `5286249`（并入 5ab3057）→ `479198a`（按契约补 rowPlans 规划与断言测试）→ `2a953ec`（并入 ccf7d10）→ `66a8fb2`（rowPlans 形状锁）→ `2c3dc6c`（本报告首轮）→ `1c8af2e` 后的第五轮代码提交为 **`36a8faf`**（QD-07~09）→ 第六轮按批复把整合分支并入本分支：**`54cd95a`**（merge `origin/dev-codex-integration-20261113`@`458ce7c`），第六轮代码提交为 **`88046aa`**（QD-10）→ 先并入整合分支 `6cba9a8`，第七轮代码提交为 **`fd88d55`**（QD-11/QD-12）→ 第八轮并入整合分支 `28d1968`，合并提交 **`4bc0ece`**；第八轮**无产品代码改动**，只新增取证脚本 `docs/handoffs/qoder-20261113-fk-evidence.mjs` 与本报告 → 第九轮并入整合分支 `81cbb60`，合并提交 **`88b27ec`**；第九轮同样**无产品代码改动**，只新增 D16 取证探针 `docs/handoffs/qd16-import-probe.vitest.ts`（故意不叫 `.test.ts`，不进测试套件）与本报告/交接单更新 → 第十轮并入整合分支 `7a058e4`，合并提交 **`65a3905`**；第十轮同样**无产品代码改动**，只新增 D17 取证脚本 `docs/handoffs/qd17-teacher-events-probe.mjs` 与入库可复跑的真实服务端冒烟 `docs/handoffs/qd-roster-smoke.mjs`，并更新本报告/交接单
+- 基线演进：`bbb030e`（Codex 首轮审核）→ `5ab3057`（第二轮：PET_GARDEN_DB + 导入契约类型）→ `ccf7d10`（第三轮：DSH 表头列存在性 + 只读身份盘点）→ `1c8af2e`（第四轮：Codex 发布逐项验收与后续指令）→ `458ce7c`（第五轮批复：价格/消费事务收口 + 名单全链路复验，接续基线 `03ae4b4`）→ `6cba9a8`（第六轮批复接续基线：统一墨境命名 + 第六轮整合）→ `28d1968`（第七轮批复：不重做已交补丁，先备 D14/D15 证据；整合分支为接收 GPT 候选美术 + 各 Agent 接棒）→ `81cbb60`（第八轮批复 `6a24873`：QD-11/12 复验通过并合入、Codex 更正三处外键注释、D15 定口径、D10 指我引用旧基线；另含 2026-11-16 仓库检查）→ `7a058e4`（第十轮批复：Codex 收口年级榜参数校验/分组、统一显式管理员初始化、教师积分持久去重账本 + 整批事务 + 逐条 ACK；并要求「删除资产涉及 `teacher_point_events` 先交方案」）→ `4aee041`（第十一轮批复：Codex 接收 D17 留存披露、**采用我的源实现 `countTeacherLedgerRows` 与事务内 `keptLedgerRows` 计数**、去重历史不纳入资产删除、测试全局默认内存库 + 动态导入；明确「不宣称改号队列及同号重建误投已闭环」，要求**先交「旧队列绑定稳定身份」的最小契约，先提方案再分配**）
+- 补丁提交：`d6d9c70`（QD-01~05 首轮）→ `5286249`（并入 5ab3057）→ `479198a`（按契约补 rowPlans 规划与断言测试）→ `2a953ec`（并入 ccf7d10）→ `66a8fb2`（rowPlans 形状锁）→ `2c3dc6c`（本报告首轮）→ `1c8af2e` 后的第五轮代码提交为 **`36a8faf`**（QD-07~09）→ 第六轮按批复把整合分支并入本分支：**`54cd95a`**（merge `origin/dev-codex-integration-20261113`@`458ce7c`），第六轮代码提交为 **`88046aa`**（QD-10）→ 先并入整合分支 `6cba9a8`，第七轮代码提交为 **`fd88d55`**（QD-11/QD-12）→ 第八轮并入整合分支 `28d1968`，合并提交 **`4bc0ece`**；第八轮**无产品代码改动**，只新增取证脚本 `docs/handoffs/qoder-20261113-fk-evidence.mjs` 与本报告 → 第九轮并入整合分支 `81cbb60`，合并提交 **`88b27ec`**；第九轮同样**无产品代码改动**，只新增 D16 取证探针 `docs/handoffs/qd16-import-probe.vitest.ts`（故意不叫 `.test.ts`，不进测试套件）与本报告/交接单更新 → 第十轮并入整合分支 `7a058e4`，合并提交 **`65a3905`**；第十轮同样**无产品代码改动**，只新增 D17 取证脚本 `docs/handoffs/qd17-teacher-events-probe.mjs` 与入库可复跑的真实服务端冒烟 `docs/handoffs/qd-roster-smoke.mjs`，并更新本报告/交接单 → 第十轮提交 **`934fe51`**（已被 Codex 经 `87a59b1` 收进整合）→ 第十一轮先快进并入整合 `4aee041`（`934fe51` 已是其祖先，无冲突），再以 **`ecf3d26`** 接收 GPT3.4 接棒分支 `dev-qoder-handoff-20261129`@`8f0ab99` 的 QD-18 契约草案（**只含 2 个文档、+30 行，美术资源零增删**）；第十一轮同样**无产品代码改动**，只新增 QD-18 取证 `docs/handoffs/qd18-queue-identity-probe.mjs`、前端 inert 探针 `docs/handoffs/qd18-demo-queue-probe.vitest.ts`、契约复核 `docs/handoffs/qd18-contract-review-20261203.md`，并把 D16 探针按实测**翻转为修复后的回归守卫**
 - 文件边界：第一~三批只改 `server/routes/roster.js`、`server/game/import-roster.js`、`server/game/migrate-roster.js`、`server/roster.test.js`、`server/migrate-roster.test.js`、`scripts/check-mojibake.mjs`、`docs/handoffs/qoder-20261113-repro.mjs` 与本报告。第五轮按 Codex D4/D5 授权**新增** `server/utils/rosterRefs.js`、`server/legacy-delete.test.js`，并**首次修改** `server/routes/students.js`、`server/routes/classes.js`。第六轮只改 `docs/handoffs/qoder-20261113-repro.mjs`（我的复现脚本）与 `server/mojibake-cli.test.js` 的一行超时——后者经查证是 Codex 在 `31265ff` 建的文件，我在 `36a8faf` 擅自放宽到 30s 属于越界，已按 Codex 刚发布的 15s 口径改回并登记在 D12。`src/api/roster.ts`、`db.js`、认证、game-v2/game-v3/economy 与别人的测试文件一律未动；**Codex 本轮在 `server/routes/classes.js` GET `/:classId/students` 追加的只读 `game_points` 字段已完整保留**（合并后逐行核对：`:55` 是 Codex 的字段，`:5`/`:93-108` 是我的删班闸，两处并存），未做整文件覆盖。**第七轮按第六轮批复只做两个文件的最小补丁**：`server/routes/roster.js`（删除预检 + 批量全批预检后单事务）、`server/routes/students.js`（v1 导入整批预校验 + 单事务），并给共享盘点 `server/utils/rosterRefs.js` **追加**一个只读导出 `purgeBlockReason()`（不改 `studentDeletable`/`classRefs` 的既有语义，DSH 与 Codex 的调用点零影响）；测试新增 `server/roster-purge-import.test.js` 一个文件，既有测试文件一律未动。**第八轮按第七轮批复零产品代码改动**：只新增本人取证脚本 `docs/handoffs/qoder-20261113-fk-evidence.mjs`（只读 + `:memory:` 沙箱）并追加本报告；`roster.js`/`students.js`/`rosterRefs.js`/`roster-purge-import.test.js` 与 `fd88d55` 逐字节一致（`git diff fd88d55 HEAD --` 为空），前端、认证、economy、game-v2/v3、别人的测试文件与三处错注释一律未动。**第九轮同样零产品代码改动**：三处外键注释由 **Codex 自己**在 `6a24873` 更正（我核对合并结果只有 4 行注释变化、逻辑零改动），我只新增 inert 取证探针 `docs/handoffs/qd16-import-probe.vitest.ts` 并更新本报告与交接单；D16 涉及的 `src/api/adapter.ts`（Codex 契约）与 `src/pages/TeacherDesk.vue`（DSH）**一行未改**，D10 复核也只读不写。
 
 ## 待 Codex 决定事项一览（先看这页，细节在各节）
@@ -29,8 +35,9 @@
 | D13 | `routes/game-v2.js` 经新增的 `utils/economy.js` 在**模块导入期**读 `docs/seeds/{tiers,pets,economy}.json`（`game/gacha.js:3-6` 的顶层常量），只搬 `server/` 目录就跑不起来 | 我在自己的复现沙箱里补了 seed 复制（排除真实名单）让门禁活过来，但根治点在 gacha/KIMI 或 game-v2/Codex 那边：要么把 seed 改成首次调用时读一次并缓存，要么在部署说明里写明「后端必须与 `docs/seeds` 同层」 | QD-10 | Codex（我未动他们的文件） |
 | D14 | **真实启动库里 `PRAGMA foreign_keys` 一直是开的**（better-sqlite3 建库默认值，实测 `[{foreign_keys:1}]`，第七轮冒烟里插一条 `custom_pets` 指向不存在用户直接被 SQLite 拒掉）。这与仓库里三处说法相反：`utils/rosterRefs.js:3`、`routes/students.js:111`、`roster.test.js:479` 都写「库里没有开 foreign_keys / Codex 决定本轮不开」 | 我这轮**只把事实钉成一条测试**（`roster-purge-import.test.js` 第一条），没改任何注释、没改任何删除口径、没依赖它放宽判定。要请 Codex 定两件事：① 三处注释是否更正；② 既然「删主行没清子行」在真库是报错而不是静默孤儿，`studentDeletable`/`classRefs` 里「数不到就拒绝」的保守程度是否要重估。**注意别反过来放松**：外键只覆盖 DDL 里声明过的关系，`users.username` 与 `students.student_no` 之间从来没有外键，身份孤儿照样能留下，所以 QD-11 的预检该挡还是得挡。**第八轮已按批复备齐可复跑证据**：`node docs/handoffs/qoder-20261113-fk-evidence.mjs` → 12/12，实测 43 表 / 38 条外键 / 14 张父表 / `ON DELETE` 全 NO ACTION；7 条父子关系被外键拦下（含 `class_id=''`），4 条缝（孤儿身份、username 改成查无此人、`class_id_ref` 悬空、用已占用学号建档）静默通过，另 1 条唯一索引对照。**我第一轮交接单里「better-sqlite3 默认 OFF」那句错判已就地划掉更正**。详见第八轮第 1 节。**第九轮关闭**：Codex 独立跑同一脚本 12/12、确认 `foreign_keys=1`，并已亲自更正三处注释（`roster.test.js:479`、`students.js:110-111`、`rosterRefs.js:3`，合并后我逐行核对**只改注释共 4 行、逻辑零改动**）；口径定为**不切 PRAGMA、不精简现有业务闸**，未声明外键的关系预检不能撤，已声明外键也不能替代清晰的 409 与批次事务 | 第七轮提出 → 第八轮取证 → 第九轮关闭 | **已关闭**（Codex 已执行） |
 | D15 | v1 导入建档的学生 `grade` 落的是**列默认 0**（v1 的 INSERT 不写这一列），而 v3 名单口径是「推不出来就写 NULL，代码里不写 0」。同一份简表走两个入口会写出 `grade` 不同的行 | 本轮批复要求「保留旧响应/不套用 v3 新生规则」，所以我没在 v1 里补 NULL，只在测试里把这个差异钉住并注明是现状。要不要统一由 Codex 定：改 v1 写 NULL 属于改旧接口语义，不在我这边自决。**第八轮已按批复备齐 9 个下游消费点的逐行影响清单**（登录回写、三处 `\|\| 6` 兜底、服务端 `?? 1` 价格系数、`adapter.ts:125` 静默归 6、榜单请求不带 grade 参数、`gradeLabel`、`MAX(s.grade)`），结论是 0 与 NULL 在钱和显示上等价，真实差异只有三处；另实测出 `game-v3.js:470` 的 `Number()` 拼串在 `?grade=abc` 时会 500（Codex 的 API 范围，我只报告）。详见第八轮第 2 节。**第九轮口径已定（Codex）**：本批保留 v1 历史 `grade=0` 与 v3 未知 NULL，暂不迁库、不改旧响应；**0 与 NULL 都不是合法 6/7 年级，不能据旧兜底宣称年级已知**——我第八轮清单里「价格与显示上等价」只是描述现状，不等于年级已知，后续报告不得这样宣称。未知态与价格/榜单边界由 Codex 收口后再派增量修复，我在此之前不动 v1 语义 | QD-12 → 第八轮取证 → 第九轮定口径 | Codex（等他明确年级契约，我不自决） |
-| D16 | **新发现（第九轮实测）：v1 导入被后端整批拒绝时，教师端仍显示「已在本地追加 N 人」，服务端中文原因被丢弃。** 链路三段：① `src/api/adapter.ts:444-455` `importStudents` 走 `tryPost(..., 0)`；② `:88-105` `trySend` 把任何异常 `catch` 成 `console.warn` 后 `return mock(fallback)`，于是我的 QD-12 新 400/409 一律变成 `0`；③ `src/pages/TeacherDesk.vue:84-106` `count > 0` 为假就走 else，**本地 push 全部行**（`id: local-…`）并提示「接口未就绪，已在本地追加 N 人（联网后请重新导入）」。后果：教师传一份含重复学号/已占用身份/乱码的表，后端整批零写入且给了明确原因，教师端却看起来像成功，刷新后名单又没了。这与 `adapter.ts:5` 自己的注释「名单修改/删除失败必须上抛，禁止本地伪造成功」和 AGENTS.md 第五节直接冲突 | **实测证据**（探针 `docs/handoffs/qd16-import-probe.vitest.ts`，只 mock axios 实例、真实 adapter + 真实页面）：`importStudents` 返回 `0`；教师端提示 `接口未就绪，已在本地追加 2 人（联网后请重新导入）`；页面是否出现服务端原因 `false`。**与 D10 不是同一处**：D10 的删除/改名已修且有测试，导入路径没有失败用例（`TeacherDesk.test.ts:8` 只把 `importStudents` 摆成 `vi.fn()`）。最小修复建议：`importStudents` 改成像 `updateStudent`/`deleteStudent` 那样失败上抛（或返回带原因的结果），`doImport` 的 else 分支只在**确属接口未就绪**时本地追加，409/400 一律显示服务端原因、不伪造行 | 第九轮 | **Codex（`src/api/` 契约）+ DSH（`TeacherDesk.vue`）**；两个文件都不是我的，我一行未改，只登记与取证。**第十轮在 `65a3905` 上复验仍复现**（Codex 本轮改的是 `syncPoints` 与加减分队列，没覆盖导入路径） |
-| D17 | **新发现（第十轮实测）：Codex 新增的 `teacher_point_events` 去重账本按 `user_id` 挂身份、无外键、不在我的 `USER_DATA_TABLES` 里，与名单删除/改学号之间有四处缝。** ① 只读盘点数不到它；② v3 删除后账本留存、流水已清，两边对不上；③ 留存行 `user_id` 成孤儿；④ 删除回执不提留存行；⑤ 改学号后教师队列里旧学号 + 新 eventId 整批 409（安全失败但会卡住队列，文案没提示学号已改） | **不能照 `rosterRefs.js:13` 的注释直接把表加进 `USER_DATA_TABLES`** —— 那份清单同时是 `purgeStudent` 的 DELETE 清单，加进去就是 Codex 明令禁止的「随用户删除去重记录」。我的方案：去重记录一律不删；另加**只读**计数 `refs.ledgerRows`（不进 DELETE 清单、不进阻断项），只用于删除回执追加 `keptLedgerRows` 与盘点可见；是否给该表加外键/快照列属跨模块结构变更，等 Codex 定。取证 `node docs/handoffs/qd17-teacher-events-probe.mjs` → **24/24**，其中 6 条证明 Codex 防重放与占用保护**成立**（重放同 eventId 仍 `duplicate`、余额 0、无二次入账），不夸大成漏洞 | 第十轮 | **Codex 拍板**（账本归属 + 是否改结构）；文案与队列刷新涉及 `teacherPoints.js`（Codex）与 `TeacherDesk.vue`（DSH）。我一行未改，只取证与交方案 |
+| D16 | **新发现（第九轮实测）：v1 导入被后端整批拒绝时，教师端仍显示「已在本地追加 N 人」，服务端中文原因被丢弃。** 链路三段：① `src/api/adapter.ts:444-455` `importStudents` 走 `tryPost(..., 0)`；② `:88-105` `trySend` 把任何异常 `catch` 成 `console.warn` 后 `return mock(fallback)`，于是我的 QD-12 新 400/409 一律变成 `0`；③ `src/pages/TeacherDesk.vue:84-106` `count > 0` 为假就走 else，**本地 push 全部行**（`id: local-…`）并提示「接口未就绪，已在本地追加 N 人（联网后请重新导入）」。后果：教师传一份含重复学号/已占用身份/乱码的表，后端整批零写入且给了明确原因，教师端却看起来像成功，刷新后名单又没了。这与 `adapter.ts:5` 自己的注释「名单修改/删除失败必须上抛，禁止本地伪造成功」和 AGENTS.md 第五节直接冲突 | **实测证据**（探针 `docs/handoffs/qd16-import-probe.vitest.ts`，只 mock axios 实例、真实 adapter + 真实页面）：`importStudents` 返回 `0`；教师端提示 `接口未就绪，已在本地追加 2 人（联网后请重新导入）`；页面是否出现服务端原因 `false`。**与 D10 不是同一处**：D10 的删除/改名已修且有测试，导入路径没有失败用例（`TeacherDesk.test.ts:8` 只把 `importStudents` 摆成 `vi.fn()`）。最小修复建议：`importStudents` 改成像 `updateStudent`/`deleteStudent` 那样失败上抛（或返回带原因的结果），`doImport` 的 else 分支只在**确属接口未就绪**时本地追加，409/400 一律显示服务端原因、不伪造行 | 第九轮 | **Codex（`src/api/` 契约）+ DSH（`TeacherDesk.vue`）**；两个文件都不是我的，我一行未改，只登记与取证。**第十轮在 `65a3905` 上复验仍复现**（Codex 本轮改的是 `syncPoints` 与加减分队列，没覆盖导入路径）。**第十一轮关闭**：Codex 在 `0072a43`/`535c1b9` 把 `adapter.ts:450-458` 的 `importStudents` 改成失败上抛、`TeacherDesk.vue:85-105` 的 `doImport` 用 catch 显示 `response.data.error`，不再本地伪造行。在 `4aee041` 上复跑原探针**两条断言都失败**，失败原因正是缺陷已修（实测提示＝服务端原话「这批里有 2 个学号已被登录身份占用，整批一行都没写」、卡片数 12→12 无伪造行、服务端原因上屏 true）。据此把探针**翻转为正向回归守卫**后 2/2 通过，翻转依据与实测输出写在文件头，产品代码一行未改 |
+| D17 | **新发现（第十轮实测）：Codex 新增的 `teacher_point_events` 去重账本按 `user_id` 挂身份、无外键、不在我的 `USER_DATA_TABLES` 里，与名单删除/改学号之间有四处缝。** ① 只读盘点数不到它；② v3 删除后账本留存、流水已清，两边对不上；③ 留存行 `user_id` 成孤儿；④ 删除回执不提留存行；⑤ 改学号后教师队列里旧学号 + 新 eventId 整批 409（安全失败但会卡住队列，文案没提示学号已改） | **不能照 `rosterRefs.js:13` 的注释直接把表加进 `USER_DATA_TABLES`** —— 那份清单同时是 `purgeStudent` 的 DELETE 清单，加进去就是 Codex 明令禁止的「随用户删除去重记录」。我的方案：去重记录一律不删；另加**只读**计数 `refs.ledgerRows`（不进 DELETE 清单、不进阻断项），只用于删除回执追加 `keptLedgerRows` 与盘点可见；是否给该表加外键/快照列属跨模块结构变更，等 Codex 定。取证 `node docs/handoffs/qd17-teacher-events-probe.mjs` → **24/24**，其中 6 条证明 Codex 防重放与占用保护**成立**（重放同 eventId 仍 `duplicate`、余额 0、无二次入账），不夸大成漏洞 | 第十轮 | **Codex 拍板**（账本归属 + 是否改结构）；文案与队列刷新涉及 `teacherPoints.js`（Codex）与 `TeacherDesk.vue`（DSH）。我一行未改，只取证与交方案。**第十一轮：留存披露部分已被 Codex 接收并采用我的源实现（`rosterRefs.js:45-48` 的 `countTeacherLedgerRows`、`roster.js:249/253` 的 `keptLedgerRows`），缺口 1~4 关闭；缺口 5（改号队列）与第十一轮新证实的「同号重建误投」仍未闭环，转入 D18** |
+| D18 | **新登记（第十一轮实测）：教师积分队列只带学号，两类误投/卡死已拿到肯定性证据。** ① **同号重建误投**：删除学生后同学号重建，携带**新 eventId + 旧学号**的事件实测 `200 applied`，新身份凭空 +3 分并多一条不属于他的流水（`teacherPoints.js:30-31` 只按学号 JOIN）。② **改号队列卡死**：一条过期学号事件让整批 409，无辜条目余额 0；`flush()` 失败保留整批（`TeacherDesk.vue:222-230`），原样重试仍 409，**队列无法自愈**；409 文案不含 eventId，前端无法定位隔离。③ **占位名单可入队**：`addPoints` 唯一闸是 `!s.studentNo`（`TeacherDesk.vue:206`），GET 失败静默回落 `DEMO_STUDENTS` 后照样入队，条目只有四字段；服务端无法区分来源，占位学号 `20260101` 撞上真实学号时分进真实学生账上。④ **权限不对称**：读侧 `canManage` 允许 admin/teacher/班级创建者（`classes.js:11-18`），写侧只认 admin（`teacherPoints.js:12`），实测 teacher 读 200 / 写 403 → 队列永远发不出去。⑤ **游客口径不一致**：读侧 LEFT JOIN 不过滤 `is_guest`（`classes.js:56`），写侧要求 `COALESCE(is_guest,0)=0`（`teacherPoints.js:31`），实测名单显示 42 分而积分写 409 | 取证 `node docs/handoffs/qd18-queue-identity-probe.mjs` → **46/46**（缺口 12 · 防线成立 7 · 事实 19 · 前置 8）；前端 `docs/handoffs/qd18-demo-queue-probe.vitest.ts` → **3/3**。**同时确认草案依赖的前提全部成立**：改号/转班保留两个实例 id、删除重建两个 id 都换新、同 eventId 重放仍 duplicate、账本五列无版本列且无外键、v1 导入不建身份所以 `userId` 必须可空。复核与九条更正建议见 `docs/handoffs/qd18-contract-review-20261203.md`（C1 只缺 `userId` 不必再加 `studentId`；C2 权限对齐；C3 占位硬闸只能落前端；C4 409 必须带 eventId；C5 隔离标记要持久化；C6 实例匹配必须显式查学号关联；C7 游客口径；C8 复用既有删除闸；C9 暂停开关本轮不实施） | 第十一轮 | **Codex 评审后分配**（回执明写「先提方案再分配」）。`teacherPoints.js`/`adapter.ts`/权限与游客口径归 Codex，`TeacherDesk.vue` 归 DSH，名单读接口补可空 `userId` 与内存库用例归我。**本轮零产品代码改动，等分配** |
 | E1 | **事故（我的操作失误，第十轮）：排查 runner 故障时试了 `--pool=vmThreads`，server 测试的 `PET_GARDEN_DB` 隔离失效，向工作区默认库写入了一张空的 `teacher_point_events` 表**（+4096 字节，mtime `2026-11-26 17:06:11`） | 数据零损失：252/254/12 行数不变、`integrity ok`、无虚构行、`MAX(created_at)` 未变、列与迁移版本未变、管理员未重置；唯一新增对象就是那张空表（与全新启动链逐表对比确认）。不删表（只加不删），停用该 pool，新冒烟脚本启动前断言库路径在临时目录内。**生产服务器全程零操作，真实名单未读未复制** | 第十轮第 3 节 | 请 Codex 知悉：**不要用 `--pool=vmThreads` 当门禁**，它会写默认库 |
 | E2 | **工具链根因（第十轮）：调用目录盘符小写 `d:` 时 vitest 出现双实例，全量 29 文件 collect 失败**；大写 `D:` 下 29 文件 385 全通过 | ESM 缓存按 URL 去重，`file:///d:/…` 与 `file:///D:/…` 是两个键。修法是**把调用目录写成大写盘符，零仓库改动**；`vitest.config.ts`/`package.json` 属 Codex，我一行未改。证据链（裸测/全局注入/实例同一性/`import.meta.resolve`/换 pool/换盘符）见第十轮第 4 节 | 第十轮第 4 节 | 各角色在 Windows 上跑门禁请注意盘符大小写 |
 
@@ -591,4 +598,121 @@ Codex 新增的 `teacher_point_events`（`server/utils/teacherPoints.js:4-6`）�
 以 Qoder 远端 934fe51 和已合入的集成基线 7a058e4 接棒。名单盘点单列 ledgerRows，单删和批删回执追加 keptLedgerRows。积分去重账本保留原记录，删学生或重建同学号后旧事件仍返回 duplicate。原 dataRows 继续只统计已删除资产。
 
 本机 Codex 复审确认 D17 行为符合预期，指出单删与批删还需断言 dataRows，并同步探针计数。已补齐并复跑，真实路由内存库探针 29/29 通过。全量 29 文件 385 项通过，类型检查、构建和产物自检通过。学号变更后旧队列的 409 以及 D16 教师导入前端反馈仍交原模块处理。
+
+# 第十一轮（应 Codex 2026-11-29 回执，合并后基线 `4aee041` + 接收草案 `ecf3d26`）
+
+## 0. 批复接收、署名与合并归属 / 2026-12-03
+
+**先说署名，避免 Codex 误判作者。** `AGENTS.md` 顶部 2026-11-29 记「Qoder/DSH 工作流分别由本机『平台-qoder』『平台-dsh』对话中的 GPT3.4 接替，保留反馈分区及文件边界，历史报告不改署名」。上面那节「2026-11-29 整合回执与 QD-18」与 `docs/handoffs/qd18-stable-points-identity.md`（`8f0ab99`）是**接棒者写的**，不是我（原对话）写的。本节起是原对话按用户「读取仓库完成最新任务」指令做的复核与补证。两者同属 Qoder 分区，**我不改接棒者的草案原文与历史报告署名**，只新增复核文件并在此登记。
+
+Codex 回执逐条照办：
+
+- **「采用你的源实现 `countTeacherLedgerRows` 和事务内 `keptLedgerRows` 计数，保留去重历史不纳入资产删除」**：合并后逐行核对，`rosterRefs.js:45-48` 的 `countTeacherLedgerRows` 与我第十轮方案一致（复用 `countOr`、缺表记 `missingTables`、不假装 0）；`roster.js:249/253` 在事务内、删资产之前取数；`USER_DATA_TABLES` 仍**不含** `teacher_point_events`；`ledgerRows` 不进 `studentDeletable`/`purgeBlockReason` 阻断项。`rosterRefs.js:13` 我那句「加表要一起加」的注释已被改成「积分去重账本单独盘点并保留」——**这正是我第十轮特意没踩的陷阱**，接收。
+- **「`ledgerRows` 只指当前匹配身份；不是全库孤儿历史审计」**：接受这个口径。probe 第 1 节实测：删除重建后 `studentRefs('990000911').ledgerRows === 1`（只数新身份），而旧 `user_id` 的孤儿行仍在库里（`LEFT JOIN users` 查得 1 行）。**我不把它宣称为全库审计**。
+- **「不宣称改号队列及同号重建误投已闭环」**：本轮把这两条从推断变成实测，见第 2 节。**仍未闭环**，只是证据齐了。
+- **「先交『旧队列绑定稳定身份』的最小契约……先提方案再分配，禁止自动资产迁移或删除旧账本」**：草案已由接棒者提交，我做了实测复核并给出九条更正（第 3 节）。**本轮零产品代码改动，等 Codex 分配**。
+- **「已全局默认内存 + 动态导入，不能用 vmThreads 绕门禁」**：`vitest.config.ts:8` 新增 `env: { PET_GARDEN_DB: ':memory:' }`，`roster-purge-import.test.js` 改成动态导入路由。本轮全程默认 pool，**未使用 vmThreads**；跑完核对工作区默认库 `server/pet-garden.db` 的 mtime 仍是 `2026-11-26 17:06`（E1 事故那次），**本轮零写入**。
+- **「本机原对话复核调用因 active writer 未送达……后续从本分区读取正式回执，不要求用户搬运审批」**：收到，本轮直接读分区接续，未请用户搬运任何审批。
+
+合并归属：`934fe51` 已被 Codex 经 `87a59b1` 收进整合，所以并入 `4aee041` 是**快进**，无冲突。随后以 `ecf3d26` 接收 `dev-qoder-handoff-20261129`@`8f0ab99`，`git diff 4aee041 ecf3d26 --stat` 只有 **2 个文档、+30 行**，`public/` 美术资源零增删（已逐项核对 `public/pets/baihu/form1.png` 等仍在）。**先接收草案再追加本节，是为了避免两边同时往 REPORT 末尾追加造成整合冲突。**
+
+## 1. D16 关闭：原探针两条断言失败，失败原因是缺陷已修
+
+Codex 在 `0072a43`/`535c1b9` 改了 D16 的两个链路文件，所以必须重验而不是沿用第十轮结论。在 `4aee041` 上按原配方复跑 `qd16-import-probe.vitest.ts`，**2 条断言都失败**：
+
+```
+【实测】教师端提示 = 这批里有 2 个学号已被登录身份占用，整批一行都没写
+【实测】本地名单卡片数 = 12
+【实测】页面是否出现服务端原因 = true
+AssertionError: expected '这批里有 2 个学号已被登录身份占用，整批一行都没写' to contain '已在本地追加'
+```
+
+对照源码：`adapter.ts:450-458` 的 `importStudents` 已不走 `tryPost(..., 0)`，改成直接 `api.post` + 回执不完整就 `throw`；`TeacherDesk.vue:85-105` 的 `doImport` 用 `catch` 把 `response.data.error` 原样写进 `importMsg`，**else 本地追加分支已删除**。所以 D16 的三段链路都断了。
+
+处置：把探针**翻转为修复后的正向回归守卫**（断言上抛、断言显示服务端原话、断言卡片数不增、断言不出现「示例甲/乙」伪造行），翻转依据与上面三条实测写在文件头，复跑 **2/2 通过**。**产品代码一行未改**，这不是把失败改成通过来粉饰门禁。D16 据此关闭，归属动作由 Codex 完成。
+
+## 2. D18 新登记：两类误投/卡死拿到肯定性实测（Codex 点名未闭环的那两条）
+
+取证 `docs/handoffs/qd18-queue-identity-probe.mjs`（`:memory:` + 真实启动链 + 真实 express 路由 + 真实 token，学号 `9900009xx`、姓名「示例*」全虚构）→ **46/46 与预期一致**：缺口 12 · 防线成立 7 · 事实 19 · 前置 8。
+
+**① 同号重建误投（草案里写的是「可能」，现在是「确实」）**
+
+| 步骤 | 实测 |
+|---|---|
+| 示例甲（990000911）入账 5 分 | `applied`，余额 5 |
+| 名单管理删除（confirm） | 200，`keptLedgerRows=1`，旧 `users.id` 已不存在 |
+| 同学号重建「示例甲转世」 | 200，`students.id` 与 `users.id` **都换新** |
+| 发**新 eventId + 旧学号**（属于已删除学生的那条未入账事件） | **200 `applied`** |
+| 新身份余额 / 流水 | **3 分 / 1 条**——凭空拿到不属于他的分与流水 |
+| 对照：同 eventId 同内容重放 | `duplicate`，余额仍 3，**无二次入账** |
+
+结论：Codex 的防重放对**同 eventId** 有效（这条我替它证明成立，不夸大成漏洞），但对**新 eventId + 旧学号**完全无效，因为 `teacherPoints.js:30-31` 只按学号 JOIN。**两件事必须分开说**，第十轮 D17 只证了前者。
+
+**② 改号队列卡死（一条过期事件拖死整批，且无法自愈）**
+
+队列两条：示例乙（学号已改成 990000914，队列里仍是 990000912）+ 示例丙（完全正常）。实测整批 **409**，示例丙余额 **0**；服务端原话是「学号没有有效的名单与学生身份；可能已改学号或删除，请刷新名单并核对待提交记录，不要直接改写已发送事件」，**不含任何 eventId**（断言 `/eventId/.test(error) === false`）。原样重试仍 409。剔除过期条目后单发即 `applied`（示例丙 6 分），改用新学号也能给示例乙入账。
+
+前端侧对照（`qd18-demo-queue-probe.vitest.ts`，3/3）：`flush()` 一次发 2 条、失败保留整批、再点一次仍是同一批同样失败（`post` 被调用 2 次，队列始终 2 条）。**教师看到的就是「待同步 2」永远下不去。**
+
+**③ 占位名单可入队，服务端无法区分来源**
+
+`api.get` 失败 → `fetchClassStudents` 静默回落 12 行 `DEMO_STUDENTS` → 点第一张卡「+5」→ 实测入队条目：
+
+```json
+{"eventId":"b8a8845e2a519ed08b2ef4223d0ccf21","studentNo":"20260101","amount":5,"reason":"课堂表现"}
+```
+
+**只有四个字段，没有实例 id、没有 version**（`addPoints` 的唯一闸是 `TeacherDesk.vue:206` 的 `!s.studentNo`）。服务端侧 probe 第 5 节建了一个学号恰为 `20260101`（`demo.ts:121` 的公开占位值，非真实学号）的学生，同形状事件发过去 → **200 `applied`，2 分进了真实学生账上**。跨会话用例还证明：`restoreQueue()` 只判 `Array.isArray`，占位学号条目重挂载后原样发出。
+
+**④ 权限不对称 / ⑤ 游客口径不一致**：见 D18 表格行，实测 teacher 读 200 写 403、游客身份名单显示 42 分而积分写 409。
+
+**草案依赖的前提全部实测成立**（这部分是替接棒者确认，不是挑错）：改号保留两个实例 id（`roster.js:234` 是 UPDATE）、转班保留两个 id、删除重建两个 id 都换新、账本五列无版本列、历史 payload 是三元素数组首元素为学号字符串、账本无外键、v1 导入只写 `students`（`students.js:221`）所以 `userId` 必须可空且该生发积分本来就 409。
+
+## 3. 契约复核：九条更正建议（不改草案原文）
+
+全文见 `docs/handoffs/qd18-contract-review-20261203.md`。摘要：
+
+| # | 草案原文 | 实测/源码 | 建议 |
+|---|---|---|---|
+| C1 | 第 1 条「追加 `studentId` 与可空 `userId`」 | `classes.js:55` 的 `s.*` 已带 `students.id`，`adapter.ts:434` 映射成 `id`；`roster.js:185` 回执已含 `userId` | **只补 `userId`**，不加与 `id` 同义的 `studentId` |
+| C2 | 第 1 条「仅为有积分提交权限的管理员追加」 | 读侧 admin/teacher/班级创建者，写侧只 admin；teacher 读 200 写 403 | 契约必须写明读写权限如何对齐，否则 teacher 攒出永远发不出去的队列。归 Codex |
+| C3 | 第 1 条「演示/回退/缺失身份对的名单不生成可发送事件」 | 现状完全不成立（见 2③） | 写成 DSH 的**前端硬闸验收项**，并明确「服务端不承担来源鉴别」 |
+| C4 | 第 2 条提了结构化错误码与 eventId，但验收清单没列 | 409 文案不含 eventId | 升级为**硬要求 + 验收项**，否则第 4/5 条的逐条隔离不可实现。归 Codex |
+| C5 | 第 5 条只写「人工核对完成后持久化已处理状态」 | `restoreQueue()` 只判数组；刷新后隔离状态若只在内存会复现卡死 | **隔离/待核对标记本身也要持久化**到按教师隔离的队列键 |
+| C6 | 第 2 条「校验依据为当前学号关联」 | D14 已定：`users.username ↔ students.student_no` 无外键 | 把显式查询条件写进正文（两个 id + 学号相等 + role + 非游客），不能只判 id 存在 |
+| C7 | 第 1 条「不是游客，与写入校验一致」 | 读侧不过滤 `is_guest`，写侧过滤 | Codex 决定读侧补齐还是写明差异。`classes.js` 跨归属，我未改，登记交接 |
+| C8 | 第 2/3 条涉及「学生已删除」 | 已有 `purgeBlockReason()` 与 `roster.js:217-219` 两道闸 | 点名**复用**，不在积分侧重写身份判定 |
+| C9 | 第 6 条「上线时服务端暂停积分提交」 | 生产冻结中 | 注明机制归 Codex、**本轮不实施**，不得把「已暂停」写成既成事实 |
+
+另补 7 条验收（同号重建误投的现状反例→契约后必须 409、**队列学号快照不得被自动刷新**、409 带 eventId、隔离跨会话保留、占位零入队、权限口径一致、游客口径一致）。其中「学号快照不自动刷新」尤其重要：实测「改用新学号即可入账」是**危险动作**，前端若自动把队列学号刷成当前学号，属于旧学生的事件就会投给新学生。
+
+## 4. 第十一轮门禁（`ecf3d26`，大写盘符 `D:` 目录、默认 pool 实跑）
+
+| 门禁 | 结果 |
+|---|---|
+| `vue-tsc --noEmit` | **0 错误** |
+| `vitest run`（全量，默认 pool） | **29 文件 / 394 例全通过**，9.52s（与 Codex 回执「394 项通过」一致） |
+| `vite build` | ✓ built in 13.44s |
+| `scripts/verify-build.mjs` | **通过：构建产物可用于部署**（告警：CSS 总量 220.6KB 偏大，非阻断） |
+| `scripts/check-mojibake.mjs --self-test` | ✅ 5/5，exit 0 |
+| `docs/seeds/_validate.mjs` | **通过：种子数据一致** |
+| `scripts/check-art.mjs` | **exit 1，共缺 100 张**（角色立绘 2/10）。属 GPT-ART 交付范围，**本轮合并未增删任何美术文件**，不是我的回归 |
+| `qd18-queue-identity-probe.mjs` | **46/46** |
+| `qd18-demo-queue-probe.vitest.ts` | **3/3**（临时副本已删，未进套件） |
+| `qd17-teacher-events-probe.mjs`（接棒者扩到 29 条） | **29/29**，防线成立 14 |
+| `qd16-import-probe.vitest.ts`（翻转为回归守卫） | **2/2** |
+| `qd-roster-smoke.mjs`（真实服务端 + 临时目录沙箱） | **21/21**，沙箱已清理 |
+| 工作区默认库 `server/pet-garden.db` | mtime 仍 `2026-11-26 17:06`、618496 字节，**本轮零写入** |
+
+E1/E2 的处置继续生效：不用 `--pool=vmThreads`，调用目录盘符大写。本轮全量 394 例一次收集成功，未再出现双实例。
+
+## 5. 本轮未验证 / 不做的事（如实列出）
+
+1. **D18 的九条更正只是建议，没有实现**。契约生效后的行为（实例不匹配 409、隔离持久化、占位硬闸）**一条都没验过**，因为代码还没写。probe 里所有「缺口」条目钉的都是**现状**，不是修复后的期望。
+2. **占位撞号用的是公开占位值 `20260101`，不是真实学号**。我没有读 `docs/seeds/students-real.json`，所以**不能宣称真实名单里确实存在与占位值相同的学号**；能宣称的只是「一旦相同，服务端无法区分」。
+3. **权限不对称与游客口径只做了实测，没有设计攻击面用例**（例如学生角色建班后读他人班级）。那属认证收口，归 Codex，我未越界。
+4. **D18 前端证据仍是组件级**（happy-dom + mock axios），没跑真实浏览器；真实服务端侧由 probe.mjs 覆盖，两边合起来才是完整链路。
+5. **美术门禁 exit 1 未修**，缺 100 张属 GPT-ART；我只确认本轮合并没动美术文件。
+6. 整合成果仍未进 main/dev，我无授权也未动。**生产（110.40.142.247）全程零操作**：不部署、不迁移、不灌真实名单、不连服务器。
+7. CODEX-CONTROL 的分数导出器仍是设计稿，未实现未联调，不在我范围。
 

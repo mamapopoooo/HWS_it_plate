@@ -718,6 +718,11 @@ router.get('/ranking/class', (req, res) => {
 // 同步学生积分（教师端调用）
 router.post('/teacher/sync-points', authMiddleware, createTeacherPointsRoute(db))
 
+router.get('/teacher/sync-points/capabilities', authMiddleware, (req,res) => {
+  if (db.prepare('SELECT role FROM users WHERE id=?').get(req.userId)?.role !== 'admin') return res.status(403).json({error:'权限不足'})
+  res.json({contractVersion:'teacher-points.v2',stableIdentity:true,idempotent:true,atomicBatch:true,paused:process.env.TEACHER_POINTS_PAUSED==='1'})
+})
+
 // 获取学生列表
 router.get('/teacher/students', authMiddleware, (req, res) => {
   const user = db.prepare('SELECT role FROM users WHERE id = ?').get(req.userId)

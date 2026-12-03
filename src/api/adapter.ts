@@ -399,13 +399,18 @@ export async function fetchTeacherStudents(): Promise<TeacherStudent[]> {
 }
 
 /** 批量同步积分（教师端加减分） */
-export async function syncPoints(records: PointsRecord[]): Promise<boolean> {
-  const { data } = await api.post('/v2/teacher/sync-points', { records }, { timeout: 10000 })
+export async function syncPoints(records: PointsRecord[], { duplicateOnly = false, expectedTeacherId = '' } = {}): Promise<boolean> {
+  const capability = asRecord((await api.get('/v2/teacher/sync-points/capabilities', { timeout: TIMEOUT })).data)
+  if (capability?.paused === true) throw new Error('积分提交已暂停，待提交队列保持原样')
+  if (capability?.contractVersion !== 'teacher-points.v2' || capability.stableIdentity !== true || capability.atomicBatch !== true || capability.idempotent !== true) {
+    throw new Error('积分接口版本尚未就绪，待提交队列保持原样')
+  }
+  const { data } = await api.post('/v2/teacher/sync-points', { records, expectedTeacherId }, { timeout: 10000 })
   const results = asArray(data?.results)
   return data?.success === true && results?.length === records.length &&
     records.every(r => results.some(raw => {
       const row = asRecord(raw)
-      return row?.eventId === r.eventId && ['applied', 'duplicate'].includes(String(row.status))
+      return row?.eventId === r.eventId && (duplicateOnly ? row.status === 'duplicate' : ['applied', 'duplicate'].includes(String(row.status)))
     })) === true
 }
 
@@ -431,6 +436,8 @@ function pickClassStudents(data: unknown): TeacherStudent[] | null {
   return rows.map((raw) => {
     const s = asRecord(raw) ?? {}
     return {
+      studentId: typeof s.studentId === 'string' && s.studentId ? s.studentId : undefined,
+      userId: typeof s.userId === 'string' && s.userId ? s.userId : undefined,
       id: str(s.id),
       name: str(s.name),
       studentNo: str(s.student_no),
@@ -442,7 +449,11 @@ function pickClassStudents(data: unknown): TeacherStudent[] | null {
 }
 
 /** 某班学生名单 */
-export async function fetchClassStudents(classId: string): Promise<TeacherStudent[]> {
+export async function fetchClassStudents(classId: string, { demoOnly = false } = {}): Promise<TeacherStudent[]> {
+  if (import.meta.env.DEV && demoOnly) {
+    const classIndex = DEMO_CLASSES.findIndex((item) => item.id === classId)
+    return DEMO_STUDENTS.filter((_, index) => index % DEMO_CLASSES.length === classIndex)
+  }
   return tryGet(`/classes/${classId}/students`, pickClassStudents, DEMO_STUDENTS)
 }
 
