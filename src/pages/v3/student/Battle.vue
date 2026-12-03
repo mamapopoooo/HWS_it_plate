@@ -242,7 +242,7 @@ onMounted(async () => {
   padding: 20px;
   font-family: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
   color: #1C1C24;
-  background: #F2E8D5;
+  background: var(--paper);
 }
 
 /* 水墨山水背景 */
@@ -302,8 +302,8 @@ onMounted(async () => {
   letter-spacing: 0.06em;
 }
 .battle-info-badge {
-  background: #E8DCC2;
-  border: 2px solid #C9A227;
+  background: var(--surface);
+  border: 2px solid var(--accent);
   border-radius: 8px;
   padding: 6px 14px;
 }
@@ -320,14 +320,14 @@ onMounted(async () => {
 }
 .scroll-top, .scroll-bottom {
   height: 14px;
-  background: linear-gradient(to bottom, #8B6914, #C9A227, #8B6914);
+  background: linear-gradient(to bottom, var(--ink-2), var(--accent), var(--ink-2));
   border-radius: 7px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 .scroll-body {
-  background: #E8DCC2;
-  border-left: 3px solid #C9A227;
-  border-right: 3px solid #C9A227;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-right: 3px solid var(--accent);
   padding: 20px;
 }
 
@@ -338,7 +338,7 @@ onMounted(async () => {
   gap: 14px;
 }
 .mode-card {
-  background: #F2E8D5;
+  background: var(--paper);
   border: 2px solid rgba(201,162,39,0.4);
   border-radius: 10px;
   padding: 20px 16px;
@@ -348,7 +348,7 @@ onMounted(async () => {
   position: relative;
 }
 .mode-card:hover {
-  border-color: #C9A227;
+  border-color: var(--accent);
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0,0,0,0.08);
 }
@@ -402,7 +402,7 @@ onMounted(async () => {
 .team-count {
   font-family: Georgia, serif;
   font-size: 14px;
-  color: #C9A227;
+  color: var(--accent);
   font-weight: bold;
 }
 
@@ -415,7 +415,7 @@ onMounted(async () => {
 }
 .team-slot {
   aspect-ratio: 1;
-  border: 2px dashed #C9A227;
+  border: 2px dashed var(--accent);
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -441,7 +441,7 @@ onMounted(async () => {
   text-align: center;
   border: 2px solid;
   border-radius: 8px;
-  background: #E8DCC2;
+  background: var(--surface);
   width: 100%;
   height: 100%;
   display: flex;
@@ -457,7 +457,7 @@ onMounted(async () => {
 .slot-power {
   font-family: Georgia, serif;
   font-size: 12px;
-  color: #C9A227;
+  color: var(--accent);
 }
 .slot-remove {
   position: absolute;
@@ -478,8 +478,8 @@ onMounted(async () => {
 
 /* 宠物选择池 */
 .pet-pool {
-  background: #E8DCC2;
-  border: 2px solid #C9A227;
+  background: var(--surface);
+  border: 2px solid var(--accent);
   border-radius: 10px;
   padding: 16px;
 }
@@ -498,7 +498,7 @@ onMounted(async () => {
   padding: 8px;
   border: 2px solid;
   border-radius: 6px;
-  background: #F2E8D5;
+  background: var(--paper);
   cursor: pointer;
   text-align: center;
   transition: all 0.12s;
@@ -512,14 +512,14 @@ onMounted(async () => {
 .pool-pet.selected { border-width: 3px; box-shadow: 0 0 0 2px rgba(201,162,39,0.3); }
 .pool-name { font-size: 13px; font-weight: bold; }
 .pool-tier { font-size: 11px; color: #8A8577; }
-.pool-power { font-size: 11px; color: #C9A227; font-family: Georgia, serif; }
+.pool-power { font-size: 11px; color: var(--accent); font-family: Georgia, serif; }
 .pool-check {
   position: absolute;
   top: 4px;
   right: 4px;
   width: 18px;
   height: 18px;
-  background: #C9A227;
+  background: var(--accent);
   color: white;
   border-radius: 50%;
   display: flex;
@@ -574,7 +574,7 @@ onMounted(async () => {
 }
 .total-power strong {
   font-family: Georgia, serif;
-  color: #C9A227;
+  color: var(--accent);
   font-size: 18px;
 }
 
@@ -618,7 +618,7 @@ onMounted(async () => {
   font-size: 14px;
 }
 .log-turn {
-  color: #C9A227;
+  color: var(--accent);
   font-weight: bold;
   flex-shrink: 0;
   font-family: Georgia, serif;
@@ -639,7 +639,7 @@ onMounted(async () => {
 .class-stat {
   text-align: center;
   padding: 10px;
-  background: #F2E8D5;
+  background: var(--paper);
   border-radius: 8px;
   border: 1px solid rgba(201,162,39,0.3);
 }
@@ -654,7 +654,7 @@ onMounted(async () => {
   font-family: Georgia, serif;
   font-size: 20px;
   font-weight: bold;
-  color: #C9A227;
+  color: var(--accent);
 }
 .class-hint {
   text-align: center;

@@ -273,7 +273,7 @@ onMounted(() => {
   padding: 24px 20px;
   font-family: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
   color: #1C1C24;
-  background: #F2E8D5;
+  background: var(--paper);
 }
 
 /* 水墨山水背景 */
@@ -337,9 +337,9 @@ onMounted(() => {
 }
 .filter-btn {
   padding: 6px 18px;
-  border: 2px solid #C9A227;
+  border: 2px solid var(--accent);
   border-radius: 6px;
-  background: #E8DCC2;
+  background: var(--surface);
   font-family: 'KaiTi', 'STKaiti', serif;
   font-size: 14px;
   color: #4A4A5A;
@@ -373,8 +373,8 @@ onMounted(() => {
 .empty-icon { font-size: 40px; opacity: 0.5; }
 .ink-spinner {
   width: 32px; height: 32px;
-  border: 3px solid #E8DCC2;
-  border-top-color: #C9A227;
+  border: 3px solid var(--surface);
+  border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -400,8 +400,8 @@ onMounted(() => {
 
 /* 宠物卡片 */
 .pet-card {
-  background: #E8DCC2;
-  border: 2px solid #C9A227;
+  background: var(--surface);
+  border: 2px solid var(--accent);
   border-radius: 10px;
   overflow: hidden;
   cursor: pointer;
@@ -516,14 +516,14 @@ onMounted(() => {
 .modal-scroll .scroll-top,
 .modal-scroll .scroll-bottom {
   height: 14px;
-  background: linear-gradient(to bottom, #8B6914, #C9A227, #8B6914);
+  background: linear-gradient(to bottom, var(--ink-2), var(--accent), var(--ink-2));
   border-radius: 7px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 .modal-scroll .scroll-body {
-  background: #E8DCC2;
-  border-left: 3px solid #C9A227;
-  border-right: 3px solid #C9A227;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-right: 3px solid var(--accent);
   padding: 24px;
 }
 .modal-header {
@@ -569,7 +569,7 @@ onMounted(() => {
   padding: 8px 12px;
   border: 1px solid rgba(201,162,39,0.4);
   border-radius: 6px;
-  background: #F2E8D5;
+  background: var(--paper);
   font-family: 'Songti SC', serif;
   font-size: 14px;
   color: #1C1C24;
@@ -577,7 +577,7 @@ onMounted(() => {
   transition: border-color 0.15s;
 }
 .form-input:focus {
-  border-color: #C9A227;
+  border-color: var(--accent);
 }
 .form-input:disabled {
   opacity: 0.5;
@@ -613,8 +613,8 @@ onMounted(() => {
   border-color: #4A4A5A;
 }
 .btn-primary {
-  background: #C9A227;
-  border-color: #C9A227;
+  background: var(--accent);
+  border-color: var(--accent);
   color: #fff;
 }
 .btn-primary:hover {

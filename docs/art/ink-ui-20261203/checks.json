@@ -44,7 +44,8 @@
         "petInFront": true,
         "roleFootY": 690.603515625,
         "petRearFootY": 692.3359375,
-        "frontOffset": 1.732421875
+        "frontOffset": 1.732421875,
+        "roleFootClickWorks": true
       }
     },
     {
@@ -54,9 +55,9 @@
         "muted": true,
         "loop": true,
         "ready": 4,
-        "time": 0.4105,
+        "time": 0.9859,
         "paused": false,
-        "advanced": 0.6166999999999999
+        "advanced": 0.6106
       }
     },
     {
@@ -145,7 +146,8 @@
         "petInFront": true,
         "roleFootY": 585.810546875,
         "petRearFootY": 588.77734375,
-        "frontOffset": 2.966796875
+        "frontOffset": 2.966796875,
+        "roleFootClickWorks": true
       }
     },
     {
@@ -155,9 +157,9 @@
         "muted": true,
         "loop": true,
         "ready": 4,
-        "time": 1.0086,
+        "time": 1.089,
         "paused": false,
-        "advanced": 0.6080000000000001
+        "advanced": 0.6153
       }
     },
     {

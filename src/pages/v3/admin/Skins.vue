@@ -261,7 +261,7 @@ onMounted(() => {
   padding: 24px 20px;
   font-family: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
   color: #1C1C24;
-  background: #F2E8D5;
+  background: var(--paper);
 }
 
 /* 水墨山水背景 */
@@ -327,8 +327,8 @@ onMounted(() => {
 .empty-icon { font-size: 40px; opacity: 0.5; }
 .ink-spinner {
   width: 32px; height: 32px;
-  border: 3px solid #E8DCC2;
-  border-top-color: #C9A227;
+  border: 3px solid var(--surface);
+  border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -351,14 +351,14 @@ onMounted(() => {
 }
 .scroll-top, .scroll-bottom {
   height: 14px;
-  background: linear-gradient(to bottom, #8B6914, #C9A227, #8B6914);
+  background: linear-gradient(to bottom, var(--ink-2), var(--accent), var(--ink-2));
   border-radius: 7px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 .scroll-body {
-  background: #E8DCC2;
-  border-left: 3px solid #C9A227;
-  border-right: 3px solid #C9A227;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-right: 3px solid var(--accent);
   padding: 16px 20px;
 }
 
@@ -389,7 +389,7 @@ onMounted(() => {
 }
 .thumb-placeholder {
   width: 100%; height: 100%;
-  background: linear-gradient(135deg, #F2E8D5, #E8DCC2);
+  background: linear-gradient(135deg, var(--paper), var(--surface));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -434,7 +434,7 @@ onMounted(() => {
 .gender-tag.unisex { background: rgba(127,168,138,0.15); color: #5A8A64; }
 .price-tag {
   font-size: 12px;
-  color: #C9A227;
+  color: var(--accent);
   font-family: Georgia, serif;
   font-weight: bold;
 }
@@ -488,14 +488,14 @@ onMounted(() => {
 .modal-scroll .scroll-top,
 .modal-scroll .scroll-bottom {
   height: 14px;
-  background: linear-gradient(to bottom, #8B6914, #C9A227, #8B6914);
+  background: linear-gradient(to bottom, var(--ink-2), var(--accent), var(--ink-2));
   border-radius: 7px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 .modal-scroll .scroll-body {
-  background: #E8DCC2;
-  border-left: 3px solid #C9A227;
-  border-right: 3px solid #C9A227;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-right: 3px solid var(--accent);
   padding: 24px;
 }
 .modal-header {
@@ -541,7 +541,7 @@ onMounted(() => {
   padding: 8px 12px;
   border: 1px solid rgba(201,162,39,0.4);
   border-radius: 6px;
-  background: #F2E8D5;
+  background: var(--paper);
   font-family: 'Songti SC', serif;
   font-size: 14px;
   color: #1C1C24;
@@ -549,7 +549,7 @@ onMounted(() => {
   transition: border-color 0.15s;
 }
 .form-input:focus {
-  border-color: #C9A227;
+  border-color: var(--accent);
 }
 .form-textarea {
   resize: vertical;
@@ -581,8 +581,8 @@ onMounted(() => {
   border-color: #4A4A5A;
 }
 .btn-primary {
-  background: #C9A227;
-  border-color: #C9A227;
+  background: var(--accent);
+  border-color: var(--accent);
   color: #fff;
 }
 .btn-primary:hover {

@@ -388,7 +388,7 @@ onMounted(async () => {
   padding: 20px;
   font-family: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
   color: #1C1C24;
-  background: #F2E8D5;
+  background: var(--paper);
 }
 
 /* 水墨山水背景 */
@@ -450,14 +450,14 @@ onMounted(async () => {
 .scroll-top-bar,
 .scroll-bottom-bar {
   height: 14px;
-  background: linear-gradient(to bottom, #8B6914, #C9A227, #8B6914);
+  background: linear-gradient(to bottom, var(--ink-2), var(--accent), var(--ink-2));
   border-radius: 7px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.15);
 }
 .scroll-body {
-  background: #E8DCC2;
-  border-left: 3px solid #C9A227;
-  border-right: 3px solid #C9A227;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-right: 3px solid var(--accent);
   padding: 24px;
 }
 
@@ -475,7 +475,7 @@ onMounted(async () => {
   width: 40px;
   height: 40px;
   border: 3px solid rgba(201,162,39,0.2);
-  border-top-color: #C9A227;
+  border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
   margin-bottom: 16px;
@@ -541,10 +541,10 @@ onMounted(async () => {
 .hint-result {
   padding: 4px 12px;
   background: rgba(201,162,39,0.12);
-  border: 1px solid #C9A227;
+  border: 1px solid var(--accent);
   border-radius: 4px;
   font-size: 13px;
-  color: #C9A227;
+  color: var(--accent);
   font-weight: bold;
   font-family: 'KaiTi', 'STKaiti', serif;
 }
@@ -571,13 +571,13 @@ onMounted(async () => {
   height: 80px;
   border-radius: 12px;
   background: linear-gradient(135deg, rgba(201,162,39,0.15), rgba(127,168,138,0.15));
-  border: 2px solid #C9A227;
+  border: 2px solid var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: 'KaiTi', 'STKaiti', serif;
   font-size: 32px;
-  color: #C9A227;
+  color: var(--accent);
   font-weight: bold;
 }
 .existing-info { flex: 1; min-width: 0; }
@@ -630,8 +630,8 @@ onMounted(async () => {
 }
 .status-pending {
   background: rgba(201,162,39,0.15);
-  color: #C9A227;
-  border: 1px solid #C9A227;
+  color: var(--accent);
+  border: 1px solid var(--accent);
 }
 .status-approved {
   background: rgba(127,168,138,0.15);
@@ -703,7 +703,7 @@ onMounted(async () => {
   transition: border-color 0.15s;
 }
 .form-input:focus {
-  border-color: #C9A227;
+  border-color: var(--accent);
 }
 .form-input::placeholder {
   color: #8A8577;
@@ -774,7 +774,7 @@ onMounted(async () => {
   border-color: rgba(138,133,119,0.4);
 }
 .skill-option.selected {
-  border-color: #C9A227;
+  border-color: var(--accent);
   background: rgba(201,162,39,0.08);
 }
 .skill-header {
@@ -791,7 +791,7 @@ onMounted(async () => {
 .skill-cost {
   font-family: Georgia, serif;
   font-size: 12px;
-  color: #C9A227;
+  color: var(--accent);
   font-weight: bold;
 }
 .skill-desc {
@@ -803,7 +803,7 @@ onMounted(async () => {
   position: absolute;
   top: 8px;
   right: 10px;
-  color: #C9A227;
+  color: var(--accent);
   font-weight: bold;
   font-size: 14px;
 }
@@ -838,7 +838,7 @@ onMounted(async () => {
   background: rgba(242,232,213,0.3);
 }
 .upload-placeholder:hover {
-  border-color: #C9A227;
+  border-color: var(--accent);
   background: rgba(201,162,39,0.05);
 }
 .upload-icon { font-size: 32px; }
@@ -867,7 +867,7 @@ onMounted(async () => {
 .submit-btn {
   padding: 12px 0;
   background: #1C1C24;
-  color: #F2E8D5;
+  color: var(--paper);
   border: none;
   border-radius: 8px;
   font-family: 'KaiTi', 'STKaiti', serif;
