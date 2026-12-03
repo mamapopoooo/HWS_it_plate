@@ -21,3 +21,11 @@
 发布前入口SHA：`e4cada3ad762b10df024bc7a5e7b72c0f66412d72f3f85ecdd3d347f714570eb`。发布脚本先检查webroot真实路径、获取发布锁、核入口未变、核上传包SHA，再备份并检查tar目录；复制新资源时不覆盖已有hash文件，逐项SHA匹配才继续，第二次核入口未被并发修改，最后原子替换index。固定图片仅本批白虎form4。备份必须成功才继续，失败不跳过。
 
 回滚应解包备份到独立暂存目录，仅恢复旧入口所需内容，先恢复资源、最后替换index；不直接tar覆盖生产目录，不删旧hash资源。实际备份路径及上线验证结果在发布完成后追加。未访问真实名单/生产数据库，未重启后端或改nginx。
+
+## 实际上线结果
+
+2026-12-03 已上线 http://sherryworkspace.cn/pet-garden/ ，发布代码0d0b8a9；公开回执 releases/ink-ui-20261203-0d0b8a9.json。最终入口SHA256为 e44105c6ef641328de0e49d05cdfdc544ef6cea924c821c6d63cde6c347a9485。
+
+备份 /home/site-deploy/backups/web-20261203-222911.tgz 已检查非空且tar目录可读，未实际演练回滚。线上91个清单文件逐项HTTP下载SHA一致，3个旧入口依赖资源保留200，API健康ok，原视频/海报SHA不变。详情见live-http-checks.json与package-manifest.json。
+
+真实公开站点的JS/CSS/图片/视频通过Edge桌面1440和手机390运行18项检查，errors为空；保留原视频并确认播放时间前进，角色主体、右前小宠、脚底空间及鞋部点击通过。浏览器业务XHR/fetch全部用SIM夹具隔离，未验证真实账号登录或生产积分写入；live/截图为模拟数据画面，不代表生产名单。

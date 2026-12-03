@@ -1,0 +1,478 @@
+{
+  "releaseCommit": "0d0b8a994fbda9f1a66d0c5074099790dc8d0137",
+  "verifiedFiles": 91,
+  "rootIndexMatched": true,
+  "media": [
+    {
+      "file": "backgrounds/lobby.mp4",
+      "sha256": "23cfe48d82c6ec25f9825c2a2688aafc80093d85218894a871d31761cda87ea3"
+    },
+    {
+      "file": "backgrounds/lobby.jpg",
+      "sha256": "f7d2da759f0b97591d200dcb87ac58f45c68f6237d8e921ed92893c45d0057aa"
+    }
+  ],
+  "oldAssetsPreserved": [
+    "assets/index-C6eFoy4n.js",
+    "assets/TeacherDesk-CRDqEBH-.js",
+    "assets/index-HCL0No0_.css"
+  ],
+  "apiHealth": "ok",
+  "files": [
+    {
+      "path": "assets/_commonjs-dynamic-modules-TDtrdbi3.js",
+      "status": 200,
+      "sha256": "590ab8057bc032c3e14f9f1a76aaeffd01da609413fb12888819ca0433c1fae9"
+    },
+    {
+      "path": "assets/_commonjsHelpers-BosuxZz1.js",
+      "status": 200,
+      "sha256": "e64e15372af890da288ae5d1661661822ab8d9a199360d2c24cbc38ed14ffffb"
+    },
+    {
+      "path": "assets/_plugin-vue_export-helper-DlAUqK2U.js",
+      "status": 200,
+      "sha256": "cb85b0f263dbe24e857338301c0627076592e9f1f1a5662929f86d2c126444aa"
+    },
+    {
+      "path": "assets/Achievements-1NBzA-d4.css",
+      "status": 200,
+      "sha256": "cba4381dd2cb93729db46066989ca3d9a20c1eccf22648b680c62ac3d3010d48"
+    },
+    {
+      "path": "assets/Achievements-B7TSuIoX.css",
+      "status": 200,
+      "sha256": "b852ab3023a186b41142cb392d58363703d766ce4dd271b17f752a99bfe08399"
+    },
+    {
+      "path": "assets/Achievements-BTUQ1GIz.js",
+      "status": 200,
+      "sha256": "b8de89bab304f0f1c4192447a5d7bf319dbafefeb3b88b765ccfe0feb8e7f928"
+    },
+    {
+      "path": "assets/Achievements-CUlrwQfJ.js",
+      "status": 200,
+      "sha256": "8d898e939a5fb05d1db5de12f2f6fd91ead3a4a26d502839e731c05aeae40d5d"
+    },
+    {
+      "path": "assets/adapter-CXzw0_Ws.js",
+      "status": 200,
+      "sha256": "8545d90755b3ad20c1c477c9e39a85e92a1737eca7d8ea32326ccf2d40ff3edb"
+    },
+    {
+      "path": "assets/AdminLayout-BgDfTW_X.js",
+      "status": 200,
+      "sha256": "5557ed8f661e1f2e9bf64e9f928037e751a401db38d9e685f8d4494aa84e8955"
+    },
+    {
+      "path": "assets/AdminLayout-Byu-Tfvq.css",
+      "status": 200,
+      "sha256": "bec778186cf86697224af4aa22c2bac22cb50ca81fbeffa9a3d4caace041ee52"
+    },
+    {
+      "path": "assets/AdminReview-Duvaewsq.css",
+      "status": 200,
+      "sha256": "3b2f772434d73056a224413c49efa0463bf48c6d4382bd8ba099ad85e1618d6f"
+    },
+    {
+      "path": "assets/AdminReview-IEetwEiy.js",
+      "status": 200,
+      "sha256": "e42b3467c68a6600a0044690369bd4351b9381b40345e5256806d5f6a2c0863a"
+    },
+    {
+      "path": "assets/artPreview-BxYmTU2H.js",
+      "status": 200,
+      "sha256": "0750660733999c500920bef9e2a2e5adf40fac2dc1df305aaf9c7055e2f3f903"
+    },
+    {
+      "path": "assets/auth-Buvfe_n9.js",
+      "status": 200,
+      "sha256": "aa65bd911b408e1480d62607001d351e1df6c9cac117aaf7b77f56b3fac21104"
+    },
+    {
+      "path": "assets/Battle-0M9Na3G_.js",
+      "status": 200,
+      "sha256": "fc2304080db7724f682b1992b8b00953e27982d9da04418ff91abfabee4e2f6a"
+    },
+    {
+      "path": "assets/Battle-DKPlVnaC.css",
+      "status": 200,
+      "sha256": "0f1dcb8292db3e7d8893cd9dfff9c27c950fd0372d392923efecad778198b4a3"
+    },
+    {
+      "path": "assets/Character-BGS-XvSl.js",
+      "status": 200,
+      "sha256": "8bf560067933aefbd5d587f1841326c7a4b1f4d35a32752049e888063fefd2c9"
+    },
+    {
+      "path": "assets/Character-C_g8NiEM.css",
+      "status": 200,
+      "sha256": "4ad5d388331157d5306d7dde90b792ab08592e2ee4535d00c1bdaf54b4c5ae99"
+    },
+    {
+      "path": "assets/Character-CRsOY9Du.js",
+      "status": 200,
+      "sha256": "ed9930a57ecb19860d28b490410dac639d42bd8686c3419fd514af1786b5cce0"
+    },
+    {
+      "path": "assets/Character-DmWwt1rF.css",
+      "status": 200,
+      "sha256": "486c6b8c640f7b3eabbeecab7ea8cdd4699c78b673051757c0937869252ca940"
+    },
+    {
+      "path": "assets/Collection-BxEhIkS0.css",
+      "status": 200,
+      "sha256": "6b5e8ff701ad9d6ccd522bd64927ebe85a9b21b1621d30f63dc170c22d82917c"
+    },
+    {
+      "path": "assets/Collection-DjRuvXTt.js",
+      "status": 200,
+      "sha256": "df58f3ad7f316adb5a21305744bd7884a63171df664711057d6b8e4f1ae1f6ff"
+    },
+    {
+      "path": "assets/ContentAdmin-BrhlD8cq.js",
+      "status": 200,
+      "sha256": "30f1d794cc54e16d878f8e0e5b4390d14e88c02f41c37cedf1cba7a925cbdab5"
+    },
+    {
+      "path": "assets/ContentAdmin-DKRfaqJL.css",
+      "status": 200,
+      "sha256": "d7653be9ad99a80b931b6cd6fcf47555b6ed380dc3dd570776cc94a8f4bebca6"
+    },
+    {
+      "path": "assets/contentConfig-B5w6FnTD.js",
+      "status": 200,
+      "sha256": "4796a8093ca695b179f315d7bde8004c05c94a56b3ff7e7039dcd1c6e849b0a2"
+    },
+    {
+      "path": "assets/core-Dt5wsk7n.js",
+      "status": 200,
+      "sha256": "895233f204a6791326ff7019be3e01fae11ad1423e32f436b95195c9dc163f74"
+    },
+    {
+      "path": "assets/CustomPet-BBhQBTG5.js",
+      "status": 200,
+      "sha256": "da94993f38aab03aa955299e180156b4db8138839943a3cef2e72cc5a52fd708"
+    },
+    {
+      "path": "assets/CustomPet-D5LityQ6.js",
+      "status": 200,
+      "sha256": "06d580dc13f1bde80fff019f38cd661a6be997a8a985f058a90f7d2e14f484d6"
+    },
+    {
+      "path": "assets/CustomPet-DuzGvSE1.css",
+      "status": 200,
+      "sha256": "b1c31d685613a6ebcc0c4f6ac99babb67191474dac1c48e205ac9720ee62fb5d"
+    },
+    {
+      "path": "assets/CustomPet-YiuPCu_v.css",
+      "status": 200,
+      "sha256": "6c17332b9e048f400c3a156f68b071ee78ad17f61917bce9cde6b23533631452"
+    },
+    {
+      "path": "assets/Dashboard-B0A5eji8.js",
+      "status": 200,
+      "sha256": "1b6b32fa65d7c3173228c4c9f40f75cc5de53f4b586805a7ea96a1a85f227f44"
+    },
+    {
+      "path": "assets/Dashboard-Bh0mU5-3.css",
+      "status": 200,
+      "sha256": "6517eebfabf3b8e1e1d9f2ee7e91b2e878a69316d921277c67cba1533ea2b1ee"
+    },
+    {
+      "path": "assets/Dashboard-CdcRzHdu.css",
+      "status": 200,
+      "sha256": "46791d6f6a8567e0d5d31a7c5ebf5e5f351f07ba1fffd44d3767cac4ad664e2f"
+    },
+    {
+      "path": "assets/Dashboard-DvQPIqBu.js",
+      "status": 200,
+      "sha256": "d70779971a6234d7ca113eba01d6f30f13deae1961322d4712a9ea2a00115447"
+    },
+    {
+      "path": "assets/Duel-B3MYymru.css",
+      "status": 200,
+      "sha256": "25832e35355e6f13f927751fbbb5fe06f149ce4923ccf3aa8c7d003b888c9a54"
+    },
+    {
+      "path": "assets/Duel-naWtWOQO.js",
+      "status": 200,
+      "sha256": "1dae88342ae56c1f2d3c79b4d3706c3f69a16eac6532f2f07d7a4078c34f39c4"
+    },
+    {
+      "path": "assets/Events-B378ySBI.css",
+      "status": 200,
+      "sha256": "201d1c04c72716cc58ff10cd27531c89ef2cae26fe4f318e8df8747e5f6188d6"
+    },
+    {
+      "path": "assets/Events-DXpmQFD9.js",
+      "status": 200,
+      "sha256": "a17a1287ba713956be6c1d69eed200a94715e58e0496435ef4d5e14edd9b92ed"
+    },
+    {
+      "path": "assets/Gacha-Bkgg10lN.css",
+      "status": 200,
+      "sha256": "20dcb718ab89ade63a8b311642d46334d608d5f56424602f13f463978b1bdca1"
+    },
+    {
+      "path": "assets/Gacha-C4P1KeSz.js",
+      "status": 200,
+      "sha256": "480e4e51cd9a74c2e810c34d6f0a2c8278e733a1e1fc8426ade99ed178636ba2"
+    },
+    {
+      "path": "assets/Gacha-D7wT4YuX.js",
+      "status": 200,
+      "sha256": "00a4024fd212c39eca4306f5ad09b699a1d23542b49219fa3f9c8f334b7d97e5"
+    },
+    {
+      "path": "assets/Gacha-DxYB3KYa.css",
+      "status": 200,
+      "sha256": "d128c346e0f24967b96760d24048da88412a9863f220e22e59574297ff6926b8"
+    },
+    {
+      "path": "assets/game-AdNwJoHp.js",
+      "status": 200,
+      "sha256": "7e45d137343240a70aa27063373a2b753d5475b88156a0db46e3c953e17afd8f"
+    },
+    {
+      "path": "assets/gameConfig-BFvHIoH5.js",
+      "status": 200,
+      "sha256": "4eb5e43a6023f08b2663f0aff7a8160399b580577f8e7507118f24ae17ca4c59"
+    },
+    {
+      "path": "assets/GameLobby-CRqUdEVj.js",
+      "status": 200,
+      "sha256": "78609430cac77fca47a5de9f910cb88b9b2553a72970434e395260a8b137ed38"
+    },
+    {
+      "path": "assets/GameLobby-r3kskt8O.css",
+      "status": 200,
+      "sha256": "59cd8239d5bfab46cff384e8db267b1bdb14a06b3bbd9081dc52f36981e656e0"
+    },
+    {
+      "path": "assets/group1-shard1of1.min-Dy3_R6DH.js",
+      "status": 200,
+      "sha256": "23bb5f114cea6f8a7312428f31228959247f86da860544504c16f2bfa8a78f06"
+    },
+    {
+      "path": "assets/index--itgvFgG.css",
+      "status": 200,
+      "sha256": "1da4588d834ddefa8e18b9735b4ff2bd4a65322c8de128e415e1ef993de4da8a"
+    },
+    {
+      "path": "assets/index-Co2iA1qu.js",
+      "status": 200,
+      "sha256": "2b47fa5678bd444f351c1731a128591972ee21f0e2bdf238380c25c0e63d7ce2"
+    },
+    {
+      "path": "assets/index-DTAZ7dFL.js",
+      "status": 200,
+      "sha256": "2d667022c258925ed782ed15f422073fa987d4b067668531c640be71d5fb7b2c"
+    },
+    {
+      "path": "assets/index-nNxDxYMe.js",
+      "status": 200,
+      "sha256": "7254f61219c498905fc041595fa52324ddfeeb467e348a6a2847344cd8983684"
+    },
+    {
+      "path": "assets/Login-9X6N_QCD.js",
+      "status": 200,
+      "sha256": "5809bb5e914208f4f01f37be37ac2d67fa87b2be4cb3063f1ab98c86601646bd"
+    },
+    {
+      "path": "assets/Login-GWoetxYz.css",
+      "status": 200,
+      "sha256": "bc566270617bc48fb7f88af890f7b867e55a465b9c83a39724d14d871432d12e"
+    },
+    {
+      "path": "assets/mobilenet_v2-Blq7uNfc.js",
+      "status": 200,
+      "sha256": "e55bf4d628e17d8e73d942ad5dd1c998388fe1d14095d2a6b68d6736e9bf8d57"
+    },
+    {
+      "path": "assets/model.min-DaX_2tT2.js",
+      "status": 200,
+      "sha256": "67d260bbcb9bbe3556337c6e6fda7bf14064b95a97b67dd77ac48491ed02486f"
+    },
+    {
+      "path": "assets/PetDetail-BiyruYGn.js",
+      "status": 200,
+      "sha256": "09d258a7d7706b007368d8334a17e6dbe6d7b6657eb888d5920e3ee47bf468d6"
+    },
+    {
+      "path": "assets/PetDetail-CcHor__E.css",
+      "status": 200,
+      "sha256": "e7d1fe123a387dba2b36f27573c2c805dda1131738e58c6e8ed6a40fc7e4787b"
+    },
+    {
+      "path": "assets/Pets-BpCOa3lp.css",
+      "status": 200,
+      "sha256": "b62607e40b60c922be566931eaf30294bc8374c1bd9bf6b4ddd261c2561167c4"
+    },
+    {
+      "path": "assets/Pets-DtOdac1H.css",
+      "status": 200,
+      "sha256": "64e41525a203450f932f0cdff9dea5088c7855383343c9eafadf3e29936c1cbf"
+    },
+    {
+      "path": "assets/Pets-TWprzNrf.js",
+      "status": 200,
+      "sha256": "84a43ef29c94f5596def56b801a77fc6985d23194351d5c524195f08565866c4"
+    },
+    {
+      "path": "assets/Pets-V0SVpSNO.js",
+      "status": 200,
+      "sha256": "78b83dfc025fa006359b2cbe684d75c49fa07d22c68f12ab2416ca48758ede7e"
+    },
+    {
+      "path": "assets/points-B_Cg3jSe.js",
+      "status": 200,
+      "sha256": "7fdf59af626814aa8849040300463fb535446631631f00babe0ecbbc246d01a8"
+    },
+    {
+      "path": "assets/Points-B3SXAHgv.css",
+      "status": 200,
+      "sha256": "8dadbf3c827672e1765cc41663c9038ccc92eae7034c33aad2c2940c4761bc37"
+    },
+    {
+      "path": "assets/Points-CiJLRwca.js",
+      "status": 200,
+      "sha256": "fb61b01129af7acb7480b13aeda68bd5b918ffeb3406bab03638faa78a20741b"
+    },
+    {
+      "path": "assets/Quests-Bu4K7Ebp.css",
+      "status": 200,
+      "sha256": "259b78ec3342deb87a614e6eca1bde9d5adfb3ee8cc22e61c3a7f95b635de03d"
+    },
+    {
+      "path": "assets/Quests-DoSUb7W2.js",
+      "status": 200,
+      "sha256": "b46d7888bbcfec4dba1aac81e8e4fbf255aa8e97a978b5f678f94aa675692fb6"
+    },
+    {
+      "path": "assets/Quests-Dox_Bs8k.js",
+      "status": 200,
+      "sha256": "f1fbc49ac4560f6b7d8032c78ec1059e7738ae602b421d9e2c470e53f296e45d"
+    },
+    {
+      "path": "assets/Quests-uh6th0KX.css",
+      "status": 200,
+      "sha256": "c0abaab959ea10e445b3ab8c1cac2780e4db1ce19fdc19d41637fab63c18d5b4"
+    },
+    {
+      "path": "assets/Ranking-7HRGsNZ6.js",
+      "status": 200,
+      "sha256": "db111f3e1afbe78d26bbba242508581ca3929d9dd7764b67cb488ce9c5d3ffe1"
+    },
+    {
+      "path": "assets/Ranking-B-CyBW2V.css",
+      "status": 200,
+      "sha256": "b45e42284612e45cc0371a2fc94c0e3c32441ac4d3e5cbdb826983990c3a401c"
+    },
+    {
+      "path": "assets/Ranking-BfFvgoKv.css",
+      "status": 200,
+      "sha256": "6d7a2501285b429025b68c3693914a163d2ce47a83253202dec622b1745e1e15"
+    },
+    {
+      "path": "assets/Ranking-LhULqUGM.js",
+      "status": 200,
+      "sha256": "1a4850de1166ebaebc9c0a83bb3764123e49c6a77f331757ab8224f541f66428"
+    },
+    {
+      "path": "assets/Review-_ayL_n6_.css",
+      "status": 200,
+      "sha256": "98c660522871986850ebf1126094ff3a9dd5645164b85419f2892c967950d939"
+    },
+    {
+      "path": "assets/Review-Bexpa3SD.js",
+      "status": 200,
+      "sha256": "780a17ee4376d9de9b178fde30ad81e955acedda0221fd849af7b3334cfa489c"
+    },
+    {
+      "path": "assets/Shop-BWDKV5OZ.css",
+      "status": 200,
+      "sha256": "a42c9476d15eb4dbf0793e250cb8e788283efd62b8dae9566ed03801eec133e8"
+    },
+    {
+      "path": "assets/Shop-COP7xKby.css",
+      "status": 200,
+      "sha256": "bd630206d5fe212dac75db6425f5a4b414dd3a7faebfb80b4be0a0aecc7ddcd9"
+    },
+    {
+      "path": "assets/Shop-wIubLIOn.js",
+      "status": 200,
+      "sha256": "3e1b35365b9ab14fb992645e24507d6acefa115d156c1dab74f2ac62c8d7ecef"
+    },
+    {
+      "path": "assets/Shop-ZtVUif62.js",
+      "status": 200,
+      "sha256": "683688018325d278b66a16c6521d6fb1cfe7583313becf3fa85d1d6d7f168f1c"
+    },
+    {
+      "path": "assets/skill_effects-DCUA8Y_g.js",
+      "status": 200,
+      "sha256": "d87cc0f725a1927672b3f72a6e98a1ec769f34dee3376e2941973cb5e6ee8e01"
+    },
+    {
+      "path": "assets/Skins-BhoLB400.css",
+      "status": 200,
+      "sha256": "b65f64f0dfb92992dafd5cefe85095a65097af231062f7dfb299695f510a47d7"
+    },
+    {
+      "path": "assets/Skins-BN8pwpbB.js",
+      "status": 200,
+      "sha256": "2831a664a8fe5ddf4483029ef8c29f9356d664a5886b0e04315bd0a7f8097f3e"
+    },
+    {
+      "path": "assets/StudentLayout-Cb8JYxsx.css",
+      "status": 200,
+      "sha256": "4049a1e7015d7c56492ecfeffa516564bdbaa58ea5ebdef5800726706525dd15"
+    },
+    {
+      "path": "assets/StudentLayout-CsT1brO5.js",
+      "status": 200,
+      "sha256": "fcbec14da6591006cd806d293cc131bb69b295e3ba94f55c3e62fd5593d4a655"
+    },
+    {
+      "path": "assets/Students-7hkhYBjO.css",
+      "status": 200,
+      "sha256": "c264d7bda1d03378849513cac473e59c3b38b5bf668a09451eb0ea25b1fa60b9"
+    },
+    {
+      "path": "assets/Students-D6GcRaNp.js",
+      "status": 200,
+      "sha256": "86616bd651def34e732484919b4bf8e76a16fbdfa8ab3ee802a8f39162af63c9"
+    },
+    {
+      "path": "assets/TeacherDesk-BzsJ_66M.css",
+      "status": 200,
+      "sha256": "d86de1eae283d3f69a40dc6486876b26d3123c1c3e805917101d667d0172a805"
+    },
+    {
+      "path": "assets/TeacherDesk-Daab-3RW.js",
+      "status": 200,
+      "sha256": "ba0d73005f0106ea1a3e9c7af20c27b2927022f0be3270071913f31870caf79e"
+    },
+    {
+      "path": "assets/useAuth-CvrbdQin.js",
+      "status": 200,
+      "sha256": "7e07654e88687bb9003bcfec58b37abe0b9e46f9a78774dd1cf81f06449a1430"
+    },
+    {
+      "path": "assets/v3-C6uuGz5g.js",
+      "status": 200,
+      "sha256": "c183cdbc7d4516fa80c022f9af03279bb9c4bfb79b887709893052fb3c3a281d"
+    },
+    {
+      "path": "index.html",
+      "status": 200,
+      "sha256": "e44105c6ef641328de0e49d05cdfdc544ef6cea924c821c6d63cde6c347a9485"
+    },
+    {
+      "path": "pets/baihu/form4.png",
+      "status": 200,
+      "sha256": "94c8d0bdc9e93c6507d147086b0f181c4dd18b449eb6f9da39e76e65e854fa6d"
+    }
+  ]
+}
