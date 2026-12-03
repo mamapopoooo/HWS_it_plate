@@ -169,7 +169,7 @@ onMounted(async () => {
   padding: 20px;
   font-family: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
   color: #1C1C24;
-  background: #F2E8D5;
+  background: var(--paper);
 }
 
 /* 水墨山水背景 */
@@ -211,14 +211,14 @@ onMounted(async () => {
 }
 .scroll-top, .scroll-bottom {
   height: 16px;
-  background: linear-gradient(to bottom, #8B6914, #C9A227, #8B6914);
+  background: linear-gradient(to bottom, var(--ink-2), var(--accent), var(--ink-2));
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 .scroll-body {
-  background: #E8DCC2;
-  border-left: 3px solid #C9A227;
-  border-right: 3px solid #C9A227;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-right: 3px solid var(--accent);
   padding: 20px;
 }
 
@@ -236,7 +236,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #F2E8D5;
+  background: var(--paper);
   flex-shrink: 0;
 }
 .avatar-icon {
@@ -274,7 +274,7 @@ onMounted(async () => {
   font-weight: bold;
 }
 .level-badge {
-  background: #C9A227;
+  background: var(--accent);
   color: white;
   padding: 2px 8px;
   border-radius: 4px;
@@ -297,7 +297,7 @@ onMounted(async () => {
 }
 .exp-bar {
   height: 100%;
-  background: linear-gradient(90deg, #C9A227, #E8B33A);
+  background: linear-gradient(90deg, var(--accent), var(--jade));
   border-radius: 7px;
   transition: width 0.5s ease;
 }
@@ -322,8 +322,8 @@ onMounted(async () => {
   z-index: 1;
 }
 .quick-card {
-  background: #E8DCC2;
-  border: 2px solid #C9A227;
+  background: var(--surface);
+  border: 2px solid var(--accent);
   border-radius: 8px;
   padding: 16px;
   text-align: center;
@@ -359,8 +359,8 @@ onMounted(async () => {
   z-index: 1;
 }
 .fragments-card, .events-card {
-  background: #E8DCC2;
-  border: 2px solid #C9A227;
+  background: var(--surface);
+  border: 2px solid var(--accent);
   border-radius: 8px;
   padding: 16px;
 }
@@ -389,7 +389,7 @@ onMounted(async () => {
 .frag-name { flex: 1; }
 .frag-count {
   font-weight: bold;
-  color: #C9A227;
+  color: var(--accent);
   font-family: Georgia, serif;
 }
 .empty-hint {
