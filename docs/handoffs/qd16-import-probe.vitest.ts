@@ -25,11 +25,20 @@
 // 手法：只 mock axios 实例（useAuth().api），让**真实** adapter 与**真实** TeacherDesk 跑完整链路。
 // 注意读数：api.get 故意失败以走占位回落，所以卡片里有 12 行 DEMO_STUDENTS 是探针造成的，
 // 不是缺陷；要看守的是「有没有多出本地伪造行」与「服务端原因有没有显示出来」。
+//
+// 【2026-12-03 第十二轮调整】在 b8ab227 上复跑时第二条失败：`btn('导入学生')` 取不到按钮。
+// 根因不是 D16 复发，而是 DSH 在 24bcf5f 给导入入口加了 `v-if="!sessionChanged"`
+// （TeacherDesk.vue:407），未登录教师（localStorage 无 user）整块入口不渲染。
+// 因此探针补上虚构教师会话（与 DSH 自己的 TeacherDesk.test.ts 同口径），并直通跨页锁；
+// 断言与取证目标一字未改，产品代码一行未动。
 import { expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 
 const post = vi.hoisted(() => vi.fn())
 vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn() }) }))
+vi.mock('@/utils/teacherQueueReview', () => ({
+  withQueueReview: async (_teacher: string, run: () => unknown) => run(),
+}))
 vi.mock('@/composables/useAuth', () => ({
   useAuth: () => ({
     api: {
@@ -49,6 +58,13 @@ const REJECT_409 = {
   response: { status: 409, data: { error: '这批里有 2 个学号已被登录身份占用，整批一行都没写' } }
 }
 
+/** 虚构教师会话：新页面的导入/记分入口都要求已登录教师身份 */
+function seedTeacher() {
+  localStorage.clear()
+  localStorage.setItem('user', JSON.stringify({ id: 'qd16-teacher', role: 'admin' }))
+  localStorage.setItem('token', 'qd16-token')
+}
+
 it('adapter 把后端 409 原样上抛，不再吞成 0', async () => {
   post.mockRejectedValue(REJECT_409)
   await expect(importStudents('c1', [{ name: '示例甲', studentNo: '990000901' }])).rejects.toMatchObject({
@@ -58,6 +74,7 @@ it('adapter 把后端 409 原样上抛，不再吞成 0', async () => {
 })
 
 it('教师端显示服务端拒绝原因，不本地伪造名单行', async () => {
+  seedTeacher()
   post.mockRejectedValue(REJECT_409)
   const wrapper = mount(TeacherDesk)
   try {
