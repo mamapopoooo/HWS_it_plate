@@ -19,6 +19,7 @@ import NamePlate from '@/components/pet/NamePlate.vue'
 import {
   TIERS,
   calcPower,
+  formImage,
   formName,
   getPet,
   getTier,
@@ -78,14 +79,13 @@ interface DemoSlot {
   petId: string
   level: number
   awaken: number
-  image: string
 }
 
 const DEMO_SLOTS: DemoSlot[] = [
-  { petId: 'pet_jiuweihu', level: 3, awaken: 0, image: '/pet-garden/pets/white-tiger/lv1.png' },
-  { petId: 'pet_baize', level: 4, awaken: 1, image: '/pet-garden/pets/white-tiger/lv4.png' },
-  { petId: 'pet_baihu', level: 7, awaken: 3, image: '/pet-garden/pets/white-tiger/lv7.png' },
-  { petId: 'pet_yinyu', level: 7, awaken: 4, image: '/pet-garden/pets/white-tiger/lv8.png' },
+  { petId: 'pet_jiuweihu', level: 3, awaken: 0 },
+  { petId: 'pet_baize', level: 4, awaken: 1 },
+  { petId: 'pet_baihu', level: 7, awaken: 3 },
+  { petId: 'pet_yinyu', level: 7, awaken: 4 },
 ]
 
 interface PetView {
@@ -115,7 +115,8 @@ const demoPets = computed<Record<number, PetView>>(() => {
       trigram: tpl.trigram,
       level: slot.level,
       awaken: slot.awaken,
-      image: slot.image,
+      // 形态 = 觉醒 + 1，不超过品阶上限；阴鱼首形态不会冒充高阶形态
+      image: formImage(tpl, Math.min(slot.awaken + 1, getTier(tpl.tier)?.formCount ?? 2)),
     }
   }
   return map
