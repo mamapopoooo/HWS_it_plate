@@ -36,11 +36,13 @@
         <!-- 宠物图片区 -->
         <div class="pet-image-wrap" :style="{ background: getTrigramBg(pet.element) }">
           <img
+            v-if="getPetImage(pet)"
             :src="getPetImage(pet)"
             :alt="pet.template_name"
             class="pet-image"
             @error="onImageError($event, pet)"
           />
+          <span v-else class="pet-image pet-image--glyph">{{ getTrigramGlyph(pet.element) }}</span>
           <!-- 形态光效 -->
           <div v-if="pet.form > 1" class="form-aura" :class="'form-' + pet.form"></div>
         </div>
@@ -104,10 +106,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, reactive, watch } from 'vue'
 import { useGameStore, type V3PlayerPet } from '@/stores/game'
 import { getTier, getTrigram, tierName, formName, FORM_NAMES, ECONOMY } from '@/config/gameConfig'
-import { getPetImageUrl, createImageFallbackChain } from '@/api/v3'
+import { getPetImageUrl } from '@/api/v3'
+import { formForState, nextImgState, type ImgState } from '@/utils/petImageFallback'
 
 const gameStore = useGameStore()
 
@@ -157,14 +160,31 @@ function getPinyin(templateId: string) {
   return pet?.pinyin || ''
 }
 
-function getPetImage(pet: V3PlayerPet) {
-  return getPetImageUrl(pet.template_id, pet.form, pet.formImages)
+const imgState = reactive<Record<string, ImgState>>({})
+const imgKey = (pet: V3PlayerPet) => `${pet.id}:${pet.form}`
+
+function getPetImage(pet: V3PlayerPet): string {
+  const state = imgState[imgKey(pet)] ?? 'form'
+  const form = formForState(state, { form: pet.form })
+  if (form === 0) return ''
+  return getPetImageUrl(pet.template_id, form, pet.formImages)
 }
 
-function onImageError(e: Event, pet: V3PlayerPet) {
-  const handler = createImageFallbackChain(pet.template_id, pet.form)
-  handler(e)
+function onImageError(_e: Event, pet: V3PlayerPet) {
+  const key = imgKey(pet)
+  imgState[key] = nextImgState(imgState[key] ?? 'form', { form: pet.form })
 }
+
+/** 换宠 / 换形态后键会变，清掉失效状态，避免旧 key 无限增长 */
+watch(
+  () => gameStore.myPets.map((p) => `${p.id}:${p.form}`).join('|'),
+  () => {
+    const alive = new Set(gameStore.myPets.map((p) => `${p.id}:${p.form}`))
+    for (const key of Object.keys(imgState)) {
+      if (!alive.has(key)) delete imgState[key]
+    }
+  },
+)
 
 function toggleTeamSelect(petId: string) {
   const idx = selectedTeam.value.indexOf(petId)
@@ -283,6 +303,13 @@ onMounted(async () => {
   justify-content: center;
   position: relative;
   overflow: hidden;
+}
+.pet-image--glyph {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-title);
+  font-size: 34px;
+  color: var(--ink-3);
 }
 .pet-image {
   max-height: 120px;
