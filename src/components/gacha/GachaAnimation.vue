@@ -1,375 +1,340 @@
 <script setup lang="ts">
-/**
- * 求签演出（抽卡动画）
- *
- * 时间轴：0–800ms 摇签筒 → 800–1600ms 玉简升起 + 卷轴展开 → 1600–2400ms 光爆与显露
- * 800ms 后可点击/ESC 跳过（总纲 §4.4 决策 D4）。
- * 品阶配色来自配置（tier.bezelColor），组件内不写死颜色。
- */
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import SpiritCard from './SpiritCard.vue'
+import { formImage, getPet } from '@/config/gameConfig'
 
-const props = withDefaults(
-  defineProps<{
-    tier: number
-    tierName: string
-    accent: string
-    name: string
-    pinyin: string
-    duration?: number
-    skipAfter?: number
-  }>(),
-  { duration: 2400, skipAfter: 800 },
-)
-
+const props = withDefaults(defineProps<{
+  tier: number
+  tierName: string
+  accent: string
+  name: string
+  pinyin: string
+  petId?: string
+  isNew?: boolean
+  fragments?: number
+  skipAfter?: number
+}>(), { skipAfter: 800 })
 const emit = defineEmits<{ (e: 'done'): void }>()
 
-type Phase = 'idle' | 'shake' | 'reveal' | 'burst'
-const phase = ref<Phase>('idle')
+const phase = ref<'gather' | 'open' | 'reveal'>('gather')
 const canSkip = ref(false)
-const finished = ref(false)
-
-const timers: Array<ReturnType<typeof setTimeout>> = []
-
-const tierStars = computed(() => '★'.repeat(Math.max(1, props.tier)) + '☆'.repeat(Math.max(0, 5 - props.tier)))
-
-/** 粒子落点：在脚本里算好，避免依赖 CSS 三角函数（兼容性更稳） */
-const particles = computed(() =>
-  Array.from({ length: 12 }, (_, idx) => {
-    const angle = (Math.PI * 2 * idx) / 12
-    const radius = 200 + (idx % 3) * 20
-    return {
-      i: idx + 1,
-      tx: `${Math.round(Math.cos(angle) * radius)}px`,
-      ty: `${Math.round(Math.sin(angle) * radius)}px`,
-    }
-  }),
-)
+const dialog = ref<HTMLElement | null>(null)
+const pet = computed(() => getPet(props.petId ?? ''))
+const rare = computed(() => props.tier >= 3)
+let finished = false
+const timers: ReturnType<typeof setTimeout>[] = []
+let previousFocus: HTMLElement | null = null
+let previousOverflow = ''
 
 function finish() {
-  if (finished.value) return
-  finished.value = true
-  timers.forEach(clearTimeout)
-  timers.length = 0
-  phase.value = 'burst'
+  if (finished || !canSkip.value) return
+  finished = true
   emit('done')
 }
 
+function onKey(e: KeyboardEvent) {
+  if (e.key === 'Escape') {
+    e.preventDefault()
+    finish()
+  }
+  if (e.key === 'Tab') {
+    e.preventDefault()
+    dialog.value?.querySelector<HTMLButtonElement>('button')?.focus()
+  }
+}
+
 onMounted(() => {
-  timers.push(setTimeout(() => (phase.value = 'shake'), 40))
-  timers.push(setTimeout(() => (phase.value = 'reveal'), props.skipAfter))
-  timers.push(setTimeout(() => (canSkip.value = true), props.skipAfter))
-  timers.push(setTimeout(() => (phase.value = 'burst'), 1600))
-  timers.push(setTimeout(finish, props.duration))
+  previousFocus = document.activeElement as HTMLElement
+  previousOverflow = document.body.style.overflow
+  document.body.style.overflow = 'hidden'
+  dialog.value?.focus()
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  timers.push(setTimeout(() => { canSkip.value = true }, props.skipAfter))
+  timers.push(setTimeout(() => { phase.value = 'open' }, reduced ? 100 : 800))
+  timers.push(setTimeout(() => { phase.value = 'reveal' }, reduced ? 200 : 1700))
   window.addEventListener('keydown', onKey)
 })
 
 onUnmounted(() => {
   timers.forEach(clearTimeout)
   window.removeEventListener('keydown', onKey)
+  document.body.style.overflow = previousOverflow
+  previousFocus?.focus()
 })
-
-function onKey(e: KeyboardEvent) {
-  if (e.key === 'Escape') finish()
-}
 </script>
-
 <template>
-  <div class="gacha" :data-phase="phase" :style="{ '--accent': accent }" @click="finish">
-    <div class="gacha__stage">
-      <!-- 签筒 -->
-      <div class="tube" aria-hidden="true">
-        <span class="tube__lip" />
-        <span class="tube__body" />
-      </div>
-
-      <!-- 玉简（签） -->
-      <div class="slip" aria-hidden="true"><span /></div>
-
-      <!-- 光爆 -->
-      <div class="burst" aria-hidden="true" />
-
-      <!-- 粒子 -->
-      <div class="parts" aria-hidden="true">
-        <i v-for="p in particles" :key="p.i" :style="{ '--i': p.i, '--tx': p.tx, '--ty': p.ty }" />
-      </div>
-
-      <!-- 结果卷轴 -->
-      <div class="reveal">
-        <div class="reveal__scroll">
-          <div class="reveal__row">
-            <span class="reveal__tier">{{ tierName }}</span>
-            <span class="reveal__stars">{{ tierStars }}</span>
-          </div>
-          <div class="reveal__name">{{ name }}</div>
-          <div class="reveal__pinyin">{{ pinyin }}</div>
-        </div>
-        <p class="reveal__hint">点击任意处继续</p>
-      </div>
-    </div>
-
-    <button v-if="canSkip" class="gacha__skip" @click.stop="finish">点击跳过</button>
-  </div>
+<Teleport to="body"><section ref="dialog" class="summon" :class="{ 'summon--rare':rare }" :data-phase="phase" :data-tier="tier" :style="{'--reveal-accent':accent}" role="dialog" aria-modal="true" :aria-label="`${tierName} · ${name}`" tabindex="-1">
+  <div class="summon-mist" aria-hidden="true"/><div class="summon-orbit" aria-hidden="true"/><div class="summon-wave" aria-hidden="true"/>
+  <div class="summon-sparks" aria-hidden="true"><i v-for="i in 24" :key="i" :style="{'--i':i,transform:`rotate(${i*15}deg) translateY(${28+i%4*6}vh)`}"/></div>
+  <button class="summon-skip" :disabled="!canSkip" @click="finish">{{ phase==='reveal' ? '收入灵卷' : '跳过演出' }} →</button>
+  <p class="summon-chapter">{{ phase==='reveal' ? `${tierName} · 灵契已成` : '聚天地之灵 · 启山海之卷' }}</p>
+  <div class="summon-card"><SpiritCard v-if="pet" :pet="pet" :back="phase!=='reveal'" :is-new="isNew" :fragments="fragments"/><div v-else class="summon-fallback">{{ name }}<small>{{ pinyin }}</small></div></div>
+  <img v-if="rare && pet && phase==='reveal'" class="summon-spirit" :src="formImage(pet, 1)" :alt="`${name}显灵`" @error="($event.target as HTMLImageElement).style.display='none'" />
+  <div class="summon-copy" aria-live="polite"><h2>{{ phase==='reveal' ? name : '山海将启' }}</h2><p>{{ phase==='reveal' ? pinyin : '一念相逢，一契同行' }}</p></div>
+</section></Teleport>
 </template>
-
 <style scoped>
-.gacha {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: grid;
-  place-items: center;
-  background: rgba(20, 16, 12, 0.62);
-  backdrop-filter: blur(3px);
-  cursor: pointer;
+.summon{
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  isolation:isolate;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  background:var(--paper,#f5f6f3);
+  color:var(--ink,#243d34);
+  outline:0
 }
-
-.gacha__stage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: min(92vw, 420px);
-  height: 420px;
+.summon--rare{
+  background:#09251f url('/pet-garden/gacha/ink-reveal.webp') center/cover;
+  color:#eef3e9
 }
-
-/* ---------- 签筒 ---------- */
-.tube {
-  position: absolute;
-  bottom: 96px;
-  width: 92px;
-  height: 128px;
-  transition: opacity var(--d-base) var(--e-out), transform var(--d-base) var(--e-out);
+.summon[data-tier='4'] .summon-orbit:before{
+  content:'☯';
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  font-size:min(60vw,65vh);
+  color:#e7eeee14
 }
-.tube__body {
-  position: absolute;
-  inset: 10px 0 0;
-  border-radius: 10px 10px 14px 14px;
-  background: linear-gradient(100deg, #828282, #b7b7b7 42%, #6a6a6a);
-  box-shadow: inset 0 0 0 2px rgba(242, 242, 242, 0.35), 0 10px 20px rgba(0, 0, 0, 0.35);
+.summon[data-tier='4'] .summon-mist{
+  background:radial-gradient(ellipse at center,#c6e3eb26,transparent 65%)
 }
-/* 竹节 */
-.tube__body::after {
-  content: '';
-  position: absolute;
-  inset: 30% 6% auto;
-  height: 2px;
-  background: rgba(65, 65, 65, 0.5);
-  box-shadow: 0 30px 0 rgba(65, 65, 65, 0.5);
+.summon-mist{
+  position:absolute;
+  inset:-30%;
+  z-index:-3;
+  background:radial-gradient(ellipse at 45% 60%,#b9ccc74d,transparent 50%),repeating-conic-gradient(from 20deg,transparent 0deg 28deg,#a7c3b412 30deg 36deg);
+  filter:blur(10px);
+  animation:mist 18s linear infinite
 }
-.tube__lip {
-  position: absolute;
-  top: 4px;
-  left: 2px;
-  right: 2px;
-  height: 16px;
-  border-radius: 8px;
-  background: linear-gradient(180deg, #dbdbdb, #959595);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+.summon--rare .summon-mist{
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--reveal-accent) 40%,transparent),transparent 60%),repeating-conic-gradient(transparent 0deg 17deg,#e5f3da1f 20deg 25deg)
 }
-
-/* ---------- 玉简 ---------- */
-.slip {
-  position: absolute;
-  bottom: 150px;
-  width: 22px;
-  height: 96px;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #eeeeee, #b1b1b1 60%, #7d7d7d);
-  box-shadow: 0 0 18px rgba(174, 174, 174, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  opacity: 0;
-  transform: translateY(20px);
+.summon-orbit{
+  position:absolute;
+  width:min(75vw,78vh);
+  aspect-ratio:1;
+  border:1px solid #9db9a975;
+  border-radius:50%;
+  box-shadow:0 0 0 30px #b7c8b610,0 0 0 90px #b7c8b610;
+  transform:rotateX(30deg);
+  animation:mist 16s linear infinite;
+  z-index:-2
 }
-.slip span {
-  position: absolute;
-  inset: 12px 6px;
-  border-radius: 2px;
-  background: repeating-linear-gradient(180deg, rgba(63, 63, 63, 0.35) 0 2px, transparent 2px 10px);
+.summon-wave{
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  opacity:0;
+  background:radial-gradient(ellipse at center,transparent 25%,#c4d7ca85 27%,transparent 34%,#afc6bc45 42%,transparent 48%);
+  transform:scale(.2)
 }
-
-/* ---------- 光爆 ---------- */
-.burst {
-  position: absolute;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff 0%, var(--accent) 45%, transparent 72%);
-  opacity: 0;
-  filter: blur(2px);
+[data-phase='reveal'] .summon-wave{
+  animation:wave 1.6s ease-out both
 }
-
-/* ---------- 粒子 ---------- */
-.parts {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
+.summon-card{
+  width:clamp(180px,24vh,300px);
+  transform:rotateY(18deg) rotate(-5deg);
+  transition:transform 900ms cubic-bezier(.2,.8,.2,1),filter 900ms;
+  filter:drop-shadow(0 22px 40px #0003)
 }
-.parts i {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--accent);
-  transform: translate(-50%, -50%);
+[data-phase='gather'] .summon-card{
+  animation:float 2s ease-in-out infinite
 }
-
-/* ---------- 结果 ---------- */
-.reveal {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  opacity: 0;
-  transform: translateY(12px) scale(0.94);
+[data-phase='open'] .summon-card{
+  transform:rotateY(88deg) scale(1.1);
+  filter:drop-shadow(0 0 30px #f1e5b2aa)
 }
-.reveal__scroll {
-  min-width: 220px;
-  padding: 16px 28px;
-  text-align: center;
-  background: linear-gradient(180deg, #f5f5f5, #dddddd);
-  border-left: 6px solid #505050;
-  border-right: 6px solid #505050;
-  border-radius: 3px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4), inset 0 0 0 2px rgba(255, 253, 246, 0.8);
+[data-phase='reveal'] .summon-card{
+  transform:rotateY(0) scale(1.08)
 }
-.reveal__row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+.summon--rare[data-phase='reveal'] .summon-card{
+  filter:drop-shadow(0 0 45px color-mix(in srgb,var(--reveal-accent) 65%,transparent))
 }
-.reveal__tier {
-  padding: 2px 8px;
-  font-family: var(--font-title);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  color: #f7f7f7;
-  background: var(--accent);
-  border-radius: 2px;
+.summon-chapter{
+  letter-spacing:.35em;
+  font-size:12px;
+  margin:0 20px 32px;
+  text-align:center
 }
-.reveal__stars {
-  font-size: 13px;
-  color: var(--accent);
-  letter-spacing: 0.1em;
+.summon-spirit{
+  position:absolute;
+  z-index:-1;
+  right:5%;
+  top:15%;
+  width:50vw;
+  height:72vh;
+  object-fit:contain;
+  opacity:.24;
+  filter:drop-shadow(0 0 50px #dee8d3);
+  animation:spirit-enter 1s ease-out both
 }
-.reveal__name {
-  margin-top: 6px;
-  font-family: var(--font-title);
-  font-size: 30px;
-  letter-spacing: 0.16em;
-  color: var(--ink);
-  text-shadow: 0 0 16px color-mix(in srgb, var(--accent) 55%, transparent);
-}
-.reveal__pinyin {
-  font-size: 12px;
-  color: var(--ink-3);
-}
-.reveal__hint {
-  margin: 0;
-  font-size: 11px;
-  color: rgba(255, 253, 246, 0.7);
-}
-
-.gacha__skip {
-  position: absolute;
-  right: 18px;
-  bottom: 18px;
-  padding: 6px 14px;
-  font-size: 12px;
-  color: #f5f5f5;
-  background: rgba(255, 253, 246, 0.14);
-  border: 1px solid rgba(255, 253, 246, 0.3);
-  border-radius: 999px;
-  cursor: pointer;
-}
-
-/* ---------- 阶段 ---------- */
-.gacha[data-phase='shake'] .tube {
-  animation: tube-shake 0.42s ease-in-out infinite;
-}
-@keyframes tube-shake {
-  0%,
-  100% {
-    transform: rotate(-3deg) translateY(0);
+@keyframes spirit-enter{
+  from{
+    opacity:0;
+    transform:translate(15%,12%) scale(.7)
   }
-  50% {
-    transform: rotate(3deg) translateY(-3px);
+  to{
+    opacity:.24;
+    transform:none
   }
 }
-
-.gacha[data-phase='reveal'] .tube,
-.gacha[data-phase='burst'] .tube {
-  opacity: 0;
-  transform: translateY(14px);
+.summon-copy{
+  text-align:center;
+  margin-top:25px
 }
-.gacha[data-phase='reveal'] .slip {
-  animation: slip-up 0.8s var(--e-out) forwards;
+.summon-copy h2{
+  font-family:var(--font-title);
+  font-weight:400;
+  font-size:36px;
+  letter-spacing:.25em;
+  margin:0
 }
-@keyframes slip-up {
-  0% {
-    opacity: 0;
-    transform: translateY(26px) rotate(-6deg);
+.summon-copy p{
+  font-size:12px;
+  letter-spacing:.15em;
+  opacity:.7
+}
+.summon-skip{
+  position:absolute;
+  right:max(24px,env(safe-area-inset-right));
+  top:max(24px,env(safe-area-inset-top));
+  color:inherit;
+  border:1px solid #9cb5a77a;
+  border-radius:30px;
+  background:transparent;
+  padding:10px 20px;
+  cursor:pointer
+}
+.summon-skip:disabled{
+  opacity:.35;
+  cursor:wait
+}
+.summon-sparks{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:-1
+}
+.summon-sparks i{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:2px;
+  height:16px;
+  background:var(--reveal-accent);
+  opacity:0
+}
+[data-phase='reveal'] .summon-sparks i{
+  animation:spark 2s calc(var(--i)*30ms) ease-out both
+}
+.summon-fallback{
+  padding:60px;
+  background:var(--paper);
+  color:var(--ink);
+  font-size:28px
+}
+.summon-fallback small{
+  display:block;
+  font-size:12px
+}
+@keyframes wave{
+  to{
+    transform:scale(2);
+    opacity:0
   }
-  40% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-120px) rotate(4deg) scale(0.9);
-  }
-}
-
-.gacha[data-phase='reveal'] .reveal {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-  transition: opacity var(--d-base) var(--e-out), transform var(--d-base) var(--e-back);
-}
-
-.gacha[data-phase='burst'] .reveal {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-.gacha[data-phase='burst'] .burst {
-  animation: burst-out 700ms var(--e-out) forwards;
-}
-@keyframes burst-out {
-  0% {
-    width: 40px;
-    height: 40px;
-    opacity: 1;
-  }
-  100% {
-    width: 560px;
-    height: 560px;
-    opacity: 0;
-  }
-}
-.gacha[data-phase='burst'] .parts {
-  opacity: 1;
-}
-.gacha[data-phase='burst'] .parts i {
-  animation: part-fly 700ms var(--e-out) forwards;
-  animation-delay: calc(var(--i) * 18ms);
-}
-@keyframes part-fly {
-  0% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0.2);
-    opacity: 0;
-  }
-}
-
-@media (max-width: 720px) {
-  .gacha__stage {
-    height: 340px;
-  }
-  .reveal__name {
-    font-size: 24px;
+  15%{
+    opacity:1
   }
 }
+@keyframes spark{
+  20%{
+    opacity:.9
+  }
+  to{
+    opacity:0;
+    translate:0 -35px
+  }
+}
+@keyframes mist{
+  to{
+    rotate:360deg
+  }
+}
+@keyframes float{
+  50%{
+    translate:0 -12px
+  }
+}
+@media(min-width:900px){
+  .summon--rare[data-phase='reveal'] .summon-card{
+    transform:translateX(-25vw) rotate(-4deg);
+    width:clamp(200px,27vh,300px);
+    z-index:2
+  }
+  .summon--rare[data-phase='reveal'] .summon-spirit{
+    z-index:1;
+    opacity:1;
+    right:8%;
+    width:58vw;
+    top:10%;
+    height:82vh;
+    animation:hero-enter 1s ease-out both
+  }
+  .summon--rare[data-phase='reveal'] .summon-copy{
+    position:absolute;
+    bottom:8%;
+    left:10%;
+    z-index:3;
+    text-align:left
+  }
+  .summon--rare[data-phase='reveal'] .summon-chapter{
+    position:absolute;
+    top:12%;
+    left:11%;
+    z-index:3
+  }
+  .summon-skip{
+    z-index:5
+  }
+  @keyframes hero-enter{
+    from{
+      opacity:0;
+      transform:translate(15%,12%) scale(.7)
+    }
+    to{
+      opacity:1;
+      transform:none
+    }
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{
+    animation:none!important;
+    transition:none!important
+  }
+  .summon-wave,.summon-sparks{
+    display:none
+  }
+}
+@media(max-width:600px){
+  .summon-card{
+    width:min(58vw,260px)
+  }
+  .summon-copy h2{
+    font-size:30px
+  }
+  .summon-chapter{
+    margin-top:48px;
+    font-size:10px
+  }
+}
+.summon-skip { background: #0b2a22cc; color: #f2f5ec; }
+.summon-copy { text-shadow: 0 2px 12px #061e16; }
+.summon--rare[data-phase='reveal'] .summon-copy { padding: 10px 18px; background: #0a241dc7; border-left: 1px solid #d5e3d4; }
 </style>

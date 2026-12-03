@@ -1,0 +1,23 @@
+[
+  {
+    "path": "public/gacha/ink-cardback.webp",
+    "width": 600,
+    "height": 1000,
+    "bytes": 155284,
+    "sha256": "2fb73235c5428fbc91afe75bc782b829d555f72a41afdab39cb81284a6fdcccf"
+  },
+  {
+    "path": "public/gacha/ink-reveal.webp",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 243872,
+    "sha256": "a9e92135e03b7760013337b5ce6a5a0a3c45785a35883b266be85139237acb10"
+  },
+  {
+    "path": "public/gacha/ink-sanctum.webp",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 214972,
+    "sha256": "3b3501d08d257968a6d91201a81d8cb131d146654c6bff00ed0ed72476b9855b"
+  }
+]
