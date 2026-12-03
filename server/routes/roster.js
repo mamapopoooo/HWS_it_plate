@@ -13,7 +13,7 @@ import { teacherMiddleware } from '../middleware/auth.js'
 import { importRoster, parseGrade, planRoster, resolveGrade } from '../game/import-roster.js'
 import { GARBLED_HINT, garbled, garbledRows } from '../utils/garbled.js'
 // 级联表清单与引用盘点同源，见 server/utils/rosterRefs.js
-import { USER_DATA_TABLES, studentRefs, purgeBlockReason } from '../utils/rosterRefs.js'
+import { USER_DATA_TABLES, studentRefs, purgeBlockReason, countTeacherLedgerRows } from '../utils/rosterRefs.js'
 
 const router = Router()
 router.use(teacherMiddleware)
@@ -246,10 +246,11 @@ function purgeStudent(studentId) {
   if (!student) return null
 
   const user = db.prepare("SELECT id FROM users WHERE username = ? AND role = 'student'").get(student.student_no)
-  const removed = { userId: user?.id || null, dataRows: 0 }
+  const removed = { userId: user?.id || null, dataRows: 0, keptLedgerRows: 0 }
 
   db.transaction(() => {
     if (user) {
+      removed.keptLedgerRows = countTeacherLedgerRows(user.id)
       // 这两张不按 user_id 挂，得先单独清：斗法记录分左右两侧，造物图片挂在 custom_pets 之下
       // （图片必须在删 custom_pets 之前删，否则子查询查不到）
       removed.dataRows += db
@@ -352,13 +353,18 @@ router.post('/bulk', (req, res) => {
     }
     let deleted = 0
     let dataRows = 0
+    let keptLedgerRows = 0
     db.transaction(() => {
       for (const student of targets) {
         const removed = purgeStudent(student.id)
-        if (removed) { deleted += 1; dataRows += removed.dataRows }
+        if (removed) {
+          deleted += 1
+          dataRows += removed.dataRows
+          keptLedgerRows += removed.keptLedgerRows
+        }
       }
     })()
-    return res.json({ success: true, action, deleted, dataRows, notFound })
+    return res.json({ success: true, action, deleted, dataRows, keptLedgerRows, notFound })
   }
 
   res.status(400).json({ error: `不支持的批量操作：${action}` })
