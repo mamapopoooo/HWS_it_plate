@@ -1,0 +1,92 @@
+[
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/tulou/form1.png",
+    "bytes": 175034,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "a799ddc8d697f50e8009cb429c1fe2806258442b3f5622abc5a9e686d8c2628c"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/tulou/form2.png",
+    "bytes": 239102,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "036eceb827b06dbd22d7cf7a44a9509862cc02a0510b11ba3ee8921216b50157"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/tulou/form3.png",
+    "bytes": 210728,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "a59da9784de97ff3a76dd5f7c5da2e2b73ec12e62917319708fc2d1bd211773e"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/zhu/form1.png",
+    "bytes": 238106,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "eab670cdcef39ad4fc80f98dabeb230fd204c36a43978fcb377bdb325d1aadd8"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/zhu/form2.png",
+    "bytes": 228628,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "435bfa48eed025574d98f29b41a2693fbb3a99dbb4199d2669e53ed1f9b0ad4e"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/qitu/form1.png",
+    "bytes": 240004,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "7c385180308094499e18b851fd43f6d2d5053af306c8de0a63b1a531330305c0"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/qitu/form2.png",
+    "bytes": 226794,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "0cb3cb12972d7b6e02306c03fd0b6da36649b9d80e10cbdffd11ccd8a5d926ab"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/taotie/form1.png",
+    "bytes": 245436,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "111b351b71df0afccfe77fc033b314afd7d3a4afc965f620314b3179a0ac8637"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/taotie/form2.png",
+    "bytes": 242350,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "e63eec9323917ce9bd850032e61eb3b0ac604b09286643fa53eecc20a8a14bbd"
+  }
+]

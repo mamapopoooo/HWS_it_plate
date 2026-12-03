@@ -1,0 +1,192 @@
+[
+  {
+    "path": "public/art-review/growth-fixed-20261203-r2/baize-form2.png",
+    "bytes": 209002,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "dff14ddfa910a59fc6fca9970fb73d0ef454f22352016c893f8c1ea306e1164a"
+  },
+  {
+    "path": "public/art-review/growth-fixed-20261203-r2/baize-form3.png",
+    "bytes": 233887,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "7d003f52751dc90309fc0777d9454923042884195d01427778afe2434f5a40b0"
+  },
+  {
+    "path": "public/art-review/growth-fixed-20261203-r2/changyou-form2.png",
+    "bytes": 223655,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "b4e51352bf31f3dcd23fb6792a8f8996db3a02657c0c2279cd5b1ef48ff3a9ab"
+  },
+  {
+    "path": "public/art-review/growth-fixed-20261203-r2/diting-form2.png",
+    "bytes": 246182,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "4528bd3289e08293a0038fe864b4f39aa22237e70480f535d452995223cfddf3"
+  },
+  {
+    "path": "public/art-review/growth-fixed-20261203-r2/diting-form3.png",
+    "bytes": 222465,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "4a589e2ce230786fc10ad3379d4ab147a0ef71c381611b7b3284d24d194bc8bd"
+  },
+  {
+    "path": "public/art-review/growth-fixed-20261203-r2/fuzhu-form2.png",
+    "bytes": 132988,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "b9ca6c5dccd9709fba8e72ad6b16603e079b2e8cbd6bdfa9e8333d6c0f5a2f12"
+  },
+  {
+    "path": "public/art-review/growth-fixed-20261203-r2/fuzhu-form3.png",
+    "bytes": 135537,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "c72d27219128ebc5d67cc5083702c2d7e89235cb4eb4fa2522c2bd83112f3ba7"
+  },
+  {
+    "path": "public/art-review/growth-fixed-20261203-r2/heluoyu-form2.png",
+    "bytes": 244736,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "25a9cb200427cd2bd278b93685d24de0900a65de58a790950436b1f07eb7033f"
+  },
+  {
+    "path": "public/art-review/growth-fixed-20261203-r2/huan-form2.png",
+    "bytes": 249459,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "331ba486c99e845101c8efd24f1afc16cb9b706bbfc5ae31a993f1a23a46a085"
+  },
+  {
+    "path": "public/art-review/growth-fixed-20261203-r2/jiuweihu-form2.png",
+    "bytes": 228524,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "a29348bc9c64169f7de23b7b5d1751cd03759d774d98ef1c11a109513c7b2c34"
+  },
+  {
+    "path": "public/art-review/growth-fixed-20261203-r2/kui-form2.png",
+    "bytes": 205069,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "34246b9102f2a385f21a96a210d59d70f1c116d7a83ffbf2f14183ebcf4d8410"
+  },
+  {
+    "path": "public/art-review/growth-fixed-20261203-r2/kui-form3.png",
+    "bytes": 229577,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "017c8f588b96533b0c01fb3277ec19616965d86690d4514b4ed771982acba4d2"
+  },
+  {
+    "path": "public/art-review/growth-fixed-20261203-r2/lu-form2.png",
+    "bytes": 210136,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "4b7f038fedb78edbfdbf9579293dc156e2eb8a5bd7b9738403128f12aa8d5603"
+  },
+  {
+    "path": "public/art-review/growth-fixed-20261203-r2/luoyu-form2.png",
+    "bytes": 229835,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "5767b0b0ba3c67c52d8aa046209afc9f338d21db527b46b8819d3fdace218414"
+  },
+  {
+    "path": "public/art-review/growth-fixed-20261203-r2/lushu-form3.png",
+    "bytes": 216275,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "7546fc910692526e7421248b32c525bfce12398517967c328daf2f77923f4326"
+  },
+  {
+    "path": "public/art-review/growth-fixed-20261203-r2/qianyang-form2.png",
+    "bytes": 220661,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "50a5a710d0a3cdb87a9aa77dd5d6040e3c3c4eae0309c1817f0f566fe57f9f41"
+  },
+  {
+    "path": "public/art-review/growth-fixed-20261203-r2/ranyiyu-form2.png",
+    "bytes": 168247,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "6e9dbfeefd0ae9e161a4c2085c99ce31329d7c5ed0042adcf94584b87fe0e581"
+  },
+  {
+    "path": "public/art-review/growth-fixed-20261203-r2/wenyaoyu-form2.png",
+    "bytes": 199812,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "cea1725420ac904104e7b5dea9f088727e3f792aeb6e58914109f8df465a8e1f"
+  },
+  {
+    "path": "public/art-review/growth-fixed-20261203-r2/xiqu-form2.png",
+    "bytes": 249711,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "b535bff7f19c8ff4b83d2f875a8588212fd8ebb7e753f0f5b95780542be4227a"
+  }
+]

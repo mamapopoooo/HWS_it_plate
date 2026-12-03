@@ -1,0 +1,401 @@
+[
+  {
+    "file": "heluoyu-form2.png",
+    "species": "heluoyu",
+    "form": "form2",
+    "stage": "adult",
+    "sourceVersion": "7457bc10c4e0c881895b835e09aa7d3c354ca137",
+    "source": "public/art-review/gpt2-age-20261127/heluoyu-form2.png",
+    "sourceSha256": "bd57b3ec264809dfd1783af0ed81dcd156311ca9b18fde954fbe11455e4ea8df",
+    "sha256": "25a9cb200427cd2bd278b93685d24de0900a65de58a790950436b1f07eb7033f",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 244736,
+    "colors": 128,
+    "pngColorType": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "change": "remove low-alpha generated glow; normalize stage scale; preserve master anatomy; palette compression",
+    "status": "candidate-pending-independent-review"
+  },
+  {
+    "file": "jiuweihu-form2.png",
+    "species": "jiuweihu",
+    "form": "form2",
+    "stage": "adult",
+    "sourceVersion": "7457bc10c4e0c881895b835e09aa7d3c354ca137",
+    "source": "public/art-review/gpt2-age-20261127/jiuweihu-form2.png",
+    "sourceSha256": "ef582dc3fb5617f98e44b5f9e58c4a8e9389bde0fa62690d01798a1cd6ee6e32",
+    "sha256": "a29348bc9c64169f7de23b7b5d1751cd03759d774d98ef1c11a109513c7b2c34",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 228524,
+    "colors": 64,
+    "pngColorType": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "change": "remove low-alpha generated glow; normalize stage scale; preserve master anatomy; palette compression",
+    "status": "candidate-pending-independent-review"
+  },
+  {
+    "file": "kui-form2.png",
+    "species": "kui",
+    "form": "form2",
+    "stage": "youth",
+    "sourceVersion": "7457bc10c4e0c881895b835e09aa7d3c354ca137",
+    "source": "public/art-review/gpt2-age-20261127/kui-form2.png",
+    "sourceSha256": "6e8d2ac372faa74c779c7e4c039113f65661c8c5e9f37eaba0c0b9d0404158ba",
+    "sha256": "34246b9102f2a385f21a96a210d59d70f1c116d7a83ffbf2f14183ebcf4d8410",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 205069,
+    "colors": 128,
+    "pngColorType": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "change": "remove low-alpha generated glow; normalize stage scale; preserve master anatomy; palette compression",
+    "status": "candidate-pending-independent-review"
+  },
+  {
+    "file": "kui-form3.png",
+    "species": "kui",
+    "form": "form3",
+    "stage": "adult",
+    "sourceVersion": "7457bc10c4e0c881895b835e09aa7d3c354ca137",
+    "source": "public/art-review/gpt2-age-20261127/kui-form3.png",
+    "sourceSha256": "d746f820e1803a7559103c2e6ce97143474c7d0fa13a524e2e90fc8d7a12e271",
+    "sha256": "017c8f588b96533b0c01fb3277ec19616965d86690d4514b4ed771982acba4d2",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 229577,
+    "colors": 64,
+    "pngColorType": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "change": "remove low-alpha generated glow; normalize stage scale; preserve master anatomy; palette compression",
+    "status": "candidate-pending-independent-review"
+  },
+  {
+    "file": "baize-form2.png",
+    "species": "baize",
+    "form": "form2",
+    "stage": "youth",
+    "sourceVersion": "7457bc10c4e0c881895b835e09aa7d3c354ca137",
+    "source": "public/art-review/gpt2-age-batch-20261127/baize-form2.png",
+    "sourceSha256": "27c6e6ff1ade6a923bc6692f0686204ba0ce8e03b6e64a2211b42d5840537c19",
+    "sha256": "dff14ddfa910a59fc6fca9970fb73d0ef454f22352016c893f8c1ea306e1164a",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 209002,
+    "colors": 128,
+    "pngColorType": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "change": "remove low-alpha generated glow; normalize stage scale; preserve master anatomy; palette compression",
+    "status": "candidate-pending-independent-review"
+  },
+  {
+    "file": "baize-form3.png",
+    "species": "baize",
+    "form": "form3",
+    "stage": "adult",
+    "sourceVersion": "7457bc10c4e0c881895b835e09aa7d3c354ca137",
+    "source": "public/art-review/gpt2-age-batch-20261127/baize-form3.png",
+    "sourceSha256": "03691510fa196ba69b602ef430aabc7b7ff8b1f74d42c80826d488462a9f1ec7",
+    "sha256": "7d003f52751dc90309fc0777d9454923042884195d01427778afe2434f5a40b0",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 233887,
+    "colors": 128,
+    "pngColorType": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "change": "remove low-alpha generated glow; normalize stage scale; preserve master anatomy; palette compression",
+    "status": "candidate-pending-independent-review"
+  },
+  {
+    "file": "changyou-form2.png",
+    "species": "changyou",
+    "form": "form2",
+    "stage": "adult",
+    "sourceVersion": "7457bc10c4e0c881895b835e09aa7d3c354ca137",
+    "source": "public/art-review/gpt2-age-batch-20261127/changyou-form2.png",
+    "sourceSha256": "3ec452849fad5307c54bdae033f555f0c125a2d257cbc4a9b773f6561ab34b32",
+    "sha256": "b4e51352bf31f3dcd23fb6792a8f8996db3a02657c0c2279cd5b1ef48ff3a9ab",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 223655,
+    "colors": 128,
+    "pngColorType": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "change": "remove low-alpha generated glow; normalize stage scale; preserve master anatomy; palette compression",
+    "status": "candidate-pending-independent-review"
+  },
+  {
+    "file": "diting-form2.png",
+    "species": "diting",
+    "form": "form2",
+    "stage": "youth",
+    "sourceVersion": "7457bc10c4e0c881895b835e09aa7d3c354ca137",
+    "source": "public/art-review/gpt2-age-batch-20261127/diting-form2.png",
+    "sourceSha256": "2dcb4c11d6e3ecfe0cb80cec0831798e6ccc50eddbbf6a373a1d5a2ea08477df",
+    "sha256": "4528bd3289e08293a0038fe864b4f39aa22237e70480f535d452995223cfddf3",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 246182,
+    "colors": 64,
+    "pngColorType": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "change": "remove low-alpha generated glow; normalize stage scale; preserve master anatomy; palette compression",
+    "status": "candidate-pending-independent-review"
+  },
+  {
+    "file": "diting-form3.png",
+    "species": "diting",
+    "form": "form3",
+    "stage": "adult",
+    "sourceVersion": "7457bc10c4e0c881895b835e09aa7d3c354ca137",
+    "source": "public/art-review/gpt2-age-batch-20261127/diting-form3.png",
+    "sourceSha256": "1a47eaac69217e203bfa3faf251337bde51ff6ccee2ebc33e7420795617adc17",
+    "sha256": "4a589e2ce230786fc10ad3379d4ab147a0ef71c381611b7b3284d24d194bc8bd",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 222465,
+    "colors": 64,
+    "pngColorType": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "change": "remove low-alpha generated glow; normalize stage scale; preserve master anatomy; palette compression",
+    "status": "candidate-pending-independent-review"
+  },
+  {
+    "file": "fuzhu-form2.png",
+    "species": "fuzhu",
+    "form": "form2",
+    "stage": "youth",
+    "sourceVersion": "7457bc10c4e0c881895b835e09aa7d3c354ca137",
+    "source": "public/art-review/gpt2-age-batch-20261127/fuzhu-form2.png",
+    "sourceSha256": "eb0eebd70b38b954cba0e06a7084f56899fa2fe1744cfa695c12ea78c26378a9",
+    "sha256": "b9ca6c5dccd9709fba8e72ad6b16603e079b2e8cbd6bdfa9e8333d6c0f5a2f12",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 132988,
+    "colors": 128,
+    "pngColorType": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "change": "remove low-alpha generated glow; normalize stage scale; preserve master anatomy; palette compression",
+    "status": "candidate-pending-independent-review"
+  },
+  {
+    "file": "fuzhu-form3.png",
+    "species": "fuzhu",
+    "form": "form3",
+    "stage": "adult",
+    "sourceVersion": "7457bc10c4e0c881895b835e09aa7d3c354ca137",
+    "source": "public/art-review/gpt2-age-batch-20261127/fuzhu-form3.png",
+    "sourceSha256": "e2d7d5ddca89079356f9e87ef0cc6de1a2a7d6321636ac5aef30f1423b843fdf",
+    "sha256": "c72d27219128ebc5d67cc5083702c2d7e89235cb4eb4fa2522c2bd83112f3ba7",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 135537,
+    "colors": 128,
+    "pngColorType": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "change": "remove low-alpha generated glow; normalize stage scale; preserve master anatomy; palette compression",
+    "status": "candidate-pending-independent-review"
+  },
+  {
+    "file": "lu-form2.png",
+    "species": "lu",
+    "form": "form2",
+    "stage": "adult",
+    "sourceVersion": "7457bc10c4e0c881895b835e09aa7d3c354ca137",
+    "source": "public/art-review/gpt2-age-batch-20261127/lu-form2.png",
+    "sourceSha256": "bc59fd13fcd58791d814b10dabda6733da186b159a40bdfc3d708f74641f14cf",
+    "sha256": "4b7f038fedb78edbfdbf9579293dc156e2eb8a5bd7b9738403128f12aa8d5603",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 210136,
+    "colors": 128,
+    "pngColorType": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "change": "remove low-alpha generated glow; normalize stage scale; preserve master anatomy; palette compression",
+    "status": "candidate-pending-independent-review"
+  },
+  {
+    "file": "luoyu-form2.png",
+    "species": "luoyu",
+    "form": "form2",
+    "stage": "adult",
+    "sourceVersion": "7457bc10c4e0c881895b835e09aa7d3c354ca137",
+    "source": "public/art-review/gpt2-age-batch-20261127/luoyu-form2.png",
+    "sourceSha256": "4709069ab6a0502ee4f6af97fbc0cc61004816d0cd53b519391f58ea8e8b1695",
+    "sha256": "5767b0b0ba3c67c52d8aa046209afc9f338d21db527b46b8819d3fdace218414",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 229835,
+    "colors": 96,
+    "pngColorType": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "change": "remove low-alpha generated glow; normalize stage scale; preserve master anatomy; palette compression",
+    "status": "candidate-pending-independent-review"
+  },
+  {
+    "file": "lushu-form3.png",
+    "species": "lushu",
+    "form": "form3",
+    "stage": "adult",
+    "sourceVersion": "7457bc10c4e0c881895b835e09aa7d3c354ca137",
+    "source": "public/art-review/gpt2-age-batch-20261127/lushu-form3.png",
+    "sourceSha256": "bef42db62fc3922b280d52807a600a60adb7cc036628e70727bd1b4f54b0c19d",
+    "sha256": "7546fc910692526e7421248b32c525bfce12398517967c328daf2f77923f4326",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 216275,
+    "colors": 128,
+    "pngColorType": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "change": "remove low-alpha generated glow; normalize stage scale; preserve master anatomy; palette compression",
+    "status": "candidate-pending-independent-review"
+  },
+  {
+    "file": "qianyang-form2.png",
+    "species": "qianyang",
+    "form": "form2",
+    "stage": "adult",
+    "sourceVersion": "7457bc10c4e0c881895b835e09aa7d3c354ca137",
+    "source": "public/art-review/gpt2-age-batch-20261127/qianyang-form2.png",
+    "sourceSha256": "99b7814f46658739b9642bcab100e31e6dfd89526d18649d861a37b0966f2a20",
+    "sha256": "50a5a710d0a3cdb87a9aa77dd5d6040e3c3c4eae0309c1817f0f566fe57f9f41",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 220661,
+    "colors": 128,
+    "pngColorType": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "change": "remove low-alpha generated glow; normalize stage scale; preserve master anatomy; palette compression",
+    "status": "candidate-pending-independent-review"
+  },
+  {
+    "file": "ranyiyu-form2.png",
+    "species": "ranyiyu",
+    "form": "form2",
+    "stage": "adult",
+    "sourceVersion": "7457bc10c4e0c881895b835e09aa7d3c354ca137",
+    "source": "public/art-review/gpt2-age-batch-20261127/ranyiyu-form2.png",
+    "sourceSha256": "df601e3b84a872dd92839efc4dc440727f1bddad39118735c3d48975b4bbd1cf",
+    "sha256": "6e9dbfeefd0ae9e161a4c2085c99ce31329d7c5ed0042adcf94584b87fe0e581",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 168247,
+    "colors": 128,
+    "pngColorType": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "change": "remove low-alpha generated glow; normalize stage scale; preserve master anatomy; palette compression",
+    "status": "candidate-pending-independent-review"
+  },
+  {
+    "file": "wenyaoyu-form2.png",
+    "species": "wenyaoyu",
+    "form": "form2",
+    "stage": "adult",
+    "sourceVersion": "7457bc10c4e0c881895b835e09aa7d3c354ca137",
+    "source": "public/art-review/gpt2-age-batch-20261127/wenyaoyu-form2.png",
+    "sourceSha256": "5201bdc63f47d9867f1cd8d0395b1ad690d13f1782283651396ea938ba2ddafd",
+    "sha256": "cea1725420ac904104e7b5dea9f088727e3f792aeb6e58914109f8df465a8e1f",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 199812,
+    "colors": 128,
+    "pngColorType": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "change": "remove low-alpha generated glow; normalize stage scale; preserve master anatomy; palette compression",
+    "status": "candidate-pending-independent-review"
+  },
+  {
+    "file": "xiqu-form2.png",
+    "species": "xiqu",
+    "form": "form2",
+    "stage": "adult",
+    "sourceVersion": "7457bc10c4e0c881895b835e09aa7d3c354ca137",
+    "source": "public/art-review/gpt2-age-batch-20261127/xiqu-form2.png",
+    "sourceSha256": "40e193d7a99306ebfd6a6bcc1857583dc3ccb5477963a5d8a126fd4fd30b4107",
+    "sha256": "b535bff7f19c8ff4b83d2f875a8588212fd8ebb7e753f0f5b95780542be4227a",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 249711,
+    "colors": 48,
+    "pngColorType": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "change": "remove low-alpha generated glow; normalize stage scale; preserve master anatomy; palette compression",
+    "status": "candidate-pending-independent-review"
+  },
+  {
+    "file": "huan-form2.png",
+    "species": "huan",
+    "form": "form2",
+    "stage": "adult",
+    "sourceVersion": "imagegen-20261203",
+    "source": "public/art-review/growth-masters-20261203/huan-form2.png",
+    "sourceSha256": "a9140053684cacc11088f1799d6209b85e42e2dc5c4235db6d3b7ca24733e05f",
+    "sha256": "331ba486c99e845101c8efd24f1afc16cb9b706bbfc5ae31a993f1a23a46a085",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 249459,
+    "colors": 32,
+    "pngColorType": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "change": "remove low-alpha generated glow; normalize stage scale; preserve master anatomy; palette compression",
+    "status": "candidate-pending-independent-review"
+  }
+]

@@ -1,0 +1,1082 @@
+[
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/characters/base_f.png",
+    "bytes": 231532,
+    "width": 1024,
+    "height": 1536,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "49f4eb7b54684111df393d4d3508da6033f3d5189a4b858f01272656500d5ada"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/characters/base_m.png",
+    "bytes": 241215,
+    "width": 1024,
+    "height": 1536,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "836fb40a3c9324bc2825900c149c5adc65a9e8cc0f27360cc2eafd9a10d5d8ea"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/characters/graduate_f.png",
+    "bytes": 188992,
+    "width": 1024,
+    "height": 1536,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "b8f8763922d738cd5483cba21ff881d3f335d476683c30e7a844393b83a209e7"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/characters/graduate_m.png",
+    "bytes": 201401,
+    "width": 1024,
+    "height": 1536,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "0279d09573f43c1b8057e75484cc112d627251b23463a96bc680f9e83562d6ed"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/characters/hanfu_f.png",
+    "bytes": 169780,
+    "width": 1024,
+    "height": 1536,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "2b2b8bc735d5fb2a55047e5a0bb552d5b34c9d0fec6c624556551ff84f60df3c"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/characters/hanfu_m.png",
+    "bytes": 247435,
+    "width": 1024,
+    "height": 1536,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "cc8efebb7d0227a1b808b30259a2a5d00fcedb12635647675b7341322b6f20b4"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/characters/school_f.png",
+    "bytes": 247031,
+    "width": 1024,
+    "height": 1536,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "6d942afc92403ea04972ea3961369c3eb9477b4912f90504e7e619081a00ff12"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/characters/school_m.png",
+    "bytes": 228697,
+    "width": 1024,
+    "height": 1536,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "55f2e4fd005bd7f343f03c93d4039edbd50765f4f145e3b60f4b12875ce736e4"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/characters/season_f.png",
+    "bytes": 248818,
+    "width": 1024,
+    "height": 1536,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "86b5d85c31aafc3ed425d87227954325b73fa0b963ea2b7de4d97326e4c7fb66"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/characters/season_m.png",
+    "bytes": 229319,
+    "width": 1024,
+    "height": 1536,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "929244c98409bc280f3c03a724d84763fdadf6a2659e286eddffc2dd2421f4af"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/baihu/form1.png",
+    "bytes": 221319,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "267ffa9555f89d3c668c23d69468cceb2e7002fa3a6959744f61cf8905309c97"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/baihu/form2.png",
+    "bytes": 209584,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "3d35c92013183e11a73df7fbb117f0323bb1762ffdb6a09b2cd7045d9ae1ad97"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/baihu/form3.png",
+    "bytes": 199147,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "546cc61ed22554e437e3a5b8660416e39a65ee7be329e93cc57e92ee9a80e487"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/baihu/form4.png",
+    "bytes": 225904,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "f4d181c2b7bb21d06414378bc13dbb426bf89a2aae16cdd669c4e07cd1323c77"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/bo/form1.png",
+    "bytes": 234862,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "f651919702724453e8b78ac970436f64f97197bc6b5592eb4dfc917170b1504e"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/bo/form2.png",
+    "bytes": 247405,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "349b8edf2d466b26c360f862c8528266df139e6dac9d298def0b1b3fe9f7dd2a"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/boshi/form1.png",
+    "bytes": 238387,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "5598d0fe821ebd669a7bedc349f3465abac7392771752249488eab858c20df02"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/boshi/form2.png",
+    "bytes": 245286,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "ce7a173bcd4cd0abeb8a378eb1df162ccc8d7d4845fed133e980ceb4f7f62b85"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/huan/form1.png",
+    "bytes": 230392,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "12329383d8db8839a47b075cb7c336043f10b27a1237f3b51f45b1b5e28a6acb"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/huan/form2.png",
+    "bytes": 230512,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "3b48aeb7bed738534cff46ee417b284da443d05d9d730e01c614194d029498f3"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/kaimingshou/form1.png",
+    "bytes": 205654,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "44c004d55552b2424935a3eb473486650b703b654289c9aa3b9ace85de9b3c74"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/kaimingshou/form2.png",
+    "bytes": 225875,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "13c1c966e43c0faed89df4c0bdcecdd4dc82ba4c5fec7f5b19294058e015cc6e"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/lei/form1.png",
+    "bytes": 215801,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "21b32c4c3d28d55a8a55fc36bb023240d38d1331e5c311ccc66480d12fbabb63"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/lei/form2.png",
+    "bytes": 229680,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "08a98cd2b90ba680bb99523f710cfe270489d30104ec329eee65291b1cc5d89b"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/luwu/form1.png",
+    "bytes": 206291,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "fa271c7e50f362fd926335378f49bf31f85411f5786ecb1121322cb6ff561932"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/luwu/form2.png",
+    "bytes": 201813,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "17f354cacbb199d7ff1a34b58efee1e1dba96d62a669d0d2518a9c13b81fd5dc"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/mengji/form1.png",
+    "bytes": 240678,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "ec37b7033a0e94bfc2c12797d3620919990d0b252c3c3db7289a0118e2fa59f7"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/mengji/form2.png",
+    "bytes": 231533,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "f37259902d7b5e9f369f44c6a9fd3f5a33ef83552259fe17700351c3a45e55b1"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/qinglong/form1.png",
+    "bytes": 235771,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "797ea07e6e369685e461486cf36bc8eaf9c174f0bfb5540d928846c009bb981c"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/qinglong/form2.png",
+    "bytes": 235225,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "6e5630b9df049f9ade0e6af24a57a185e42edce8e90d22a0f666ac33c310bef8"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/qinglong/form3.png",
+    "bytes": 219361,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "0a03c8e2a57cd23efd214dc5e0241af658882887340c49af3df754149a48f864"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/qinglong/form4.png",
+    "bytes": 249279,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "decc656d8f9390e6199c6cdb1ca65667937fb07609936432ffd59123cb568bb5"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/tiangou/form1.png",
+    "bytes": 240519,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "9ba880c1a69092d45431f62cd58e7ea37462d45e6607d96c709923c3466cf416"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/tiangou/form2.png",
+    "bytes": 243435,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "d22474bf407fe59956bd3875677a74c837969078d69eb007f3381ed1d772716f"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/xuanwu/form1.png",
+    "bytes": 230849,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "9f49dae6c9301789ab90794733f120fcd9260463559cbc47232bdaeeaaa8abdf"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/xuanwu/form2.png",
+    "bytes": 247686,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "7c94e9c7fbc900aef1b8fcc14eaa2c6ecd0f436cc86b485aaf27ee59992661cd"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/xuanwu/form3.png",
+    "bytes": 204898,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "171e084161f01f1b67def5e1409077d33121710ea045e84edcd7020f321d7666"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/xuanwu/form4.png",
+    "bytes": 200450,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "ad6663c8910cf3dd3d6a7ef03f11ddd2ae0ee9f18543a69a5169497a34159bb5"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/yangyu/form1.png",
+    "bytes": 224209,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "533a3f35f94c1f64746c0573472e6f8a74173065ae8b9f630c64cbc2af1abeea"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/yangyu/form2.png",
+    "bytes": 239067,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "051c30cdd5e584757d65248292a5729cd5dec4fa8336ce7f0e60c802a40bd430"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/yangyu/form3.png",
+    "bytes": 239795,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "384690edaf7a1993765bc11a7f2ffb3a5d575c95fffef9a02db9b9c51cc4bcb7"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/yangyu/form4.png",
+    "bytes": 215647,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "5eb8d425cc778c7ae924da1449ce6d4ab938d52fa9419da4a961bbf4241cdb8b"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/yangyu/form5.png",
+    "bytes": 244349,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "a0c5289c2d4ce9fc2206d5980f2c7ae905f98060c697fa0a4ee7fc7d5c8167fe"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/yingzhao/form1.png",
+    "bytes": 242460,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "40639f401f34c2c86192ba274e52f2306eae3b801cb8e40910cb71514726d34d"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/yingzhao/form2.png",
+    "bytes": 193955,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "183313b4168452ca746782f3a6fa45132c4dd2829b7acd4100399391a866d624"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/yinyu/form1.png",
+    "bytes": 222332,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "88e7160657e7c767521f47a8ac7389f25c3cc4c803ecd4872454129ae26ad4a2"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/yinyu/form2.png",
+    "bytes": 237311,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "5b4fa31c2445ddfdadece0d79986caf0c13d081b35954f9fc6524a0afbe8901d"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/yinyu/form3.png",
+    "bytes": 206539,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "40e74892cc9051d2901c10d85c5b4c3c1ff747e702aad5e0dd617e877f0856aa"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/yinyu/form4.png",
+    "bytes": 233805,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "3618bf5be2387aed9b638acffbbbe661d61548486b16a97c0121a5aa32964afc"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/yinyu/form5.png",
+    "bytes": 225535,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "9b67f9853f7928851689c90f023ced23799bdf8593644f95fc195408367699e0"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/zheng/form1.png",
+    "bytes": 195015,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "263056a70655741fee17ba264956bdb03bb4bfc27ff127d817d5df92f3285bba"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/zheng/form2.png",
+    "bytes": 242816,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "da2532614f5f5480d5cc2bc5476c74e90653bb113994aa431990d82a4a43e38c"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/zhuque/form1.png",
+    "bytes": 236776,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "7061261f0f103fa06dddaa792068241bab4e828bd006f105a8936b4afbf72475"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/zhuque/form2.png",
+    "bytes": 247836,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "a6dbb8614af5b37968c304b1fd9ed4e0dba969832bef7982aad22ba8218d9efa"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/zhuque/form3.png",
+    "bytes": 211015,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "f314e9d9f0aead896fcd25841a47683ce51c0d9e7badb1fe033e09f6a32aece6"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/zhuque/form4.png",
+    "bytes": 215844,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "7b25cd7d19f45b22e7a17f0360e609975a11e13fbb22eeca56c6a63e4aca8b35"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/zhuru/form1.png",
+    "bytes": 236798,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "e2e5ea0544fc9faa27cd38d21d06ea395fa1214687e970a14b727171405f1562"
+  },
+  {
+    "path": "public/art-review/gpt1-rgba-20261124/pets/zhuru/form2.png",
+    "bytes": 228355,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "186e737bdc795ab0e2d3917bbb3d25c7fd93a93871cf86190b8ea6c69c893fa4"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/baize/form1.png",
+    "bytes": 206607,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "958f3264c9eee8a8930f933fbdd27d22b9efdedb60f301786efd604cad93cfe6"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/baize/form2.png",
+    "bytes": 204546,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "9c2f92603f67012abfa843e3b7db63eb5a2f94ef6cf51fc37e01dacfda370213"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/baize/form3.png",
+    "bytes": 245952,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "f630c9b7578a7270644ace0be182013693bec41afbb030706a4eb2c246bae0ea"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/bifang/form1.png",
+    "bytes": 153185,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "419a8527a94d5dcfe157f5c599c823ee19d3973e5546d09024027a08d22b6d81"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/bifang/form2.png",
+    "bytes": 221658,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "b723c8dd77385f5972eba2cb624292b3847baf95bf83c2f44e518361d4314289"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/bifang/form3.png",
+    "bytes": 186216,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "f9bd073f3a6a11d28f599f70b6453a423788277c6952c7f86ad23c60c9050301"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/changyou/form1.png",
+    "bytes": 219091,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "5c54f094a60a2c3f5d4562297fef430c14aab951f258e1af93ca6f0914f4741e"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/changyou/form2.png",
+    "bytes": 232323,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "7a9f4766f08aea3486cc33814b35e255ecb11cd882ac7741289139094a2a6406"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/chiru/form1.png",
+    "bytes": 239547,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "1ca4a10131e3827ab485b519ec4a1a97df708bd0ba9d4d298135aeb9edc8d6d9"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/chiru/form2.png",
+    "bytes": 220765,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "a4b67f53c4789cd7fdc46a160e78cf5a9a68cd21d50d75f09b6fb79f721c12ab"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/diting/form1.png",
+    "bytes": 229075,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "34d7143891e7142dc0210e6d1f4ec755c490b211ed58d82f6681d027948661da"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/diting/form2.png",
+    "bytes": 247669,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "a935a7c4a156a168a9fed2c0d4b3b9a3db27e04dc68b0d5428de0bbd3f8ffb14"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/diting/form3.png",
+    "bytes": 232996,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "18a87b606a1e61bbb24ca3b618de66b47d3384495ec93768fc0c5c855ee98f8f"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/fuzhu/form1.png",
+    "bytes": 223759,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "f8fdbf34090f7d063bdbdce51d6aa70021612102b524d63900a781669b0092cb"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/fuzhu/form2.png",
+    "bytes": 170150,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "e4a823f094439eff42d77a5fd82f8316984c4b969553b89301e636cd3756296a"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/fuzhu/form3.png",
+    "bytes": 248696,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "37637fcd98b4ba90628e4f87287eb10c589710c61c89be97b5a8edcb1e83e655"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/heluoyu/form1.png",
+    "bytes": 240529,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "aabec5bcf15c4f1c05913dd8526f024b5be8e20ba7959c91a31c561980805e9f"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/heluoyu/form2.png",
+    "bytes": 241283,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "b03d2ebb367d4ac92ca5b8962e8b5d54f8afa577890d8d52d01e31a9b5f1b2dc"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/huashe/form1.png",
+    "bytes": 226754,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "5067f2e7664393be6b78d65cf5fead57da2e604b9a855663c5d1e42f79c2af65"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/huashe/form2.png",
+    "bytes": 229166,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "db124b90c0d9b0b5256f592dce84e2e9a749b066a864be32963b2df2075b3c90"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/huashe/form3.png",
+    "bytes": 231279,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "aadcb615777a86a77e228229247c600f82e5aad0dd27c0ce33992fc565d56f74"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/jiuweihu/form1.png",
+    "bytes": 176782,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "468f15183936640cfe23f1ab25c476fc0a0f50385b033b2d843bdaa89ebcb80d"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/jiuweihu/form2.png",
+    "bytes": 248558,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "805559be5717b1936ed36208d8397081f7c567fbd04248451a95de9727db5e32"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/kui/form1.png",
+    "bytes": 248842,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "74aa7c87d56aa1d05412a27268a53b3484ce92be4ee58e4dbc7edb32d1ee8cc3"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/kui/form2.png",
+    "bytes": 225836,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "0af103dcd1039b82dd1298f5e5ff3f4899f14326f4e5d17250eab43d831fc9a9"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/kui/form3.png",
+    "bytes": 234135,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "4765408252efd49ea95cad9746f4b0be7c4dbb58e54c0facc181d491a4b3cfc2"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/lu/form1.png",
+    "bytes": 235561,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "09ab7f89fcc508c3fd78819180e32f4c4fdfafb1138e19ed86dfabc3721abaf5"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/lu/form2.png",
+    "bytes": 245296,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "0fed02e3c6b7033f3480f7f4f5237c0ab6ebec7233588d91fe4eff5897340f7d"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/luoyu/form1.png",
+    "bytes": 217425,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "9322648bda8d2dd7fae92cd77459faf5a178380ae1a4079f601f34f6438d02ba"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/luoyu/form2.png",
+    "bytes": 240051,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "ece611b0ec697b913b847a50117418fc33c6c33e72f9d98a3c8910c0212239ea"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/lushu/form1.png",
+    "bytes": 232280,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "55faaddede44929dd5149d25d9c9bfa91559fae28252c83df2dd716656987b6d"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/lushu/form2.png",
+    "bytes": 246188,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "5681e89539ed23ab29001693fc483328764850ad0fd93faec8e79d59e2b8e2bf"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/lushu/form3.png",
+    "bytes": 234048,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "5d2cd51d38b5659a9a8df89ab232f8fcb6f766214918d5cecfedda994951c519"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/qianyang/form1.png",
+    "bytes": 248174,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "02c7c491a01bc6f0265983ccb0528e9cb95259945edd8839036ea282d3cc60f1"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/qianyang/form2.png",
+    "bytes": 236754,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "3b969f6b2ad47015864c768a2dfd6883b6274ccff79bbd27377a295c67becd7d"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/qitu/form1.png",
+    "bytes": 240004,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "7c385180308094499e18b851fd43f6d2d5053af306c8de0a63b1a531330305c0"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/qitu/form2.png",
+    "bytes": 226794,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "0cb3cb12972d7b6e02306c03fd0b6da36649b9d80e10cbdffd11ccd8a5d926ab"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/ranyiyu/form1.png",
+    "bytes": 202468,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "167664f49124a9925befcf17174c1ce7345a77cd5099806d923d29bfce3cc946"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/ranyiyu/form2.png",
+    "bytes": 222086,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "6404793ddab0acd69483ba401bd89dcbf4e63235febf462b2445a1452f99ad93"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/taotie/form1.png",
+    "bytes": 245436,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "111b351b71df0afccfe77fc033b314afd7d3a4afc965f620314b3179a0ac8637"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/taotie/form2.png",
+    "bytes": 242350,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "e63eec9323917ce9bd850032e61eb3b0ac604b09286643fa53eecc20a8a14bbd"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/tulou/form1.png",
+    "bytes": 175034,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "a799ddc8d697f50e8009cb429c1fe2806258442b3f5622abc5a9e686d8c2628c"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/tulou/form2.png",
+    "bytes": 239102,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "036eceb827b06dbd22d7cf7a44a9509862cc02a0510b11ba3ee8921216b50157"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/tulou/form3.png",
+    "bytes": 210728,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "a59da9784de97ff3a76dd5f7c5da2e2b73ec12e62917319708fc2d1bd211773e"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/wenyaoyu/form1.png",
+    "bytes": 219960,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "954e358460886464119cdc8bca6f00b6fb45ded3f3d432adb6a712ea5af00a0f"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/wenyaoyu/form2.png",
+    "bytes": 247468,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "998c69bafd7eac22584cde2248118d0493b7cb8f8c5dd4cff2e213a4cd334ccb"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/xiqu/form1.png",
+    "bytes": 224719,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "b38715d5a7adf34171955f8bd1427f1b111cc10637a3ca5dc07620179662f9fd"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/xiqu/form2.png",
+    "bytes": 220559,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "419f9420cada7d69fd1edc1770359b46000a96a9c1096490d2e64fd7675e61b1"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/zhu/form1.png",
+    "bytes": 238106,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "eab670cdcef39ad4fc80f98dabeb230fd204c36a43978fcb377bdb325d1aadd8"
+  },
+  {
+    "path": "public/art-review/gpt2-rgba-20261125/zhu/form2.png",
+    "bytes": 228628,
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "alphaMin": 0,
+    "alphaMax": 255,
+    "sha256": "435bfa48eed025574d98f29b41a2693fbb3a99dbb4199d2669e53ed1f9b0ad4e"
+  }
+]
