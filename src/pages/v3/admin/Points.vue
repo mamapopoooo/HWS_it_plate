@@ -245,7 +245,7 @@ onMounted(async () => {
 .v3-points {
   min-height: 100vh;
   padding: 20px;
-  background: #F2E8D5;
+  background: var(--paper);
   font-family: 'Songti SC', serif;
   color: #1C1C24;
 }
@@ -253,7 +253,7 @@ onMounted(async () => {
   font-family: 'KaiTi', 'STKaiti', serif;
   font-size: 24px;
   margin-bottom: 20px;
-  color: #C9A227;
+  color: var(--accent);
   letter-spacing: 0.06em;
 }
 
@@ -264,8 +264,8 @@ onMounted(async () => {
 }
 
 .panel-card {
-  background: #E8DCC2;
-  border: 2px solid #C9A227;
+  background: var(--surface);
+  border: 2px solid var(--accent);
   border-radius: 10px;
   padding: 16px;
   margin-bottom: 16px;
@@ -290,9 +290,9 @@ onMounted(async () => {
 .select-input {
   width: 100%;
   padding: 8px 12px;
-  border: 2px solid #C9A227;
+  border: 2px solid var(--accent);
   border-radius: 6px;
-  background: #F2E8D5;
+  background: var(--paper);
   font-size: 14px;
   font-family: 'Songti SC', serif;
   color: #1C1C24;
@@ -335,9 +335,9 @@ onMounted(async () => {
 }
 .points-input, .reason-input {
   padding: 8px 12px;
-  border: 2px solid #C9A227;
+  border: 2px solid var(--accent);
   border-radius: 6px;
-  background: #F2E8D5;
+  background: var(--paper);
   font-size: 14px;
   font-family: 'Songti SC', serif;
 }
@@ -358,9 +358,9 @@ onMounted(async () => {
 .batch-textarea {
   width: 100%;
   padding: 10px;
-  border: 2px solid #C9A227;
+  border: 2px solid var(--accent);
   border-radius: 6px;
-  background: #F2E8D5;
+  background: var(--paper);
   font-size: 13px;
   font-family: monospace;
   resize: vertical;
@@ -372,7 +372,7 @@ onMounted(async () => {
 }
 .parse-btn {
   padding: 8px 16px;
-  border: 2px solid #C9A227;
+  border: 2px solid var(--accent);
   border-radius: 6px;
   background: transparent;
   color: #4A4A5A;
@@ -381,7 +381,7 @@ onMounted(async () => {
 }
 .submit-btn {
   padding: 8px 16px;
-  background: #C9A227;
+  background: var(--accent);
   color: white;
   border: none;
   border-radius: 6px;
@@ -428,8 +428,8 @@ onMounted(async () => {
   z-index: 100;
 }
 .modal-content {
-  background: #E8DCC2;
-  border: 3px solid #C9A227;
+  background: var(--surface);
+  border: 3px solid var(--accent);
   border-radius: 12px;
   padding: 24px;
   min-width: 360px;
@@ -439,7 +439,7 @@ onMounted(async () => {
   font-family: 'KaiTi', 'STKaiti', serif;
   font-size: 18px;
   font-weight: bold;
-  color: #C9A227;
+  color: var(--accent);
   margin-bottom: 16px;
   text-align: center;
 }

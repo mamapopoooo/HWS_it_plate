@@ -246,7 +246,7 @@ onMounted(() => {
   padding: 24px 20px;
   font-family: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
   color: #1C1C24;
-  background: #F2E8D5;
+  background: var(--paper);
 }
 
 /* 水墨山水背景 */
@@ -315,8 +315,8 @@ onMounted(() => {
 .state-box.error { color: #C0392B; }
 .ink-spinner {
   width: 32px; height: 32px;
-  border: 3px solid #E8DCC2;
-  border-top-color: #C9A227;
+  border: 3px solid var(--surface);
+  border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -346,14 +346,14 @@ onMounted(() => {
 .empty-scroll .scroll-top,
 .empty-scroll .scroll-bottom {
   height: 14px;
-  background: linear-gradient(to bottom, #8B6914, #C9A227, #8B6914);
+  background: linear-gradient(to bottom, var(--ink-2), var(--accent), var(--ink-2));
   border-radius: 7px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 .empty-scroll .scroll-body {
-  background: #E8DCC2;
-  border-left: 3px solid #C9A227;
-  border-right: 3px solid #C9A227;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-right: 3px solid var(--accent);
   padding: 40px 24px;
 }
 .empty-content {
@@ -388,8 +388,8 @@ onMounted(() => {
 }
 
 .review-card {
-  background: #E8DCC2;
-  border: 2px solid #C9A227;
+  background: var(--surface);
+  border: 2px solid var(--accent);
   border-radius: 10px;
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0,0,0,0.08);
@@ -409,7 +409,7 @@ onMounted(() => {
 }
 .status-badge.pending {
   background: rgba(201,162,39,0.2);
-  color: #C9A227;
+  color: var(--accent);
   border: 1px solid rgba(201,162,39,0.4);
 }
 .status-badge.approved {
@@ -525,7 +525,7 @@ onMounted(() => {
   font-family: Georgia, serif;
   font-size: 16px;
   font-weight: bold;
-  color: #C9A227;
+  color: var(--accent);
 }
 
 /* ========== 审核操作区 ========== */
@@ -543,7 +543,7 @@ onMounted(() => {
   padding: 6px 12px;
   border: 1px solid rgba(201,162,39,0.3);
   border-radius: 6px;
-  background: #F2E8D5;
+  background: var(--paper);
   font-family: 'Songti SC', serif;
   font-size: 13px;
   color: #1C1C24;
@@ -551,7 +551,7 @@ onMounted(() => {
   transition: border-color 0.15s;
 }
 .note-input:focus {
-  border-color: #C9A227;
+  border-color: var(--accent);
 }
 .note-input::placeholder {
   color: #8A8577;

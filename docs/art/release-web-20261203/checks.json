@@ -1,0 +1,210 @@
+{
+  "apiIsolation": true,
+  "errors": [],
+  "records": [
+    {
+      "route": "login",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "background": "rgb(245, 246, 243)",
+      "headings": [
+        "欢迎入境"
+      ]
+    },
+    {
+      "route": "lobby",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "background": "rgb(245, 246, 243)",
+      "headings": [
+        "山海有灵，皆可相逢。"
+      ]
+    },
+    {
+      "width": 1440,
+      "composition": {
+        "roleFrame": {
+          "x": 431.296875,
+          "y": 267.9375,
+          "width": 290,
+          "height": 480
+        },
+        "petFrame": {
+          "x": 475.59375,
+          "y": 538.9375,
+          "width": 366.78125,
+          "height": 170
+        },
+        "roleLoaded": true,
+        "petLoaded": true,
+        "roleHeight": 480,
+        "petHeight": 170,
+        "petAtRight": true,
+        "overlap": true,
+        "petInFront": true,
+        "roleFootY": 690.603515625,
+        "petRearFootY": 692.3359375,
+        "frontOffset": 1.732421875,
+        "roleFootClickWorks": true
+      }
+    },
+    {
+      "width": 1440,
+      "video": {
+        "src": "http://127.0.0.1:3171/pet-garden/backgrounds/lobby.mp4?v=3",
+        "muted": true,
+        "loop": true,
+        "ready": 4,
+        "time": 0.5827,
+        "paused": false,
+        "advanced": 0.6149
+      }
+    },
+    {
+      "route": "collection",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "background": "rgb(245, 246, 243)",
+      "headings": [
+        "灵宠图鉴"
+      ]
+    },
+    {
+      "route": "teacher",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "background": "rgb(245, 246, 243)",
+      "headings": [
+        "模拟一班"
+      ]
+    },
+    {
+      "route": "character",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "background": "rgb(245, 246, 243)",
+      "headings": [
+        "修行者"
+      ]
+    },
+    {
+      "route": "student",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "background": "rgb(245, 246, 243)",
+      "headings": []
+    },
+    {
+      "route": "admin",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "background": "rgb(245, 246, 243)",
+      "headings": [
+        "概览",
+        "管理概览"
+      ]
+    },
+    {
+      "route": "login",
+      "width": 390,
+      "scrollWidth": 390,
+      "background": "rgb(245, 246, 243)",
+      "headings": [
+        "欢迎入境"
+      ]
+    },
+    {
+      "route": "lobby",
+      "width": 390,
+      "scrollWidth": 390,
+      "background": "rgb(245, 246, 243)",
+      "headings": [
+        "山海有灵，皆可相逢。"
+      ]
+    },
+    {
+      "width": 390,
+      "composition": {
+        "roleFrame": {
+          "x": 33.453125,
+          "y": 245.9375,
+          "width": 230,
+          "height": 390
+        },
+        "petFrame": {
+          "x": 117.5,
+          "y": 457.9375,
+          "width": 186.15625,
+          "height": 145
+        },
+        "roleLoaded": true,
+        "petLoaded": true,
+        "roleHeight": 390,
+        "petHeight": 145,
+        "petAtRight": true,
+        "overlap": true,
+        "petInFront": true,
+        "roleFootY": 585.810546875,
+        "petRearFootY": 588.77734375,
+        "frontOffset": 2.966796875,
+        "roleFootClickWorks": true
+      }
+    },
+    {
+      "width": 390,
+      "video": {
+        "src": "http://127.0.0.1:3171/pet-garden/backgrounds/lobby.mp4?v=3",
+        "muted": true,
+        "loop": true,
+        "ready": 4,
+        "time": 0.9716,
+        "paused": false,
+        "advanced": 0.6166
+      }
+    },
+    {
+      "route": "collection",
+      "width": 390,
+      "scrollWidth": 390,
+      "background": "rgb(245, 246, 243)",
+      "headings": [
+        "灵宠图鉴"
+      ]
+    },
+    {
+      "route": "teacher",
+      "width": 390,
+      "scrollWidth": 390,
+      "background": "rgb(245, 246, 243)",
+      "headings": [
+        "模拟一班"
+      ]
+    },
+    {
+      "route": "character",
+      "width": 390,
+      "scrollWidth": 390,
+      "background": "rgb(245, 246, 243)",
+      "headings": [
+        "修行者"
+      ]
+    },
+    {
+      "route": "student",
+      "width": 390,
+      "scrollWidth": 390,
+      "background": "rgb(245, 246, 243)",
+      "headings": []
+    },
+    {
+      "route": "admin",
+      "width": 390,
+      "scrollWidth": 390,
+      "background": "rgb(245, 246, 243)",
+      "headings": [
+        "概览",
+        "管理概览"
+      ]
+    }
+  ]
+}

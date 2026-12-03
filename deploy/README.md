@@ -26,7 +26,7 @@
 | `site-deploy` + `site-deploy-20261126` | **仅前端目录可写**（`www-data` 组成员 + 目录 setgid），**无 sudo** | 日常前端发布（Codex 可用） |
 
 `site-deploy` 只能改 `/var/www/hw-platform/pet-garden/` 里的静态文件，
-**不能**碰后端、数据库、nginx、其他站点目录。密钥泄露的最坏后果是"网站被改版"，不是"服务器被接管"。
+**无权部署**后端、数据库、nginx及其他站点目录。前端写权限仍可被用于篡改页面、窃取浏览器输入或会话信息，因此密钥仍须按生产凭据保管；不能仅凭无sudo就认定泄露风险很低。
 
 ---
 
@@ -57,19 +57,22 @@ powershell -ExecutionPolicy Bypass -File deploy\deploy-web.ps1
 ### 2.3 脚本做了什么
 
 1. `node node_modules/vite/bin/vite.js build`（可跳过）
-2. 删除 `dist/art-review`（候选图不进正式包）
-3. 打包 → `scp` 到服务器 `/tmp`
-4. 服务器侧：`tar -czf ~/backups/web-<时间戳>.tgz` 备份当前站点
-5. 清理 `assets/` 后解包新构建（`index.html` 为 no-cache，不会白屏）
-6. 线上校验：`index.html` 200、引用的 assets 全部 200
+2. `node scripts/verify-build.mjs` 检查产物；打包时排除 `art-review`，保留本机原文件
+3. 唯一时间戳包名上传到部署账号home，远端验证SHA256
+4. 备份当前站点并检查tar目录，任一步失败立即停止
+5. 解包到独立暂存目录，先复制资源、保留旧hash文件，最后原子替换 `index.html`
+6. 线上校验入口资源与API健康接口；实际页面交互仍需单独验收
+
+这是入口级切换，并非整个目录事务：固定文件名图片在复制中会先更新，故正式素材引用应继续携带内容hash版本。发布前确认目标构建与线上版本关系，不能用旧dist覆盖其他Agent的新成果。
 
 ### 2.4 回滚
 
 ```bash
 ssh -i ~/.ssh/site_deploy_20261126 site-deploy@110.40.142.247 \
   "ls ~/backups"                        # 找到要回滚的包
-ssh -i ~/.ssh/site_deploy_20261126 site-deploy@110.40.142.247 \
-  "tar -xzf ~/backups/web-<时间戳>.tgz -C /var/www/hw-platform && echo 已回滚"
+# 选定并检查备份后，在远端独立暂存目录解包；备份包含pet-garden根目录
+# 先复制资源（保留旧hash），最后恢复index.html，随后核对入口引用
+# 不直接tar覆盖webroot：受限账号可能无法恢复属主/时间戳
 ```
 
 > 前端目录内有 `pet-garden.old`（上一次切换前的整站副本），由 DSH 的运维账号维护。
@@ -93,9 +96,9 @@ ssh -i ~/.ssh/site_deploy_20261126 site-deploy@110.40.142.247 \
 
 ---
 
-## 4. 后端发布（仅 DSH 运维账号）
+## 4. 后端发布（仅 DSH 运维账号，以下为历史流程）
 
-后端需要 sudo，`site-deploy` 无权执行。流程：
+后端需要 sudo，`site-deploy` 无权执行。以下历史命令不是本次可直接执行的发布脚本：备份目录需先创建，运行中SQLite应采用一致性备份（含WAL处理），服务停止/重启方式须由运维按实际进程管理确认。本轮不执行这些命令。
 
 ```bash
 # 备份代码与数据库
@@ -125,3 +128,9 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3002/api/health
 | schema | 启动时自动增量迁移；`user_version=0`，表数 49（迁移以表结构判断，不依赖版本号） |
 | 回滚验证 | 前端：`pet-garden.old` 与 `backups/web-*.tgz` 可直接覆盖；后端：还原 `server-code.tgz` + `pet-garden.db` 后重启 |
 | 遗留风险 | 线上管理员口令仍为默认值，需尽快修改 |
+
+## 2026-11-26 Codex复审补记
+
+受限SSH已实际连接；首批18图磁盘/HTTP SHA均匹配。PS与sh修正为备份必须成功、包校验、保留旧assets、入口最后原子替换，修正PS错误复制目录。候选图用打包排除，不删除工作区目录。密钥须保存在仓库外或忽略的私有目录，Windows要求当前用户所有者及仅本人ACL。回滚也应解包到独立暂存目录、先恢复资源后替换index，避免直接tar恢复时权限/时间戳失败；回滚后校验入口及引用。旧资源回收另行安排。
+
+2026-11-27：两套远端脚本体分别在site-deploy的独立临时目录通过成功/错误hash测试（4项）；验证旧资源保留、备份旧入口、hash失败时入口及资源未变。PS远端脚本统一LF，sh用参数数组支持密钥路径空格。未用修正脚本覆盖正式站点，也未模拟所有网络/磁盘故障。公开审核回执已HTTP读取并与本机记录相等。

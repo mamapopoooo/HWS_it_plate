@@ -157,7 +157,7 @@ onMounted(() => {
   padding: 20px;
   font-family: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
   color: #1C1C24;
-  background: #F2E8D5;
+  background: var(--paper);
 }
 
 /* 水墨山水背景 */
@@ -219,14 +219,14 @@ onMounted(() => {
 }
 .scroll-top, .scroll-bottom {
   height: 14px;
-  background: linear-gradient(to bottom, #8B6914, #C9A227, #8B6914);
+  background: linear-gradient(to bottom, var(--ink-2), var(--accent), var(--ink-2));
   border-radius: 7px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.18);
 }
 .scroll-body {
-  background: #E8DCC2;
-  border-left: 3px solid #C9A227;
-  border-right: 3px solid #C9A227;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-right: 3px solid var(--accent);
   padding: 20px;
 }
 
@@ -251,7 +251,7 @@ onMounted(() => {
   font-family: Georgia, serif;
   font-size: 32px;
   font-weight: bold;
-  color: #C9A227;
+  color: var(--accent);
   line-height: 1.2;
 }
 .stat-label {
@@ -300,7 +300,7 @@ onMounted(() => {
   display: block;
   text-align: center;
   margin-top: 12px;
-  color: #C9A227;
+  color: var(--accent);
   text-decoration: none;
   font-size: 13px;
   font-family: 'KaiTi', 'STKaiti', serif;
@@ -330,8 +330,8 @@ onMounted(() => {
   align-items: center;
   gap: 4px;
   padding: 14px 8px;
-  background: #F2E8D5;
-  border: 2px solid #C9A227;
+  background: var(--paper);
+  border: 2px solid var(--accent);
   border-radius: 8px;
   text-decoration: none;
   color: #1C1C24;
@@ -361,7 +361,7 @@ onMounted(() => {
 .loading-icon {
   font-family: 'KaiTi', 'STKaiti', serif;
   font-size: 48px;
-  color: #C9A227;
+  color: var(--accent);
   animation: pulse 1.5s ease-in-out infinite;
 }
 @keyframes pulse {
@@ -392,7 +392,7 @@ onMounted(() => {
 }
 .retry-btn {
   padding: 8px 24px;
-  background: #C9A227;
+  background: var(--accent);
   color: white;
   border: none;
   border-radius: 6px;

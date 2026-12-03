@@ -9,7 +9,9 @@
 #>
 param(
   [switch]$NoBuild,
-  [string]$KeyPath = "$env:USERPROFILE\.ssh\site_deploy_20261126"
+  [string]$KeyPath = "$env:USERPROFILE\.ssh\site_deploy_20261126",
+  [string]$PackagePath = 'dist',
+  [Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{64}$')][string]$ExpectedIndexHash
 )
 
 $ErrorActionPreference = 'Stop'
@@ -19,42 +21,60 @@ $Site = 'http://sherryworkspace.cn/pet-garden/'
 $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 
 if (-not (Test-Path $KeyPath)) { throw "缺少私钥：$KeyPath（见 deploy/README.md §3）" }
+if (-not (Test-Path (Join-Path $PackagePath 'index.html'))) { throw '发布包缺少入口' }
 
 if (-not $NoBuild) {
   Write-Host '== 1/5 构建 =='
   node node_modules\vite\bin\vite.js build
   if ($LASTEXITCODE -ne 0) { throw '构建失败' }
 }
+node scripts\verify-build.mjs
+if ($LASTEXITCODE -ne 0) { throw '产物自检失败' }
+if ((Get-FileHash (Join-Path $PackagePath 'index.html')).Hash -ne (Get-FileHash 'dist/index.html').Hash) { throw '发布包与本次构建入口不一致' }
 
 Write-Host '== 2/5 打包 =='
-Remove-Item dist\art-review -Recurse -Force -ErrorAction SilentlyContinue
-Remove-Item $env:TEMP\deploy-web.tgz -Force -ErrorAction SilentlyContinue
-tar -czf "$env:TEMP\deploy-web.tgz" -C dist .
+$bundle = Join-Path $env:TEMP "deploy-web-$Stamp.tgz"
+tar --exclude='./art-review' -czf $bundle -C $PackagePath .
+if ($LASTEXITCODE -ne 0) { throw '打包失败' }
+$bundleHash = (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash.ToLowerInvariant()
 
 Write-Host '== 3/5 上传 =='
-scp -i $KeyPath -o BatchMode=yes "$env:TEMP\deploy-web.tgz" "${Host_}:deploy-web.tgz"
+scp -i $KeyPath -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes $bundle "${Host_}:deploy-web-$Stamp.tgz"
 if ($LASTEXITCODE -ne 0) { throw '上传失败' }
 
 Write-Host '== 4/5 备份并解包 =='
 $remote = @"
 set -e
+test "`$(readlink -f $WebRoot)" = '$WebRoot'
+mkdir ~/pg-web-release.lock
+trap 'rmdir ~/pg-web-release.lock' EXIT
+echo '$ExpectedIndexHash  $WebRoot/index.html' | sha256sum -c -
 mkdir -p ~/backups
-tar -czf ~/backups/web-$Stamp.tgz -C /var/www/hw-platform pet-garden 2>/dev/null || true
-rm -rf ~/pg-web && mkdir -p ~/pg-web
-tar -xzf ~/deploy-web.tgz -C ~/pg-web
-rm -rf $WebRoot/assets
-cp -r /tmp/pg-web/. $WebRoot/
-chmod -R g+w $WebRoot
+echo '$bundleHash  deploy-web-$Stamp.tgz' | sha256sum -c -
+tar -czf ~/backups/web-$Stamp.tgz -C /var/www/hw-platform pet-garden
+tar -tzf ~/backups/web-$Stamp.tgz >/dev/null
+mkdir ~/pg-web-$Stamp
+tar -xzf ~/deploy-web-$Stamp.tgz -C ~/pg-web-$Stamp
+test -s ~/pg-web-$Stamp/index.html
+mv ~/pg-web-$Stamp/index.html ~/index-$Stamp.html
+test -s ~/pg-web-$Stamp/_release-checksums.txt
+mv ~/pg-web-$Stamp/_release-checksums.txt ~/checksums-$Stamp.txt
+cp -rn ~/pg-web-$Stamp/. $WebRoot/
+(cd $WebRoot && sha256sum -c ~/checksums-$Stamp.txt)
+echo '$ExpectedIndexHash  $WebRoot/index.html' | sha256sum -c -
+cp ~/index-$Stamp.html $WebRoot/.index-$Stamp.html
+mv -f $WebRoot/.index-$Stamp.html $WebRoot/index.html
 echo 备份: ~/backups/web-$Stamp.tgz
 "@
-$remoteTmp = Join-Path $env:TEMP 'deploy-remote.sh'
-[IO.File]::WriteAllText($remoteTmp, $remote, (New-Object System.Text.UTF8Encoding($false)))
-scp -i $KeyPath -o BatchMode=yes $remoteTmp "${Host_}:/tmp/deploy-remote.sh"
-ssh -i $KeyPath -o BatchMode=yes $Host_ 'bash /tmp/deploy-remote.sh'
+$remoteTmp = Join-Path $env:TEMP "deploy-remote-$Stamp.sh"
+[IO.File]::WriteAllText($remoteTmp, $remote.Replace("`r`n", "`n"), (New-Object System.Text.UTF8Encoding($false)))
+scp -i $KeyPath -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes $remoteTmp "${Host_}:deploy-remote-$Stamp.sh"
+if ($LASTEXITCODE -ne 0) { throw '远端脚本上传失败' }
+ssh -i $KeyPath -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes $Host_ "bash ~/deploy-remote-$Stamp.sh"
 if ($LASTEXITCODE -ne 0) { throw '远端解包失败' }
 
 Write-Host '== 5/5 线上校验 =='
-$html = (Invoke-WebRequest $Site -UseBasicParsing).Content
+$html = (Invoke-WebRequest $Site -UseBasicParsing -Headers @{'Cache-Control'='no-cache'}).Content
 $assets = [regex]::Matches($html, '/pet-garden/assets/[^"'']+') | ForEach-Object { $_.Value } | Sort-Object -Unique
 if (-not $assets) { throw '未取到资源引用' }
 foreach ($a in $assets) {
