@@ -15,6 +15,8 @@ const router = createRouter({
     // ===== v3.0 学生端（扁平路由 + 独立页面） =====
     { path: '/lobby', name: 'lobby', component: () => import('@/pages/GameLobby.vue'), meta: STUDENT },
     { path: '/collection', name: 'collection', component: () => import('@/pages/Collection.vue'), meta: STUDENT },
+  // 全灵宠图鉴：完整陈列（不受拥有状态限制），学生与教师都可看
+  { path: '/codex', name: 'codex-gallery', component: () => import('@/pages/CodexGallery.vue'), meta: { requiresAuth: true } },
     { path: '/pet/:id', name: 'pet-detail', component: () => import('@/pages/PetDetail.vue'), meta: STUDENT },
     { path: '/gacha', name: 'gacha', component: () => import('@/pages/Gacha.vue'), meta: STUDENT },
     { path: '/ranking', name: 'ranking', component: () => import('@/pages/Ranking.vue'), meta: STUDENT },

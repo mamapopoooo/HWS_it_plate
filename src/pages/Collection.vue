@@ -74,6 +74,10 @@ const styleSummary = computed(() => {
   return Object.entries(map).map(([code, n]) => ({ code, name: styleName(code), count: n }))
 })
 
+function openCodex() {
+  void router.push('/codex')
+}
+
 function back() {
   void router.push('/lobby')
 }
@@ -95,6 +99,7 @@ function onSelect(pet: PetTemplate) {
         <h1>灵宠图鉴</h1>
         <p>共 {{ totalAll }} 只 · 已收集 <b class="num">{{ totalOwned }}</b> 只（{{ percent }}%）</p>
       </div>
+      <button class="col__all" @click="openCodex">全图鉴 · 看所有形态 →</button>
       <div class="col__bar">
         <i :style="{ width: percent + '%' }" />
       </div>
@@ -215,6 +220,21 @@ function onSelect(pet: PetTemplate) {
 }
 .col__title b {
   color: var(--cinnabar);
+}
+.col__all {
+  margin-left: auto;
+  padding: 6px 12px;
+  font-family: var(--font-title);
+  font-size: 12px;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--paper-light), var(--paper-2));
+  border: 1px solid rgba(28, 28, 36, 0.22);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.col__all:hover {
+  background: var(--paper-3);
 }
 .col__bar {
   width: 180px;
