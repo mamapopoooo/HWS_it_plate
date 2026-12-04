@@ -1,2 +1,2 @@
-// 现行SIM验证包含整包点卡及返回原卡包。
-require('./pack-revision-20261204/verify-simulation.cjs')
+// 当前定稿版本的浏览器验证入口。
+require('./cinematic-20261204/verify-cinematic.cjs')

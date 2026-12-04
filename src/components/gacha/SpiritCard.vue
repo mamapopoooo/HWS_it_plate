@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import SummonArtwork from './SummonArtwork.vue';
+import artMap from '../../../docs/art/ink-gacha-20261203/cinematic-20261204/card-art.json';
 import { formImage, getTier, trigramGlyphs, type PetTemplate } from '@/config/gameConfig';
 const props = withDefaults(defineProps<{
     pet: PetTemplate;
@@ -8,16 +10,37 @@ const props = withDefaults(defineProps<{
     back?: boolean;
 }>(), { fragments: 0 });
 const failed = ref(false);
+const printed = computed(() => !!(artMap as Record<string, {front?:string}>)[props.pet.id]?.front);
+const illustrated = computed(() => !!(artMap as Record<string, unknown>)[props.pet.id]);
+function look(event: PointerEvent) {
+  if (event.pointerType !== 'mouse') return;
+  const root = event.currentTarget as HTMLElement;
+  const rectangle = root.getBoundingClientRect();
+  const x = (event.clientX - rectangle.x) / rectangle.width - .5;
+  const y = (event.clientY - rectangle.y) / rectangle.height - .5;
+  root.style.setProperty('--tilt-x', `${x * 6}deg`);
+  root.style.setProperty('--tilt-y', `${-y * 6}deg`);
+  for (const [prefix, strength] of [['scene', -5], ['hero', 10], ['front', 16]] as const) {
+    root.style.setProperty(`--${prefix}-x`, `${x * strength}px`);
+    root.style.setProperty(`--${prefix}-y`, `${y * strength}px`);
+  }
+}
+function resetLook(event: PointerEvent) {
+  const root = event.currentTarget as HTMLElement;
+  root.style.setProperty('--tilt-x','0deg');root.style.setProperty('--tilt-y','0deg');
+  for (const prefix of ['scene', 'hero', 'front']) for (const axis of ['x','y']) root.style.setProperty(`--${prefix}-${axis}`, '0px');
+}
 watch(() => props.pet.id, () => { failed.value = false; });
 const tier = computed(() => getTier(props.pet.tier));
 </script>
 <template>
-  <article class="spirit-card" :class="{ 'spirit-card--back': back }" :data-tier="pet.tier" :style="{ '--card-accent': tier?.bezelColor }">
+  <article class="spirit-card" :class="{ 'spirit-card--back': back, 'spirit-card--illustrated': illustrated && !back, 'spirit-card--printed': printed && !back }" @pointermove="look" @pointerleave="resetLook" :data-tier="pet.tier" :style="{ '--card-accent': tier?.bezelColor }">
     <template v-if="back"><strong class="card-back-title">墨境</strong><span class="card-back-caption">山海有灵 · 待君启封</span></template>
     <template v-else>
-      <span class="spirit-tier">{{ tier?.name }}</span><span v-if="isNew" class="spirit-new">新</span>
-      <div class="spirit-art"><img v-if="!failed" :src="formImage(pet, 1)" :alt="pet.name" @error="failed = true" /><span v-else class="spirit-fallback">{{ trigramGlyphs(pet.trigram) }}</span></div>
-      <div class="spirit-title"><h3>{{ pet.name }}</h3><p>{{ pet.pinyin }}</p></div>
+      <SummonArtwork v-if="illustrated" :pet="pet" />
+      <span class="spirit-tier">{{ tier?.name }}</span><span v-if="isNew && !printed" class="spirit-new">新</span>
+      <div v-if="!illustrated" class="spirit-art"><img v-if="!failed" :src="formImage(pet, 1)" :alt="pet.name" @error="failed = true" /><span v-else class="spirit-fallback">{{ trigramGlyphs(pet.trigram) }}</span></div>
+      <div class="spirit-title"><h3>{{ printed ? pet.name.split('·')[0] : pet.name }}</h3><p>{{ printed ? pet.pinyin.split('·')[0].trim() : pet.pinyin }}</p><span v-if="printed && pet.name.includes('·')" class="spirit-epithet">{{ pet.name.split('·')[1] }}</span><span v-if="printed && isNew" class="spirit-inline-new">新</span></div>
       <footer><span>{{ trigramGlyphs(pet.trigram) }} · 初相</span><span>{{ isNew ? '初次相逢' : `灵纹 +${fragments}` }}</span></footer>
     </template>
   </article>
@@ -157,4 +180,26 @@ const tier = computed(() => getTier(props.pet.tier));
 @media (hover: hover) { .spirit-card:not(.spirit-card--back) { transition: transform 220ms, box-shadow 220ms; } .spirit-card:not(.spirit-card--back):hover { transform: translateY(-4px) rotate(.6deg); } }
 @media (prefers-reduced-motion: reduce) { .spirit-card { transition: none !important; transform: none !important; } }
 .spirit-card.spirit-card--back { box-shadow: 0 14px 32px #172e2620; border-color: #b9c9bb; }
+.spirit-card--illustrated{background:#10241e;color:#eef4e6;border-color:#c7b37f;}
+.spirit-card--illustrated:after{z-index:2;border-color:#d2c1968f;inset:8px;}
+.spirit-card--illustrated:before{display:none;}
+.spirit-card--illustrated .spirit-tier,.spirit-card--illustrated .spirit-new{z-index:3;}
+.spirit-card--illustrated .spirit-tier{background:#122a22bf;color:#f0d58f;border:1px solid #e0c97e55;}
+.spirit-card--illustrated .spirit-title{position:absolute;z-index:2;left:4%;right:3%;bottom:13%;padding:10px 16px;background:linear-gradient(90deg,#071c16d4,transparent);text-shadow:0 2px 8px #000;}
+.spirit-card--illustrated .spirit-title h3{font-size:clamp(13px,9cqw,32px);color:#f6e8bf;}
+.spirit-card--illustrated .spirit-title p{color:#d7e2d3;}
+.spirit-card--illustrated footer{position:absolute;left:5%;right:5%;bottom:0;z-index:2;margin:0 0 12px;background:#0b2119b8;border-color:#bdcfba70;color:#d9e4d2;}
+.spirit-card--illustrated:hover:after{box-shadow:inset 0 0 16px #e7cd7b38;}
+.spirit-card--printed{border:0;border-radius:9px;box-shadow:0 16px 34px #152b2340;}
+.spirit-card--printed:after,.spirit-card--printed:before{display:none;}
+.spirit-card--printed .spirit-tier{left:13%;top:7.5%;background:none;border:0;padding:0;font-size:clamp(9px,4cqw,14px);color:#f3d890;}
+.spirit-card--printed .spirit-title{left:7%;top:17%;right:auto;bottom:auto;width:23%;background:none;padding:0;}
+.spirit-card--printed .spirit-title h3{writing-mode:vertical-rl;font-size:clamp(22px,12cqw,48px);line-height:1.1;letter-spacing:.12em;color:#f1f4ed;white-space:nowrap;}
+.spirit-card--printed .spirit-title p{margin-top:12px;white-space:nowrap;font-size:clamp(8px,3.4cqw,13px);color:#dfe5db;}
+.spirit-epithet{display:block;font-size:clamp(8px,3.6cqw,13px);letter-spacing:.3em;margin-top:8px;color:#e8d3a4;}
+.spirit-card--printed .spirit-new{left:7%;right:auto;top:42%;font-size:clamp(8px,3.5cqw,13px);padding:2px 4px;}
+.spirit-card--printed footer{left:8%;right:8%;bottom:2%;background:#0617109c;border:none;margin:0;padding:4px 0;font-size:clamp(7px,2.8cqw,10px);}
+.spirit-card--printed:hover{transform:perspective(1000px) rotateX(var(--tilt-y,0deg)) rotateY(var(--tilt-x,0deg));}
+@media(prefers-reduced-motion:reduce){.spirit-card--printed:hover{transform:none;}}
+.spirit-inline-new{display:block;width:max-content;margin-top:8px;padding:2px 4px;background:var(--cinnabar);color:var(--paper-light);font:400 clamp(8px,3.5cqw,13px)/1.2 var(--font-title);text-shadow:none;}
 </style>

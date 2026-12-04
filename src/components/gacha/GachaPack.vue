@@ -4,6 +4,7 @@ import { getTier, tierName, type PetTemplate } from '@/config/gameConfig'
 import SpiritCard from './SpiritCard.vue'
 import CardBack from './CardBack.vue'
 import GachaAnimation from './GachaAnimation.vue'
+import { createSummonAudio, type SummonAudio } from './summonAudio'
 
 interface DrawnCard { pet: PetTemplate; tier: number; isNew: boolean; fragments: number }
 const props = defineProps<{ cards: DrawnCard[] }>()
@@ -11,6 +12,16 @@ const emit = defineEmits<{ (e: 'done'): void }>()
 const phase = ref<'sealed' | 'dealing' | 'ready'>('sealed')
 const opened = ref(new Set<number>())
 const busy = ref(false)
+const summoning = ref<number | null>(null)
+const sound = ref(false)
+const origin = ref<{ x: number; y: number; width: number }>()
+let player: SummonAudio | null = null
+function ensureAudio() { if (!player) player = createSummonAudio(); player?.resume(); return player }
+function toggleSound() {
+  if (sound.value) { player?.stop(); sound.value = false }
+  else { sound.value = !!ensureAudio(); if (sound.value && activeCard.value) player?.cue('resolve') }
+  try { localStorage.setItem('mojing-summon-sound', sound.value ? '1' : '0') } catch {}
+}
 const activeIndex = ref<number | null>(null)
 const dialog = ref<HTMLElement | null>(null)
 const activeCard = computed(() => activeIndex.value === null ? null : props.cards[activeIndex.value])
@@ -30,19 +41,25 @@ function openPack() {
   }, reduced ? 0 : props.cards.length * 70 + 550))
 }
 
-function reveal(index: number) {
+function reveal(index: number, event?: Event) {
   if (phase.value !== 'ready' || busy.value || opened.value.has(index)) return
   lastIndex = index
   busy.value = true
-  opened.value.add(index)
-  // 卡面真正翻到正面后，才允许该卡的独立高阶演出出现。
-  timers.push(setTimeout(() => {
-    if (props.cards[index].tier >= 3) activeIndex.value = index
-    else {
-      busy.value = false
-      focusNext()
-    }
-  }, reduced ? 0 : 520))
+  if (props.cards[index].tier >= 3) {
+    const rectangle = (event?.currentTarget as HTMLElement | undefined)?.getBoundingClientRect()
+    origin.value = rectangle ? { x: rectangle.x + rectangle.width / 2, y: rectangle.y + rectangle.height / 2, width: rectangle.width } : undefined
+    summoning.value = index
+    if (sound.value) ensureAudio()
+    timers.push(setTimeout(() => { activeIndex.value = index }, reduced ? 0 : 180))
+  } else {
+    opened.value.add(index)
+    timers.push(setTimeout(() => { busy.value = false; focusNext() }, reduced ? 0 : 520))
+  }
+}
+
+function markRevealed() {
+  if (activeIndex.value !== null) opened.value.add(activeIndex.value)
+  summoning.value = null
 }
 
 function focusNext() {
@@ -55,7 +72,9 @@ function focusNext() {
 }
 
 function endRare() {
+  markRevealed()
   activeIndex.value = null
+  summoning.value = null
   busy.value = false
   void nextTick(() => {
     // 返回刚开启的卡旁边，余下卡背保持未开启。
@@ -83,6 +102,7 @@ function onKey(event: KeyboardEvent) {
 }
 
 onMounted(() => {
+  try { sound.value = localStorage.getItem('mojing-summon-sound') === '1' } catch {}
   previousOverflow = document.body.style.overflow
   previousFocus = document.activeElement as HTMLElement
   document.body.style.overflow = 'hidden'
@@ -92,6 +112,7 @@ onMounted(() => {
 })
 onUnmounted(() => {
   timers.forEach(clearTimeout)
+  player?.dispose()
   window.removeEventListener('keydown', onKey)
   document.body.style.overflow = previousOverflow
   previousFocus?.focus()
@@ -101,12 +122,13 @@ onUnmounted(() => {
 <template>
   <Teleport to="body">
     <section ref="dialog" class="pack" :data-phase="phase" role="dialog" :aria-modal="activeCard ? undefined : true" :inert="!!activeCard" :aria-hidden="activeCard ? true : undefined" aria-label="开启灵契卡包" tabindex="-1">
+      <button class="pack-sound" :aria-pressed="sound" @click="toggleSound">音效{{ sound ? '开启' : '关闭' }}</button>
       <header class="pack-head"><span>墨境 · 山海灵契</span><h2>{{ phase === 'sealed' ? '一包山海，静候启封' : '点开一张，赴一场相逢' }}</h2><p aria-live="polite">{{ phase === 'sealed' ? `本包包含 ${cards.length} 张灵契` : `已开启 ${opened.size} / ${cards.length} · 点击卡背逐张揭晓` }}</p></header>
       <button v-if="phase === 'sealed'" class="pack-seal" aria-label="开启整合卡包" @click="openPack">
         <CardBack /><span class="pack-ribbon">启 封</span><span class="pack-size">{{ cards.length }} 张灵契 · 点击开包</span>
       </button>
       <div v-else class="pack-grid" :class="{ 'pack-grid--single': cards.length === 1 }" :aria-busy="phase === 'dealing' || busy">
-        <button v-for="(card, index) in cards" :key="index" class="pack-card" :class="{ 'is-open': opened.has(index) }" :style="{ '--deal-delay': `${index * 70}ms`, '--card-glow': opened.has(index) ? getTier(card.tier)?.bezelColor : undefined }" :data-revealed-tier="opened.has(index) ? card.tier : undefined" :disabled="phase !== 'ready' || busy || opened.has(index)" :aria-label="opened.has(index) ? `第${index + 1}张：${card.pet.name}，${tierName(card.tier)}` : `开启第${index + 1}张卡`" @click="reveal(index)">
+        <button v-for="(card, index) in cards" :key="index" class="pack-card" :class="{ 'is-open': opened.has(index), 'is-summoning': summoning === index }" :style="{ '--deal-delay': `${index * 70}ms`, '--card-glow': opened.has(index) ? getTier(card.tier)?.bezelColor : undefined }" :data-revealed-tier="opened.has(index) ? card.tier : undefined" :disabled="phase !== 'ready' || busy || opened.has(index)" :aria-label="opened.has(index) ? `第${index + 1}张：${card.pet.name}，${tierName(card.tier)}` : `开启第${index + 1}张卡`" @click="reveal(index, $event)">
           <div class="pack-flip">
             <div class="pack-face pack-back" :aria-hidden="opened.has(index)"><CardBack /></div>
             <div v-if="opened.has(index)" class="pack-face pack-front" :aria-hidden="!opened.has(index)"><SpiritCard :pet="card.pet" :is-new="card.isNew" :fragments="card.fragments" /></div>
@@ -116,7 +138,7 @@ onUnmounted(() => {
       </div>
       <footer v-if="phase !== 'sealed'" class="pack-footer"><p>普通灵契直接翻面 · 高阶演出随所点卡牌揭晓</p><button class="pack-done" :disabled="!complete" @click="finish">{{ complete ? '收下全部灵契' : '等待逐张开启' }} →</button></footer>
     </section>
-    <GachaAnimation v-if="activeCard" :key="activeIndex!" :tier="activeCard.tier" :tier-name="tierName(activeCard.tier)" :accent="getTier(activeCard.tier)?.bezelColor ?? 'var(--jade)'" :name="activeCard.pet.name" :pinyin="activeCard.pet.pinyin" :pet-id="activeCard.pet.id" :is-new="activeCard.isNew" :fragments="activeCard.fragments" immediate @done="endRare" />
+    <GachaAnimation v-if="activeCard" :key="activeIndex!" :tier="activeCard.tier" :tier-name="tierName(activeCard.tier)" :accent="getTier(activeCard.tier)?.bezelColor ?? 'var(--jade)'" :name="activeCard.pet.name" :pinyin="activeCard.pet.pinyin" :pet-id="activeCard.pet.id" :is-new="activeCard.isNew" :fragments="activeCard.fragments" :origin="origin" :sound="sound" :audio="sound ? player : null" @sound-toggle="toggleSound" @revealed="markRevealed" immediate @done="endRare" />
   </Teleport>
 </template>
 
@@ -153,4 +175,7 @@ onUnmounted(() => {
 .pack-card.is-open[data-revealed-tier='2'] .pack-front { animation: local-glow 1000ms 250ms ease-out; }
 @keyframes local-glow { 40% { filter: drop-shadow(0 0 22px var(--card-glow)); } }
 @media(prefers-reduced-motion:reduce) { .pack-card.is-open .pack-front { animation: none; } }
+.pack-sound{display:block;margin:0 0 14px auto;padding:7px 15px;background:var(--paper);border:1px solid var(--line);color:var(--ink-2);border-radius:24px;cursor:pointer;font-size:11px;}
+.pack-card.is-summoning .pack-flip{transform:translateY(-12px) scale(1.04);}
+@media(prefers-reduced-motion:reduce){.pack-card.is-summoning .pack-flip{transform:none;}}
 </style>

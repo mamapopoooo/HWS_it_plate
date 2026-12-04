@@ -1,2 +1,2 @@
-// 现行交互为整包点卡揭晓，旧版验证入口转到本次证据目录。
-require('./pack-revision-20261204/verify-pack.cjs')
+// 当前定稿版本的浏览器验证入口。
+require('./cinematic-20261204/verify-pack-regression.cjs')

@@ -1,0 +1,7 @@
+**上一轮唯一 P2 可以关闭。本次复核未发现确证新增阻断。**
+
+白虎定稿卡的「新」章现在以 `spirit-inline-new` 紧跟副名「监兵」，在标题组内按正常文档流排列，间距为 `8px`。旧的 `top:42%` 规则仍在源码里，但选择器匹配不到白虎当前渲染的新章。我查看了 1440px 和 390px 的揭晓及回包截图，四张图里的新章均未与副名重叠。两尺寸的 Edge 记录均为 `newStampClearOfEpithet: true`，脚本在揭晓阶段实际比较了副名底边与新章顶边。 [卡面源码](<D:/工作/pet-garden-gpt-gacha/src/components/gacha/SpiritCard.vue:43>) · [Edge 记录](<D:/工作/pet-garden-gpt-gacha/docs/art/ink-gacha-20261203/cinematic-20261204/checks.json>) · [390px 揭晓](<D:/工作/pet-garden-gpt-gacha/docs/art/ink-gacha-20261203/cinematic-20261204/reveal-390.png>) · [1440px 揭晓](<D:/工作/pet-garden-gpt-gacha/docs/art/ink-gacha-20261203/cinematic-20261204/reveal-1440.png>)
+
+源码确认 `SummonArtwork` 已收敛为卡面与箔光，白虎定稿图加载失败时回退正式立绘，再失败则显示卦象。缺图链路本轮仅做源码核对。 [SummonArtwork.vue](<D:/工作/pet-garden-gpt-gacha/src/components/gacha/SummonArtwork.vue:7>)
+
+本轮在 `ui/gpt-ink-gacha-20261203`、基线 `8b4a1b3` 的当前工作树做只读复核。亲自运行了 `git diff --check`，通过。Edge 结果来自已有记录，构建日志已显示 Vite 完成，421 条测试结果本轮未核实。未重跑 Edge、测试或构建，未修改文件、部署或读取生产秘密。 [构建日志](<D:/工作/pet-garden-gpt-gacha/docs/art/ink-gacha-20261203/cinematic-20261204/build.log>)

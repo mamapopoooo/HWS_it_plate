@@ -6,13 +6,14 @@ const { spawn } = require('node:child_process');
 const root = path.resolve(__dirname, '../../..');
 const { pets } = JSON.parse(fs.readFileSync(path.join(root, 'docs/seeds/pets.json')));
 const economy = JSON.parse(fs.readFileSync(path.join(root, 'docs/seeds/economy.json')));
-let tier = 3, balance = 1280, pulls = 0;
+let tier = 3, balance = 1280, pulls = 0, preferredPet = null;
 const server = http.createServer(async (req, res) => {
   let body = ''; for await (const chunk of req) body += chunk;
   let data = {}; try { data = body ? JSON.parse(body) : {} } catch {}
   const json = (value, status = 200) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(value)); };
   if (req.url === '/api/sim/mode' && req.method === 'POST') {
     tier = [1,2,3,4].includes(data.tier) ? data.tier : 3; balance = 1280; pulls = 0;
+    preferredPet = pets.find(p => p.id === data.petId && p.tier === tier) ?? null;
     return json({ simulation: true, tier });
   }
   if (req.url === '/api/v2/trainer/me') return json({ trainer: { user_id: 'SIM-GACHA-01', real_name: '模拟试用同学', grade: 7, class_name: '模拟体验班', game_points: balance, fragments: 12 } });
@@ -24,7 +25,8 @@ const server = http.createServer(async (req, res) => {
     const cost = Math.round((count === 10 ? economy.gacha.ten : economy.gacha.single) * economy.gradeCoef['7']);
     if (balance < cost) return json({ error: '模拟余额不足，请重置' }, 400);
     balance -= cost; pulls += count;
-    const pool = pets.filter(p => p.tier === tier);
+    const normalPool = pets.filter(p => p.tier === tier);
+    const pool = preferredPet ? [preferredPet, ...normalPool.filter(p => p.id !== preferredPet.id)] : normalPool;
     const results = Array.from({ length: count }, (_, i) => {
       const pet = i < 2 ? pool[i % pool.length] : pets[i];
       return {pet_id:pet.id,tier:pet.tier,is_new:i%2===0,fragments:i%2?3:0};
