@@ -193,7 +193,7 @@ onMounted(async () => {
   padding: 20px;
   font-family: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
   color: #1C1C24;
-  background: #F2E8D5;
+  background: var(--paper);
 }
 
 /* ===== 水墨山水背景 ===== */
@@ -257,9 +257,9 @@ onMounted(async () => {
   margin-bottom: 16px;
   position: relative;
   z-index: 1;
-  background: #E8DCC2;
+  background: var(--surface);
   border-radius: 8px;
-  border: 2px solid #C9A227;
+  border: 2px solid var(--accent);
   overflow: hidden;
 }
 .tab-btn {
@@ -294,7 +294,7 @@ onMounted(async () => {
   color: #1C1C24;
 }
 .tab-btn.active {
-  background: #C9A227;
+  background: var(--accent);
   color: white;
 }
 .tab-icon {
@@ -311,14 +311,14 @@ onMounted(async () => {
 }
 .scroll-top, .scroll-bottom {
   height: 16px;
-  background: linear-gradient(to bottom, #8B6914, #C9A227, #8B6914);
+  background: linear-gradient(to bottom, var(--ink-2), var(--accent), var(--ink-2));
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 .scroll-body {
-  background: #F2E8D5;
-  border-left: 3px solid #C9A227;
-  border-right: 3px solid #C9A227;
+  background: var(--paper);
+  border-left: 3px solid var(--accent);
+  border-right: 3px solid var(--accent);
   padding: 16px;
   min-height: 300px;
 }
@@ -345,8 +345,8 @@ onMounted(async () => {
 .loading-circle {
   width: 40px;
   height: 40px;
-  border: 3px solid #E8DCC2;
-  border-top-color: #C9A227;
+  border: 3px solid var(--surface);
+  border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -356,7 +356,7 @@ onMounted(async () => {
 .retry-btn {
   margin-top: 8px;
   padding: 8px 20px;
-  background: #C9A227;
+  background: var(--accent);
   color: white;
   border: none;
   border-radius: 6px;
@@ -380,8 +380,8 @@ onMounted(async () => {
 .podium-item {
   flex: 1;
   max-width: 140px;
-  background: #E8DCC2;
-  border: 2px solid #C9A227;
+  background: var(--surface);
+  border: 2px solid var(--accent);
   border-radius: 10px;
   padding: 14px 8px;
   text-align: center;
@@ -392,8 +392,8 @@ onMounted(async () => {
   transform: translateY(-2px);
 }
 .podium-1 {
-  border-color: #C9A227;
-  background: linear-gradient(135deg, #F2E8D5, #F5EDD4);
+  border-color: var(--accent);
+  background: linear-gradient(135deg, var(--paper), #F5EDD4);
   box-shadow: 0 4px 12px rgba(201,162,39,0.25);
   order: 2;
   transform: scale(1.05);
@@ -434,7 +434,7 @@ onMounted(async () => {
   font-family: Georgia, serif;
   font-size: 18px;
   font-weight: bold;
-  color: #C9A227;
+  color: var(--accent);
 }
 
 /* ===== 分隔线 ===== */
@@ -535,7 +535,7 @@ onMounted(async () => {
   font-family: Georgia, serif;
   font-size: 16px;
   font-weight: bold;
-  color: #C9A227;
+  color: var(--accent);
   flex-shrink: 0;
   min-width: 50px;
   text-align: right;

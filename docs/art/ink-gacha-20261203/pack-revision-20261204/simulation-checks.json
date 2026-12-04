@@ -1,0 +1,11 @@
+{
+  "apiInterception": false,
+  "allRequestsLocal": true,
+  "singleAndTen": true,
+  "serverReceiptBalance": 1250,
+  "nestedNavigationBalance": 1250,
+  "noEffectBeforeClick": true,
+  "reducedMotion": true,
+  "errors": [],
+  "requestCount": 10
+}

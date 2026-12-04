@@ -6,22 +6,22 @@
 
 :root {
   /* ---------- 宣纸与墨 ---------- */
-  --paper: #f2f2f2;
-  --paper-2: #e4e4e4;
-  --paper-3: #cfcfcf;
-  --paper-light: #fafafa;
-  --ink: #111111;
-  --ink-2: #3a3a3a;
-  --ink-3: #767676;
+  --paper: #f5f6f3;
+  --paper-2: #e9ede7;
+  --paper-3: #d6ded5;
+  --paper-light: #fcfdfa;
+  --ink: #20342d;
+  --ink-2: #465a50;
+  --ink-3: #69776e;
 
   /* ---------- 国风强调色 ---------- */
-  --cinnabar: #1f1f1f;
-  --cinnabar-d: #0d0d0d;
-  --gold: #8a8a8a;
-  --jade: #6b6b6b;
+  --cinnabar: #87564e;
+  --cinnabar-d: #6c4039;
+  --gold: #8a7d59;
+  --jade: #6c8374;
   --gamboge: #9a9a9a;
-  --stone-blue: #454545;
-  --stone-green: #3d3d3d;
+  --stone-blue: #506b6a;
+  --stone-green: #3d5c4e;
 
   /* ---------- 八卦八色（与 trigrams.json 一致） ---------- */
   --trigram-qian: #454545;
@@ -47,13 +47,13 @@
   --tier-5: #5b5b5b;
 
   /* ---------- 语义 ---------- */
-  --ok: #3d3d3d;
-  --warn: #9a9a9a;
-  --bad: #1f1f1f;
+  --ok: #3d5c4e;
+  --warn: #8b713e;
+  --bad: #934d43;
 
   /* ---------- 字体 ---------- */
   --font-title: 'KaiTi', 'STKaiti', 'Kaiti SC', 'Songti SC', 'SimSun', serif;
-  --font-body: 'Songti SC', 'STSong', 'Noto Serif SC', 'SimSun', Georgia, serif;
+  --font-body: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
   --font-num: 'Georgia', 'Times New Roman', serif;
 
   /* ---------- 圆角 / 阴影 ---------- */
@@ -74,8 +74,8 @@
 
   /* ---------- 布局 ---------- */
   --hud-h: 64px;
-  --dock-w: 84px;
-  --side-w: 300px;
+  --dock-w: 176px;
+  --side-w: 280px;
 }
 
 /* 数字统一等宽，避免跳动 */

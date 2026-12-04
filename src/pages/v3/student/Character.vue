@@ -303,7 +303,7 @@ onMounted(async () => {
   padding: 20px;
   font-family: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
   color: #1C1C24;
-  background: #F2E8D5;
+  background: var(--paper);
 }
 
 /* 水墨山水背景 */
@@ -375,14 +375,14 @@ onMounted(async () => {
 }
 .scroll-top, .scroll-bottom {
   height: 12px;
-  background: linear-gradient(to bottom, #8B6914, #C9A227, #8B6914);
+  background: linear-gradient(to bottom, var(--ink-2), var(--accent), var(--ink-2));
   border-radius: 6px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 .scroll-body {
-  background: #E8DCC2;
-  border-left: 3px solid #C9A227;
-  border-right: 3px solid #C9A227;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-right: 3px solid var(--accent);
   padding: 20px;
 }
 
@@ -392,11 +392,11 @@ onMounted(async () => {
 .portrait-frame {
   width: 220px;
   height: 280px;
-  border: 3px solid #C9A227;
+  border: 3px solid var(--accent);
   border-radius: 12px;
   overflow: hidden;
   position: relative;
-  background: #F2E8D5;
+  background: var(--paper);
   margin: 0 auto 16px;
 }
 .portrait-bg {
@@ -441,7 +441,7 @@ onMounted(async () => {
 }
 .name-title {
   font-size: 13px;
-  color: #C9A227;
+  color: var(--accent);
 }
 .portrait-skin-label {
   font-size: 12px;
@@ -475,9 +475,9 @@ onMounted(async () => {
 .nickname-input {
   flex: 1;
   padding: 8px 12px;
-  border: 2px solid #C9A227;
+  border: 2px solid var(--accent);
   border-radius: 6px;
-  background: #F2E8D5;
+  background: var(--paper);
   font-size: 15px;
   font-family: 'Songti SC', serif;
   color: #1C1C24;
@@ -510,7 +510,7 @@ onMounted(async () => {
 .gender-btn {
   flex: 1;
   padding: 10px;
-  border: 2px solid #C9A227;
+  border: 2px solid var(--accent);
   border-radius: 6px;
   background: transparent;
   font-size: 16px;
@@ -521,9 +521,9 @@ onMounted(async () => {
 }
 .gender-btn:hover { background: rgba(201,162,39,0.1); }
 .gender-btn.active {
-  background: #C9A227;
+  background: var(--accent);
   color: white;
-  border-color: #8B6914;
+  border-color: var(--ink-2);
 }
 
 /* 皮肤网格 */
@@ -538,10 +538,10 @@ onMounted(async () => {
   overflow: hidden;
   cursor: pointer;
   transition: all 0.12s;
-  background: #F2E8D5;
+  background: var(--paper);
 }
-.skin-card:hover { border-color: #C9A227; transform: translateY(-2px); box-shadow: 0 3px 8px rgba(0,0,0,0.08); }
-.skin-card.equipped { border-color: #C9A227; border-width: 3px; box-shadow: 0 0 0 2px rgba(201,162,39,0.2); }
+.skin-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 3px 8px rgba(0,0,0,0.08); }
+.skin-card.equipped { border-color: var(--accent); border-width: 3px; box-shadow: 0 0 0 2px rgba(201,162,39,0.2); }
 .skin-card.owned { border-color: #7FA88A; }
 .skin-preview-small {
   height: 80px;
@@ -568,7 +568,7 @@ onMounted(async () => {
   font-size: 10px;
   font-weight: bold;
 }
-.skin-badge.equipped { color: #C9A227; }
+.skin-badge.equipped { color: var(--accent); }
 .skin-badge.owned { color: #7FA88A; }
 .skin-price {
   font-size: 10px;
@@ -594,8 +594,8 @@ onMounted(async () => {
   z-index: 100;
 }
 .modal-content {
-  background: #E8DCC2;
-  border: 3px solid #C9A227;
+  background: var(--surface);
+  border: 3px solid var(--accent);
   border-radius: 12px;
   padding: 24px;
   min-width: 280px;
@@ -605,7 +605,7 @@ onMounted(async () => {
   font-family: 'KaiTi', 'STKaiti', serif;
   font-size: 20px;
   font-weight: bold;
-  color: #C9A227;
+  color: var(--accent);
   margin-bottom: 16px;
 }
 .modal-body {

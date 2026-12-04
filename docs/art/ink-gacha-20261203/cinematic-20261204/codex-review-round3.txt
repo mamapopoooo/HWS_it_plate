@@ -1,0 +1,6 @@
+**P1 无，确认 1 个 P2。** 在 390px 的白虎大卡实测留档里，红色「新」章遮住了副名「监兵」的左半。源码中，副名随标题和拼音向下排版，「新」章却独立固定在 `top:42%`，窄屏时两者相交。1440px 留档中两者均可读。 [390px 截图](<D:/工作/pet-garden-gpt-gacha/docs/art/ink-gacha-20261203/cinematic-20261204/reveal-390.png>) · [叠字样式](<D:/工作/pet-garden-gpt-gacha/src/components/gacha/SpiritCard.vue:196>)
+
+- **正式卡面**：对照参考图和 WebP，确认采用左侧抬首、前爪踏出的印刷式插画。翻面动效施加在整张卡上。名称和品阶取配置，「新」与重复获得的灵纹数取抽卡回执。旧跃扑和背景文件位于 `docs` 候选目录，正式映射只指向新卡面。 [正式卡面](<D:/工作/pet-garden-gpt-gacha/public/gacha/cards/baihu-approved-front.webp>) · [卡面映射](<D:/工作/pet-garden-gpt-gacha/docs/art/ink-gacha-20261203/cinematic-20261204/card-art.json>)
+- **翻面、身份与退出**：源码确认 `0 gather → 180 omen → 500 hold → 680 impact → 1300 reveal`。`680ms` 同一阶段挂载正式正面并发出一次 `revealed`，`1300ms` 后停留至用户退出，常规回位为 `380ms`。退出有防重，音频异常不会阻断 `done`。普通卡在包内翻面，十连按点击的索引揭晓并回到对应卡位。 [演出组件](<D:/工作/pet-garden-gpt-gacha/src/components/gacha/GachaAnimation.vue:43>) · [卡包组件](<D:/工作/pet-garden-gpt-gacha/src/components/gacha/GachaPack.vue:47>)
+
+本轮核对了 `8b4a1b3` 上的当前工作树、原图和浏览器留档，`vue-tsc --noEmit` 与 `git diff --check` 通过。Edge 结论来自已有的本地模拟记录，本轮未重跑浏览器或完整测试套件。全程只读，未部署、未访问生产。

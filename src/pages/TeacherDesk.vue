@@ -7,10 +7,11 @@
  *
  * 路由暂挂 /teacher（免登录便于验收），M2 迁到 /admin 并加 role 守卫。
  */
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { fetchClassStudents, fetchClasses, fetchEvaluations, importStudents, syncPoints, updateStudent, deleteStudent } from '@/api/adapter'
 import { DEMO_CLASSES } from '@/api/demo'
+import { withQueueReview } from '@/utils/teacherQueueReview'
 import type { ClassRow, EvaluationRow, ImportRow, PointsRecord, TeacherStudent } from '@/api/types'
 
 const router = useRouter()
@@ -23,13 +24,45 @@ function currentTeacherId(): string {
   try { return JSON.parse(localStorage.getItem('user') || '{}').id || 'anonymous' } catch { return 'anonymous' }
 }
 const teacherId = currentTeacherId()
+const teacherToken = localStorage.getItem('token')
 const queueKey = 'mojing-teacher-points-' + teacherId
+const rejectionKey = queueKey + '-rejection'
 function restoreQueue(): PointsRecord[] {
   try { const rows = JSON.parse(localStorage.getItem(queueKey) || '[]'); return Array.isArray(rows) ? rows : [] } catch { return [] }
 }
 const pending = ref<PointsRecord[]>(restoreQueue())
+const isBoundEvent = (record: PointsRecord) => record.version === 2 && Boolean(record.studentId && record.userId)
+const legacyRecords = computed(() => pending.value.filter(record => !isBoundEvent(record)))
+const legacyChecked = ref<string>()
+const legacyReviewRecord = computed(() => legacyRecords.value.find(row => row.eventId === legacyChecked.value))
 const syncing = ref(false)
 const flash = ref<string | null>(null)
+const signedOut = teacherId === 'anonymous' || teacherId === 'guest'
+const demoPreview = import.meta.env.DEV && signedOut && new URLSearchParams(location.search).get('preview') === '1'
+const sessionChanged = ref(signedOut)
+const rejectedEventId = ref<string>()
+let rejectionProof = ''
+const rejectedRecord = computed(() => pending.value.find((record) => record.eventId === rejectedEventId.value))
+
+function isOriginalSession() {
+  return currentTeacherId() === teacherId && localStorage.getItem('token') === teacherToken
+}
+
+function checkTeacherSession() {
+  if (!isOriginalSession()) sessionChanged.value = true
+  if (!sessionChanged.value) return true
+  studentError.value = '登录身份已改变，请重新打开教师页面'
+  flash.value = null
+  return false
+}
+
+function onStorage(event: StorageEvent) {
+  if ((event.key === 'user' || event.key === 'token' || event.key === null) && !(demoPreview && isOriginalSession())) checkTeacherSession()
+  if (event.key === queueKey && !sessionChanged.value) pending.value = restoreQueue()
+}
+
+onMounted(() => window.addEventListener('storage', onStorage))
+onUnmounted(() => window.removeEventListener('storage', onStorage))
 
 /** 导入面板 */
 const showImport = ref(false)
@@ -42,15 +75,21 @@ const className = computed(
 )
 
 async function loadClasses() {
+  if (demoPreview) return
   classes.value = await fetchClasses()
   if (!activeClassId.value || !classes.value.some((c) => c.id === activeClassId.value)) {
     activeClassId.value = classes.value[0]?.id ?? ''
   }
 }
 
+let rosterRequest = 0
+const canReadRoster = () => demoPreview ? isOriginalSession() : checkTeacherSession()
 async function loadStudents() {
-  if (!activeClassId.value) return
-  students.value = await fetchClassStudents(activeClassId.value)
+  const classId = activeClassId.value
+  const request = ++rosterRequest
+  if (!classId || !canReadRoster()) return
+  const rows = await fetchClassStudents(classId, { demoOnly: demoPreview })
+  if (request === rosterRequest && classId === activeClassId.value && canReadRoster()) students.value = rows
 }
 
 onMounted(async () => {
@@ -58,7 +97,10 @@ onMounted(async () => {
   await loadStudents()
 })
 
-watch(activeClassId, loadStudents)
+watch(activeClassId, () => {
+  students.value = []
+  void loadStudents()
+})
 
 /**
  * 解析粘贴名单：每行「学号 姓名」或只有「姓名」。
@@ -83,6 +125,7 @@ function parseRows(text: string): ImportRow[] {
 }
 
 async function doImport() {
+  if (importing.value || !checkTeacherSession()) return
   const rows = parseRows(importText.value)
   if (rows.length === 0) {
     importMsg.value = '没解析出学生，请每行一个「学号 姓名」'
@@ -90,33 +133,17 @@ async function doImport() {
   }
   importing.value = true
   importMsg.value = ''
-  const count = await importStudents(activeClassId.value, rows)
-  importing.value = false
-
-  if (count > 0) {
-    importMsg.value = `成功导入 ${count} 人`
+  try {
+    const count = await importStudents(activeClassId.value, rows)
+    importMsg.value = count > 0 ? `成功导入 ${count} 人` : '本次未新增学生，请核对名单'
+    importText.value = ''
     await loadStudents()
-  } else {
-    // 接口未就绪：本地追加，便于教师端先行试用
-    let added = 0
-    for (const r of rows) {
-      if (!r.name) continue
-      students.value.push({
-        id: `local-${Date.now()}-${added}`,
-        name: r.name,
-        studentNo: r.studentNo ?? '',
-        points: 0,
-        petName: '—',
-        petLevel: 1,
-      })
-      added += 1
-    }
-    importMsg.value = `接口未就绪，已在本地追加 ${added} 人（联网后请重新导入）`
+  } catch (err) {
+    const response = err as { response?: { data?: { error?: string } }; message?: string }
+    importMsg.value = response?.response?.data?.error || response?.message || '导入未确认，请先刷新核对名单，不要重复提交'
+  } finally {
+    importing.value = false
   }
-  importText.value = ''
-  setTimeout(() => {
-    if (importMsg.value.startsWith('成功')) showImport.value = false
-  }, 900)
 }
 
 const totalPoints = computed(() => students.value.reduce((s, x) => s + x.points, 0))
@@ -165,6 +192,7 @@ function showStudentError(err: unknown) {
 }
 
 function startEdit(s: TeacherStudent) {
+  if (!checkTeacherSession()) return
   studentError.value = ''
   editingId.value = s.id
   editName.value = s.name
@@ -178,7 +206,7 @@ function cancelEdit() {
 }
 
 async function saveEdit(s: TeacherStudent) {
-  if (studentSaving.value) return
+  if (studentSaving.value || !checkTeacherSession()) return
   const name = editName.value.trim()
   if (!name) return
   const studentNo = editNo.value.trim()
@@ -197,7 +225,7 @@ async function saveEdit(s: TeacherStudent) {
 }
 
 async function removeStudent(s: TeacherStudent) {
-  if (studentSaving.value) return
+  if (studentSaving.value || !checkTeacherSession()) return
   // 第一下只做确认，第二下才删，避免误触
   if (confirmDeleteId.value !== s.id) {
     confirmDeleteId.value = s.id
@@ -217,38 +245,139 @@ async function removeStudent(s: TeacherStudent) {
 }
 
 /** 加减分：本地即时反馈 + 进待同步队列 */
-function addPoints(s: TeacherStudent, delta: number) {
-  if (!s.studentNo) return
-  const eventId = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('')
-  const record = { eventId, studentNo: s.studentNo, amount: delta, reason: delta > 0 ? '课堂表现' : '扣分' }
-  const next = [...pending.value, record]
-  try { localStorage.setItem(queueKey, JSON.stringify(next)) } catch {
-    studentError.value = '无法保存待提交记录，请检查浏览器存储'; return
+async function addPoints(s: TeacherStudent, delta: number) {
+  if (!checkTeacherSession() || !s.studentNo) return
+  if (!s.studentId || !s.userId) {
+    studentError.value = '名单没有有效学生身份绑定，请刷新核对；演示或回退数据不能记分'
+    return
   }
-  pending.value = next
-  flash.value = `${s.name} ${delta > 0 ? '+' : ''}${delta} 待提交`
+  const eventId = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('')
+  const record: PointsRecord = { version: 2, studentId: s.studentId, userId: s.userId, eventId, studentNo: s.studentNo, amount: delta, reason: delta > 0 ? '课堂表现' : '扣分' }
+  try {
+    await withQueueReview(teacherId, () => {
+      if (!checkTeacherSession()) return
+      const next = [...restoreQueue(), record]
+      localStorage.setItem(queueKey, JSON.stringify(next))
+      pending.value = next
+      flash.value = `${s.name} ${delta > 0 ? '+' : ''}${delta} 待提交`
+    })
+  } catch (err) {
+    showStudentError(err)
+  }
+}
+
+async function removeRejectedRecord(eventId: string) {
+  if (syncing.value || !checkTeacherSession() || rejectedEventId.value !== eventId) return
+  try {
+    const removed = await withQueueReview(teacherId, () => {
+      if (!checkTeacherSession() || !rejectionProof || localStorage.getItem(rejectionKey) !== rejectionProof) return false
+      const remaining = restoreQueue().filter((record) => record.eventId !== eventId)
+      localStorage.removeItem(rejectionKey)
+      localStorage.setItem(queueKey, JSON.stringify(remaining))
+      pending.value = remaining
+      return true
+    })
+    rejectedEventId.value = undefined
+    if (!removed && checkTeacherSession()) studentError.value = '提交状态已变化，请先核对待同步记录'
+  } catch {
+    studentError.value = '暂时无法移除待提交记录，请稍后重试'
+  }
 }
 
 async function flush() {
-  if (syncing.value || !pending.value.length) return
-  if (currentTeacherId() !== teacherId || teacherId === 'anonymous') {
-    studentError.value = '登录身份已改变，请重新打开教师页面'; return
-  }
-  const batch = pending.value.slice(0, 200)
+  if (syncing.value || !checkTeacherSession()) return
+  const eligibleIds = new Set(restoreQueue().filter(isBoundEvent).slice(0, 200).map((record) => record.eventId))
+  if (!eligibleIds.size) return
   syncing.value = true
   studentError.value = ''
+  rejectedEventId.value = undefined
+  rejectionProof = ''
   try {
-    if (!await syncPoints(batch)) throw new Error('积分回执不完整，队列保留供核对')
-    const ids = new Set(batch.map(r => r.eventId))
-    const remaining = pending.value.filter(r => !ids.has(r.eventId))
-    localStorage.setItem(queueKey, JSON.stringify(remaining))
-    pending.value = remaining
-    await loadStudents()
-  } catch (err) { showStudentError(err) } finally { syncing.value = false }
+    const shouldRefresh = await withQueueReview(teacherId, async () => {
+      if (!checkTeacherSession()) return false
+      const batch = restoreQueue().filter((record) => eligibleIds.has(record.eventId))
+      // 等锁期间另一页可能已处理这批记录，余额仍需与服务端核对。
+      if (!batch.length) return true
+      localStorage.removeItem(rejectionKey)
+      try {
+        if (!await syncPoints(batch, { expectedTeacherId: teacherId })) throw new Error('积分回执不完整，队列保留供核对')
+      } catch (err) {
+        if (!checkTeacherSession()) return false
+        const response = (err as { response?: { status?: number; data?: { success?: boolean; rejectedEventId?: string; code?: string } } })?.response
+        const eventId = response?.data?.rejectedEventId
+        if (response?.status === 409 && response.data?.success === false && eventId && !['LEGACY_REVIEW_REQUIRED', 'IDENTITY_CHANGED', 'EVENT_CONFLICT'].includes(response.data.code || '') && batch.some((record) => record.eventId === eventId)) {
+          rejectionProof = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('')
+          localStorage.setItem(rejectionKey, rejectionProof)
+          rejectedEventId.value = eventId
+        }
+        throw err
+      }
+      const ids = new Set(batch.map(r => r.eventId))
+      const remaining = restoreQueue().filter(r => !ids.has(r.eventId))
+      localStorage.setItem(queueKey, JSON.stringify(remaining))
+      pending.value = remaining
+      return true
+    })
+    if (shouldRefresh && checkTeacherSession()) await loadStudents()
+  } catch (err) {
+    if (checkTeacherSession()) showStudentError(err)
+  } finally {
+    syncing.value = false
+  }
 }
 
 function goReview() {
   void router.push('/review')
+}
+
+async function checkLegacyQueue() {
+  if (syncing.value || !checkTeacherSession()) return
+  syncing.value = true
+  studentError.value = ''
+  legacyChecked.value = undefined
+  try {
+    await withQueueReview(teacherId, async () => {
+      const record = restoreQueue().find(row => !isBoundEvent(row))
+      if (!record || !checkTeacherSession()) return
+      try {
+        if (!await syncPoints([record], { duplicateOnly: true, expectedTeacherId: teacherId })) throw new Error('旧事件尚未取得明确的已入账回执，保留待核对')
+        if (!checkTeacherSession()) return
+        const remaining = restoreQueue().filter(row => row.eventId !== record.eventId)
+        localStorage.setItem(queueKey, JSON.stringify(remaining))
+        pending.value = remaining
+      } catch (err) {
+        if (!checkTeacherSession()) return
+        const response = (err as { response?: { status?: number; data?: { code?: string } } })?.response
+        if (response?.status === 409 && response.data?.code === 'LEGACY_REVIEW_REQUIRED') legacyChecked.value = record.eventId
+        throw err
+      }
+    })
+    if (checkTeacherSession()) await loadStudents()
+  } catch (err) { showStudentError(err) } finally { syncing.value = false }
+}
+
+async function archiveLegacyRecord() {
+  if (syncing.value || !checkTeacherSession() || !legacyChecked.value) return
+  const eventId = legacyChecked.value
+  try {
+    await withQueueReview(teacherId, () => {
+      if (!checkTeacherSession()) return
+      const records = restoreQueue()
+      const record = records.find(row => row.eventId === eventId && !isBoundEvent(row))
+      if (!record) return
+      const archiveKey = queueKey + '-reviewed-legacy'
+      const archive = JSON.parse(localStorage.getItem(archiveKey) || '[]')
+      if (!Array.isArray(archive)) throw new Error('旧事件核对档案格式异常，记录未移除')
+      if (!archive.some((row: { record?: PointsRecord }) => row.record?.eventId === eventId)) {
+        archive.push({ record, status: 'manually-reviewed', reviewedAt: Date.now() })
+        localStorage.setItem(archiveKey, JSON.stringify(archive))
+      }
+      const remaining = records.filter(row => row.eventId !== eventId)
+      localStorage.setItem(queueKey, JSON.stringify(remaining))
+      pending.value = remaining
+      legacyChecked.value = undefined
+    })
+  } catch (err) { showStudentError(err) }
 }
 
 function back() {
@@ -271,11 +400,11 @@ function back() {
         <span class="td__stat">最高 <b class="num">{{ maxPoints }}</b></span>
         <span class="td__stat">最低 <b class="num">{{ minPoints }}</b></span>
         <span class="td__stat td__stat--hot">今日 <b class="num">{{ todayDelta > 0 ? '+' : '' }}{{ todayDelta }}</b></span>
-        <button class="gw-seal td__flush" :disabled="syncing || pending.length === 0" @click="flush">
+        <button v-if="!sessionChanged" class="gw-seal td__flush" :disabled="syncing || pending.length === 0" @click="flush">
           待同步 <span class="num">{{ pending.length }}</span>
         </button>
         <button class="gw-seal" @click="toggleFlow">{{ showFlow ? '收起流水' : '积分流水' }}</button>
-        <button class="gw-seal" @click="showImport = true">导入学生</button>
+        <button v-if="!sessionChanged" class="gw-seal" @click="showImport = true">导入学生</button>
         <!-- 名单管理复用现有 /admin/students 页，不新建第二份名单页（Codex 2026-11-13 指示） -->
         <button class="gw-seal" @click="router.push('/admin/students')">名单管理</button>
         <button class="gw-seal" @click="goReview">造物审核</button>
@@ -284,6 +413,25 @@ function back() {
     </header>
 
     <!-- 班级切换 -->
+    <section v-if="!sessionChanged && legacyRecords.length" class="flow gw-scroll" aria-label="旧积分队列核对">
+      <div class="gw-scroll-head">旧积分记录待核对（{{ legacyRecords.length }}）</div>
+      <p>旧记录不进入正常提交，不自动改学号或绑定新生。每次核对一条；只有服务端确认已入账才自动移出。</p>
+      <button :disabled="syncing" @click="checkLegacyQueue">核对下一条旧记录</button>
+      <template v-if="legacyChecked">
+        <p v-if="legacyReviewRecord">事件 {{ legacyReviewRecord.eventId }} · 学号 {{ legacyReviewRecord.studentNo }} · {{ legacyReviewRecord.amount }} 分 · {{ legacyReviewRecord.reason }}</p>
+        <p>此旧事件没有入账记录。请先人工核对；需要补记时，核对后对当前选定学生独立记分，系统不会自动补记。</p>
+        <button :disabled="syncing" @click="archiveLegacyRecord">已人工核对，保留原记录并归档</button>
+      </template>
+    </section>
+    <section v-if="!sessionChanged && rejectedRecord" class="flow gw-scroll" aria-label="被拒绝的积分批次">
+      <div class="gw-scroll-head">被拒绝的积分批次</div>
+      <p class="flow__empty">按学号和分值核对后移除有误的记录，再提交其余记录。移除只影响本机待同步队列。</p>
+      <div class="flow__row">
+        <span>{{ rejectedRecord.studentNo }} · {{ rejectedRecord.amount > 0 ? '+' : '' }}{{ rejectedRecord.amount }} 分</span>
+        <button class="stu__btn" :disabled="syncing" @click="removeRejectedRecord(rejectedRecord.eventId)">移除待提交记录</button>
+      </div>
+    </section>
+
     <nav class="td__classes">
       <span class="td__classes-label">班级</span>
       <button
@@ -299,7 +447,7 @@ function back() {
     </nav>
 
     <!-- 导入面板 -->
-    <section v-if="showImport" class="import gw-scroll">
+    <section v-if="showImport && !sessionChanged" class="import gw-scroll">
       <div class="gw-scroll-head">
         <span>批量导入学生 · {{ className }}</span>
         <em class="import__hint">每行一个「学号 姓名」，也可只写姓名</em>
@@ -339,7 +487,7 @@ function back() {
       <article v-for="s in students" :key="s.id" class="stu">
         <div class="stu__top">
           <span class="stu__seal">{{ s.name.slice(-1) }}</span>
-          <button class="stu__who" title="点击编辑学生" @click="startEdit(s)">
+          <button class="stu__who" :disabled="sessionChanged" title="点击编辑学生" @click="startEdit(s)">
             <span class="stu__name">{{ s.name }}</span>
             <span class="stu__no num">{{ s.studentNo || '—' }}</span>
           </button>
@@ -347,7 +495,7 @@ function back() {
         </div>
 
         <!-- 编辑态：改名 / 改学号 / 删除 -->
-        <div v-if="editingId === s.id" class="stu__edit">
+        <div v-if="editingId === s.id && !sessionChanged" class="stu__edit">
           <input v-model="editName" class="stu__input" placeholder="姓名" />
           <input v-model="editNo" class="stu__input num" placeholder="学号" />
           <div class="stu__edit-ops">
@@ -365,7 +513,7 @@ function back() {
             <span class="stu__pet-lv num">Lv.{{ s.petLevel }}</span>
           </div>
 
-          <div class="stu__ops">
+          <div v-if="!sessionChanged" class="stu__ops">
             <button class="stu__btn stu__btn--minus" @click="addPoints(s, -1)">−1</button>
             <button class="stu__btn" @click="addPoints(s, 1)">+1</button>
             <button class="stu__btn" @click="addPoints(s, 3)">+3</button>

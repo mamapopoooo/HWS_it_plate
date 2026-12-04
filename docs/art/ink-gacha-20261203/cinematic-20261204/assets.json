@@ -1,0 +1,15 @@
+[
+  {
+    "source": "exec-81948d2e-c1b0-418c-a6a6-284baeba7bcf.png",
+    "approvedReference": "approved-reference.png",
+    "path": "public/gacha/cards/baihu-approved-front.webp",
+    "format": "webp",
+    "width": 768,
+    "height": 1280,
+    "channels": 3,
+    "premultiplied": false,
+    "hasAlpha": false,
+    "size": 238154,
+    "sha256": "deb98b6dcd11bca976502424dcdbd0d9028d7de7682476bce90d507e2857de28"
+  }
+]

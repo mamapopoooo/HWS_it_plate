@@ -15,7 +15,7 @@ function readJSON(filename) {
   return JSON.parse(readFileSync(join(seedsDir, filename), 'utf-8'))
 }
 
-export function importSeeds() {
+export function importSeeds({ petsData = readJSON('pets.json') } = {}) {
   console.log('📦 开始导入种子数据...')
 
   // 1. tier_config（五阶）
@@ -46,7 +46,6 @@ export function importSeeds() {
   console.log(`  ✅ trigram_config: ${trigramsData.trigrams.length} 卦`)
 
   // 3. pets_template（38 只官方宠物）
-  const petsData = readJSON('pets.json')
   const upsertPet = db.prepare(`
     INSERT OR REPLACE INTO pets_template
       (id, name, element, role, description, skills_json, image_prefix, sort_order, is_active, rarity, tier, trigram, source, form_images, style, pinyin, base_hp, base_attack, base_defense, base_speed)
@@ -65,7 +64,7 @@ export function importSeeds() {
     const stats = tierBaseStats[p.tier] || tierBaseStats[1]
     const formImages = {}
     for (let f = 1; f <= (tiersData.tiers[p.tier - 1]?.formCount || 2); f++) {
-      formImages[f] = `/pet-garden/pets/${p.id.replace('pet_', '')}/form${f}.png`
+      formImages[f] = p.formImages?.[String(f)] || `/pet-garden/pets/${p.id.replace(/^pet_/, '')}/form${f}.png`
     }
     upsertPet.run(
       p.id, p.name,

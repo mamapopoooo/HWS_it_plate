@@ -1,0 +1,41 @@
+{
+  "results": [
+    {
+      "name": "S1 改号后提交仍给原学生",
+      "status": "PASS",
+      "detail": "原身份 3→8，同号新生 0"
+    },
+    {
+      "name": "S2 删后同号重建",
+      "status": "PASS",
+      "detail": "新建允许；旧实例事件409 IDENTITY_CHANGED，原队列保留，新生0分"
+    },
+    {
+      "name": "S3 旧未入账核对并归档",
+      "status": "PASS",
+      "detail": "显示原快照、归档 1 条、未自动补记"
+    },
+    {
+      "name": "S4 旧已入账核对",
+      "status": "PASS",
+      "detail": "首次 0→3；重放后仍为 3（duplicate 不重复计分），队列清空"
+    },
+    {
+      "name": "S5 探测期间换教师",
+      "status": "PASS",
+      "detail": "不同管理员ID；固定原教师ID，竞态POST被403拒绝，原队列及余额不变"
+    },
+    {
+      "name": "S6 双页同时记分/提交",
+      "status": "PASS",
+      "detail": "共享存储/IndexedDB，同教师两页并发各+3，精确 3→9，队列清空"
+    },
+    {
+      "name": "S7 暂停503保留队列",
+      "status": "PASS",
+      "detail": "真实自有进程暂停；能力paused=true、POST503、v2原队列及余额均不变"
+    }
+  ],
+  "scope": "all_mock_only",
+  "production": false
+}

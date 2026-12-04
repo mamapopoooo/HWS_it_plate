@@ -12,6 +12,7 @@ process.env.PET_GARDEN_DB = ':memory:'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import express from 'express'
 import { generateToken } from './utils/token.js'
+import { createTeacherPointsRoute } from './utils/teacherPoints.js'
 
 let db, server, base, teacherToken, CASCADE
 
@@ -94,6 +95,8 @@ beforeAll(async () => {
   const rosterRouter = (await import('./routes/roster.js')).default
   const app = express()
   app.use(express.json())
+  const { authMiddleware } = await import('./middleware/auth.js')
+  app.post('/api/test-sync', authMiddleware, createTeacherPointsRoute(db))
   app.use('/api/students', studentsRouter)
   app.use('/api/v3/roster', rosterRouter)
   server = app.listen(0, '127.0.0.1')
@@ -111,7 +114,7 @@ beforeEach(() => {
     // 清理顺序按外键来：图片挂在造物下，造物/评价/徽章又挂在 users 与 students 下，
     // 主行排在最后删。顺序错了 SQLite 直接报 FOREIGN KEY constraint failed（这恰好也是本文件想钉住的事实）。
     const teardown = [
-      'custom_pet_images', 'battle_records', 'evaluation_records', 'badges',
+      'teacher_point_events', 'custom_pet_images', 'battle_records', 'evaluation_records', 'badges',
       ...CASCADE.filter((t) => t !== 'custom_pets'), 'custom_pets',
       'users', 'students', 'classes'
     ]
@@ -437,4 +440,19 @@ describe('QD-12 v1 批量导入：整批预检 + 一个事务，旧响应保留'
     expect(rows('SELECT * FROM students WHERE class_id = ?', 'class-none')).toEqual([])
     expect(count('SELECT COUNT(*) AS n FROM students')).toBe(before)
   })
+})
+
+it('D17完整启动库：删除披露留存去重账本，旧事件重放不重复入账', async () => {
+  db.prepare("UPDATE users SET role='admin' WHERE id='u-teacher'").run()
+  const record={version:2,studentId:'s-1',userId:'u-101',eventId:'d17-ledger-event-0001',studentNo:NO(1),amount:5,reason:'示例课堂'}
+  const send=()=>call('/api','/test-sync',{body:{expectedTeacherId:'u-teacher',records:[record]}})
+  expect((await send()).status).toBe(200)
+  const refs=(await import('./utils/rosterRefs.js')).studentRefs(NO(1))
+  expect(refs.ledgerRows).toBe(1)
+  expect(refs.assets.some(row=>row.table==='teacher_point_events')).toBe(false)
+  const removed=await call('/api/v3/roster','/students/s-1',{method:'DELETE',body:{confirm:true}})
+  expect(removed).toMatchObject({status:200,data:{keptLedgerRows:1}})
+  expect(count('SELECT COUNT(*) n FROM teacher_point_events')).toBe(1)
+  expect((await send()).data.results[0].status).toBe('duplicate')
+  expect(count("SELECT COUNT(*) n FROM game_points_records WHERE user_id='u-101'")).toBe(0)
 })

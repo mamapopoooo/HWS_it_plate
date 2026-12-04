@@ -1,0 +1,13 @@
+{
+  "codeCommit": "586be4f",
+  "base": "2cb2dc1f44bd339e6201c5f91b9b5560b75071e1",
+  "typeErrors": 0,
+  "testFiles": 33,
+  "tests": 416,
+  "buildPassed": true,
+  "buildPages": "16/16",
+  "cssKB": 242,
+  "distAssetsHashMatched": 3,
+  "protectedPathsUnchanged": true,
+  "productionDeployed": false
+}

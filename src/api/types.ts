@@ -136,6 +136,8 @@ export interface BattleReport {
 
 /** 教师端：班级学生一行 */
 export interface TeacherStudent {
+  studentId?: string
+  userId?: string
   id: string
   name: string
   studentNo: string
@@ -146,6 +148,9 @@ export interface TeacherStudent {
 
 /** 教师端：一条加分/扣分记录 */
 export interface PointsRecord {
+  version?: 2
+  studentId?: string
+  userId?: string
   eventId: string
   studentNo: string
   amount: number

@@ -194,7 +194,7 @@ onMounted(async () => {
   padding: 20px;
   font-family: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
   color: #1C1C24;
-  background: #F2E8D5;
+  background: var(--paper);
 }
 
 /* 水墨山水背景 */
@@ -315,14 +315,14 @@ onMounted(async () => {
 .scroll-top-bar,
 .scroll-bottom-bar {
   height: 14px;
-  background: linear-gradient(to bottom, #8B6914, #C9A227, #8B6914);
+  background: linear-gradient(to bottom, var(--ink-2), var(--accent), var(--ink-2));
   border-radius: 7px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.15);
 }
 .scroll-body {
-  background: #E8DCC2;
-  border-left: 3px solid #C9A227;
-  border-right: 3px solid #C9A227;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-right: 3px solid var(--accent);
   padding: 16px 18px;
 }
 
@@ -373,7 +373,7 @@ onMounted(async () => {
 }
 .progress-bar {
   height: 100%;
-  background: linear-gradient(90deg, #C9A227, #E8B33A);
+  background: linear-gradient(90deg, var(--accent), var(--jade));
   border-radius: 6px;
   transition: width 0.4s ease;
   min-width: 0;
@@ -387,7 +387,7 @@ onMounted(async () => {
 .progress-percent {
   font-family: Georgia, serif;
   font-weight: bold;
-  color: #C9A227;
+  color: var(--accent);
 }
 
 /* 底部：奖励 + 按钮 */
@@ -405,7 +405,7 @@ onMounted(async () => {
   font-weight: bold;
   font-family: Georgia, serif;
 }
-.reward-points { color: #C9A227; }
+.reward-points { color: var(--accent); }
 .reward-exp { color: #7FA88A; }
 
 .claim-btn {

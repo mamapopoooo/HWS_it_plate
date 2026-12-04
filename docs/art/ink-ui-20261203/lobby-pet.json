@@ -1,0 +1,16 @@
+{
+  "source": "docs/art/ink-ui-20261203/sources/baihu-form4.png",
+  "sourceVersion": "7457bc10c4e0c881895b835e09aa7d3c354ca137",
+  "sourceSha256": "718079a3d0ffeb6335176007445165adee898ba21dbbb518e13f53ee5df93e12",
+  "dest": "public/pets/baihu/form4.png",
+  "sha256": "94c8d0bdc9e93c6507d147086b0f181c4dd18b449eb6f9da39e76e65e854fa6d",
+  "bytes": 234256,
+  "width": 1024,
+  "height": 1024,
+  "pngColorType": 6,
+  "paletteTarget": 32,
+  "foregroundRGBColors": 32,
+  "edgePixels": 0,
+  "compression": "3x3 RGB median before palette quantization; original resampled alpha restored",
+  "originalSourcePath": "public/art-review/gpt1-takeover-20261124/baihu-form4.png"
+}
