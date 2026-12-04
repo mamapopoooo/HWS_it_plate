@@ -9,8 +9,8 @@
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import SpiritCard from '@/components/gacha/SpiritCard.vue';
-import GachaAnimation from '@/components/gacha/GachaAnimation.vue';
-import { ECONOMY, PETS, getPet, getTier, tierName, type PetTemplate } from '@/config/gameConfig';
+import GachaPack from '@/components/gacha/GachaPack.vue';
+import { ECONOMY, PETS, getPet, tierName, type PetTemplate } from '@/config/gameConfig';
 import { drawPrice, pityProgress, rateTable } from '@/utils/gacha';
 import { drawWithReceipt, fetchOwned, fetchProfile, fetchWallet } from '@/api/adapter';
 const router = useRouter();
@@ -43,8 +43,7 @@ onMounted(async () => {
     fragments.value = w.shards;
 });
 const results = ref<Shown[]>([]);
-const playing = ref<Shown | null>(null);
-const revealQueue = ref<Shown[]>([]);
+const playing = ref<Shown[] | null>(null);
 let drawTrigger: HTMLButtonElement | null = null;
 const featured = computed(() => PETS.filter(p => p.tier === 3).slice(0, 4));
 const prices = computed(() => ({
@@ -54,10 +53,6 @@ const prices = computed(() => ({
 const pity = computed(() => pityProgress(pulls.value ?? 0));
 const rates = computed(() => rateTable());
 const ownedCount = computed(() => owned.value.size);
-/** 十连时把最高品阶的那只拿出来演出 */
-function bestOf(list: Shown[]): Shown {
-    return list.reduce((best, item) => (item.tier > best.tier ? item : best), list[0]);
-}
 function toShown(rows: Array<{
     tier: number;
     petId: string;
@@ -101,9 +96,7 @@ async function play(kind: 'single' | 'ten', event?: Event) {
         fragments.value += receipt.results.reduce((sum, r) => sum + r.fragments, 0);
         for (const r of shown)
             owned.value.add(r.pet.id);
-        const best = bestOf(shown);
-        revealQueue.value = shown.filter(item => item !== best && item.tier >= 3);
-        playing.value = best;
+        playing.value = shown;
     }
     catch {
         // 超时/网络错误：不重试、不本地回落
@@ -115,19 +108,16 @@ async function play(kind: 'single' | 'ten', event?: Event) {
     }
 }
 function onDone() {
-    playing.value = revealQueue.value.shift() ?? null;
+    playing.value = null;
     if (!playing.value) void nextTick(() => drawTrigger?.focus());
 }
 function back() {
     void router.push('/lobby');
 }
-function accentOf(tier: number): string {
-    return getTier(tier)?.bezelColor ?? '#858585';
-}
 </script>
 
 <template>
-  <div class="gk gw-paper">
+  <div class="gk gw-paper" :inert="!!playing">
     <header class="gk__head">
       <button class="gk__back" @click="back">← 大厅</button>
       <div class="gk__title">
@@ -189,7 +179,7 @@ function accentOf(tier: number): string {
     </p>
 
     <!-- 最近结果 -->
-    <section class="gk__result">
+    <section v-if="!playing" class="gk__result">
       <h2 class="gk__sub">本次灵契</h2>
       <div v-if="results.length === 0" class="gk__empty">还没有开签。点上方「单签」或「十连」。</div>
       <div v-else class="gk__grid">
@@ -211,19 +201,7 @@ function accentOf(tier: number): string {
       </p>
     </section>
 
-    <GachaAnimation
-      v-if="playing"
-      :key="playing.pet.id + revealQueue.length"
-      :pet-id="playing.pet.id"
-      :is-new="playing.isNew"
-      :fragments="playing.fragments"
-      :tier="playing.tier"
-      :tier-name="tierName(playing.tier)"
-      :accent="accentOf(playing.tier)"
-      :name="playing.pet.name"
-      :pinyin="playing.pet.pinyin"
-      @done="onDone"
-    />
+    <GachaPack v-if="playing" :cards="playing" @done="onDone" />
   </div>
 </template>
 

@@ -12,11 +12,12 @@ const props = withDefaults(defineProps<{
   petId?: string
   isNew?: boolean
   fragments?: number
+  immediate?: boolean
   skipAfter?: number
 }>(), { skipAfter: 800 })
 const emit = defineEmits<{ (e: 'done'): void }>()
 
-const phase = ref<'gather' | 'open' | 'reveal'>('gather')
+const phase = ref<'gather' | 'open' | 'reveal'>(props.immediate ? 'reveal' : 'gather')
 const canSkip = ref(false)
 const dialog = ref<HTMLElement | null>(null)
 const pet = computed(() => getPet(props.petId ?? ''))
@@ -50,8 +51,10 @@ onMounted(() => {
   dialog.value?.focus()
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   timers.push(setTimeout(() => { canSkip.value = true }, props.skipAfter))
-  timers.push(setTimeout(() => { phase.value = 'open' }, reduced ? 100 : 800))
-  timers.push(setTimeout(() => { phase.value = 'reveal' }, reduced ? 200 : 1700))
+  if (!props.immediate) {
+    timers.push(setTimeout(() => { phase.value = 'open' }, reduced ? 100 : 800))
+    timers.push(setTimeout(() => { phase.value = 'reveal' }, reduced ? 200 : 1700))
+  }
   window.addEventListener('keydown', onKey)
 })
 

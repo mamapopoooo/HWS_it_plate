@@ -156,4 +156,5 @@ const tier = computed(() => getTier(props.pet.tier));
 .spirit-card:hover { box-shadow: 0 18px 38px #172e2630; }
 @media (hover: hover) { .spirit-card:not(.spirit-card--back) { transition: transform 220ms, box-shadow 220ms; } .spirit-card:not(.spirit-card--back):hover { transform: translateY(-4px) rotate(.6deg); } }
 @media (prefers-reduced-motion: reduce) { .spirit-card { transition: none !important; transform: none !important; } }
+.spirit-card.spirit-card--back { box-shadow: 0 14px 32px #172e2620; border-color: #b9c9bb; }
 </style>
