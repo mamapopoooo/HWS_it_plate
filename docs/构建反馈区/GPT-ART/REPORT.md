@@ -122,3 +122,5 @@ GACHA-06概念05：按用户要求保留暗色上景，为透明主体增加银�
 用户暂定太阴黑金/太阳纯白冷墨，明确要求上传仓库且确认“也更新线上网页”。二鱼实际接入SummonArtwork的独立背景/透明前景/轮廓光/视差，任层失败整卡退首形态再卦象；题签移至底部。白虎原版不变，其余三象独立场景。出金FX和音效保持移除。开发419测试/类型、双端六卡+二鱼+十连+视频通过。
 
 线上今天由DSH更新为eb56851对应index-DVKg0t9J。因此另建D:\工作\pet-garden-gpt-gacha-release-20261204，release/gpt-six-spirits-20261204，从实际线上源只叠视觉。保护API/store/router/config/utils/server/seeds/TeacherDesk/layout/package不变，保留称号与常显三态切换。发布分支453测试/类型/构建/自检和built双端SIM通过。首轮独立Codex关闭品阶/指针两P2，UI通过；部署脚本P1已改为上次安全版并申请复验。发布证据与最终备份记录在发布分支docs/art/release-six-spirits-20261204；开发dist不直接上生产。
+
+GACHA-08发布闭环：已上线http://sherryworkspace.cn/pet-garden/。开发交付1f2bc4d，生产兼容release/gpt-six-spirits-20261204的UI代码3690374、最终路由入口包cb6a03b；线上102文件HTTP SHA、原媒体与旧资源保留、API健康和双端静态资源SIM全部通过。独立Codex发布后无新增P1/P2。备份/home/site-deploy/backups/web-20261204-234409.tgz，入口补发前备份web-20261204-234701.tgz；补gacha/index.html解决直达403，未改nginx/router。请求超时重试后全部通过。发布全过程与最终目审见发布分支docs/art/release-six-spirits-20261204。未改生产后端、名单或数据库。
