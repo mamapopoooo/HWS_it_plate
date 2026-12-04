@@ -11,6 +11,7 @@ import trigramsSeed from '../../docs/seeds/trigrams.json'
 import petsSeed from '../../docs/seeds/pets.json'
 import economySeed from '../../docs/seeds/economy.json'
 import realmsSeed from '../../docs/seeds/realms.json'
+import titlesSeed from '../../docs/seeds/titles.json'
 
 /* ---------------- 类型 ---------------- */
 
@@ -240,4 +241,50 @@ export function realmProgress(points: number): {
     remain: Math.max(0, next.min - points),
     percent: span > 0 ? Math.min(100, Math.round((done / span) * 100)) : 100,
   }
+}
+
+/* ---------------- 称号（等级 / 境界 / 活动） ---------------- */
+
+export type TitleSource = 'level' | 'realm' | 'event'
+
+export interface TitleConfig {
+  id: string
+  name: string
+  source: TitleSource
+  /** level: 等级数字；realm: 境界 key；event: 活动 key */
+  require: number | string
+  desc: string
+}
+
+export const TITLES: TitleConfig[] = titlesSeed.titles as TitleConfig[]
+
+/** 按当前进度判断某称号是否已解锁 */
+export function titleUnlocked(
+  title: TitleConfig,
+  state: { level: number; realmKey: string; events?: string[] },
+): boolean {
+  if (title.source === 'level') return state.level >= Number(title.require)
+  if (title.source === 'realm') {
+    const need = REALMS.findIndex((r) => r.key === title.require)
+    const have = REALMS.findIndex((r) => r.key === state.realmKey)
+    return need >= 0 && have >= need
+  }
+  return Boolean(state.events?.includes(String(title.require)))
+}
+
+/** 已解锁称号（按来源优先级：境界 > 等级 > 活动，同级按配置顺序） */
+export function unlockedTitles(state: { level: number; realmKey: string; events?: string[] }): TitleConfig[] {
+  return TITLES.filter((t) => titleUnlocked(t, state))
+}
+
+/** 默认称号：已解锁里"境界最高"的那个 */
+export function defaultTitle(state: { level: number; realmKey: string; events?: string[] }): TitleConfig | null {
+  const list = unlockedTitles(state)
+  if (!list.length) return null
+  const realmIdx = (key: string | number) => REALMS.findIndex((r) => r.key === key)
+  return list.reduce((best, cur) => {
+    const a = cur.source === 'realm' ? realmIdx(cur.require) : -1
+    const b = best.source === 'realm' ? realmIdx(best.require) : -1
+    return a > b ? cur : best
+  }, list[0])
 }

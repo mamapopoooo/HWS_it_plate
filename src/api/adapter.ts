@@ -125,6 +125,7 @@ function pickProfile(data: unknown): Profile | null {
     grade: num(t.grade, 6) === 7 ? 7 : 6,
     className: str(t.class_name, ''),
     realm: str(t.title, '练气'),
+    title: str(t.title, ''),
     trainerLevel: num(t.level, 1),
     points: num(t.game_points),
     lifetimePoints: num(t.lifetime_points, num(t.total_points, num(t.game_points))),
@@ -161,6 +162,16 @@ function pickOwned(data: unknown): OwnedMap | null {
 
 export async function fetchOwned(): Promise<OwnedMap> {
   return tryGet('/v2/pets/my', pickOwned, DEMO_OWNED)
+}
+
+/** 保存佩戴称号；空串表示回到默认称号 */
+export async function saveTitle(title: string): Promise<boolean> {
+  try {
+    const { data } = await api.post('/v2/trainer/update-title', { title }, { timeout: TIMEOUT })
+    return data?.success === true
+  } catch {
+    return false
+  }
 }
 
 /* ---------------- 任务 / 成就 ---------------- */

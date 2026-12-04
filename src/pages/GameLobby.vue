@@ -24,7 +24,10 @@ import {
   getPet,
   getTier,
   styleName,
+  defaultTitle,
   realmProgress,
+  titleUnlocked,
+  TITLES,
   tierName,
   trigramGlyphs,
   trigramLabel,
@@ -61,6 +64,18 @@ const realmName = computed(() => realmInfo.value.current.name)
 const realmTip = computed(() =>
   realmInfo.value.next ? `距「${realmInfo.value.next.name}」还差 ${realmInfo.value.remain} 分` : '已达最高境界',
 )
+
+/** 称号：玩家佩戴的优先；未佩戴或已失效则用已解锁里境界最高的一个 */
+const titleState = computed(() => ({
+  level: profile.value.trainerLevel,
+  realmKey: realmInfo.value.current.key,
+  events: [] as string[],
+}))
+const titleName = computed(() => {
+  const chosen = TITLES.find((t) => t.name === profile.value.title)
+  if (chosen && titleUnlocked(chosen, titleState.value)) return chosen.name
+  return defaultTitle(titleState.value)?.name ?? ''
+})
 const character = ref<CharacterState | null>(null)
 const portraitFailed = ref(false)
 const portraitSrc = computed(() => {
@@ -240,6 +255,7 @@ onUnmounted(() => {
       :class-name="profile.className"
       :realm="realmName"
         :realm-tip="realmTip"
+        :title-name="titleName"
       :level="profile.trainerLevel"
       :points="profile.points"
       :today-points="profile.todayPoints"

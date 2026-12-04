@@ -10,6 +10,8 @@ defineProps<{
   realm: string
   /** 境界进度提示（如"距筑基还差 42 分"） */
   realmTip?: string
+  /** 佩戴称号（空则不显示） */
+  titleName?: string
   level: number
   points: number
   todayPoints: number
@@ -44,7 +46,9 @@ const onAvatar = () => emit('avatar')
 
     <div class="hud__who">
       <div class="hud__name">{{ displayName }} · {{ className || `G${grade} 班` }}</div>
-      <div class="hud__sub" :title="realmTip || ''">修行境界 <em>{{ realm }}</em> · 今日功名 +{{ todayPoints }}</div>
+      <div class="hud__sub" :title="realmTip || ''">
+        修行境界 <em>{{ realm }}</em><template v-if="titleName"> · 称号「{{ titleName }}」</template> · 今日功名 +{{ todayPoints }}
+      </div>
     </div>
 
     <div class="hud__spacer" />

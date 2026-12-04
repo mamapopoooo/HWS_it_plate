@@ -17,6 +17,8 @@ export interface Profile {
   /** 后端返回的真实班级名，如「七年级A班」；缺失时 HUD 回落成 G7 班 */
   className: string
   realm: string
+  /** 当前佩戴的称号名（空串表示用默认称号） */
+  title: string
   trainerLevel: number
   points: number
   /** 今日新增功名（当天积分流水之和，不是总积分） */

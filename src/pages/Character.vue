@@ -8,8 +8,8 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { type Gender, SKINS, skinPrice } from '@/config/contentConfig'
-import { ECONOMY } from '@/config/gameConfig'
-import { fetchCharacter, fetchWallet, saveSkin } from '@/api/adapter'
+import { ECONOMY, TITLES, defaultTitle, realmProgress, titleUnlocked, type TitleConfig } from '@/config/gameConfig'
+import { fetchCharacter, fetchProfile, fetchWallet, saveSkin, saveTitle } from '@/api/adapter'
 
 const router = useRouter()
 
@@ -23,8 +23,43 @@ const wallet = ref(0)
 const owned = ref<Set<string>>(new Set())
 const wearing = ref('')
 
+/** 称号：等级 / 境界 / 活动 三类，已解锁可任选 */
+const trainerLevel = ref(1)
+const lifetimePoints = ref(0)
+const chosenTitle = ref('')
+const titleSaving = ref(false)
+const titleError = ref('')
+
+const realmInfo = computed(() => realmProgress(lifetimePoints.value))
+const titleState = computed(() => ({
+  level: trainerLevel.value,
+  realmKey: realmInfo.value.current.key,
+  events: [] as string[],
+}))
+const titleList = computed(() =>
+  TITLES.map((t) => ({ ...t, unlocked: titleUnlocked(t, titleState.value) })),
+)
+const activeTitle = computed(() => {
+  const chosen = TITLES.find((t) => t.name === chosenTitle.value)
+  if (chosen && titleUnlocked(chosen, titleState.value)) return chosen.name
+  return defaultTitle(titleState.value)?.name ?? ''
+})
+
+async function pickTitle(t: TitleConfig & { unlocked: boolean }) {
+  if (!t.unlocked || titleSaving.value) return
+  titleSaving.value = true
+  titleError.value = ''
+  const ok = await saveTitle(t.name)
+  if (ok) chosenTitle.value = t.name
+  else titleError.value = '称号保存失败，请稍后重试（未自动重试）'
+  titleSaving.value = false
+}
+
 async function load() {
-  const [ch, w] = await Promise.all([fetchCharacter(), fetchWallet()])
+  const [ch, w, profile] = await Promise.all([fetchCharacter(), fetchWallet(), fetchProfile()])
+  trainerLevel.value = profile.trainerLevel
+  lifetimePoints.value = profile.lifetimePoints ?? profile.points
+  chosenTitle.value = profile.title
   nickname.value = ch.nickname
   realname.value = ch.realName
   gender.value = ch.gender
@@ -167,6 +202,27 @@ function back() {
         <p class="chr__fine">
           姓名来自花名册，不可修改。改昵称花费 <b class="num">{{ ECONOMY.character.nicknameChange }}</b> 灵石。
         </p>
+
+        <h2 class="chr__sub">称号</h2>
+        <p class="chr__fine">
+          当前境界 <b>{{ realmInfo.current.name }}</b> · 佩戴「{{ activeTitle || '未佩戴' }}」。
+          称号来自等级、境界或活动，已解锁的可任选一个显示。
+        </p>
+        <div class="chr__titles">
+          <button
+            v-for="t in titleList"
+            :key="t.id"
+            class="chr__title"
+            :class="{ 'is-on': activeTitle === t.name, 'is-locked': !t.unlocked }"
+            :disabled="!t.unlocked || titleSaving"
+            :title="t.unlocked ? t.desc : '未解锁：' + t.desc"
+            @click="pickTitle(t)"
+          >
+            <span class="chr__title-name">{{ t.name }}</span>
+            <span class="chr__title-src">{{ t.source === 'level' ? '等级' : t.source === 'realm' ? '境界' : '活动' }}</span>
+          </button>
+        </div>
+        <p v-if="titleError" class="chr__fine chr__fine--bad">{{ titleError }}</p>
       </section>
     </main>
   </div>
@@ -422,6 +478,40 @@ function back() {
   background: rgba(255, 253, 246, 0.85);
   border: 1px solid rgba(28, 28, 36, 0.22);
   border-radius: var(--r-sm);
+}
+.chr__titles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.chr__title {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--paper-light), var(--paper-2));
+  border: 1px solid rgba(28, 28, 36, 0.22);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.chr__title.is-on {
+  color: #f7f7f7;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.chr__title.is-locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.chr__title-src {
+  font-size: 10px;
+  opacity: 0.7;
+}
+.chr__fine--bad {
+  color: #8a2b2b;
 }
 .chr__fine {
   margin: 10px 0 0;

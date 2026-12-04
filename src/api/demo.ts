@@ -28,6 +28,7 @@ export const DEMO_PROFILE: Profile = {
   grade: 6,
   className: '六年级B班',
   realm: '筑基三层',
+  title: '',
   lifetimePoints: 120,
   trainerLevel: 12,
   points: 1250,
