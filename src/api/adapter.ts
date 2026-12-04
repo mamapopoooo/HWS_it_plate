@@ -127,6 +127,7 @@ function pickProfile(data: unknown): Profile | null {
     realm: str(t.title, '练气'),
     trainerLevel: num(t.level, 1),
     points: num(t.game_points),
+    lifetimePoints: num(t.lifetime_points, num(t.total_points, num(t.game_points))),
     todayPoints: num(t.today_points),
     duelsToday: num(t.today_battles),
     shards: num(t.fragment_total, num(t.fragments)),

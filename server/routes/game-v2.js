@@ -80,7 +80,9 @@ router.get('/trainer/me', authMiddleware, (req, res) => {
       (SELECT gender FROM students WHERE student_no = u.username LIMIT 1) AS roster_gender,
       COALESCE((SELECT SUM(amount) FROM game_points_records r
                 WHERE r.user_id = t.user_id AND r.created_at >= ?), 0) AS today_points,
-      (SELECT COUNT(*) FROM battle_records b
+      (SELECT COALESCE(SUM(r.amount), 0) FROM game_points_records r
+WHERE r.user_id = t.user_id AND r.amount > 0) AS lifetime_points,
+(SELECT COUNT(*) FROM battle_records b
         WHERE (b.player_a_id = t.user_id OR b.player_b_id = t.user_id) AND b.created_at >= ?) AS today_battles,
       COALESCE((SELECT SUM(count) FROM player_fragments f WHERE f.user_id = t.user_id), 0) AS fragment_total
     FROM trainers t

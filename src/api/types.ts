@@ -21,6 +21,8 @@ export interface Profile {
   points: number
   /** 今日新增功名（当天积分流水之和，不是总积分） */
   todayPoints: number
+  /** 累计获得积分（含已消耗，用于修行境界） */
+  lifetimePoints: number
   /** 今日斗法场次 */
   duelsToday: number
   shards: number

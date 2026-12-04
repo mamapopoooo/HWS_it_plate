@@ -10,6 +10,7 @@ import tiersSeed from '../../docs/seeds/tiers.json'
 import trigramsSeed from '../../docs/seeds/trigrams.json'
 import petsSeed from '../../docs/seeds/pets.json'
 import economySeed from '../../docs/seeds/economy.json'
+import realmsSeed from '../../docs/seeds/realms.json'
 
 /* ---------------- 类型 ---------------- */
 
@@ -195,5 +196,48 @@ export function pityRemain(pulls: number): { toTier2: number; toTier3: number } 
   return {
     toTier2: Math.max(0, pityTier2 - (pulls % pityTier2)),
     toTier3: Math.max(0, pityTier3 - (pulls % pityTier3)),
+  }
+}
+
+/* ---------------- 修行境界（按累计积分） ---------------- */
+
+export interface RealmConfig {
+  key: string
+  name: string
+  /** 进入该境界所需累计积分 */
+  min: number
+  desc: string
+}
+
+export const REALMS: RealmConfig[] = realmsSeed.realms
+
+/** 累计积分对应的境界；低于首档按首档处理 */
+export function realmOf(points: number): RealmConfig {
+  let current = REALMS[0]
+  for (const realm of REALMS) {
+    if (points >= realm.min) current = realm
+    else break
+  }
+  return current
+}
+
+/** 下一境界与进度（HUD 提示"距下一境界还差 N 分"） */
+export function realmProgress(points: number): {
+  current: RealmConfig
+  next: RealmConfig | null
+  remain: number
+  percent: number
+} {
+  const current = realmOf(points)
+  const idx = REALMS.findIndex((r) => r.key === current.key)
+  const next = REALMS[idx + 1] ?? null
+  if (!next) return { current, next: null, remain: 0, percent: 100 }
+  const span = next.min - current.min
+  const done = Math.max(0, points - current.min)
+  return {
+    current,
+    next,
+    remain: Math.max(0, next.min - points),
+    percent: span > 0 ? Math.min(100, Math.round((done / span) * 100)) : 100,
   }
 }

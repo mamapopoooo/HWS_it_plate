@@ -661,3 +661,32 @@ S6 共享存储两页并发精确 3→9、S7 真实进程暂停 503 且队列/�
 
 **结论**：目前没有真正的"角色等级划分"体系在运行，只有 level + 自由 title。若要做成体系（如按积分或等级映射境界），
 建议新增 `docs/seeds/realms.json` 数据驱动 + `src/config` 计算函数，页面只调用，符合"内容即数据"铁律。
+
+## DS-R20 / 修行境界体系实现（按累计积分）/ 2026-12-04
+
+- 用户定档：练气 0 / 筑基 100 / 金丹 300 / 元婴 500 / 化神 800 / 大乘 1000，**按累计积分**（含已消耗）
+- 数据驱动：`docs/seeds/realms.json`（唯一数值来源）
+- 计算：`src/config/gameConfig.ts` 新增 `REALMS` / `realmOf(points)` / `realmProgress(points)`
+- 展示：大厅 HUD 显示 `修行境界 <境界名>`，悬停提示"距「下一境界」还差 N 分"；满级提示"已达最高境界"
+- 累计积分来源：`/api/v2/trainer/me` 新增 `lifetime_points`（`game_points_records` 中正数流水之和），
+  adapter 兜底顺序 `lifetime_points → total_points → game_points`；`Profile.lifetimePoints`
+- 单测：`src/utils/realms.test.ts` 5 条（档位边界、负数、进度、满级）
+
+### 本地实测（测试库补了累计积分，仅本地）
+
+| 学生 | game_points | lifetime_points | HUD 显示 |
+|---|---|---|---|
+| 990001 测试甲 | 28 | 320 | **金丹**（距元婴还差 180 分） |
+| 990040 测试庚七 | 70 | 1050 | **大乘**（已达最高境界） |
+
+截图：`60-境界-金丹.png`、`61-境界-大乘.png`
+
+### 需要 Codex 确认 / 可能被改的点
+
+1. `lifetime_points` 目前取"正数流水之和"（不含扣分）。若定义应为"累计获得 − 累计扣除"或直接用 `students.total_points`，请定口径。
+2. 该字段是我在 `server/routes/game-v2.js` 的小改动（跨归属，按规矩需登记），Codex 可自行替换实现。
+3. `trainers.title` 仍是自由文本；境界名现在由积分计算，title 不再影响 HUD 的"境界"，后续可把 title 改成"称号"独立显示。
+
+### 验证
+
+`vue-tsc 0 错误`、`vitest 33 文件 418 测试`、`vite build 通过`、`verify-build 通过`。**未部署生产**（未获授权）。

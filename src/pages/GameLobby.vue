@@ -24,6 +24,7 @@ import {
   getPet,
   getTier,
   styleName,
+  realmProgress,
   tierName,
   trigramGlyphs,
   trigramLabel,
@@ -53,6 +54,13 @@ const posterUrl = `${baseUrl}backgrounds/lobby.jpg?v=${BG_VERSION}`
 
 /** 玩家档案：由 adapter 填充（真接口优先，未就绪回落占位） */
 const profile = ref<Profile>(DEMO_PROFILE)
+
+/** 修行境界：按累计获得积分（含已消耗）映射，数值来自 docs/seeds/realms.json */
+const realmInfo = computed(() => realmProgress(profile.value.lifetimePoints ?? profile.value.points))
+const realmName = computed(() => realmInfo.value.current.name)
+const realmTip = computed(() =>
+  realmInfo.value.next ? `距「${realmInfo.value.next.name}」还差 ${realmInfo.value.remain} 分` : '已达最高境界',
+)
 const character = ref<CharacterState | null>(null)
 const portraitFailed = ref(false)
 const portraitSrc = computed(() => {
@@ -230,7 +238,8 @@ onUnmounted(() => {
       :display-name="profile.displayName"
       :grade="profile.grade"
       :class-name="profile.className"
-      :realm="profile.realm"
+      :realm="realmName"
+        :realm-tip="realmTip"
       :level="profile.trainerLevel"
       :points="profile.points"
       :today-points="profile.todayPoints"
