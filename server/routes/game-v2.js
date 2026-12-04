@@ -1,4 +1,5 @@
 import { createTeacherPointsRoute } from '../utils/teacherPoints.js'
+import { allowedTitleNames, achievementUnlocked, gachaStats, loadTitles } from '../utils/titles.js'
 // 墨境 v2.0 游戏 API 路由
 import { Router } from 'express'
 import { v4 as uuidv4 } from 'uuid'
@@ -118,12 +119,37 @@ router.post('/trainer/level-up', authMiddleware, (req, res) => {
 
 // 更新训练师称号
 router.post('/trainer/update-title', authMiddleware, (req, res) => {
-  const { title } = req.body
-  if (!title) {
-    return res.status(400).json({ error: '缺少称号' })
+  const title = typeof req.body?.title === 'string' ? req.body.title.trim() : ''
+  // 空串 = 取消佩戴（回落到默认称号）
+  const allowed = allowedTitleNames(db, req.userId)
+  if (!allowed.names.has(title)) {
+    return res.status(403).json({ error: '该称号尚未解锁，不能佩戴', title })
   }
   db.prepare('UPDATE trainers SET title = ? WHERE user_id = ?').run(title, req.userId)
   res.json({ success: true, title })
+})
+
+// 称号状态：已解锁哪些 + 抽卡成就统计（只读）
+router.get('/trainer/titles', authMiddleware, (req, res) => {
+  const allowed = allowedTitleNames(db, req.userId)
+  const stats = gachaStats(db, req.userId)
+  const titles = loadTitles().map((t) => ({
+    id: t.id,
+    name: t.name,
+    source: t.source,
+    require: t.require,
+    desc: t.desc,
+    unlocked: allowed.names.has(t.name),
+  }))
+  res.json({
+    titles,
+    unlocked: titles.filter((t) => t.unlocked).map((t) => t.name),
+    current: db.prepare('SELECT title FROM trainers WHERE user_id = ?').get(req.userId)?.title ?? '',
+    level: allowed.level,
+    realmKey: allowed.realmKey,
+    lifetimePoints: allowed.lifetime,
+    gacha: { pulls: stats.pulls, firstTier3At: stats.firstTier3At, tier3Count: stats.tier3Count },
+  })
 })
 
 // ========== 宠物接口 ==========

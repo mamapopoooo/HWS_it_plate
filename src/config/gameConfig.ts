@@ -245,7 +245,7 @@ export function realmProgress(points: number): {
 
 /* ---------------- 称号（等级 / 境界 / 活动） ---------------- */
 
-export type TitleSource = 'level' | 'realm' | 'event'
+export type TitleSource = 'level' | 'realm' | 'event' | 'achievement'
 
 export interface TitleConfig {
   id: string

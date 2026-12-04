@@ -8,8 +8,8 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { type Gender, SKINS, skinPrice } from '@/config/contentConfig'
-import { ECONOMY, TITLES, defaultTitle, realmProgress, titleUnlocked, type TitleConfig } from '@/config/gameConfig'
-import { fetchCharacter, fetchProfile, fetchWallet, saveSkin, saveTitle } from '@/api/adapter'
+import { ECONOMY, TITLES, defaultTitle, realmProgress, titleUnlocked } from '@/config/gameConfig'
+import { fetchCharacter, fetchProfile, fetchTitleStatus, fetchWallet, saveSkin, saveTitle } from '@/api/adapter'
 
 const router = useRouter()
 
@@ -29,6 +29,8 @@ const lifetimePoints = ref(0)
 const chosenTitle = ref('')
 const titleSaving = ref(false)
 const titleError = ref('')
+/** 服务端称号状态（成就类解锁与防刷以服务端为准） */
+const serverTitles = ref<Array<{ id: string; name: string; source: string; desc: string; unlocked: boolean }> | null>(null)
 
 const realmInfo = computed(() => realmProgress(lifetimePoints.value))
 const titleState = computed(() => ({
@@ -36,16 +38,31 @@ const titleState = computed(() => ({
   realmKey: realmInfo.value.current.key,
   events: [] as string[],
 }))
-const titleList = computed(() =>
-  TITLES.map((t) => ({ ...t, unlocked: titleUnlocked(t, titleState.value) })),
-)
+const titleList = computed(() => {
+  if (serverTitles.value) {
+    return serverTitles.value.map((t) => ({ ...t, require: '', source: t.source }))
+  }
+  return TITLES.map((t) => ({ ...t, unlocked: titleUnlocked(t, titleState.value) }))
+})
 const activeTitle = computed(() => {
+  if (serverTitles.value) {
+    const unlocked = serverTitles.value.filter((t) => t.unlocked).map((t) => t.name)
+    if (chosenTitle.value && unlocked.includes(chosenTitle.value)) return chosenTitle.value
+    return unlocked[0] ?? ''
+  }
   const chosen = TITLES.find((t) => t.name === chosenTitle.value)
   if (chosen && titleUnlocked(chosen, titleState.value)) return chosen.name
   return defaultTitle(titleState.value)?.name ?? ''
 })
 
-async function pickTitle(t: TitleConfig & { unlocked: boolean }) {
+function sourceLabel(source: string): string {
+  if (source === 'level') return '等级'
+  if (source === 'realm') return '境界'
+  if (source === 'achievement') return '成就'
+  return '活动'
+}
+
+async function pickTitle(t: { name: string; unlocked: boolean }) {
   if (!t.unlocked || titleSaving.value) return
   titleSaving.value = true
   titleError.value = ''
@@ -60,6 +77,14 @@ async function load() {
   trainerLevel.value = profile.trainerLevel
   lifetimePoints.value = profile.lifetimePoints ?? profile.points
   chosenTitle.value = profile.title
+
+  const status = await fetchTitleStatus()
+  if (status) {
+    serverTitles.value = status.titles
+    trainerLevel.value = status.level || trainerLevel.value
+    lifetimePoints.value = status.lifetimePoints || lifetimePoints.value
+    if (status.current) chosenTitle.value = status.current
+  }
   nickname.value = ch.nickname
   realname.value = ch.realName
   gender.value = ch.gender
@@ -219,7 +244,7 @@ function back() {
             @click="pickTitle(t)"
           >
             <span class="chr__title-name">{{ t.name }}</span>
-            <span class="chr__title-src">{{ t.source === 'level' ? '等级' : t.source === 'realm' ? '境界' : '活动' }}</span>
+            <span class="chr__title-src">{{ sourceLabel(t.source) }}</span>
           </button>
         </div>
         <p v-if="titleError" class="chr__fine chr__fine--bad">{{ titleError }}</p>

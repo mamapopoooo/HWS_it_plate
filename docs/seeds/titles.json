@@ -15,6 +15,9 @@
 
     { "id": "t_evt_liangyi", "name": "两仪同修", "source": "event", "require": "event_liangyi", "desc": "节气榜文「两仪降临」限定" },
     { "id": "t_evt_classwar", "name": "班级战将", "source": "event", "require": "event_classwar", "desc": "班级战第一赛季限定" },
-    { "id": "t_evt_gacha", "name": "十连有缘", "source": "event", "require": "event_gacha10", "desc": "活动期间完成一次十连" }
+    { "id": "t_evt_gacha", "name": "十连有缘", "source": "event", "require": "event_gacha10", "desc": "活动期间完成一次十连" },
+
+    { "id": "t_ach_ouhuang", "name": "欧皇", "source": "achievement", "require": "ach_gacha_lucky10", "desc": "前 10 抽就出四象及以上" },
+    { "id": "t_ach_feijiu", "name": "非酋", "source": "achievement", "require": "ach_gacha_pity60", "desc": "吃满 60 抽保底才出四象（原定「100 抽没出」，因保底 60 抽必出，无法达成）" }
   ]
 }
