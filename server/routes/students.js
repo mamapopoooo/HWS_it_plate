@@ -45,6 +45,41 @@ function loadManageableStudent(req) {
   return student
 }
 
+// QD-19 方案B（Codex 2026-12-03 分配）：旧入口只写 students 不建身份，
+// 而 QD-18 之后教师积分要求 studentId + userId 双实例绑定，
+// 于是「导入完名单 → 学生还没登录」这段时间教师给全班记分一律被拒。
+// 这里在同事务内补建学生 users 与 trainers。**必须在事务里调用**。
+// grade 严格取刚落库的 students.grade 原值（v1 既有默认 0 也照抄，允许 NULL），
+// 不从班级名/课程推断 —— 年级口径仍按 D15 保留 v1 语义，不改 v1 只写三列的行为。
+function createStudentIdentity(studentId, classId, name, studentNo, now) {
+  const userId = uuidv4()
+  const grade = db.prepare('SELECT grade FROM students WHERE id = ?').get(studentId)?.grade ?? null
+  db.prepare(`
+    INSERT INTO users (id, username, password_hash, role, real_name, name_en, grade, class_id_ref,
+                       is_guest, created_at, game_points, last_login_at)
+    VALUES (?, ?, '', 'student', ?, '', ?, ?, 0, ?, 0, NULL)
+  `).run(userId, studentNo, name, grade, classId, now)
+  db.prepare('INSERT INTO trainers (user_id) VALUES (?)').run(userId)
+  return userId
+}
+
+// 学号冲突预检：与批量导入口径一致（重复、账号占用、旧 stu_ 前缀双向撞车）。
+// 返回错误说明，空串表示没冲突。
+function studentNoConflict(studentNo) {
+  if (!studentNo) return ''
+  if (studentNo.startsWith('stu_') && db.prepare('SELECT 1 FROM students WHERE student_no = ?').get(studentNo.slice(4))) {
+    return '这个学号形如另一名学生的旧前缀账号，写进去会让名单和账号对不上'
+  }
+  if (db.prepare('SELECT 1 FROM students WHERE student_no = ?').get(studentNo)) {
+    return '名单里已有这个学号（旧接口只做新增，不做覆盖更新）'
+  }
+  const taken = db.prepare('SELECT username, role FROM users WHERE username IN (?, ?)').all(studentNo, `stu_${studentNo}`)
+  if (taken.length) {
+    return `已有账号占用了这些用户名（${taken.map((u) => `${u.username}·${u.role}`).join('、')}），先核对身份再决定是否建人`
+  }
+  return ''
+}
+
 // 获取班级学生列表
 router.get('/classes/:classId/students', authMiddleware, verifyClassOwnership, (req, res) => {
   const students = db.prepare('SELECT * FROM students WHERE class_id = ? ORDER BY name').all(req.params.classId)
@@ -66,9 +101,24 @@ router.post('/', authMiddleware, (req, res) => {
 
   const id = uuidv4()
   const now = Date.now()
-  db.prepare('INSERT INTO students (id, class_id, name, student_no, total_points, pet_level, pet_exp, created_at) VALUES (?, ?, ?, ?, 0, 0, 0, ?)')
-    .run(id, classId, name, studentNo || null, now)
-  res.json({ id, class_id: classId, name, student_no: studentNo || null, total_points: 0, pet_level: 0, pet_exp: 0, created_at: now })
+  // 姓名/学号合法性与冲突预检：旧写法直接 INSERT，撞唯一索引抛 500、
+  // 撞已占用账号静默 200，教师拿到的是服务器错误或一个永远登不进去的学号。
+  const rawName = name === undefined || name === null ? '' : String(name).trim()
+  const rawNo = studentNo === undefined || studentNo === null ? '' : String(studentNo).trim()
+  if (!rawName) return res.status(400).json({ error: '中文名不能为空' })
+  if (garbled(rawName, rawNo)) return res.status(400).json({ error: GARBLED_HINT })
+  const conflict = studentNoConflict(rawNo)
+  if (conflict) return res.status(409).json({ error: conflict })
+
+  // 档案 + 身份 + trainer 同事务：任一步失败三者一起回滚，不留半个人
+  let userId = null
+  db.transaction(() => {
+    db.prepare('INSERT INTO students (id, class_id, name, student_no, total_points, pet_level, pet_exp, created_at) VALUES (?, ?, ?, ?, 0, 0, 0, ?)')
+      .run(id, classId, rawName, rawNo || null, now)
+    // 无学号行维持旧行为：没有登录名就不建身份
+    if (rawNo) userId = createStudentIdentity(id, classId, rawName, rawNo, now)
+  })()
+  res.json({ id, userId, class_id: classId, name: rawName, student_no: rawNo || null, total_points: 0, pet_level: 0, pet_exp: 0, created_at: now })
 })
 
 // 更新学生
@@ -135,7 +185,9 @@ router.delete('/:id', authMiddleware, (req, res) => {
 // 重传又被「学号已存在」反复挡。这里改成「整批预检 → 一个事务落库」，
 // 响应仍保留原来的 { success, imported }（只追加字段，不改语义）。
 // 注意口径与 v3 /roster/import 不同：这个入口只认班级 + 姓名 + 学号三列，
-// 不推年级、不建身份、不写 name_en/course，也不套用 v3 的「新生必须能推出年级」规则。
+// 不推年级、不写 name_en/course，也不套用 v3 的「新生必须能推出年级」规则。
+// QD-19 方案B 起会在同事务内为有学号的行建学生身份（grade 照抄 students.grade），
+// 但**整批成功/失败回执语义不变**：仍是 { success, imported, skipped } 与整批 400/409。
 router.post('/import', authMiddleware, (req, res) => {
   const { classId, students } = req.body
   if (!classId || !students || !Array.isArray(students)) {
@@ -222,9 +274,12 @@ router.post('/import', authMiddleware, (req, res) => {
 
   let imported = 0
   // 事务里不 catch：数据库意外失败整批回滚，imported 不会把未提交行算成成功
+  // QD-19 方案B：有学号的行在同事务内补建学生身份与 trainer，导入后无需学生先登录即可记分
   db.transaction(() => {
     for (const plan of plans) {
-      insertStmt.run(uuidv4(), classId, plan.name, plan.no, now)
+      const studentId = uuidv4()
+      insertStmt.run(studentId, classId, plan.name, plan.no, now)
+      if (plan.no) createStudentIdentity(studentId, classId, plan.name, plan.no, now)
       imported += 1
     }
   })()
