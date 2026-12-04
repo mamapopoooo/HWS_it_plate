@@ -12,29 +12,11 @@ const props = withDefaults(defineProps<{
 const failed = ref(false);
 const printed = computed(() => !!(artMap as Record<string, {front?:string}>)[props.pet.id]?.front);
 const illustrated = computed(() => !!(artMap as Record<string, unknown>)[props.pet.id]);
-function look(event: PointerEvent) {
-  if (event.pointerType !== 'mouse') return;
-  const root = event.currentTarget as HTMLElement;
-  const rectangle = root.getBoundingClientRect();
-  const x = (event.clientX - rectangle.x) / rectangle.width - .5;
-  const y = (event.clientY - rectangle.y) / rectangle.height - .5;
-  root.style.setProperty('--tilt-x', `${x * 6}deg`);
-  root.style.setProperty('--tilt-y', `${-y * 6}deg`);
-  for (const [prefix, strength] of [['scene', -5], ['hero', 10], ['front', 16]] as const) {
-    root.style.setProperty(`--${prefix}-x`, `${x * strength}px`);
-    root.style.setProperty(`--${prefix}-y`, `${y * strength}px`);
-  }
-}
-function resetLook(event: PointerEvent) {
-  const root = event.currentTarget as HTMLElement;
-  root.style.setProperty('--tilt-x','0deg');root.style.setProperty('--tilt-y','0deg');
-  for (const prefix of ['scene', 'hero', 'front']) for (const axis of ['x','y']) root.style.setProperty(`--${prefix}-${axis}`, '0px');
-}
 watch(() => props.pet.id, () => { failed.value = false; });
 const tier = computed(() => getTier(props.pet.tier));
 </script>
 <template>
-  <article class="spirit-card" :class="{ 'spirit-card--back': back, 'spirit-card--illustrated': illustrated && !back, 'spirit-card--printed': printed && !back }" @pointermove="look" @pointerleave="resetLook" :data-tier="pet.tier" :style="{ '--card-accent': tier?.bezelColor }">
+  <article class="spirit-card" :class="{ 'spirit-card--back': back, 'spirit-card--illustrated': illustrated && !back, 'spirit-card--printed': printed && !back }" :data-tier="pet.tier" :style="{ '--card-accent': tier?.bezelColor }">
     <template v-if="back"><strong class="card-back-title">墨境</strong><span class="card-back-caption">山海有灵 · 待君启封</span></template>
     <template v-else>
       <SummonArtwork v-if="illustrated" :pet="pet" />
@@ -199,7 +181,7 @@ const tier = computed(() => getTier(props.pet.tier));
 .spirit-epithet{display:block;font-size:clamp(8px,3.6cqw,13px);letter-spacing:.3em;margin-top:8px;color:#e8d3a4;}
 .spirit-card--printed .spirit-new{left:7%;right:auto;top:42%;font-size:clamp(8px,3.5cqw,13px);padding:2px 4px;}
 .spirit-card--printed footer{left:8%;right:8%;bottom:2%;background:#0617109c;border:none;margin:0;padding:4px 0;font-size:clamp(7px,2.8cqw,10px);}
-.spirit-card--printed:hover{transform:perspective(1000px) rotateX(var(--tilt-y,0deg)) rotateY(var(--tilt-x,0deg));}
+.spirit-card--printed:hover{transform:none;}
 @media(prefers-reduced-motion:reduce){.spirit-card--printed:hover{transform:none;}}
 .spirit-inline-new{display:block;width:max-content;margin-top:8px;padding:2px 4px;background:var(--cinnabar);color:var(--paper-light);font:400 clamp(8px,3.5cqw,13px)/1.2 var(--font-title);text-shadow:none;}
 </style>

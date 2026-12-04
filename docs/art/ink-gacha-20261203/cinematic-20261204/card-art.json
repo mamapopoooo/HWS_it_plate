@@ -1,1 +1,26 @@
-{"pet_baihu":{"front":"/pet-garden/gacha/cards/baihu-approved-front.webp","layout":"vertical"}}
+{
+  "pet_baihu": {
+    "front": "/pet-garden/gacha/cards/baihu-approved-front.webp",
+    "layout": "vertical"
+  },
+  "pet_qinglong": {
+    "front": "/pet-garden/gacha/cards/qinglong-front.webp",
+    "layout": "vertical"
+  },
+  "pet_zhuque": {
+    "front": "/pet-garden/gacha/cards/zhuque-front.webp",
+    "layout": "vertical"
+  },
+  "pet_xuanwu": {
+    "front": "/pet-garden/gacha/cards/xuanwu-front.webp",
+    "layout": "vertical"
+  },
+  "pet_yinyu": {
+    "front": "/pet-garden/gacha/cards/yinyu-front.webp",
+    "layout": "vertical"
+  },
+  "pet_yangyu": {
+    "front": "/pet-garden/gacha/cards/yangyu-front.webp",
+    "layout": "vertical"
+  }
+}

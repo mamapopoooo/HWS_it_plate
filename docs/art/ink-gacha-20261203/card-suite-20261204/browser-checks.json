@@ -1,0 +1,97 @@
+{
+  "apiInterception": false,
+  "backend": "loopback memory SIM",
+  "records": [
+    {
+      "width": 1440,
+      "cards": 6,
+      "labels": [
+        {
+          "name": "青龙·孟章",
+          "clear": true
+        },
+        {
+          "name": "白虎·监兵",
+          "clear": true
+        },
+        {
+          "name": "朱雀·陵光",
+          "clear": true
+        },
+        {
+          "name": "玄武·执明",
+          "clear": true
+        },
+        {
+          "name": "阴鱼·太阴",
+          "clear": true
+        },
+        {
+          "name": "阳鱼·太阳",
+          "clear": true
+        }
+      ],
+      "fxNodes": 0,
+      "audioContexts": 0,
+      "video": {
+        "time": 0.6415,
+        "src": "http://127.0.0.1:3173/pet-garden/backgrounds/lobby.mp4?v=3",
+        "opacity": "1",
+        "visibility": "visible",
+        "muted": true,
+        "loop": true,
+        "zIndex": "0",
+        "mask": "linear-gradient(90deg, rgba(245, 246, 243, 0.62), rgba(245, 246, 243, 0.25) 20%, rgba(245, 246, 243, 0.04) 50%, rgba(245, 246, 243, 0.16)), linear-gradient(rgba(245, 246, 243, 0.18), rgba(245, 246, 243, 0) 40%, rgba(245, 246, 243, 0.15))"
+      },
+      "timeAdvance": 1.5533,
+      "compositedChangedPixels": 292730,
+      "compositedChangeRatio": 0.5546460822542811
+    },
+    {
+      "width": 390,
+      "cards": 6,
+      "labels": [
+        {
+          "name": "青龙·孟章",
+          "clear": true
+        },
+        {
+          "name": "白虎·监兵",
+          "clear": true
+        },
+        {
+          "name": "朱雀·陵光",
+          "clear": true
+        },
+        {
+          "name": "玄武·执明",
+          "clear": true
+        },
+        {
+          "name": "阴鱼·太阴",
+          "clear": true
+        },
+        {
+          "name": "阳鱼·太阳",
+          "clear": true
+        }
+      ],
+      "fxNodes": 0,
+      "audioContexts": 0,
+      "video": {
+        "time": 0.6425,
+        "src": "http://127.0.0.1:3173/pet-garden/backgrounds/lobby.mp4?v=3",
+        "opacity": "1",
+        "visibility": "visible",
+        "muted": true,
+        "loop": true,
+        "zIndex": "0",
+        "mask": "linear-gradient(rgba(245, 246, 243, 0.35), rgba(245, 246, 243, 0.098) 30%, rgba(245, 246, 243, 0.04) 55%, rgba(245, 246, 243, 0.18))"
+      },
+      "timeAdvance": 1.322,
+      "compositedChangedPixels": 67056,
+      "compositedChangeRatio": 0.46818315110384984
+    }
+  ],
+  "errors": []
+}
