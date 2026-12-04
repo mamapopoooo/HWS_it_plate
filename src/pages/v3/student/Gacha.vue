@@ -291,7 +291,7 @@ onMounted(async () => {
   padding: 20px;
   font-family: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
   color: #1C1C24;
-  background: #F2E8D5;
+  background: var(--paper);
   overflow-x: hidden;
 }
 
@@ -354,8 +354,8 @@ onMounted(async () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #E8DCC2;
-  border: 2px solid #C9A227;
+  background: var(--surface);
+  border: 2px solid var(--accent);
   border-radius: 8px;
   padding: 10px 16px;
   margin-bottom: 20px;
@@ -370,7 +370,7 @@ onMounted(async () => {
   font-family: Georgia, serif;
   font-size: 18px;
   font-weight: bold;
-  color: #C9A227;
+  color: var(--accent);
 }
 
 /* ===== 玉简选项 ===== */
@@ -385,8 +385,8 @@ onMounted(async () => {
 .tube {
   flex: 1;
   max-width: 140px;
-  background: #E8DCC2;
-  border: 2px solid #C9A227;
+  background: var(--surface);
+  border: 2px solid var(--accent);
   border-radius: 10px;
   padding: 16px 8px 12px;
   text-align: center;
@@ -419,7 +419,7 @@ onMounted(async () => {
 .tube-rod {
   width: 8px;
   border-radius: 4px 4px 2px 2px;
-  background: linear-gradient(to bottom, #C9A227, #8B6914);
+  background: linear-gradient(to bottom, var(--accent), var(--ink-2));
   transition: height 0.3s ease;
 }
 .tube-visual.single .tube-rod { height: 40px; }
@@ -436,7 +436,7 @@ onMounted(async () => {
 }
 .rates-icon {
   font-size: 32px;
-  color: #C9A227;
+  color: var(--accent);
   line-height: 1;
 }
 
@@ -473,8 +473,8 @@ onMounted(async () => {
 
 /* ===== 保底进度 ===== */
 .pity-section {
-  background: #E8DCC2;
-  border: 2px solid #C9A227;
+  background: var(--surface);
+  border: 2px solid var(--accent);
   border-radius: 8px;
   padding: 12px 16px;
   margin-bottom: 20px;
@@ -517,14 +517,14 @@ onMounted(async () => {
 }
 .scroll-top, .scroll-bottom {
   height: 14px;
-  background: linear-gradient(to bottom, #8B6914, #C9A227, #8B6914);
+  background: linear-gradient(to bottom, var(--ink-2), var(--accent), var(--ink-2));
   border-radius: 7px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 .scroll-body {
-  background: #E8DCC2;
-  border-left: 3px solid #C9A227;
-  border-right: 3px solid #C9A227;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-right: 3px solid var(--accent);
   padding: 16px 20px;
 }
 .rates-title {
@@ -614,7 +614,7 @@ onMounted(async () => {
 }
 
 .result-card {
-  background: #E8DCC2;
+  background: var(--surface);
   border-radius: 10px;
   overflow: hidden;
   opacity: 0;
@@ -625,7 +625,7 @@ onMounted(async () => {
   padding: 16px 8px;
   text-align: center;
   position: relative;
-  background: linear-gradient(135deg, #F2E8D5 0%, #E8DCC2 100%);
+  background: linear-gradient(135deg, var(--paper) 0%, var(--surface) 100%);
 }
 .card-tier-tag {
   position: absolute;
@@ -683,8 +683,8 @@ onMounted(async () => {
 .draw-circle {
   width: 60px;
   height: 60px;
-  border: 4px solid #E8DCC2;
-  border-top-color: #C9A227;
+  border: 4px solid var(--surface);
+  border-top-color: var(--accent);
   border-radius: 50%;
   margin: 0 auto 16px;
   animation: spin 0.8s linear infinite;

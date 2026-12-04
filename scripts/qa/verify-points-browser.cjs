@@ -15,7 +15,7 @@
  * 用法：node scripts/qa/verify-points-browser.cjs
  * 产物：截图与日志写入 docs/测试证据/模拟试用-20261203-DSH/
  */
-const { chromium } = require('playwright')
+const { chromium } = require(process.env.MOJING_PLAYWRIGHT_MODULE || 'playwright')
 const { spawn } = require('child_process')
 const fs = require('fs')
 const path = require('path')
@@ -24,7 +24,8 @@ const assert = require('assert/strict')
 
 const repo = path.resolve(__dirname, '../..')
 const node = process.execPath
-const out = process.env.MOJING_QA_OUT || path.join(repo, 'docs/测试证据/模拟试用-20261203-DSH')
+// 默认不覆盖DSH原始证据；修正后的重跑结果单独归档。
+const out = process.env.MOJING_QA_OUT || fs.mkdtempSync(path.join(os.tmpdir(), 'mojing-points-evidence-'))
 fs.mkdirSync(out, { recursive: true })
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'mojing-points-mock-'))
 const api = 'http://127.0.0.1:3198/api'
@@ -77,12 +78,14 @@ const fail = (name, detail) => { results.push({ name, status: 'FAIL', detail });
 async function main() {
   await assertFree(3198)
   await assertFree(4198)
-  start(['server/index.js'], {
+  const apiEnv = {
     PORT: '3198',
     PET_GARDEN_DB: path.join(temp, 'mock.db'),
     ADMIN_USERNAME: ADMIN.username,
     ADMIN_PASSWORD: ADMIN.password,
-  }, 'api')
+    TEACHER_POINTS_PAUSED: '0',
+  }
+  let apiProcess = start(['server/index.js'], apiEnv, 'api')
   start(['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', '4198', '--strictPort'], {
     API_PROXY_TARGET: 'http://127.0.0.1:3198',
   }, 'vite')
@@ -95,8 +98,16 @@ async function main() {
   const teacherId = login.body.user.id
   const queueKey = 'mojing-teacher-points-' + teacherId
 
-  // 第二个（模拟）教师，用于 S5 换号
-  const teacher2 = await call('/v3/roster/teachers', token, { username: 'qa-mock-teacher-2', realName: '模拟教师二', password: 'Only-Mock-Teacher-2026' }).catch(() => null)
+  // 仅在本次新临时库中建第二个管理员，不用同一账号重登冒充切换教师。
+  const Database = require('better-sqlite3')
+  const fixtureDb = new Database(path.join(temp, 'mock.db'))
+  const teacher2Id = 'qa-mock-admin-2'
+  try {
+    fixtureDb.prepare("INSERT INTO users (id,username,password_hash,role,real_name,created_at) VALUES (?,?,'','admin',?,?)")
+      .run(teacher2Id, teacher2Id, '模拟教师二', Date.now())
+  } finally { fixtureDb.close() }
+  const { generateToken } = await import(require('url').pathToFileURL(path.join(repo, 'server/utils/token.js')).href)
+  const teacher2Token = generateToken(teacher2Id)
 
   const mkStudent = async (no, name) => {
     const r = await call('/v3/roster/students', token, { studentNo: no, name, className: CLASS })
@@ -131,7 +142,8 @@ async function main() {
   const pointsOf = async (name) => {
     const r = await call('/v3/roster/students', token)
     const row = (r.body.students || []).find((s) => s.name === name)
-    return row ? row.gamePoints : null
+    assert(row, '未找到模拟学生 ' + name)
+    return row.gamePoints
   }
 
   // ---------- S1 改号后提交仍给原学生 ----------
@@ -172,15 +184,32 @@ async function main() {
   // ---------- S2 删除后同号重建 ----------
   try {
     const t = await mkStudent('MOCK-200', '模拟待删')
+    await page.reload()
+    const card = page.locator('.stu').filter({ hasText: '模拟待删' }).first()
+    await card.getByRole('button', { name: '+3', exact: true }).click()
+    await page.waitForFunction(key => JSON.parse(localStorage.getItem(key) || '[]').length === 1, queueKey)
+    const pending = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), queueKey)
+    assert.equal(pending[0].version, 2)
     const del = await call('/v3/roster/students/' + (t.id || t.student?.id), token, { confirm: true }, 'DELETE')
     assert.equal(del.status, 200, '删除应成功: ' + JSON.stringify(del.body))
     const re = await call('/v3/roster/students', token, { studentNo: 'MOCK-200', name: '同号重建', className: CLASS })
-    const rejected = re.status >= 400
-    ok('S2 删后同号重建', `重建返回 ${re.status} ${rejected ? '（拒绝）' : '（允许，需确认是否符合预期）'} ${JSON.stringify(re.body).slice(0, 120)}`)
+    assert.equal(re.status, 200, '允许显式新建同号学生；必须拒绝的是旧实例积分事件')
+    const responsePromise = page.waitForResponse(res => res.url().endsWith('/v2/teacher/sync-points') && res.request().method() === 'POST')
+    await page.locator('.td__flush').click()
+    const response = await responsePromise
+    assert.equal(response.status(), 409)
+    assert.equal((await response.json()).code, 'IDENTITY_CHANGED')
+    assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), queueKey), pending)
+    assert.equal(await pointsOf('同号重建'), 0)
+    await page.screenshot({ path: path.join(out, 'S2-旧身份拒绝.png') })
+    ok('S2 删后同号重建', '新建允许；旧实例事件409 IDENTITY_CHANGED，原队列保留，新生0分')
+    await page.evaluate(key => localStorage.removeItem(key), queueKey)
+    await page.reload()
   } catch (e) { fail('S2 删后同号重建', String(e).slice(0, 300)) }
 
   // ---------- S3 旧未入账核对 + 人工归档 ----------
   try {
+    const before = await pointsOf('模拟乙')
     await page.evaluate((key) => localStorage.setItem(key, JSON.stringify([
       { eventId: 'mock-legacy-unposted-1', studentNo: 'MOCK-102', amount: 5, reason: '模拟旧未入账' },
     ])), queueKey)
@@ -192,6 +221,7 @@ async function main() {
     await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key) || '[]').length === 0, queueKey)
     const archived = await page.evaluate((key) => JSON.parse(localStorage.getItem(key + '-reviewed-legacy') || '[]').length, queueKey)
     assert.equal(archived, 1)
+    assert.equal(await pointsOf('模拟乙'), before, '人工归档不能补记积分')
     ok('S3 旧未入账核对并归档', '显示原快照、归档 1 条、未自动补记')
     await page.screenshot({ path: path.join(out, 'S3-旧未入账核对.png') })
   } catch (e) { fail('S3 旧未入账核对并归档', String(e).slice(0, 300)) }
@@ -214,12 +244,21 @@ async function main() {
     await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key) || '[]').length === 0, queueKey)
     const afterFirst = await readPoints()
 
-    // 把同一条已入账记录重新放回队列，再提交：服务端应返回 duplicate，界面移出且不重复加分
-    await page.evaluate(({ key, rec }) => localStorage.setItem(key, JSON.stringify([rec])), { key: queueKey, rec: captured })
+    // 独立临时库模拟升级前的三字段历史账本；不能拿v2重放冒充旧格式核对。
+    const legacy = { eventId: captured.eventId, studentNo: captured.studentNo, amount: captured.amount, reason: captured.reason }
+    const historyDb = new Database(path.join(temp, 'mock.db'))
+    try {
+      historyDb.prepare('UPDATE teacher_point_events SET payload=? WHERE event_id=?')
+        .run(JSON.stringify([legacy.studentNo, legacy.amount, legacy.reason]), legacy.eventId)
+    } finally { historyDb.close() }
+    await page.evaluate(({ key, rec }) => localStorage.setItem(key, JSON.stringify([rec])), { key: queueKey, rec: legacy })
     await page.reload()
     await page.locator('.stu').first().waitFor()
-    await page.locator('.td__flush').click().catch(() => {})
-    await page.waitForTimeout(2500)
+    const duplicateResponse = page.waitForResponse(res => res.url().endsWith('/v2/teacher/sync-points') && res.request().method() === 'POST')
+    await page.getByRole('button', { name: '核对下一条旧记录' }).click()
+    const duplicateBody = await (await duplicateResponse).json()
+    assert.equal(duplicateBody.results[0].status, 'duplicate')
+    await page.waitForFunction(key => JSON.parse(localStorage.getItem(key) || '[]').length === 0, queueKey)
     const left = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) || '[]').length, queueKey)
     const afterSecond = await readPoints()
 
@@ -232,67 +271,121 @@ async function main() {
 
   // ---------- S5 探测期间换教师 ----------
   try {
-    const other = await call('/v2/auth/admin/login', null, { username: 'qa-mock-admin', password: ADMIN.password })
-    assert.equal(other.status, 200)
-    await page.evaluate((key) => localStorage.setItem(key, JSON.stringify([
-      { eventId: 'mock-switch-teacher-1', studentNo: 'MOCK-101', amount: 6, reason: '模拟换教师' },
-    ])), queueKey)
-    // 把 token 换成另一教师的（同账号重登即新会话），但页面仍持有旧的 teacherId
-    await page.evaluate((tk) => localStorage.setItem('token', tk), other.body.token)
-    await page.locator('.td__flush').click().catch(() => {})
-    await page.waitForTimeout(2000)
-    const left = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) || '[]').length, queueKey)
-    const body = await page.locator('body').innerText()
-    ok('S5 探测期间换教师', `队列剩余 ${left} 条；页面提示包含"核对/变化"：${/核对|变化|失败|不一致/.test(body)}`)
-    await page.evaluate((tk) => localStorage.setItem('token', tk), token)
-    await page.evaluate((key) => localStorage.removeItem(key), queueKey)
+    await page.locator('.stu').filter({ hasText: '模拟乙' }).getByRole('button', { name: '+3', exact: true }).click()
+    await page.waitForFunction(key => JSON.parse(localStorage.getItem(key) || '[]').length === 1, queueKey)
+    const pending = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), queueKey)
+    const before = await pointsOf('模拟乙')
+    let unblock, detected
+    const held = new Promise(resolve => { unblock = resolve })
+    const started = new Promise(resolve => { detected = resolve })
+    const capPattern = '**/api/v2/teacher/sync-points/capabilities'
+    await page.route(capPattern, async route => {
+      const response = await route.fetch()
+      detected()
+      await held
+      await route.fulfill({ response })
+    })
+    const writes = []
+    const capture = req => { if (req.method() === 'POST' && req.url().endsWith('/v2/teacher/sync-points')) writes.push(req) }
+    page.on('request', capture)
+    await page.locator('.td__flush').click()
+    await started
+    await page.evaluate(({ tk, id }) => {
+      localStorage.setItem('token', tk)
+      localStorage.setItem('user', JSON.stringify({ id, role: 'admin', realName: '模拟教师二' }))
+    }, { tk: teacher2Token, id: teacher2Id })
+    unblock()
+    await page.getByText('登录身份已改变，请重新打开教师页面', { exact: true }).waitFor()
+    assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), queueKey), pending)
+    // capability等待发生在adapter内部，允许后端按固定旧expectedTeacherId拒绝竞态请求。
+    assert(writes.length <= 1, '不得重发积分事件')
+    if (writes.length) {
+      assert.equal(writes[0].postDataJSON().expectedTeacherId, teacherId)
+      const rejected = await writes[0].response()
+      assert.equal(rejected.status(), 403)
+      assert.equal((await rejected.json()).code, 'TEACHER_CHANGED')
+    }
+    const forged = await call('/v2/teacher/sync-points', teacher2Token, { expectedTeacherId: teacherId, records: pending })
+    assert.equal(forged.status, 403)
+    assert.equal(forged.body.code, 'TEACHER_CHANGED')
+    assert.equal(await pointsOf('模拟乙'), before)
     await page.screenshot({ path: path.join(out, 'S5-换教师.png') })
+    ok('S5 探测期间换教师', '不同管理员ID；固定原教师ID，竞态POST被403拒绝，原队列及余额不变')
+    page.off('request', capture)
+    await page.unroute(capPattern)
+    await page.evaluate(({ tk, user }) => {
+      localStorage.setItem('token', tk)
+      localStorage.setItem('user', JSON.stringify(user))
+    }, { tk: token, user: adminUser })
+    await page.evaluate((key) => localStorage.removeItem(key), queueKey)
+    await page.reload()
   } catch (e) { fail('S5 探测期间换教师', String(e).slice(0, 300)) }
 
   // ---------- S6 双页同时记分/提交 ----------
   try {
-    const ctxA = await newContext(token, adminUser)
-    const ctxB = await newContext(token, adminUser)
-    const p1 = await ctxA.newPage()
-    const p2 = await ctxB.newPage()
+    // 同context才共享localStorage/IndexedDB，两个隔离context测不到跨页锁。
+    const p1 = await ctx.newPage()
+    const p2 = await ctx.newPage()
     for (const p of [p1, p2]) { await p.goto(site + '/teacher'); await p.locator('.stu').first().waitFor() }
     const before = await pointsOf('模拟乙')
     const cardB1 = p1.locator('.stu').filter({ hasText: '模拟乙' }).first()
     const cardB2 = p2.locator('.stu').filter({ hasText: '模拟乙' }).first()
-    await cardB1.getByRole('button', { name: '+3', exact: true }).click()
-    await cardB2.getByRole('button', { name: '+3', exact: true }).click()
-    await p1.waitForTimeout(600)
-    await p1.locator('.td__flush').click().catch(() => {})
-    await p2.locator('.td__flush').click().catch(() => {})
-    await p1.waitForTimeout(3000)
+    await Promise.all([
+      cardB1.getByRole('button', { name: '+3', exact: true }).click(),
+      cardB2.getByRole('button', { name: '+3', exact: true }).click(),
+    ])
+    for (const p of [p1, p2]) await p.waitForFunction(key => JSON.parse(localStorage.getItem(key) || '[]').length === 2, queueKey)
+    // 首个真实写请求短暂等待两页都点击，防止第二页在点击前已收到清队列通知。
+    let release
+    const held = new Promise(resolve => { release = resolve })
+    const syncPattern = '**/api/v2/teacher/sync-points'
+    await ctx.route(syncPattern, async route => { await held; await route.continue() })
+    try {
+      await Promise.all([p1.locator('.td__flush').click(), p2.locator('.td__flush').click()])
+    } finally { release() }
+    await p1.waitForFunction(key => JSON.parse(localStorage.getItem(key) || '[]').length === 0, queueKey)
     const after = await pointsOf('模拟乙')
-    ok('S6 双页同时记分/提交', `模拟乙 ${before}→${after}（两页各+3，期望 +6 或去重后 +3，需人工判断是否重复计分）`)
+    assert.equal(after, before + 6, '两个独立点击必须精确+6，不能丢一笔或重复记一笔')
+    ok('S6 双页同时记分/提交', `共享存储/IndexedDB，同教师两页并发各+3，精确 ${before}→${after}，队列清空`)
     await p1.screenshot({ path: path.join(out, 'S6-双页并发.png') })
+    await p1.close()
+    await p2.close()
+    await ctx.unroute(syncPattern)
   } catch (e) { fail('S6 双页同时记分/提交', String(e).slice(0, 300)) }
 
   // ---------- S7 暂停（paused=true）保留队列 ----------
   try {
+    const exited = new Promise(resolve => apiProcess.once('exit', resolve))
+    apiProcess.kill()
+    await exited
+    apiProcess = start(['server/index.js'], { ...apiEnv, TEACHER_POINTS_PAUSED: '1' }, 'api-paused')
+    await ready(api + '/config')
     const pausePage = await ctx.newPage()
-    await pausePage.route('**/api/v2/teacher/sync-points/capabilities', (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ paused: true, contractVersion: 'teacher-points.v2', stableIdentity: true, atomicBatch: true, idempotent: true }) }))
     await pausePage.goto(site + '/teacher')
     await pausePage.locator('.stu').first().waitFor()
-    await pausePage.evaluate((key) => localStorage.setItem(key, JSON.stringify([
-      { eventId: 'mock-paused-1', studentNo: 'MOCK-102', amount: 7, reason: '模拟暂停' },
-    ])), queueKey)
-    await pausePage.reload()
-    await pausePage.locator('.stu').first().waitFor()
-    await pausePage.locator('.td__flush').click().catch(() => {})
-    await pausePage.waitForTimeout(2000)
-    const left = await pausePage.evaluate((key) => JSON.parse(localStorage.getItem(key) || '[]').length, queueKey)
-    assert.equal(left, 1, '暂停时队列必须保留')
-    ok('S7 暂停 503 保留队列', '队列保持 1 条，未被清空')
+    await pausePage.locator('.stu').filter({ hasText: '模拟乙' }).getByRole('button', { name: '+3', exact: true }).click()
+    await pausePage.waitForFunction(key => JSON.parse(localStorage.getItem(key) || '[]').length === 1, queueKey)
+    const pending = await pausePage.evaluate(key => JSON.parse(localStorage.getItem(key)), queueKey)
+    assert.equal(pending[0].version, 2, '必须是可提交的v2事件，不能用被隔离的旧事件伪造暂停通过')
+    const before = await pointsOf('模拟乙')
+    const cap = await call('/v2/teacher/sync-points/capabilities', token)
+    assert.equal(cap.body.paused, true)
+    const rejected = await call('/v2/teacher/sync-points', token, { expectedTeacherId: teacherId, records: pending })
+    assert.equal(rejected.status, 503)
+    assert.equal(rejected.body.code, 'POINTS_PAUSED')
+    await pausePage.locator('.td__flush').click()
+    await pausePage.getByText('积分提交已暂停，待提交队列保持原样', { exact: true }).waitFor()
+    assert.deepEqual(await pausePage.evaluate(key => JSON.parse(localStorage.getItem(key)), queueKey), pending)
+    assert.equal(await pointsOf('模拟乙'), before)
+    ok('S7 暂停503保留队列', '真实自有进程暂停；能力paused=true、POST503、v2原队列及余额均不变')
     await pausePage.screenshot({ path: path.join(out, 'S7-暂停保留队列.png') })
   } catch (e) { fail('S7 暂停 503 保留队列', String(e).slice(0, 300)) }
 
   fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify({ results, scope: 'all_mock_only', production: false }, null, 2))
   console.log('\n===== 汇总 =====')
   for (const r of results) console.log(r.status.padEnd(5), r.name, '|', r.detail || '')
+  assert.equal(results.length, 7, '必须执行全部7个场景')
+  assert.equal(results.filter(r => r.status === 'FAIL').length, 0, '场景失败必须使进程非零退出')
 }
 
 main()

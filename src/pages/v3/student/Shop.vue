@@ -275,7 +275,7 @@ onMounted(async () => {
   padding: 20px;
   font-family: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
   color: #1C1C24;
-  background: #F2E8D5;
+  background: var(--paper);
 }
 
 /* 水墨山水背景 */
@@ -328,8 +328,8 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: #E8DCC2;
-  border: 2px solid #C9A227;
+  background: var(--surface);
+  border: 2px solid var(--accent);
   border-radius: 8px;
   padding: 6px 14px;
 }
@@ -341,7 +341,7 @@ onMounted(async () => {
   font-family: Georgia, serif;
   font-size: 18px;
   font-weight: bold;
-  color: #C9A227;
+  color: var(--accent);
 }
 
 /* 标签栏 */
@@ -355,8 +355,8 @@ onMounted(async () => {
 .tab-btn {
   flex: 1;
   padding: 10px 0;
-  border: 2px solid #C9A227;
-  background: #E8DCC2;
+  border: 2px solid var(--accent);
+  background: var(--surface);
   color: #4A4A5A;
   font-family: 'KaiTi', 'STKaiti', serif;
   font-size: 15px;
@@ -367,16 +367,16 @@ onMounted(async () => {
 }
 .tab-btn:first-child {
   border-radius: 8px 0 0 8px;
-  border-right: 1px solid #C9A227;
+  border-right: 1px solid var(--accent);
 }
 .tab-btn:last-child {
   border-radius: 0 8px 8px 0;
-  border-left: 1px solid #C9A227;
+  border-left: 1px solid var(--accent);
 }
 .tab-btn.active {
-  background: #C9A227;
+  background: var(--accent);
   color: white;
-  border-color: #C9A227;
+  border-color: var(--accent);
 }
 .tab-btn:hover:not(.active) {
   background: rgba(201,162,39,0.15);
@@ -389,14 +389,14 @@ onMounted(async () => {
 }
 .scroll-top, .scroll-bottom {
   height: 14px;
-  background: linear-gradient(to bottom, #8B6914, #C9A227, #8B6914);
+  background: linear-gradient(to bottom, var(--ink-2), var(--accent), var(--ink-2));
   border-radius: 7px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 .scroll-body {
-  background: #E8DCC2;
-  border-left: 3px solid #C9A227;
-  border-right: 3px solid #C9A227;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-right: 3px solid var(--accent);
   padding: 20px;
   min-height: 200px;
 }
@@ -408,7 +408,7 @@ onMounted(async () => {
   gap: 14px;
 }
 .prop-card {
-  background: #F2E8D5;
+  background: var(--paper);
   border: 2px solid rgba(201,162,39,0.4);
   border-radius: 8px;
   padding: 16px 12px;
@@ -429,7 +429,7 @@ onMounted(async () => {
 }
 .prop-buy-btn {
   padding: 6px 16px;
-  background: #C9A227;
+  background: var(--accent);
   color: white;
   border: none;
   border-radius: 6px;
@@ -448,7 +448,7 @@ onMounted(async () => {
   gap: 16px;
 }
 .skin-card {
-  background: #F2E8D5;
+  background: var(--paper);
   border: 2px solid rgba(201,162,39,0.4);
   border-radius: 10px;
   overflow: hidden;
@@ -458,13 +458,13 @@ onMounted(async () => {
 .skin-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  border-color: #C9A227;
+  border-color: var(--accent);
 }
 .skin-card.owned {
   border-color: #7FA88A;
 }
 .skin-card.equipped {
-  border-color: #C9A227;
+  border-color: var(--accent);
   border-width: 3px;
   box-shadow: 0 0 0 2px rgba(201,162,39,0.3);
 }
@@ -498,7 +498,7 @@ onMounted(async () => {
   background: #7FA88A;
 }
 .equipped-badge {
-  background: #C9A227;
+  background: var(--accent);
 }
 
 /* 皮肤信息 */
@@ -525,7 +525,7 @@ onMounted(async () => {
   font-family: Georgia, serif;
   font-size: 16px;
   font-weight: bold;
-  color: #C9A227;
+  color: var(--accent);
 }
 .skin-original-price {
   font-family: Georgia, serif;
@@ -597,8 +597,8 @@ onMounted(async () => {
   z-index: 100;
 }
 .modal-content {
-  background: #E8DCC2;
-  border: 3px solid #C9A227;
+  background: var(--surface);
+  border: 3px solid var(--accent);
   border-radius: 12px;
   padding: 24px;
   min-width: 280px;
@@ -608,7 +608,7 @@ onMounted(async () => {
   font-family: 'KaiTi', 'STKaiti', serif;
   font-size: 20px;
   font-weight: bold;
-  color: #C9A227;
+  color: var(--accent);
   margin-bottom: 16px;
 }
 .modal-body {

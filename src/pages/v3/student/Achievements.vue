@@ -271,7 +271,7 @@ onMounted(async () => {
   padding: 20px;
   font-family: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
   color: #1C1C24;
-  background: #F2E8D5;
+  background: var(--paper);
 }
 
 /* 水墨山水背景 */
@@ -337,8 +337,8 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
   gap: 0;
-  background: #E8DCC2;
-  border: 2px solid #C9A227;
+  background: var(--surface);
+  border: 2px solid var(--accent);
   border-radius: 10px;
   padding: 14px 20px;
   margin-bottom: 18px;
@@ -354,7 +354,7 @@ onMounted(async () => {
   font-family: Georgia, serif;
   font-size: 22px;
   font-weight: bold;
-  color: #C9A227;
+  color: var(--accent);
 }
 .stat-label {
   font-size: 12px;
@@ -394,7 +394,7 @@ onMounted(async () => {
 .cat-btn.active {
   background: #1C1C24;
   border-color: #1C1C24;
-  color: #F2E8D5;
+  color: var(--paper);
 }
 
 /* 成就网格 */
@@ -408,7 +408,7 @@ onMounted(async () => {
 
 /* 成就卡片 */
 .achievement-card {
-  background: #E8DCC2;
+  background: var(--surface);
   border: 2px solid #8A8577;
   border-radius: 10px;
   padding: 16px;
@@ -420,7 +420,7 @@ onMounted(async () => {
   overflow: hidden;
 }
 .achievement-card.unlocked {
-  border-color: #C9A227;
+  border-color: var(--accent);
   box-shadow: 0 2px 10px rgba(201,162,39,0.15);
 }
 .achievement-card.claimed {
@@ -497,7 +497,7 @@ onMounted(async () => {
   font-size: 11px;
   font-family: Georgia, serif;
   font-weight: bold;
-  color: #C9A227;
+  color: var(--accent);
 }
 .reward-tag-exp {
   background: rgba(127,168,138,0.15);
@@ -527,7 +527,7 @@ onMounted(async () => {
 }
 .ach-progress-bar {
   height: 100%;
-  background: linear-gradient(90deg, #C9A227, #E8B33A);
+  background: linear-gradient(90deg, var(--accent), var(--jade));
   border-radius: 3px;
   transition: width 0.4s ease;
 }

@@ -19,7 +19,8 @@ const emit = defineEmits<{ (e: 'select', key: string): void }>()
 </script>
 
 <template>
-  <nav class="dock">
+  <nav class="dock" aria-label="山海导航">
+    <span class="dock__caption">境中漫游</span>
     <button
       v-for="item in items"
       :key="item.key"
@@ -27,9 +28,11 @@ const emit = defineEmits<{ (e: 'select', key: string): void }>()
       :class="{ 'is-on': item.key === active }"
       :disabled="item.disabled"
       :title="item.label"
+      :aria-label="item.label"
       @click="emit('select', item.key)"
     >
-      {{ item.glyph }}
+      <span class="dock__glyph" aria-hidden="true">{{ item.glyph }}</span>
+      <span class="dock__label">{{ item.label }}</span>
     </button>
   </nav>
 </template>

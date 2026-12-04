@@ -7,10 +7,10 @@
  */
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { fetchEvents, fetchProfile } from '@/api/adapter'
+import { fetchCharacter, fetchEvents, fetchProfile } from '@/api/adapter'
 import { DEMO_PROFILE } from '@/api/demo'
-import type { Profile } from '@/api/types'
-import { activeEvents, eventPhase } from '@/config/contentConfig'
+import type { CharacterState, Profile } from '@/api/types'
+import { activeEvents, eventPhase, SKINS } from '@/config/contentConfig'
 import type { EventDef } from '@/config/contentConfig'
 import GameHud from '@/components/layout/GameHud.vue'
 import GameDock, { type DockItem } from '@/components/layout/GameDock.vue'
@@ -53,6 +53,12 @@ const posterUrl = `${baseUrl}backgrounds/lobby.jpg?v=${BG_VERSION}`
 
 /** 玩家档案：由 adapter 填充（真接口优先，未就绪回落占位） */
 const profile = ref<Profile>(DEMO_PROFILE)
+const character = ref<CharacterState | null>(null)
+const portraitFailed = ref(false)
+const portraitSrc = computed(() => {
+  const skinId = character.value?.skinId ?? `skin_base_${profile.value.gender === 'male' ? 'm' : 'f'}`
+  return SKINS.find((skin) => skin.id === skinId)?.image ?? ''
+})
 
 /** 进行中的活动（右侧榜文面板） */
 const activeEventList = ref<EventDef[]>(activeEvents())
@@ -63,8 +69,10 @@ onMounted(async () => {
   if (bg === 'video' || bg === 'still' || bg === 'breath') bgMode.value = bg
   bgSwitch.value = q.has('bgui') || import.meta.env.DEV
 
-  profile.value = await fetchProfile()
-  const list = await fetchEvents()
+  const [nextProfile, nextCharacter, list] = await Promise.all([fetchProfile(), fetchCharacter(), fetchEvents()])
+  profile.value = nextProfile
+  character.value = nextCharacter
+  portraitFailed.value = false
   activeEventList.value = list.filter((e) => eventPhase(e) === 'active')
 })
 
@@ -237,6 +245,11 @@ onUnmounted(() => {
       <GameDock :items="dockItems" active="battle" @select="onDock" />
 
       <main class="stage">
+        <header class="stage__intro">
+          <p class="ink-eyebrow">一卷山海 · 一日新境</p>
+          <h1>山海有灵，皆可相逢。</h1>
+          <p>把日常的点滴成长，写进你的山海。</p>
+        </header>
         <!-- 品阶切换（配置驱动，加第六阶会自动出现） -->
         <div class="stage__tabs">
           <button
@@ -250,9 +263,18 @@ onUnmounted(() => {
           </button>
         </div>
 
-        <!-- 有宠物 -->
-        <template v-if="current">
+        <!-- 以主角为主体；宠物在右前脚边，共用地面透视，不扭曲平面立绘。 -->
+        <div class="stage__scene" aria-label="修行者与灵宠并肩站立">
+          <div class="stage__ground" aria-hidden="true" />
+          <div class="stage__contact-shadow stage__contact-shadow--character" aria-hidden="true" />
+          <div v-if="current" class="stage__contact-shadow stage__contact-shadow--pet" aria-hidden="true" />
+          <button class="stage__character" aria-label="查看角色与换装" @click="router.push('/character')">
+            <img v-if="portraitSrc && !portraitFailed" :src="portraitSrc" :alt="`${profile.displayName}的角色`" @error="portraitFailed = true" />
+            <span v-else class="stage__character-fallback">{{ profile.displayName.slice(-1) || '生' }}</span>
+          </button>
           <TaijiAltar
+            v-if="current"
+            class="stage__pet"
             :image="current.image"
             :alt="`${current.name} · ${formName(current.awaken + 1)}`"
             :tier="current.tier"
@@ -261,6 +283,9 @@ onUnmounted(() => {
             :fallback-glyph="trigramGlyphs(current.trigram)"
             :happy="happy"
           />
+        </div>
+        <!-- 有宠物 -->
+        <template v-if="current">
           <NamePlate
             :name="current.name"
             :pinyin="current.pinyin"
@@ -274,7 +299,6 @@ onUnmounted(() => {
             <span class="stage__style" :data-style="current.style">{{ styleName(current.style) }}</span>
             <span class="stage__power num">战力 {{ power }}</span>
             <button class="stage__touch" @click="onTouch">摸头</button>
-            <span class="stage__tip">立绘为占位素材，正式美术按 §7 规范出图</span>
           </div>
         </template>
 

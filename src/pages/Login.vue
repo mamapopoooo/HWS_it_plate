@@ -12,6 +12,7 @@ import { useAuthStore } from '@/stores/auth'
 
 const router = useRouter()
 const auth = useAuthStore()
+const landscapeUrl = `${import.meta.env.BASE_URL}backgrounds/lobby.jpg`
 
 const mode = ref<'student' | 'admin'>('student')
 const studentNo = ref('')
@@ -50,13 +51,23 @@ async function submit() {
 
 <template>
   <div class="login gw-paper">
+    <aside class="login__landscape" aria-label="墨境山海">
+      <img class="login__scene" :src="landscapeUrl" alt="" />
+      <div class="login__brand"><span>墨</span>墨境<small>山海手札</small></div>
+      <div class="login__verse">
+        <p class="ink-eyebrow">一卷山海 · 一日新境</p>
+        <h2>一纸山海<br />万物有灵</h2>
+        <p>让每一次课堂成长，都有灵兽相伴。</p>
+      </div>
+      <p class="login__colophon">山海无涯<span>成长有迹</span></p>
+    </aside>
 
     <main class="login__card gw-scroll">
       <header class="login__head">
         <div class="login__seal">墨境</div>
         <div>
-          <h1>墨境</h1>
-          <p>山海异兽 · 五阶品阶 · 八卦斗法</p>
+          <h1>欢迎入境</h1>
+          <p>以日常积累，赴一场山海之约。</p>
         </div>
       </header>
 
@@ -94,7 +105,7 @@ async function submit() {
           <p class="login__hint">教师端可管理班级、审核造物、给学生加减分。</p>
         </template>
 
-        <p v-if="error" class="login__error">{{ error }}</p>
+        <p v-if="error" class="login__error" role="alert">{{ error }}</p>
 
         <button class="gw-seal gw-seal--primary login__submit" type="submit" :disabled="!canSubmit || loading">
           {{ loading ? '登录中…' : mode === 'student' ? '进入课堂' : '进入教师端' }}
@@ -102,7 +113,7 @@ async function submit() {
       </form>
 
       <footer class="login__foot">
-        <span>v3 · 中国风重构</span>
+        <span>今日入境，续写新章</span>
         <span>忘记密码请找信息技术老师重置</span>
       </footer>
     </main>

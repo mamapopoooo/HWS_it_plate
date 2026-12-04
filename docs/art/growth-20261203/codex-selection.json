@@ -1,0 +1,177 @@
+{
+  "sourceRef": "059b7ad",
+  "manifestSha256": "ec208268ae88cfef235ee2492902bbadb7f695c20580858d9b96a6aa5c12bdd6",
+  "verified": "24 output SHA/byte size/PNG IHDR match; visual decisions from submitted independent R4 report, not a repeated anatomy review",
+  "formalFilesChanged": false,
+  "productionApproved": false,
+  "selections": [
+    {
+      "file": "kui-form2.png",
+      "sha256": "34246b9102f2a385f21a96a210d59d70f1c116d7a83ffbf2f14183ebcf4d8410",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/kui-form2.png",
+      "suggestedTarget": "public/pets/kui/form2.png"
+    },
+    {
+      "file": "kui-form3.png",
+      "sha256": "017c8f588b96533b0c01fb3277ec19616965d86690d4514b4ed771982acba4d2",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/kui-form3.png",
+      "suggestedTarget": "public/pets/kui/form3.png"
+    },
+    {
+      "file": "baize-form2.png",
+      "sha256": "dff14ddfa910a59fc6fca9970fb73d0ef454f22352016c893f8c1ea306e1164a",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/baize-form2.png",
+      "suggestedTarget": "public/pets/baize/form2.png"
+    },
+    {
+      "file": "baize-form3.png",
+      "sha256": "7d003f52751dc90309fc0777d9454923042884195d01427778afe2434f5a40b0",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/baize-form3.png",
+      "suggestedTarget": "public/pets/baize/form3.png"
+    },
+    {
+      "file": "changyou-form2.png",
+      "sha256": "b4e51352bf31f3dcd23fb6792a8f8996db3a02657c0c2279cd5b1ef48ff3a9ab",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/changyou-form2.png",
+      "suggestedTarget": "public/pets/changyou/form2.png"
+    },
+    {
+      "file": "diting-form2.png",
+      "sha256": "4528bd3289e08293a0038fe864b4f39aa22237e70480f535d452995223cfddf3",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/diting-form2.png",
+      "suggestedTarget": "public/pets/diting/form2.png"
+    },
+    {
+      "file": "diting-form3.png",
+      "sha256": "4a589e2ce230786fc10ad3379d4ab147a0ef71c381611b7b3284d24d194bc8bd",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/diting-form3.png",
+      "suggestedTarget": "public/pets/diting/form3.png"
+    },
+    {
+      "file": "fuzhu-form2.png",
+      "sha256": "b9ca6c5dccd9709fba8e72ad6b16603e079b2e8cbd6bdfa9e8333d6c0f5a2f12",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/fuzhu-form2.png",
+      "suggestedTarget": "public/pets/fuzhu/form2.png"
+    },
+    {
+      "file": "lushu-form3.png",
+      "sha256": "7546fc910692526e7421248b32c525bfce12398517967c328daf2f77923f4326",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/lushu-form3.png",
+      "suggestedTarget": "public/pets/lushu/form3.png"
+    },
+    {
+      "file": "qianyang-form2.png",
+      "sha256": "50a5a710d0a3cdb87a9aa77dd5d6040e3c3c4eae0309c1817f0f566fe57f9f41",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/qianyang-form2.png",
+      "suggestedTarget": "public/pets/qianyang/form2.png"
+    },
+    {
+      "file": "wenyaoyu-form2.png",
+      "sha256": "cea1725420ac904104e7b5dea9f088727e3f792aeb6e58914109f8df465a8e1f",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/wenyaoyu-form2.png",
+      "suggestedTarget": "public/pets/wenyaoyu/form2.png"
+    },
+    {
+      "file": "xiqu-form2.png",
+      "sha256": "b535bff7f19c8ff4b83d2f875a8588212fd8ebb7e753f0f5b95780542be4227a",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/xiqu-form2.png",
+      "suggestedTarget": "public/pets/xiqu/form2.png"
+    },
+    {
+      "file": "chiru-form2.png",
+      "sha256": "70e0b7719704d01fddf4c190ae0d2228444a28898f92c4f2d650fff88814fb35",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/chiru-form2.png",
+      "suggestedTarget": "public/pets/chiru/form2.png"
+    },
+    {
+      "file": "fuzhu-form3.png",
+      "sha256": "e3849fe404cd5eb35350975091136c19449aa5bd5544f385ab961203bfb533ea",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/fuzhu-form3.png",
+      "suggestedTarget": "public/pets/fuzhu/form3.png"
+    },
+    {
+      "file": "heluoyu-form2.png",
+      "sha256": "445c8c73de977095f9fe67214b2419ec2b3347e84eb6653de69d855695add929",
+      "decision": "P1-hold",
+      "source": "public/art-review/growth-fixed-20261203-r4/heluoyu-form2.png",
+      "suggestedTarget": "public/pets/heluoyu/form2.png"
+    },
+    {
+      "file": "huan-form2.png",
+      "sha256": "331ba486c99e845101c8efd24f1afc16cb9b706bbfc5ae31a993f1a23a46a085",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/huan-form2.png",
+      "suggestedTarget": "public/pets/huan/form2.png"
+    },
+    {
+      "file": "jiuweihu-form2.png",
+      "sha256": "e203db319a9385d0f8b8589acad1803f71c2fc208a586cd509762435852276af",
+      "decision": "P1-hold",
+      "source": "public/art-review/growth-fixed-20261203-r4/jiuweihu-form2.png",
+      "suggestedTarget": "public/pets/jiuweihu/form2.png"
+    },
+    {
+      "file": "lu-form1.png",
+      "sha256": "e5e3d50f9d03a52f29f6e5e721a3ac4af8b94f2e689ce5bb3d334db6e75b32c5",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/lu-form1.png",
+      "suggestedTarget": "public/pets/lu/form1.png"
+    },
+    {
+      "file": "lu-form2.png",
+      "sha256": "0b1001a27dce44b60738855b51e9c660e36d630d03a046a78e1c79d297c6d216",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/lu-form2.png",
+      "suggestedTarget": "public/pets/lu/form2.png"
+    },
+    {
+      "file": "luoyu-form2.png",
+      "sha256": "5375811a7655ce6b72bc6739c771a3c6bc8bbd6a39ba7692c52e72039d6a9fd8",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/luoyu-form2.png",
+      "suggestedTarget": "public/pets/luoyu/form2.png"
+    },
+    {
+      "file": "ranyiyu-form2.png",
+      "sha256": "e0bef2fd3866461a57c3c61e7e88bd787623ef73c866e36a481fd4799c3269cc",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/ranyiyu-form2.png",
+      "suggestedTarget": "public/pets/ranyiyu/form2.png"
+    },
+    {
+      "file": "tulou-form2.png",
+      "sha256": "c9e6e678a6cb048ab4f6cb7e95aa065fe0a2c95eede1b178dc3c30d7dedbeef5",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/tulou-form2.png",
+      "suggestedTarget": "public/pets/tulou/form2.png"
+    },
+    {
+      "file": "xuanwu-form4.png",
+      "sha256": "db136e129161e9d8411871a18a2e20fb5c6b5b264c56e975199e96d1df34167d",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/xuanwu-form4.png",
+      "suggestedTarget": "public/pets/xuanwu/form4.png"
+    },
+    {
+      "file": "yinyu-form5.png",
+      "sha256": "8be7c7cfd509559abf62a72dfa97507eeda3326397ff416b03f0678a7fa86e7c",
+      "decision": "visual-pass-for-candidate-integration",
+      "source": "public/art-review/growth-fixed-20261203-r4/yinyu-form5.png",
+      "suggestedTarget": "public/pets/yinyu/form5.png"
+    }
+  ]
+}
