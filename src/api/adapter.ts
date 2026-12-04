@@ -128,7 +128,8 @@ function pickProfile(data: unknown): Profile | null {
     title: str(t.title, ''),
     trainerLevel: num(t.level, 1),
     points: num(t.game_points),
-    lifetimePoints: num(t.lifetime_points, num(t.total_points, num(t.game_points))),
+    // 只认服务端累计积分；缺失时置 -1 表示"未接入"，绝不拿余额顶替（消费会降境界）
+    lifetimePoints: num(t.lifetime_points, num(t.total_points, -1)),
     todayPoints: num(t.today_points),
     duelsToday: num(t.today_battles),
     shards: num(t.fragment_total, num(t.fragments)),

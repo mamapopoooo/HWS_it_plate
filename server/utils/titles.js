@@ -28,13 +28,19 @@ export function loadTitles() {
 
 /** 抽卡统计：总抽数、首次出四象及以上是第几抽、四象及以上总数 */
 export function gachaStats(db, userId) {
+  // v2 旧记录的 tier 可能缺失或被默认成 1，这里以宠物模板的 tier 兜底（取两者较大值），避免高阶被漏判
   const rows = db
-    .prepare('SELECT tier FROM gacha_records WHERE user_id = ? ORDER BY created_at ASC, rowid ASC')
+    .prepare(`SELECT g.tier AS record_tier, t.tier AS template_tier
+      FROM gacha_records g
+      LEFT JOIN pets_template t ON t.id = g.pet_template_id
+      WHERE g.user_id = ?
+      ORDER BY g.created_at ASC, g.rowid ASC`)
     .all(userId)
   let firstTier3At = 0
   let tier3Count = 0
   rows.forEach((row, i) => {
-    if (Number(row.tier) >= 3) {
+    const tier = Math.max(Number(row.record_tier) || 1, Number(row.template_tier) || 1)
+    if (tier >= 3) {
       tier3Count += 1
       if (!firstTier3At) firstTier3At = i + 1
     }
@@ -72,6 +78,7 @@ export function allowedTitleNames(db, userId) {
 
   const names = new Set([''])
   for (const t of loadTitles()) {
+    if (t.enabled === false) continue // 草案称号不启用
     if (t.source === 'level' && level >= Number(t.require)) names.add(t.name)
     if (t.source === 'realm') {
       const needIdx = realmOrder.indexOf(String(t.require))

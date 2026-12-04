@@ -119,7 +119,11 @@ router.post('/trainer/level-up', authMiddleware, (req, res) => {
 
 // 更新训练师称号
 router.post('/trainer/update-title', authMiddleware, (req, res) => {
-  const title = typeof req.body?.title === 'string' ? req.body.title.trim() : ''
+  const raw = req.body?.title
+  if (typeof raw !== 'string') {
+    return res.status(400).json({ error: '称号格式无效：title 必须是字符串（空串表示取消佩戴）' })
+  }
+  const title = raw.trim()
   // 空串 = 取消佩戴（回落到默认称号）
   const allowed = allowedTitleNames(db, req.userId)
   if (!allowed.names.has(title)) {

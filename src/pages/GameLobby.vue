@@ -59,7 +59,12 @@ const posterUrl = `${baseUrl}backgrounds/lobby.jpg?v=${BG_VERSION}`
 const profile = ref<Profile>(DEMO_PROFILE)
 
 /** 修行境界：按累计获得积分（含已消耗）映射，数值来自 docs/seeds/realms.json */
-const realmInfo = computed(() => realmProgress(profile.value.lifetimePoints ?? profile.value.points))
+const realmUnknown = computed(() => (profile.value.lifetimePoints ?? -1) < 0)
+const realmInfo = computed(() =>
+  realmUnknown.value
+    ? { current: { key: 'unknown', name: '未定', min: 0, desc: '累计积分未接入' }, next: null, remain: 0, percent: 0 }
+    : realmProgress(profile.value.lifetimePoints),
+)
 const realmName = computed(() => realmInfo.value.current.name)
 const realmTip = computed(() =>
   realmInfo.value.next ? `距「${realmInfo.value.next.name}」还差 ${realmInfo.value.remain} 分` : '已达最高境界',
