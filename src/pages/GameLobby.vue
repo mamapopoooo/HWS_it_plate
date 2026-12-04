@@ -43,7 +43,6 @@ const router = useRouter()
  *   ?bgui=1     显示右下角切换条（开发环境默认显示）
  */
 const bgMode = ref<'breath' | 'still' | 'video'>('video')
-const bgSwitch = ref(false)
 const baseUrl = import.meta.env.BASE_URL
 /**
  * 背景素材版本号：换视频/海报时 +1。
@@ -95,7 +94,6 @@ onMounted(async () => {
   const q = new URLSearchParams(window.location.search)
   const bg = q.get('bg')
   if (bg === 'video' || bg === 'still' || bg === 'breath') bgMode.value = bg
-  bgSwitch.value = q.has('bgui') || import.meta.env.DEV
 
   const [nextProfile, nextCharacter, list] = await Promise.all([fetchProfile(), fetchCharacter(), fetchEvents()])
   profile.value = nextProfile
@@ -398,7 +396,7 @@ onUnmounted(() => {
     </footer>
 
     <!-- 背景对比切换条（开发环境或 ?bgui=1 时显示） -->
-    <div v-if="bgSwitch" class="bg-switch" role="group" aria-label="背景效果对比">
+    <div class="bg-switch" role="group" aria-label="背景效果切换">
       <button :class="{ 'is-on': bgMode === 'breath' }" @click="bgMode = 'breath'">镜头呼吸</button>
       <button :class="{ 'is-on': bgMode === 'video' }" @click="bgMode = 'video'">循环视频</button>
       <button :class="{ 'is-on': bgMode === 'still' }" @click="bgMode = 'still'">纯静态</button>
