@@ -43,6 +43,15 @@ const router = useRouter()
  *   ?bgui=1     显示右下角切换条（开发环境默认显示）
  */
 const bgMode = ref<'breath' | 'still' | 'video'>('video')
+const backgroundVideo = ref<HTMLVideoElement | null>(null)
+const backgroundNeedsPlay = ref(false)
+async function playBackgroundVideo() {
+  const video = backgroundVideo.value
+  if (!video || bgMode.value !== 'video') return
+  video.muted = true
+  try { await video.play(); if (backgroundVideo.value === video) backgroundNeedsPlay.value = false }
+  catch { if (backgroundVideo.value === video) backgroundNeedsPlay.value = true }
+}
 const baseUrl = import.meta.env.BASE_URL
 /**
  * 背景素材版本号：换视频/海报时 +1。
@@ -235,7 +244,7 @@ onUnmounted(() => {
     <div class="lobby__bg" :class="`is-${bgMode}`" aria-hidden="true">
       <video
         v-if="bgMode === 'video'"
-        class="lobby__bg-video"
+        class="lobby__bg-video" ref="backgroundVideo" @canplay="playBackgroundVideo" @playing="backgroundNeedsPlay = false"
         :src="videoUrl"
         :poster="posterUrl"
         autoplay
@@ -246,6 +255,7 @@ onUnmounted(() => {
       />
     </div>
 
+    <button v-if="backgroundNeedsPlay && bgMode === 'video'" class="lobby__play-background" @click="playBackgroundVideo">播放动态背景</button>
     <!-- 云气层：两团极淡的云以不同速度横移，营造"云在走"的呼吸感（纯 CSS，无额外素材） -->
     <div class="lobby__fx" aria-hidden="true">
       <i class="cloud cloud--a" />
@@ -418,7 +428,7 @@ onUnmounted(() => {
 .lobby__bg {
   position: absolute;
   inset: 0;
-  z-index: -2;
+  z-index: 0;
   background-image: url('/pet-garden/backgrounds/lobby.jpg');
   background-size: cover;
   background-position: center 46%;
@@ -483,7 +493,7 @@ onUnmounted(() => {
 .lobby__fx {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 1;
   overflow: hidden;
   pointer-events: none;
 }
@@ -842,4 +852,5 @@ onUnmounted(() => {
     display: none;
   }
 }
+.lobby__play-background{position:absolute;right:24px;top:110px;z-index:5;padding:8px 14px;border:1px solid var(--line);border-radius:24px;background:var(--paper-light);color:var(--ink);cursor:pointer;}
 </style>
