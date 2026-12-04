@@ -1,0 +1,31 @@
+{
+  "records": [
+    {
+      "mode": "muted-skip",
+      "returned": true,
+      "wallet": 1277,
+      "audioClosed": true
+    },
+    {
+      "mode": "device-fault",
+      "returned": true,
+      "wallet": 1277,
+      "audioClosed": true
+    },
+    {
+      "mode": "mute-during",
+      "returned": true,
+      "wallet": 1277,
+      "audioClosed": true
+    },
+    {
+      "mode": "reduced",
+      "returned": true,
+      "wallet": 1277,
+      "audioClosed": true
+    }
+  ],
+  "errors": [],
+  "apiInterception": false,
+  "fixtures": "loopback memory SIM"
+}

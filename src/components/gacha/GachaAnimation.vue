@@ -1,375 +1,170 @@
 <script setup lang="ts">
-/**
- * 求签演出（抽卡动画）
- *
- * 时间轴：0–800ms 摇签筒 → 800–1600ms 玉简升起 + 卷轴展开 → 1600–2400ms 光爆与显露
- * 800ms 后可点击/ESC 跳过（总纲 §4.4 决策 D4）。
- * 品阶配色来自配置（tier.bezelColor），组件内不写死颜色。
- */
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { getPet } from '@/config/gameConfig'
+import SpiritCard from './SpiritCard.vue'
+import CardBack from './CardBack.vue'
+import artMap from '../../../docs/art/ink-gacha-20261203/cinematic-20261204/card-art.json'
+import type { SummonAudio } from './summonAudio'
 
-const props = withDefaults(
-  defineProps<{
-    tier: number
-    tierName: string
-    accent: string
-    name: string
-    pinyin: string
-    duration?: number
-    skipAfter?: number
-  }>(),
-  { duration: 2400, skipAfter: 800 },
-)
-
-const emit = defineEmits<{ (e: 'done'): void }>()
-
-type Phase = 'idle' | 'shake' | 'reveal' | 'burst'
-const phase = ref<Phase>('idle')
+const props = withDefaults(defineProps<{
+  tier: number; tierName: string; accent: string; name: string; pinyin: string
+  petId?: string; isNew?: boolean; fragments?: number; immediate?: boolean; skipAfter?: number
+  origin?: { x: number; y: number; width: number }
+  audio?: SummonAudio | null; sound?: boolean
+}>(), { skipAfter: 800 })
+const emit = defineEmits<{ (e: 'done'): void; (e: 'revealed'): void; (e: 'sound-toggle'): void }>()
+type Phase = 'gather' | 'omen' | 'hold' | 'impact' | 'reveal' | 'return'
+const phase = ref<Phase>('gather')
 const canSkip = ref(false)
-const finished = ref(false)
-
-const timers: Array<ReturnType<typeof setTimeout>> = []
-
-const tierStars = computed(() => '★'.repeat(Math.max(1, props.tier)) + '☆'.repeat(Math.max(0, 5 - props.tier)))
-
-/** 粒子落点：在脚本里算好，避免依赖 CSS 三角函数（兼容性更稳） */
-const particles = computed(() =>
-  Array.from({ length: 12 }, (_, idx) => {
-    const angle = (Math.PI * 2 * idx) / 12
-    const radius = 200 + (idx % 3) * 20
-    return {
-      i: idx + 1,
-      tx: `${Math.round(Math.cos(angle) * radius)}px`,
-      ty: `${Math.round(Math.sin(angle) * radius)}px`,
-    }
-  }),
-)
-
-function finish() {
-  if (finished.value) return
-  finished.value = true
-  timers.forEach(clearTimeout)
-  timers.length = 0
-  phase.value = 'burst'
-  emit('done')
+const dialog = ref<HTMLElement | null>(null)
+const pet = computed(() => getPet(props.petId ?? ''))
+const identified = ref(false)
+const backdrop = computed(() => (artMap as Record<string, { front?: string; background?: string }>)[props.petId ?? '']?.front ?? '/pet-garden/gacha/ink-reveal.webp')
+const returnScale = ref(.65)
+const stageStyle = computed(() => ({
+  '--reveal-accent': props.accent,
+  '--source-x': props.origin ? `${props.origin.x}px` : '50vw',
+  '--source-y': props.origin ? `${props.origin.y}px` : '50vh',
+  '--return-scale': returnScale.value,
+}))
+const timers: ReturnType<typeof setTimeout>[] = []
+let finished = false
+let reduced = false
+let previousFocus: HTMLElement | null = null
+let previousOverflow = ''
+function audioCue(kind: 'gather' | 'impact' | 'resolve' | 'return') {
+  try { props.audio?.cue(kind) } catch { /* 音频故障不影响揭晓与退出。 */ }
 }
-
+function audioStop() {
+  try { props.audio?.stop() } catch { /* 可选音频不得阻断清理。 */ }
+}
+function identify() {
+  if (identified.value) return
+  identified.value = true
+  emit('revealed')
+}
+function finish() {
+  if (finished || !canSkip.value) return
+  finished = true
+  timers.forEach(clearTimeout)
+  identify()
+  audioStop()
+  audioCue('return')
+  phase.value = 'return'
+  timers.push(setTimeout(() => emit('done'), reduced ? 0 : 380))
+}
+function onKey(event: KeyboardEvent) {
+  if (event.key === 'Escape') { event.preventDefault(); finish() }
+  if (event.key === 'Tab') {
+    const buttons = Array.from(dialog.value?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])
+    const index = buttons.indexOf(document.activeElement as HTMLButtonElement)
+    if (!buttons.length) { event.preventDefault(); return }
+    if (event.shiftKey && index <= 0) { event.preventDefault(); buttons[buttons.length - 1].focus() }
+    else if (!event.shiftKey && (index < 0 || index === buttons.length - 1)) { event.preventDefault(); buttons[0].focus() }
+  }
+}
 onMounted(() => {
-  timers.push(setTimeout(() => (phase.value = 'shake'), 40))
-  timers.push(setTimeout(() => (phase.value = 'reveal'), props.skipAfter))
-  timers.push(setTimeout(() => (canSkip.value = true), props.skipAfter))
-  timers.push(setTimeout(() => (phase.value = 'burst'), 1600))
-  timers.push(setTimeout(finish, props.duration))
+  previousFocus = document.activeElement as HTMLElement
+  previousOverflow = document.body.style.overflow
+  document.body.style.overflow = 'hidden'
+  reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  returnScale.value = (props.origin?.width ?? 180) / Math.min(430, window.innerHeight * .43, window.innerWidth * .75)
+  dialog.value?.focus()
+  timers.push(setTimeout(() => { canSkip.value = true }, props.skipAfter))
+  if (reduced) { phase.value = 'reveal'; identify() }
+  else {
+    audioCue('gather')
+    timers.push(setTimeout(() => { phase.value = 'omen' }, 180))
+    timers.push(setTimeout(() => { phase.value = 'hold' }, 500))
+    timers.push(setTimeout(() => { phase.value = 'impact'; identify(); audioCue('impact') }, 680))
+    timers.push(setTimeout(() => { phase.value = 'reveal'; identify(); audioCue('resolve') }, 1300))
+  }
   window.addEventListener('keydown', onKey)
 })
-
 onUnmounted(() => {
   timers.forEach(clearTimeout)
+  audioStop()
   window.removeEventListener('keydown', onKey)
+  document.body.style.overflow = previousOverflow
+  previousFocus?.focus()
 })
-
-function onKey(e: KeyboardEvent) {
-  if (e.key === 'Escape') finish()
-}
 </script>
-
 <template>
-  <div class="gacha" :data-phase="phase" :style="{ '--accent': accent }" @click="finish">
-    <div class="gacha__stage">
-      <!-- 签筒 -->
-      <div class="tube" aria-hidden="true">
-        <span class="tube__lip" />
-        <span class="tube__body" />
-      </div>
-
-      <!-- 玉简（签） -->
-      <div class="slip" aria-hidden="true"><span /></div>
-
-      <!-- 光爆 -->
-      <div class="burst" aria-hidden="true" />
-
-      <!-- 粒子 -->
-      <div class="parts" aria-hidden="true">
-        <i v-for="p in particles" :key="p.i" :style="{ '--i': p.i, '--tx': p.tx, '--ty': p.ty }" />
-      </div>
-
-      <!-- 结果卷轴 -->
-      <div class="reveal">
-        <div class="reveal__scroll">
-          <div class="reveal__row">
-            <span class="reveal__tier">{{ tierName }}</span>
-            <span class="reveal__stars">{{ tierStars }}</span>
-          </div>
-          <div class="reveal__name">{{ name }}</div>
-          <div class="reveal__pinyin">{{ pinyin }}</div>
-        </div>
-        <p class="reveal__hint">点击任意处继续</p>
-      </div>
-    </div>
-
-    <button v-if="canSkip" class="gacha__skip" @click.stop="finish">点击跳过</button>
-  </div>
+  <Teleport to="body">
+    <section ref="dialog" class="summon cinema" :class="{ 'summon--rare': tier >= 3 }" :data-phase="phase" :data-tier="tier" :style="stageStyle" role="dialog" aria-modal="true" :aria-label="identified ? `${tierName} · ${name}` : '灵契正在显现'" tabindex="-1">
+      <div v-if="['impact','reveal','return'].includes(phase)" class="cinema-world" :style="{ backgroundImage: `url('${backdrop}')` }" aria-hidden="true" />
+      <div v-if="pet && ['impact','reveal'].includes(phase)" class="cinema-focus"><SpiritCard :pet="pet" :is-new="isNew" :fragments="fragments" /></div>
+      <div class="cinema-shade" aria-hidden="true" />
+      <div class="cinema-letterbox" aria-hidden="true" />
+      <div class="cinema-card" aria-hidden="true"><CardBack /><svg class="cinema-seal" viewBox="0 0 240 400"><path d="M120 50 L140 125 98 170 150 220 105 280 125 350 M20 200 L98 170 M150 220 L220 180 M105 280 L45 330"/></svg></div>
+      <svg class="cinema-slashes" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true"><path v-for="i in 3" :key="i" :d="`M${105+i*90} 650 Q${420+i*45} 250 ${690+i*70} 55`" :style="{'--slash':i}"/></svg>
+      <div class="cinema-shock" aria-hidden="true" />
+      <div v-if="['impact','reveal'].includes(phase)" class="cinema-gold" aria-hidden="true"><i v-for="i in 32" :key="i" :style="{'--i':i,'--angle':`${i*11.25}deg`}"/></div>
+      <div class="cinema-controls"><button class="cinema-sound" :aria-pressed="!!sound" @click="emit('sound-toggle')">音效{{ sound ? '开启' : '关闭' }}</button><button class="summon-skip" :disabled="!canSkip || finished" @click="finish">{{ phase === 'reveal' ? '返回卡包' : '跳过演出' }} →</button></div>
+      <div v-if="identified && phase !== 'return'" class="summon-copy cinema-copy" aria-live="polite"><span>{{ tierName }} · 灵契已成</span><h2>{{ name }}</h2><p>{{ pinyin }}</p><small>{{ isNew ? '初次相逢' : `再续灵契 · 灵纹 +${fragments ?? 0}` }}</small></div>
+      <div v-if="phase === 'return' && pet" class="cinema-return"><SpiritCard :pet="pet" :is-new="isNew" :fragments="fragments" /></div>
+    </section>
+  </Teleport>
 </template>
-
 <style scoped>
-.gacha {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: grid;
-  place-items: center;
-  background: rgba(20, 16, 12, 0.62);
-  backdrop-filter: blur(3px);
-  cursor: pointer;
-}
-
-.gacha__stage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: min(92vw, 420px);
-  height: 420px;
-}
-
-/* ---------- 签筒 ---------- */
-.tube {
-  position: absolute;
-  bottom: 96px;
-  width: 92px;
-  height: 128px;
-  transition: opacity var(--d-base) var(--e-out), transform var(--d-base) var(--e-out);
-}
-.tube__body {
-  position: absolute;
-  inset: 10px 0 0;
-  border-radius: 10px 10px 14px 14px;
-  background: linear-gradient(100deg, #828282, #b7b7b7 42%, #6a6a6a);
-  box-shadow: inset 0 0 0 2px rgba(242, 242, 242, 0.35), 0 10px 20px rgba(0, 0, 0, 0.35);
-}
-/* 竹节 */
-.tube__body::after {
-  content: '';
-  position: absolute;
-  inset: 30% 6% auto;
-  height: 2px;
-  background: rgba(65, 65, 65, 0.5);
-  box-shadow: 0 30px 0 rgba(65, 65, 65, 0.5);
-}
-.tube__lip {
-  position: absolute;
-  top: 4px;
-  left: 2px;
-  right: 2px;
-  height: 16px;
-  border-radius: 8px;
-  background: linear-gradient(180deg, #dbdbdb, #959595);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
-}
-
-/* ---------- 玉简 ---------- */
-.slip {
-  position: absolute;
-  bottom: 150px;
-  width: 22px;
-  height: 96px;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #eeeeee, #b1b1b1 60%, #7d7d7d);
-  box-shadow: 0 0 18px rgba(174, 174, 174, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  opacity: 0;
-  transform: translateY(20px);
-}
-.slip span {
-  position: absolute;
-  inset: 12px 6px;
-  border-radius: 2px;
-  background: repeating-linear-gradient(180deg, rgba(63, 63, 63, 0.35) 0 2px, transparent 2px 10px);
-}
-
-/* ---------- 光爆 ---------- */
-.burst {
-  position: absolute;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff 0%, var(--accent) 45%, transparent 72%);
-  opacity: 0;
-  filter: blur(2px);
-}
-
-/* ---------- 粒子 ---------- */
-.parts {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-}
-.parts i {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--accent);
-  transform: translate(-50%, -50%);
-}
-
-/* ---------- 结果 ---------- */
-.reveal {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  opacity: 0;
-  transform: translateY(12px) scale(0.94);
-}
-.reveal__scroll {
-  min-width: 220px;
-  padding: 16px 28px;
-  text-align: center;
-  background: linear-gradient(180deg, #f5f5f5, #dddddd);
-  border-left: 6px solid #505050;
-  border-right: 6px solid #505050;
-  border-radius: 3px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4), inset 0 0 0 2px rgba(255, 253, 246, 0.8);
-}
-.reveal__row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-.reveal__tier {
-  padding: 2px 8px;
-  font-family: var(--font-title);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  color: #f7f7f7;
-  background: var(--accent);
-  border-radius: 2px;
-}
-.reveal__stars {
-  font-size: 13px;
-  color: var(--accent);
-  letter-spacing: 0.1em;
-}
-.reveal__name {
-  margin-top: 6px;
-  font-family: var(--font-title);
-  font-size: 30px;
-  letter-spacing: 0.16em;
-  color: var(--ink);
-  text-shadow: 0 0 16px color-mix(in srgb, var(--accent) 55%, transparent);
-}
-.reveal__pinyin {
-  font-size: 12px;
-  color: var(--ink-3);
-}
-.reveal__hint {
-  margin: 0;
-  font-size: 11px;
-  color: rgba(255, 253, 246, 0.7);
-}
-
-.gacha__skip {
-  position: absolute;
-  right: 18px;
-  bottom: 18px;
-  padding: 6px 14px;
-  font-size: 12px;
-  color: #f5f5f5;
-  background: rgba(255, 253, 246, 0.14);
-  border: 1px solid rgba(255, 253, 246, 0.3);
-  border-radius: 999px;
-  cursor: pointer;
-}
-
-/* ---------- 阶段 ---------- */
-.gacha[data-phase='shake'] .tube {
-  animation: tube-shake 0.42s ease-in-out infinite;
-}
-@keyframes tube-shake {
-  0%,
-  100% {
-    transform: rotate(-3deg) translateY(0);
-  }
-  50% {
-    transform: rotate(3deg) translateY(-3px);
-  }
-}
-
-.gacha[data-phase='reveal'] .tube,
-.gacha[data-phase='burst'] .tube {
-  opacity: 0;
-  transform: translateY(14px);
-}
-.gacha[data-phase='reveal'] .slip {
-  animation: slip-up 0.8s var(--e-out) forwards;
-}
-@keyframes slip-up {
-  0% {
-    opacity: 0;
-    transform: translateY(26px) rotate(-6deg);
-  }
-  40% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-120px) rotate(4deg) scale(0.9);
-  }
-}
-
-.gacha[data-phase='reveal'] .reveal {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-  transition: opacity var(--d-base) var(--e-out), transform var(--d-base) var(--e-back);
-}
-
-.gacha[data-phase='burst'] .reveal {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-.gacha[data-phase='burst'] .burst {
-  animation: burst-out 700ms var(--e-out) forwards;
-}
-@keyframes burst-out {
-  0% {
-    width: 40px;
-    height: 40px;
-    opacity: 1;
-  }
-  100% {
-    width: 560px;
-    height: 560px;
-    opacity: 0;
-  }
-}
-.gacha[data-phase='burst'] .parts {
-  opacity: 1;
-}
-.gacha[data-phase='burst'] .parts i {
-  animation: part-fly 700ms var(--e-out) forwards;
-  animation-delay: calc(var(--i) * 18ms);
-}
-@keyframes part-fly {
-  0% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0.2);
-    opacity: 0;
-  }
-}
-
-@media (max-width: 720px) {
-  .gacha__stage {
-    height: 340px;
-  }
-  .reveal__name {
-    font-size: 24px;
-  }
-}
+.cinema{position:fixed;inset:0;z-index:10000;isolation:isolate;overflow:hidden;background:#061c18;color:#eef2e6;outline:0;}
+.cinema-world{position:absolute;inset:0;animation:world-open 1250ms cubic-bezier(.16,.8,.2,1) both;}
+.cinema-world :deep(.art-hero){animation:beast-arrive 1500ms cubic-bezier(.1,.75,.2,1) both;}
+.cinema-shade{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 15%,#03120e70 100%);pointer-events:none;}
+.cinema-letterbox{position:absolute;inset:0;box-shadow:inset 0 7vh 5vh -2vh #020c0b,inset 0 -7vh 5vh -2vh #020c0b;pointer-events:none;}
+.cinema-card{position:absolute;left:50%;top:50%;width:min(43vh,75vw,430px);aspect-ratio:3/5;transform:translate(-50%,-50%) rotate(-5deg);animation:card-lift 500ms cubic-bezier(.2,.8,.2,1) both;filter:drop-shadow(0 16px 36px #0008);}
+.cinema-seal{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#f6d789;stroke-width:2;stroke-dasharray:650;stroke-dashoffset:650;filter:drop-shadow(0 0 5px #eeb85a);}
+[data-phase='omen'] .cinema-seal,[data-phase='hold'] .cinema-seal{stroke-dashoffset:0;transition:stroke-dashoffset 320ms ease-out;}
+[data-phase='hold'] .cinema-card{filter:drop-shadow(0 0 28px #e1b85d);}
+[data-phase='impact'] .cinema-card,[data-phase='reveal'] .cinema-card,[data-phase='return'] .cinema-card{opacity:0;transition:opacity 180ms,scale 500ms;scale:1.4;}
+.cinema-slashes{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#f4e5ba;stroke-width:8;opacity:0;pointer-events:none;}
+.cinema-slashes path{stroke-dasharray:1000;stroke-dashoffset:1000;filter:drop-shadow(0 0 7px #d9ab48);}
+[data-phase='impact'] .cinema-slashes{opacity:1;}
+[data-phase='impact'] .cinema-slashes path{animation:claw 700ms calc(var(--slash)*55ms) cubic-bezier(.1,.8,.2,1) both;}
+.cinema-shock{position:absolute;inset:-30%;opacity:0;pointer-events:none;background:radial-gradient(ellipse,transparent 20%,#f2dba94d 24%,transparent 29%,#c6d6c22e 36%,transparent 40%);transform:scale(.3);}
+[data-phase='impact'] .cinema-shock{animation:shock 1s ease-out both;}
+.cinema-gold{position:absolute;inset:0;pointer-events:none;}
+.cinema-gold i{position:absolute;left:50%;top:50%;width:2px;height:8px;background:#e5c36b;transform:rotate(var(--angle)) translateY(6vh);animation:gold-scatter 1100ms calc(var(--i)*12ms) ease-out both;}
+.cinema-controls{position:absolute;right:24px;top:max(22px,env(safe-area-inset-top));display:flex;gap:10px;z-index:5;}
+.cinema-controls button{padding:10px 16px;border:1px solid #d7e0c854;border-radius:30px;background:#071c16c9;color:inherit;cursor:pointer;font-size:12px;}
+.cinema-controls button:disabled{opacity:.35;cursor:default;}
+.cinema-controls button:focus-visible{outline:2px solid #f5d895;outline-offset:4px;}
+.cinema-copy{position:absolute;left:9%;bottom:13%;max-width:48%;padding:18px 26px;border-left:1px solid #d5b86b;background:linear-gradient(90deg,#051813b8,transparent);animation:title-arrive 700ms ease-out both;text-shadow:0 3px 16px #020b08;}
+.cinema-copy>span{font-size:12px;letter-spacing:.3em;color:#e9cd8b;}
+.cinema-copy h2{font:400 clamp(28px,4.5vw,62px)/1.45 var(--font-title);margin:14px 0 6px;letter-spacing:.15em;}
+.cinema-copy p{font-size:12px;letter-spacing:.1em;opacity:.8;}
+.cinema-copy small{font-size:11px;color:#cbd8c6;}
+.cinema-return{position:absolute;left:50%;top:50%;width:min(43vh,75vw,430px);transform:translate(-50%,-50%);animation:return-card 380ms cubic-bezier(.3,.1,.5,1) both;}
+[data-phase='return']{background:transparent;}
+[data-phase='return'] .cinema-world,[data-phase='return'] .cinema-shade,[data-phase='return'] .cinema-letterbox,[data-phase='return'] .cinema-controls{opacity:0;transition:opacity 180ms;}
+@keyframes card-lift{from{translate:calc(var(--source-x) - 50vw) calc(var(--source-y) - 50vh);scale:var(--return-scale);opacity:.5;}to{translate:0 0;scale:1;opacity:1;}}
+@keyframes seal-charge{to{stroke-dashoffset:0;}}
+@keyframes claw{0%{stroke-dashoffset:1000;opacity:0;}30%{opacity:1;}75%{stroke-dashoffset:0;opacity:1;}100%{stroke-dashoffset:0;opacity:0;}}
+@keyframes shock{15%{opacity:1;}to{opacity:0;transform:scale(1.8);}}
+@keyframes gold-scatter{0%{opacity:0;}20%{opacity:1;}to{opacity:0;transform:rotate(var(--angle)) translateY(55vh) rotate(120deg);}}
+@keyframes world-open{from{opacity:0;transform:scale(.75);filter:brightness(.4);}40%{opacity:1;}to{opacity:1;transform:scale(1);filter:brightness(1);}}
+@keyframes beast-arrive{from{opacity:0;translate:9% 7%;scale:.85;}to{opacity:1;translate:0 0;scale:1;}}
+@keyframes title-arrive{from{opacity:0;translate:0 16px;}to{opacity:1;translate:0 0;}}
+@keyframes return-card{to{translate:calc(var(--source-x) - 50vw) calc(var(--source-y) - 50vh);scale:var(--return-scale);opacity:.2;}}
+@media(max-width:700px){.cinema-copy{left:6%;right:6%;max-width:none;bottom:9%;padding:14px 18px;}.cinema-copy h2{font-size:32px;}.cinema-controls{right:16px;gap:6px;}.cinema-controls button{font-size:10px;padding:8px 12px;}}
+@media(prefers-reduced-motion:reduce){.cinema *{animation:none!important;transition:none!important;}.cinema-card{display:none;}.cinema-return{display:none;}}
+[data-phase='impact'] .cinema-card{animation:card-break 350ms ease-in both;}
+[data-phase='reveal'] .cinema-card,[data-phase='return'] .cinema-card{visibility:hidden;}
+.cinema-world{animation:world-open 1250ms cubic-bezier(.16,.8,.2,1) both,impact-kick 450ms ease-out both;}
+@keyframes card-break{from{opacity:1;scale:1;}to{opacity:0;scale:1.5;}}
+@keyframes impact-kick{20%{translate:-8px 5px;}45%{translate:4px -3px;}to{translate:0 0;}}
+@media(prefers-reduced-motion:reduce){.cinema-world{animation:none;}}
+[data-phase='return'] .cinema-world{animation:none;opacity:0;transition:opacity 180ms;}
+.cinema-world{background-size:cover;background-position:center;filter:blur(24px) brightness(.3);animation:none;opacity:.35;}
+.cinema-focus{position:absolute;left:50%;top:50%;width:min(43vh,75vw,430px);transform:translate(-50%,-50%);perspective:1400px;z-index:2;animation:card-show 650ms cubic-bezier(.12,.8,.2,1) both;}
+.cinema-focus :deep(.spirit-card){animation:foil-hit 900ms ease-out both;}
+.cinema-copy{z-index:3;bottom:3%;left:50%;translate:-50% 0;max-width:90%;padding:7px 18px;text-align:center;border:0;background:#061812bf;}
+.cinema-copy h2{font-size:18px;line-height:1.2;margin:5px 0;letter-spacing:.08em;}
+.cinema-copy>span{font-size:10px;}.cinema-copy p,.cinema-copy small{font-size:9px;margin:3px 0;}
+.cinema-slashes,.cinema-shock,.cinema-gold{z-index:3;pointer-events:none;}
+@keyframes card-show{from{opacity:0;transform:translate(-50%,-50%) rotateY(80deg) scale(1.12);}60%{opacity:1;transform:translate(-50%,-50%) rotateY(-7deg) scale(1.04);}to{opacity:1;transform:translate(-50%,-50%) rotateY(0) scale(1);}}
+@keyframes foil-hit{20%{filter:drop-shadow(0 0 36px #e7c56b);}to{filter:drop-shadow(0 18px 30px #0008);}}
+@media(max-width:700px){.cinema-copy{left:50%;right:auto;bottom:2%;width:85%;}.cinema-copy h2{font-size:16px;}}
+@media(prefers-reduced-motion:reduce){.cinema-focus,.cinema-focus :deep(.spirit-card){animation:none;}}
+.cinema-copy{position:absolute;left:0;top:0;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;}
 </style>

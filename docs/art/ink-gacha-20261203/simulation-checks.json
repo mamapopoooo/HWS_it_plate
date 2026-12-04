@@ -1,0 +1,11 @@
+{
+  "checks": [
+    "真实本机SIM请求/余额回执/减少动态/确认",
+    "嵌套路由同页/导航余额同步",
+    "320无横向溢出",
+    "768无横向溢出"
+  ],
+  "errors": [],
+  "allRequestsLocal": true,
+  "requestCount": 16
+}

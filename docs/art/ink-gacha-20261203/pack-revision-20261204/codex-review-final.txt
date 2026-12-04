@@ -1,0 +1,6 @@
+**末轮只读复查结论：两项 P2 均可关闭，复查范围内未发现明确新增阻断。**
+
+1. **未开卡提前暴露结果。** 整包和未开卡均使用零 props 的 `CardBack`。正面组件、真实品阶属性、含宠物名和品阶的无障碍标签，以及 `--card-glow`，都只在对应卡牌加入 `opened` 后生成。单测覆盖十张卡全部未开时正面节点和 `[data-tier]` 节点均为 0。 [GachaPack.vue](/D:/工作/pet-garden-gpt-gacha/src/components/gacha/GachaPack.vue:103) · [GachaPack.test.ts](/D:/工作/pet-garden-gpt-gacha/src/components/gacha/GachaPack.test.ts:16)
+2. **高阶演出期间双模态。** `activeCard` 存在时，底层卡包设置 `inert` 和 `aria-hidden`，同时移除 `aria-modal`，仅上层演出保留 `aria-modal="true"`。演出结束后，底层恢复，并在 DOM 更新后将焦点移到下一张未开卡或收取按钮。单测覆盖演出期间的隔离属性和结束后的 `inert` 解除。 [GachaPack.vue](/D:/工作/pet-garden-gpt-gacha/src/components/gacha/GachaPack.vue:58) · [GachaAnimation.vue](/D:/工作/pet-garden-gpt-gacha/src/components/gacha/GachaAnimation.vue:69) · [GachaPack.test.ts](/D:/工作/pet-garden-gpt-gacha/src/components/gacha/GachaPack.test.ts:34)
+
+本轮实际核对了首轮意见、`de2f081` 基线上的工作树源码、局部单测断言和浏览器脚本断言。结论基于静态复查。未重跑局部单测、原 417 条测试或浏览器，也未将他人的浏览器运行计入本轮验证。全程只读，未修改、部署或访问生产环境及秘密。

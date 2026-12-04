@@ -9,7 +9,7 @@ vi.mock('@/api/adapter', () => ({
 }))
 import Gacha from './Gacha.vue'
 afterEach(() => vi.clearAllMocks())
-const mountPage = () => mount(Gacha, { global: { stubs: { GachaAnimation: true } } })
+const mountPage = () => mount(Gacha, { global: { stubs: { GachaPack: true } } })
 it('刷新不伪造累计次数；只展示回执余额、次数和新增碎片', async () => {
   const wrapper = mountPage()
   try {
@@ -37,5 +37,24 @@ it('超时后保留钱包并阻止再次发送，等待核对', async () => {
     expect(wrapper.get('.gk__draw').attributes('disabled')).toBeDefined()
     await wrapper.get('.gk__draw').trigger('click')
     expect(mocks.drawWithReceipt).toHaveBeenCalledTimes(1)
+  } finally { wrapper.unmount() }
+})
+
+it('十连原序交给整合卡包，开包不重复交易', async () => {
+  const wrapper = mountPage()
+  try {
+    await flushPromises()
+    const rare = PETS.filter(p => p.tier >= 3).slice(0, 3)
+    const rows = [PETS[0], ...rare, ...Array.from({ length: 6 }, () => PETS[0])].map(p => ({ petId: p.id, tier: p.tier, isNew: true, fragments: 0 }))
+    mocks.drawWithReceipt.mockResolvedValue({ points: 73, pulls: 10, results: rows })
+    await wrapper.findAll('.gk__draw')[1].trigger('click'); await flushPromises()
+    const pack = wrapper.findComponent({ name: 'GachaPack' })
+    expect(pack.exists()).toBe(true)
+    expect(pack.props('cards').map((r: any) => r.pet.id)).toEqual(rows.map(r => r.petId))
+    expect(wrapper.get('.gk__draw').attributes('disabled')).toBeDefined()
+    pack.vm.$emit('done'); await flushPromises()
+    expect(wrapper.findComponent({ name: 'GachaPack' }).exists()).toBe(false)
+    expect(mocks.drawWithReceipt).toHaveBeenCalledTimes(1)
+    expect(wrapper.get('.gk__coin').text()).toContain('73')
   } finally { wrapper.unmount() }
 })

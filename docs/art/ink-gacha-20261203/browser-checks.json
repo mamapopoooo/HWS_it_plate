@@ -1,0 +1,19 @@
+{
+  "apiIsolation": true,
+  "viewports": [
+    1440,
+    390
+  ],
+  "checks": [
+    "layout",
+    "single",
+    "ten",
+    "all rare cards",
+    "tier4",
+    "common no rare effect",
+    "failure lock",
+    "scroll restore"
+  ],
+  "errors": [],
+  "posts": 8
+}
