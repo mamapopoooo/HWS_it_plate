@@ -1,0 +1,10 @@
+{
+  "scope": "memory_mock_only",
+  "legacyInsertLeavesTierDefault1": true,
+  "gachaStats": {
+    "pulls": 1,
+    "firstTier3At": 0,
+    "tier3Count": 0
+  },
+  "note": "未采用rarity自动映射，此夹具仅复现v2插入不写tier导致统计漏判；正式修复需按模板/协议判定"
+}

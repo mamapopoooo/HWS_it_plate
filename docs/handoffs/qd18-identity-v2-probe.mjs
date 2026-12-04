@@ -1,4 +1,5 @@
-// QD-18 复验脚本（Qoder 原对话，第十二轮）：稳定身份落地后，名单侧还剩什么。
+// QD-18 / QD-19 复验脚本（Qoder 原对话，第十二轮首建，第十三轮按方案B修复后更新）：
+// 稳定身份落地后，名单侧还剩什么。
 //
 // 为什么新增这个文件：
 //   第十一轮的 qd18-queue-identity-probe.mjs 跑在 4aee041 上，把「只带学号 → 同号重建误投 /
@@ -8,9 +9,12 @@
 //   「已闭合」，任何一条退回旧行为都会红。旧文件保留为历史取证（已在头部标注不再当门禁），
 //   原始实测记录与署名不改。
 //
-// 本脚本同时承担 Codex 交办的「只补复验确证问题」：第 9/10 节把仍然确证存在的名单侧缺口钉死
+// 本脚本第十二轮同时承担 Codex 交办的「只补复验确证问题」：第 9/10 节当时钉死了三条名单侧缺口
 //   （v1 建档不建身份 → 学生首次登录前教师无法记分；v1 单条新增无占用预检、撞号 500），
-//   并用真实学生登录证明缺口边界，不夸大成「永远不能记分」。只登记事实与最小方案，不改任何业务代码。
+//   并用真实学生登录证明缺口边界，不夸大成「永远不能记分」。
+//   **第十三轮**：Codex 回执选择方案B交我实现，缺口已在 server/routes/students.js 修复，
+//   第 9/10 节据此翻转为正向护栏（断言「已闭合」），历史缺口原文保留在 git 历史与
+//   docs/handoffs/qd19-roster-identity-gaps-20261203.md，不删署名。
 //
 // 边界：全部写入都在 :memory: 沙箱，走**真实启动链 + 真实 express 路由（含真实 game-v2 路由）+ 真实 token**。
 // 不碰工作区默认库、不碰生产、不读 docs/seeds 真实名单（AGENTS.md 2026-12-03 模拟试用要求）。
@@ -262,52 +266,70 @@ expect('无辜条目也一分未进（原子批次）', '防线成立', balance(
 expect('剔除失效条目后单发即可入账', '防线成立', (await sync([mixed[0]])).data?.results?.[0]?.status, 'applied')
 
 say('')
-say('== 9. 本轮仍确证存在的名单侧缺口（只登记，不改代码） ==')
-// 教师端「批量导入」走的是 v1 /students/import（src/api/adapter.ts:461-462），
-// 它只写 students、不建 users 身份（server/routes/students.js 导入段）。
-// 而新契约要求「缺少绑定的名单不可生成可发送事件」，页面 addPoints 见 userId 为空即拒绝。
+say('== 9. QD-19 方案B 修复后的护栏：v1 名单入口建档即建身份（第十三轮翻转） ==')
+// 【第十三轮更新】第十二轮这里钉的是三条确证缺口：v1 导入/单条新增只写 students 不建身份，
+// 导致「导入后到学生首次登录之间」教师记分被拒；单条新增无占用预检、撞号抛 500。
+// Codex 2026-12-03「ff5f739第十二轮复验与QD19分配」回执选择方案B交我实现，已在
+// server/routes/students.js 落地（createStudentIdentity + studentNoConflict，同事务建 users/trainers）。
+// 所以本节断言从「缺口」翻成「已闭合」：任何一条退回旧行为都会红。历史取证原文见 git 历史与
+// docs/handoffs/qd19-roster-identity-gaps-20261203.md，不删署名。
 const v1 = await call('POST', '/api/students/import', { classId: classA, students: [{ name: '示例己', studentNo: '990000916' }] })
 expect('v1 导入成功（教师页面导入面板走的正是这个入口）', '事实', [v1.status, v1.data?.imported], [200, 1])
 const I = idsOf('990000916')
 expect('v1 建档有 students.id', '事实', typeof I.studentId === 'string' && I.studentId.length > 0, true)
-expect('v1 建档没有 users 身份', '事实', I.userId, null)
+expect('v1 建档同时建了 users 学生身份', '已闭合', typeof I.userId === 'string' && I.userId.length > 0, true)
+expect('身份 grade 照抄 students.grade，不按班级名推断', '已闭合',
+  one('SELECT grade FROM users WHERE id=?', I.userId)?.grade, one('SELECT grade FROM students WHERE id=?', I.studentId)?.grade)
+expect('trainer 同事务建好', '已闭合', count('SELECT COUNT(*) n FROM trainers WHERE user_id=?', I.userId), 1)
 const iRow = await rosterRow('990000916')
-expect('★名单读给教师的 userId 为空 → 页面此刻拒绝记分', '缺口', iRow?.userId ?? null, null)
-expect('★刷新名单补不出身份（不是缓存问题，服务端就没有这条身份）', '缺口', (await rosterRow('990000916'))?.userId ?? null, null)
-expect('该生没有任何账本行', '事实', studentRefs('990000916').ledgerRows, 0)
-// v1 单条新增同样不建身份，且没有 v3 的学号占用预检（roster.js:143-149 有，students.js POST / 没有）
+expect('名单读立刻给教师 userId（无需学生先登录）', '已闭合', iRow?.userId, I.userId)
+expect('该生此时还没登录过', '事实', one('SELECT last_login_at l FROM users WHERE id=?', I.userId)?.l, null)
+expect('导入后立刻可记分（第十二轮是页面拒绝）', '已闭合',
+  (await sync([rec2(45, I, '990000916', 3)])).data?.results?.[0]?.status, 'applied')
+expect('该生余额 3、账本 1 行', '事实', [balance(I.userId), studentRefs('990000916').ledgerRows], [3, 1])
+// 单条新增：占用预检与重复 409，与批量闸同口径
 const v1Add = await call('POST', '/api/students', { classId: classA, name: '示例占用', studentNo: 'qd18admin2' })
-expect('★v1 单条新增可写入被管理员账号占用的学号（无占用预检）', '缺口', v1Add.status, 200)
-expect('该行读出来 userId 为空，不会误连到管理员账号', '防线成立', (await rosterRow('qd18admin2'))?.userId ?? null, null)
+expect('v1 单条新增撞管理员账号占用 → 409（第十二轮是 200）', '已闭合', v1Add.status, 409)
+expect('被拒的占用行没有落库', '已闭合', count('SELECT COUNT(*) n FROM students WHERE student_no=?', 'qd18admin2'), 0)
 const v1Dup = await call('POST', '/api/students', { classId: classA, name: '示例重复', studentNo: '990000916' })
-expect('★v1 单条新增撞已有学号 → 500（唯一索引抛错，没有 409 预检）', '缺口', v1Dup.status, 500)
+expect('v1 单条新增撞已有学号 → 409（第十二轮是 500）', '已闭合', v1Dup.status, 409)
 expect('重复提交没有写坏已有名单行', '防线成立',
   count('SELECT COUNT(*) n FROM students WHERE student_no=?', '990000916'), 1)
-say('      最小方案（待 Codex 分配后再动手）：①页面导入改走 v3 /roster/import，或 v1 导入/新增同事务建学生身份；')
-say('      ②v1 单条新增补学号占用预检与重复 409，与 roster.js:143-149 同口径。本轮不改产品代码。')
+const v1New = await call('POST', '/api/students', { classId: classA, name: '示例壬', studentNo: '990000919' })
+const N = idsOf('990000919')
+expect('v1 单条新增正常路径 200 且回执追加 userId', '已闭合', [v1New.status, v1New.data?.userId], [200, N.userId])
+expect('单条新增也建了 trainer', '已闭合', count('SELECT COUNT(*) n FROM trainers WHERE user_id=?', N.userId), 1)
+expect('单条新增后无需登录即可记分', '已闭合',
+  (await sync([rec2(46, N, '990000919', 2)])).data?.results?.[0]?.status, 'applied')
+const v1NoNo = await call('POST', '/api/students', { classId: classA, name: '示例无号' })
+expect('无学号行维持旧行为：200 但不建身份', '防线成立',
+  [v1NoNo.status, v1NoNo.data?.userId, count('SELECT COUNT(*) n FROM users WHERE real_name=?', '示例无号')], [200, null, 0])
+say('      口径未变：v1 仍只写班级/姓名/学号三列，不推年级、不写 name_en/course，整批回执仍是 {success,imported,skipped}。')
 
 say('')
-say('== 10. 缺口的真实边界：学生首次登录会补建身份（不能夸大成「永远不能记分」） ==')
-// server/utils/studentLogin.js:42-49：名单里有学号、姓名对得上时，users 没有身份就现场 INSERT。
-// 所以第 9 节的缺口是「学生首次登录之前教师无法记分」，不是永久死路。这里把时间线钉清楚。
+say('== 10. 学生首次登录复用已有身份，不再另建一条 ==')
+// server/utils/studentLogin.js:42-49 仍会在身份缺失时现场补建（历史名单的兜底），
+// 但 QD-19 之后新建档已经带身份，登录必须复用同一条，不能出现「同一学生两条身份」。
 const login = await call('POST', '/api/v2/auth/student/login', { studentNo: '990000916', realName: '示例己' })
 expect('v1 导入的学生能免密登录', '事实', [login.status, login.data?.success], [200, true])
 const I2 = idsOf('990000916')
-expect('登录后 users 身份被补建', '事实', typeof I2.userId === 'string' && I2.userId.length > 0, true)
-expect('★登录后名单读才给出 userId（教师此刻才能记分）', '缺口', (await rosterRow('990000916'))?.userId, I2.userId)
-expect('登录后 v2 事件可正常入账', '防线成立',
+expect('登录复用建档时那条身份（id 未变）', '已闭合', I2.userId, I.userId)
+expect('该学号只有一条学生身份', '已闭合',
+  count("SELECT COUNT(*) n FROM users WHERE username=? AND role='student'", '990000916'), 1)
+expect('登录后余额仍是导入后记的那 3 分', '事实', balance(I2.userId), 3)
+expect('登录后 v2 事件继续入账', '防线成立',
   (await sync([rec2(50, I2, '990000916', 3)])).data?.results?.[0]?.status, 'applied')
-expect('该生余额 3', '事实', balance(I2.userId), 3)
-say('      结论：教师端「批量导入」后到学生首次登录之间记分被拒，提示语「请刷新核对」无法自助解决；')
-say('      改名/改学号仍必须走 v3 名单管理（students.js:91-95 已拒绝旧入口改学号）。')
+expect('该生余额 6', '事实', balance(I2.userId), 6)
+say('      结论：导入 → 记分 → 学生登录 的顺序不再被拒；改名/改学号仍必须走 v3 名单管理')
+say('      （students.js 的 PUT 已拒绝旧入口改学号，本轮未动这条闸）。')
 
 say('')
 const bad = results.filter((r) => !r.pass)
-say(`===== QD-18 第十二轮复验：${results.length - bad.length}/${results.length} 条与预期一致 =====`)
+say(`===== QD-18/QD-19 第十三轮复验：${results.length - bad.length}/${results.length} 条与预期一致 =====`)
 say(`  已闭合 ${results.filter((r) => r.kind === '已闭合' && r.pass).length} 条 · 防线成立 ${results.filter((r) => r.kind === '防线成立' && r.pass).length} 条 · 事实 ${results.filter((r) => r.kind === '事实' && r.pass).length} 条 · 仍确证缺口 ${results.filter((r) => r.kind === '缺口' && r.pass).length} 条`)
 if (bad.length) for (const b of bad) say(`  ❌ 与预期不符：${b.name}`)
-say('  说明：本脚本不改任何业务代码；teacherPoints.js / game-v2.js / adapter.ts 归 Codex，TeacherDesk.vue 归 DSH。')
-say('  第 9 节缺口只登记事实与最小方案，等 Codex 分配；生产全程零操作，未读真实名单。')
+say('  说明：本轮只改 server/routes/students.js（QD-19 方案B，Codex 分配）；teacherPoints.js / game-v2.js / adapter.ts 归 Codex，TeacherDesk.vue 归 DSH，均一行未改。')
+say('  生产全程零操作，未读真实名单，全部写入都在 :memory: 沙箱。')
 
 await new Promise((r) => server.close(r))
 db.close()

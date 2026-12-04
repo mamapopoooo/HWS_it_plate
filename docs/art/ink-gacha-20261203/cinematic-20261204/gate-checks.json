@@ -1,0 +1,12 @@
+{
+  "base": "8b4a1b3",
+  "typeErrors": 0,
+  "testFiles": 35,
+  "tests": 421,
+  "buildPages": "16/16",
+  "cssKB": 253.6,
+  "distFrontShaMatched": true,
+  "onlySelectedArtInDist": true,
+  "protectedPathsUnchanged": true,
+  "productionDeployed": false
+}

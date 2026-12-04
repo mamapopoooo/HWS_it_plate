@@ -41,5 +41,20 @@ async function assertFree(port){await new Promise((resolve,reject)=>{const s=req
  await sp.route('**/api/v3/pets/my',route=>route.fulfill({json:{pets:[{id:'mock-pet-instance',template_id:'pet_qinglong',template_name:'模拟青龙',tier:3,element:'zhen',form:2,level:1,power:10,awakening_level:1,formImages:{1:'/qa-missing/form1.png',2:'/qa-missing/form2.png'}}]}}));
  await sp.route('**/qa-missing/**',route=>{requests.push(new URL(route.request().url()).pathname);return route.abort()});
  await sp.goto(site+'/student/pets');await sp.locator('.pet-image--glyph').waitFor();await sp.waitForTimeout(1000);assert.deepEqual(requests,['/qa-missing/form2.png','/qa-missing/form1.png']);assert.equal(await sp.locator('img.pet-image').count(),0);await sp.setViewportSize({width:390,height:844});await sp.screenshot({path:path.join(out,'02-missing-glyph-390.png')});results.push('真实Edge有宠物模拟数据：form2→form1各一次，双缺失终止为卦象，390px截图');
+ // QD19：实际教师页面粘贴导入后直接记分，模拟新生全程不登录。
+ await page.goto(site+'/teacher');await page.locator('.stu').first().waitFor();
+ await page.getByRole('button',{name:'导入学生',exact:true}).click();
+ await page.locator('.import textarea').fill('990000991 模拟导入新生');
+ await page.getByRole('button',{name:'确认导入',exact:true}).click();
+ await page.getByText('成功导入 1 人',{exact:true}).waitFor();
+ const importedCard=page.locator('.stu').filter({hasText:'模拟导入新生'});
+ await importedCard.getByRole('button',{name:'+3',exact:true}).click();
+ await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)||'[]').length===1,queueKey);
+ await page.locator('.td__flush').click();
+ await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)||'[]').length===0,queueKey);
+ const imported=(await json('/v3/roster/students',token)).students.find(s=>s.studentNo==='990000991');
+ assert(imported.userId);assert.equal(imported.gamePoints,3);assert.equal(imported.loggedIn,false);
+ results.push('QD19实际页面粘贴导入→立即加3成功，双ID有效，模拟新生未登录');
+ await page.screenshot({path:path.join(out,'03-import-immediate-points.png')});
  fs.writeFileSync(path.join(out,'result.json'),JSON.stringify({results,scope:'all_mock_only',production:false},null,2));console.log(JSON.stringify(results));
 }finally{if(browser)await browser.close();for(const p of children)p.kill();fs.writeFileSync(path.join(out,'temporary-db-location.txt'),temp+'\n保留模拟库，不接触默认库。')}})().catch(e=>{console.error(e);process.exitCode=1});

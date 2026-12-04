@@ -1,0 +1,43 @@
+{
+  "records": [
+    {
+      "width": 1440,
+      "apiInterception": false,
+      "allRequestsLocal": true,
+      "phases": [
+        "gather",
+        "omen",
+        "hold",
+        "impact",
+        "reveal"
+      ],
+      "audioRunning": true,
+      "synthesizedTones": 7,
+      "audioClosedOnExit": true,
+      "frontDecoded": true,
+      "newStampClearOfEpithet": true,
+      "identity": "pet_baihu",
+      "returnedToSameCard": true
+    },
+    {
+      "width": 390,
+      "apiInterception": false,
+      "allRequestsLocal": true,
+      "phases": [
+        "gather",
+        "omen",
+        "hold",
+        "impact",
+        "reveal"
+      ],
+      "audioRunning": true,
+      "synthesizedTones": 7,
+      "audioClosedOnExit": true,
+      "frontDecoded": true,
+      "newStampClearOfEpithet": true,
+      "identity": "pet_baihu",
+      "returnedToSameCard": true
+    }
+  ],
+  "errors": []
+}
