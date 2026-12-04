@@ -31,3 +31,18 @@ it('新卡面失败后退回正式立绘，再失败则卦象',async()=>{
   const wrapper=mount(SpiritCard,{props:{pet}})
   try{await wrapper.get('.art-printed').trigger('error');expect(wrapper.find('.art-fallback-image').exists()).toBe(true);await wrapper.get('.art-fallback-image').trigger('error');expect(wrapper.find('img').exists()).toBe(false);expect(wrapper.find('.art-fallback').exists()).toBe(true)}finally{wrapper.unmount()}
 })
+it('二鱼前景失败时整卡退回立绘，换宠重新加载两层',async()=>{
+  const wrapper=mount(SpiritCard,{props:{pet:PETS.find(p=>p.id==='pet_yinyu')!}})
+  try{
+    expect(wrapper.find('.art-printed').exists()).toBe(true)
+    expect(wrapper.find('.art-spirit').exists()).toBe(true)
+    await wrapper.get('.art-spirit').trigger('error')
+    expect(wrapper.find('.art-spirit').exists()).toBe(false)
+    expect(wrapper.find('.art-fallback-image').exists()).toBe(true)
+    await wrapper.get('.art-fallback-image').trigger('error')
+    expect(wrapper.find('.art-fallback').exists()).toBe(true)
+    await wrapper.setProps({pet:PETS.find(p=>p.id==='pet_yangyu')!})
+    expect(wrapper.find('.art-spirit--light').exists()).toBe(true)
+    expect(wrapper.find('.art-printed').exists()).toBe(true)
+  }finally{wrapper.unmount()}
+})

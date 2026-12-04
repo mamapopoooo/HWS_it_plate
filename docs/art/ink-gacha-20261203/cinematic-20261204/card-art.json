@@ -4,23 +4,27 @@
     "layout": "vertical"
   },
   "pet_qinglong": {
-    "front": "/pet-garden/gacha/cards/qinglong-front.webp",
+    "front": "/pet-garden/gacha/cards/qinglong-scene-front.webp",
     "layout": "vertical"
   },
   "pet_zhuque": {
-    "front": "/pet-garden/gacha/cards/zhuque-front.webp",
+    "front": "/pet-garden/gacha/cards/zhuque-scene-front.webp",
     "layout": "vertical"
   },
   "pet_xuanwu": {
-    "front": "/pet-garden/gacha/cards/xuanwu-front.webp",
+    "front": "/pet-garden/gacha/cards/xuanwu-scene-front.webp",
     "layout": "vertical"
   },
   "pet_yinyu": {
-    "front": "/pet-garden/gacha/cards/yinyu-front.webp",
-    "layout": "vertical"
+    "front": "/pet-garden/gacha/cards/yinyu-background.webp",
+    "foreground": "/pet-garden/gacha/cards/yinyu-subject.webp",
+    "layout": "vertical",
+    "tone": "dark"
   },
   "pet_yangyu": {
-    "front": "/pet-garden/gacha/cards/yangyu-front.webp",
-    "layout": "vertical"
+    "front": "/pet-garden/gacha/cards/yangyu-background.webp",
+    "foreground": "/pet-garden/gacha/cards/yangyu-subject.webp",
+    "layout": "vertical",
+    "tone": "light"
   }
 }

@@ -1,2 +1,2 @@
-// 当前无特效版本：六卡面及主页视频实测。
-require('./card-suite-20261204/verify-browser.cjs')
+// 现行：四象与分层二鱼实际接入。
+require('./integrated-20261204/verify-browser.cjs')

@@ -12,11 +12,18 @@ const props = withDefaults(defineProps<{
 const failed = ref(false);
 const printed = computed(() => !!(artMap as Record<string, {front?:string}>)[props.pet.id]?.front);
 const illustrated = computed(() => !!(artMap as Record<string, unknown>)[props.pet.id]);
-watch(() => props.pet.id, () => { failed.value = false; });
+const layered = computed(() => !!(artMap as Record<string, {foreground?:string}>)[props.pet.id]?.foreground);
+const offset = ref({ x: 0, y: 0 });
+function move(event: PointerEvent) {
+  if (!layered.value || props.back || event.pointerType === 'touch' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+  offset.value = { x: ((event.clientX - rect.left) / rect.width - .5) * 6, y: ((event.clientY - rect.top) / rect.height - .5) * 6 };
+}
+watch(() => props.pet.id, () => { failed.value = false; offset.value = { x: 0, y: 0 }; });
 const tier = computed(() => getTier(props.pet.tier));
 </script>
 <template>
-  <article class="spirit-card" :class="{ 'spirit-card--back': back, 'spirit-card--illustrated': illustrated && !back, 'spirit-card--printed': printed && !back }" :data-tier="pet.tier" :style="{ '--card-accent': tier?.bezelColor }">
+  <article class="spirit-card" :class="{ 'spirit-card--back': back, 'spirit-card--illustrated': illustrated && !back, 'spirit-card--printed': printed && !back, 'spirit-card--layered': layered && !back }" :data-tier="pet.tier" :style="{ '--card-accent': tier?.bezelColor, '--spirit-x': `${offset.x}px`, '--spirit-y': `${offset.y}px` }" @pointermove="move" @pointerleave="offset = { x: 0, y: 0 }">
     <template v-if="back"><strong class="card-back-title">墨境</strong><span class="card-back-caption">山海有灵 · 待君启封</span></template>
     <template v-else>
       <SummonArtwork v-if="illustrated" :pet="pet" />
@@ -179,9 +186,17 @@ const tier = computed(() => getTier(props.pet.tier));
 .spirit-card--printed .spirit-title h3{writing-mode:vertical-rl;font-size:clamp(22px,12cqw,48px);line-height:1.1;letter-spacing:.12em;color:#f1f4ed;white-space:nowrap;}
 .spirit-card--printed .spirit-title p{margin-top:12px;white-space:nowrap;font-size:clamp(8px,3.4cqw,13px);color:#dfe5db;}
 .spirit-epithet{display:block;font-size:clamp(8px,3.6cqw,13px);letter-spacing:.3em;margin-top:8px;color:#e8d3a4;}
+/* 明亮场景中的小字使用局部墨底，避免压在鬃鳍上失去对比。 */
+.spirit-card--printed .spirit-title p,.spirit-card--printed .spirit-epithet{width:max-content;background:#071c16e6;box-shadow:0 0 4px 2px #071c16e6;border-radius:1px;}
 .spirit-card--printed .spirit-new{left:7%;right:auto;top:42%;font-size:clamp(8px,3.5cqw,13px);padding:2px 4px;}
 .spirit-card--printed footer{left:8%;right:8%;bottom:2%;background:#0617109c;border:none;margin:0;padding:4px 0;font-size:clamp(7px,2.8cqw,10px);}
 .spirit-card--printed:hover{transform:none;}
 @media(prefers-reduced-motion:reduce){.spirit-card--printed:hover{transform:none;}}
 .spirit-inline-new{display:block;width:max-content;margin-top:8px;padding:2px 4px;background:var(--cinnabar);color:var(--paper-light);font:400 clamp(8px,3.5cqw,13px)/1.2 var(--font-title);text-shadow:none;}
+/* 二鱼使用底部题签，给浮出的头部和眼神留出完整空间。 */
+.spirit-card--layered .spirit-tier{background:#071c16eb;padding:2px 3px;border-radius:2px;text-shadow:0 1px 2px #000;}
+.spirit-card--layered .spirit-title{left:8%;right:8%;top:auto;bottom:8%;width:auto;padding:6px 8px;background:#071c16dc;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;}
+.spirit-card--layered .spirit-title h3{writing-mode:horizontal-tb;font-size:clamp(14px,7cqw,28px);margin:0;}
+.spirit-card--layered .spirit-title p,.spirit-card--layered .spirit-epithet,.spirit-card--layered .spirit-inline-new{margin:0;background:none;box-shadow:none;}
+.spirit-card--layered .spirit-inline-new{background:var(--cinnabar);}
 </style>
