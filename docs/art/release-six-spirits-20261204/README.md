@@ -20,4 +20,18 @@
 
 已有site-deploy受限账号，无sudo；密钥仍在仓库外。远端先校验webroot、获取锁、校验旧入口、创建备份并检查tar可读，再保留式复制新资源并逐项校验，第二次入口SHA确认后最后原子切换。任何门槛失败不切入口。回滚应独立暂存备份，恢复所需资源后再替换旧入口，保留旧hash资源，不实演生产回滚。
 
-发布后将记录实际代码SHA、备份路径、101文件HTTP SHA、旧资源/原媒体不变及真实公开静态资源的双端SIM检查。线上业务数据始终不用于验收。
+发布后将记录实际代码SHA、备份路径、102文件HTTP SHA、旧资源/原媒体不变及真实公开静态资源的双端SIM检查。线上业务数据始终不用于验收。
+
+## 实际上线结果
+
+已上线http://sherryworkspace.cn/pet-garden/；UI代码3690374，补齐直达路由入口后的最终发布包cb6a03bc420eee274cbb0e437bb3e4632e36bd66。根入口SHA为7bc7aafb4750c5db7d6ab20068ac76430f1592f01552f7d725dd3e1926031dd8；JS index-D1pw1JHq.js，CSS index-CYD_bLy3.css。公开回执releases/six-spirits-20261204-cb6a03b.json。
+
+首次完整前端备份/home/site-deploy/backups/web-20261204-234409.tgz；直达入口补发前备份/home/site-deploy/backups/web-20261204-234701.tgz。两次均在复制前创建并tar目录校验通过，未实演回滚。
+
+发布后发现/gacha与素材目录同名造成HTTP直达403，已在包内增加同版本gacha/index.html（SHA与根入口相同且纳入白名单/完整校验），不修改nginx或业务router。已实测直达200并完成双端抽卡流程。
+
+线上102文件逐项HTTP SHA一致、原视频与海报SHA不变、旧入口依赖两资源仍200、API健康ok。第二轮并行HTTP检查曾发生一次请求超时，降低并发并延长单请求检查时限后全部通过；无跳过文件。live-http-checks.json保存最终102项结果。
+
+公开站点实际JS/CSS/图片/视频通过Edge1440/390检查：两张二鱼大卡与回包、前景/背景解码、题签指针连续、减少动态、品阶可读、无FX/溢出，主页视频及常显三态切换均通过。所有业务API显式SIM拦截，不验证真实账号消费或生产名单。发布后独立Codex已查看三张实际线上静态资源合成截图、核查检查记录及直达入口打包方式，无新增确证P1/P2；原文codex-review-live.txt。未冒称其独立运行453测试或交互。
+
+部署需使用PowerShell7执行UTF-8脚本；本机首次PowerShell5解析失败在任何远端操作前终止，随后用PowerShell7完整执行成功。

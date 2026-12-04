@@ -1,0 +1,10 @@
+gacha/cards/yangyu-subject.webp: OK
+gacha/index.html: OK
+releases/six-spirits-20261204-cb6a03b.json: OK
+/var/www/hw-platform/pet-garden/index.html: OK
+备份: /home/site-deploy/backups/web-20261204-234701.tgz
+== 5/5 线上校验 ==
+  200  /pet-garden/assets/index-CYD_bLy3.css
+  200  /pet-garden/assets/index-D1pw1JHq.js
+  200  /api/health
+✓ 发布完成：http://sherryworkspace.cn/pet-garden/（备份 web-20261204-234701.tgz）

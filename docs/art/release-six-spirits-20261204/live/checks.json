@@ -1,0 +1,53 @@
+{
+  "target": "http://sherryworkspace.cn/pet-garden/",
+  "businessAPIs": "ALL intercepted with explicit SIM fixtures; no production writes",
+  "records": [
+    {
+      "width": 1440,
+      "id": "pet_yinyu",
+      "layersDecoded": true,
+      "captionPointerContinuous": true,
+      "tierReadable": true,
+      "reducedMotion": true,
+      "noFX": true
+    },
+    {
+      "width": 1440,
+      "id": "pet_yangyu",
+      "layersDecoded": true,
+      "captionPointerContinuous": true,
+      "tierReadable": true,
+      "reducedMotion": true,
+      "noFX": true
+    },
+    {
+      "width": 1440,
+      "lobbyVideo": true,
+      "allThreeBackgroundModes": true
+    },
+    {
+      "width": 390,
+      "id": "pet_yinyu",
+      "layersDecoded": true,
+      "captionPointerContinuous": true,
+      "tierReadable": true,
+      "reducedMotion": true,
+      "noFX": true
+    },
+    {
+      "width": 390,
+      "id": "pet_yangyu",
+      "layersDecoded": true,
+      "captionPointerContinuous": true,
+      "tierReadable": true,
+      "reducedMotion": true,
+      "noFX": true
+    },
+    {
+      "width": 390,
+      "lobbyVideo": true,
+      "allThreeBackgroundModes": true
+    }
+  ],
+  "errors": []
+}

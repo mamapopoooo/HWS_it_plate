@@ -94,3 +94,5 @@ GACHA-02最终复审：Codex首轮两项P2均已修复（通用卡背无结果pr
 ## GACHA-08 生产兼容前端发布准备 / 2026-12-04
 
 用户明确线上授权；开发1f2bc4d，发布独立基于实际线上源eb56851，工作区D:\工作\pet-garden-gpt-gacha-release-20261204，分支release/gpt-six-spirits-20261204。只叠六灵卡面/去FX和视频呈现，保留DSH称号/契约/三态常显。保护路径全部无差异。453测试、类型、构建/产物及built双端SIM通过；独立Codex关闭UI两P2与安全发布包P1，正常包只读复验通过。详细原文与发布门槛见docs/art/release-six-spirits-20261204；部署只受限前端资源，不触后端/库/名单/媒体。
+
+GACHA-08已上线：最终发布包cb6a03b，前端代码3690374，根入口SHA7bc7aafb4750c5db7d6ab20068ac76430f1592f01552f7d725dd3e1926031dd8。两次备份web-20261204-234409.tgz及web-20261204-234701.tgz均通过可读校验；补gacha/index.html解决素材目录同名直达403，不改nginx/router。最终102项HTTP SHA与双端公开静态资源SIM检查通过，原媒体/旧资源保留，API健康ok。瞬时请求超时重试后全通过。发布后独立Codex目审/打包复核无新增P1/P2，证据docs/art/release-six-spirits-20261204。未改后端或真实数据。
