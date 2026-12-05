@@ -1,0 +1,162 @@
+[
+  {
+    "name": "school_m.png",
+    "sourceRef": "84fbfdf92f8e798ffe1dd97c09b135aa4d04adc0",
+    "sourcePath": "public/art-review/gpt1-rgba-20261124/characters/school_m.png",
+    "sha256": "55f2e4fd005bd7f343f03c93d4039edbd50765f4f145e3b60f4b12875ce736e4",
+    "bytes": 228697,
+    "width": 1024,
+    "height": 1536,
+    "pngColorType": 6,
+    "hasAlpha": true,
+    "fullyTransparent": 1346548,
+    "edgePixels": 0,
+    "bbox": [
+      346,
+      308,
+      677,
+      1412
+    ],
+    "bottomMargin": 0.080078125
+  },
+  {
+    "name": "school_f.png",
+    "sourceRef": "84fbfdf92f8e798ffe1dd97c09b135aa4d04adc0",
+    "sourcePath": "public/art-review/gpt1-rgba-20261124/characters/school_f.png",
+    "sha256": "6d942afc92403ea04972ea3961369c3eb9477b4912f90504e7e619081a00ff12",
+    "bytes": 247031,
+    "width": 1024,
+    "height": 1536,
+    "pngColorType": 6,
+    "hasAlpha": true,
+    "fullyTransparent": 1318849,
+    "edgePixels": 0,
+    "bbox": [
+      325,
+      308,
+      698,
+      1412
+    ],
+    "bottomMargin": 0.080078125
+  },
+  {
+    "name": "hanfu_m.png",
+    "sourceRef": "84fbfdf92f8e798ffe1dd97c09b135aa4d04adc0",
+    "sourcePath": "public/art-review/gpt1-rgba-20261124/characters/hanfu_m.png",
+    "sha256": "cc8efebb7d0227a1b808b30259a2a5d00fcedb12635647675b7341322b6f20b4",
+    "bytes": 247435,
+    "width": 1024,
+    "height": 1536,
+    "pngColorType": 6,
+    "hasAlpha": true,
+    "fullyTransparent": 1323439,
+    "edgePixels": 0,
+    "bbox": [
+      333,
+      308,
+      689,
+      1412
+    ],
+    "bottomMargin": 0.080078125
+  },
+  {
+    "name": "hanfu_f.png",
+    "sourceRef": "84fbfdf92f8e798ffe1dd97c09b135aa4d04adc0",
+    "sourcePath": "public/art-review/gpt1-rgba-20261124/characters/hanfu_f.png",
+    "sha256": "2b2b8bc735d5fb2a55047e5a0bb552d5b34c9d0fec6c624556551ff84f60df3c",
+    "bytes": 169780,
+    "width": 1024,
+    "height": 1536,
+    "pngColorType": 6,
+    "hasAlpha": true,
+    "fullyTransparent": 1315303,
+    "edgePixels": 0,
+    "bbox": [
+      329,
+      308,
+      693,
+      1412
+    ],
+    "bottomMargin": 0.080078125
+  },
+  {
+    "name": "season_m.png",
+    "sourceRef": "84fbfdf92f8e798ffe1dd97c09b135aa4d04adc0",
+    "sourcePath": "public/art-review/gpt1-rgba-20261124/characters/season_m.png",
+    "sha256": "929244c98409bc280f3c03a724d84763fdadf6a2659e286eddffc2dd2421f4af",
+    "bytes": 229319,
+    "width": 1024,
+    "height": 1536,
+    "pngColorType": 6,
+    "hasAlpha": true,
+    "fullyTransparent": 1255661,
+    "edgePixels": 0,
+    "bbox": [
+      256,
+      308,
+      766,
+      1412
+    ],
+    "bottomMargin": 0.080078125
+  },
+  {
+    "name": "season_f.png",
+    "sourceRef": "84fbfdf92f8e798ffe1dd97c09b135aa4d04adc0",
+    "sourcePath": "public/art-review/gpt1-rgba-20261124/characters/season_f.png",
+    "sha256": "86b5d85c31aafc3ed425d87227954325b73fa0b963ea2b7de4d97326e4c7fb66",
+    "bytes": 248818,
+    "width": 1024,
+    "height": 1536,
+    "pngColorType": 6,
+    "hasAlpha": true,
+    "fullyTransparent": 1248594,
+    "edgePixels": 0,
+    "bbox": [
+      284,
+      308,
+      738,
+      1412
+    ],
+    "bottomMargin": 0.080078125
+  },
+  {
+    "name": "graduate_m.png",
+    "sourceRef": "84fbfdf92f8e798ffe1dd97c09b135aa4d04adc0",
+    "sourcePath": "public/art-review/gpt1-rgba-20261124/characters/graduate_m.png",
+    "sha256": "0279d09573f43c1b8057e75484cc112d627251b23463a96bc680f9e83562d6ed",
+    "bytes": 201401,
+    "width": 1024,
+    "height": 1536,
+    "pngColorType": 6,
+    "hasAlpha": true,
+    "fullyTransparent": 1320420,
+    "edgePixels": 0,
+    "bbox": [
+      331,
+      308,
+      691,
+      1412
+    ],
+    "bottomMargin": 0.080078125
+  },
+  {
+    "name": "graduate_f.png",
+    "sourceRef": "84fbfdf92f8e798ffe1dd97c09b135aa4d04adc0",
+    "sourcePath": "public/art-review/gpt1-rgba-20261124/characters/graduate_f.png",
+    "sha256": "b8f8763922d738cd5483cba21ff881d3f335d476683c30e7a844393b83a209e7",
+    "bytes": 188992,
+    "width": 1024,
+    "height": 1536,
+    "pngColorType": 6,
+    "hasAlpha": true,
+    "fullyTransparent": 1306779,
+    "edgePixels": 0,
+    "bbox": [
+      311,
+      308,
+      712,
+      1412
+    ],
+    "bottomMargin": 0.080078125
+  }
+]

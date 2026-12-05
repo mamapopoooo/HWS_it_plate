@@ -1,0 +1,187 @@
+{
+  "base": "http://127.0.0.1:3177/pet-garden/",
+  "businessAPIs": "all intercepted SIM fixtures; owned skins simulated; no real purchases or grants",
+  "records": [
+    {
+      "width": 1440,
+      "id": "skin_school_f",
+      "image": "/pet-garden/characters/school_f.png",
+      "loaded": {
+        "w": 1024,
+        "h": 1536
+      },
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "id": "skin_hanfu_f",
+      "image": "/pet-garden/characters/hanfu_f.png",
+      "loaded": {
+        "w": 1024,
+        "h": 1536
+      },
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "id": "skin_season_f",
+      "image": "/pet-garden/characters/season_f.png",
+      "loaded": {
+        "w": 1024,
+        "h": 1536
+      },
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "id": "skin_graduate_f",
+      "image": "/pet-garden/characters/graduate_f.png",
+      "loaded": {
+        "w": 1024,
+        "h": 1536
+      },
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "id": "skin_school_m",
+      "image": "/pet-garden/characters/school_m.png",
+      "loaded": {
+        "w": 1024,
+        "h": 1536
+      },
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "id": "skin_hanfu_m",
+      "image": "/pet-garden/characters/hanfu_m.png",
+      "loaded": {
+        "w": 1024,
+        "h": 1536
+      },
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "id": "skin_season_m",
+      "image": "/pet-garden/characters/season_m.png",
+      "loaded": {
+        "w": 1024,
+        "h": 1536
+      },
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "id": "skin_graduate_m",
+      "image": "/pet-garden/characters/graduate_m.png",
+      "loaded": {
+        "w": 1024,
+        "h": 1536
+      },
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "lobbySkin": "skin_hanfu_m",
+      "loaded": true
+    },
+    {
+      "width": 1440,
+      "lobbySkin": "skin_hanfu_f",
+      "loaded": true
+    },
+    {
+      "width": 390,
+      "id": "skin_school_f",
+      "image": "/pet-garden/characters/school_f.png",
+      "loaded": {
+        "w": 1024,
+        "h": 1536
+      },
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "id": "skin_hanfu_f",
+      "image": "/pet-garden/characters/hanfu_f.png",
+      "loaded": {
+        "w": 1024,
+        "h": 1536
+      },
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "id": "skin_season_f",
+      "image": "/pet-garden/characters/season_f.png",
+      "loaded": {
+        "w": 1024,
+        "h": 1536
+      },
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "id": "skin_graduate_f",
+      "image": "/pet-garden/characters/graduate_f.png",
+      "loaded": {
+        "w": 1024,
+        "h": 1536
+      },
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "id": "skin_school_m",
+      "image": "/pet-garden/characters/school_m.png",
+      "loaded": {
+        "w": 1024,
+        "h": 1536
+      },
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "id": "skin_hanfu_m",
+      "image": "/pet-garden/characters/hanfu_m.png",
+      "loaded": {
+        "w": 1024,
+        "h": 1536
+      },
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "id": "skin_season_m",
+      "image": "/pet-garden/characters/season_m.png",
+      "loaded": {
+        "w": 1024,
+        "h": 1536
+      },
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "id": "skin_graduate_m",
+      "image": "/pet-garden/characters/graduate_m.png",
+      "loaded": {
+        "w": 1024,
+        "h": 1536
+      },
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "lobbySkin": "skin_hanfu_m",
+      "loaded": true
+    },
+    {
+      "width": 390,
+      "lobbySkin": "skin_hanfu_f",
+      "loaded": true
+    }
+  ],
+  "errors": []
+}
