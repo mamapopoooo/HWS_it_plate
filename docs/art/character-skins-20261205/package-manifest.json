@@ -1,0 +1,47 @@
+{
+  "release": "character-skins-20261205",
+  "commit": "77b1d4ff5efb26292fa692af3ae9fc704105731e",
+  "scope": "8 existing skin images only; no frontend bundles, entry, pricing, unlock rules, backend or DB",
+  "files": [
+    {
+      "path": "characters/school_m.png",
+      "sha256": "55f2e4fd005bd7f343f03c93d4039edbd50765f4f145e3b60f4b12875ce736e4",
+      "bytes": 228697
+    },
+    {
+      "path": "characters/school_f.png",
+      "sha256": "6d942afc92403ea04972ea3961369c3eb9477b4912f90504e7e619081a00ff12",
+      "bytes": 247031
+    },
+    {
+      "path": "characters/hanfu_m.png",
+      "sha256": "cc8efebb7d0227a1b808b30259a2a5d00fcedb12635647675b7341322b6f20b4",
+      "bytes": 247435
+    },
+    {
+      "path": "characters/hanfu_f.png",
+      "sha256": "2b2b8bc735d5fb2a55047e5a0bb552d5b34c9d0fec6c624556551ff84f60df3c",
+      "bytes": 169780
+    },
+    {
+      "path": "characters/season_m.png",
+      "sha256": "929244c98409bc280f3c03a724d84763fdadf6a2659e286eddffc2dd2421f4af",
+      "bytes": 229319
+    },
+    {
+      "path": "characters/season_f.png",
+      "sha256": "86b5d85c31aafc3ed425d87227954325b73fa0b963ea2b7de4d97326e4c7fb66",
+      "bytes": 248818
+    },
+    {
+      "path": "characters/graduate_m.png",
+      "sha256": "0279d09573f43c1b8057e75484cc112d627251b23463a96bc680f9e83562d6ed",
+      "bytes": 201401
+    },
+    {
+      "path": "characters/graduate_f.png",
+      "sha256": "b8f8763922d738cd5483cba21ff881d3f335d476683c30e7a844393b83a209e7",
+      "bytes": 188992
+    }
+  ]
+}

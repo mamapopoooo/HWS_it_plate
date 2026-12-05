@@ -17,3 +17,13 @@
 create-package.cjs核对src/server/seeds/package/base图片不变、图片SHA、精确归档白名单；publish.ps1使用已有受限site-deploy账号，先锁、旧入口SHA、目标缺省检查、包SHA、备份及tar可读，再验checksum和复制、逐图复验，发布后根入口SHA仍须不变。私钥在仓库外，无sudo。
 
 实际版本、备份及线上HTTP与双端SIM结果在发布完成后追加。该次上线仅补齐既有皮肤图片，不等于向所有账号自动解锁皮肤，也不验证真实购买流程。
+
+## 实际发布结果（用户上下文 2026-12-06）
+
+已发布代码77b1d4f，回执releases/character-skins-20261205-77b1d4f.json。只增加8张PNG与回执，前端入口、JS/CSS、后端、seeds/价格/解锁、原素衣未改变。入口SHA仍7bc7aafb4750c5db7d6ab20068ac76430f1592f01552f7d725dd3e1926031dd8。
+
+备份/home/site-deploy/backups/character-skins-20261206-000346-132ce41f37814cc4bac85cb57f495288.tgz，发布前生成并tar目录校验通过，未实演回滚。远端精确归档白名单、全部文件SHA、目标缺省/无悬空链接、备份/入口门槛均通过；复制后8图与回执再校验，网页入口仍不变。
+
+HTTP下8张图逐项SHA相符，健康检查ok；公开站点实际静态资源在Edge1440/390完成16张角色换装截图及4张大厅截图，记录live/ui-checks.json，错误列表为空。业务API仍全部SIM拦截，没有生产购买/积分写入/赠送。未解锁的皮肤继续按原条件解锁，并非给所有账号自动发放。
+
+HTTPS检测两次出现EOF或超时，未修改证书/nginx；已用http://sherryworkspace.cn/pet-garden/character完成上线验证。该HTTPS连接异常作为已知网络问题保留，不把HTTP成功声称HTTPS成功。独立发布后目审原文codex-live-review.txt另存。

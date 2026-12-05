@@ -1,0 +1,12 @@
+cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead
+characters/school_m.png: OK
+characters/school_f.png: OK
+characters/hanfu_m.png: OK
+characters/hanfu_f.png: OK
+characters/season_m.png: OK
+characters/season_f.png: OK
+characters/graduate_m.png: OK
+characters/graduate_f.png: OK
+releases/character-skins-20261205-77b1d4f.json: OK
+/var/www/hw-platform/pet-garden/index.html: OK
+BACKUP=/home/site-deploy/backups/character-skins-20261206-000346-132ce41f37814cc4bac85cb57f495288.tgz
