@@ -143,6 +143,17 @@ export async function fetchWallet(): Promise<Wallet> {
   return { points: profile.points, shards: profile.shards }
 }
 
+/** 消费页的钱包与价格必须来自实际账号，失败上抛，禁止演示回落。 */
+export async function fetchGachaWallet(): Promise<Wallet & { prices: { single: number; ten: number } }> {
+  const data = asRecord((await api.get('/v2/wallet', { timeout: TIMEOUT })).data)
+  const prices = asRecord(data?.prices)
+  const valid = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0
+  if (!data || !prices || !valid(data.points) || !valid(data.shards) || !valid(prices.single) || !valid(prices.ten)) {
+    throw new Error('钱包或价目未确认，请刷新后重试')
+  }
+  return { points: data.points, shards: data.shards, prices: { single: prices.single, ten: prices.ten } }
+}
+
 /* ---------------- 宠物与图鉴 ---------------- */
 
 function pickOwned(data: unknown): OwnedMap | null {
