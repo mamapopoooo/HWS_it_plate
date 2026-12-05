@@ -17,6 +17,18 @@ import { createAwakenRoute } from '../utils/awakenRoute.js'
 const router = Router()
 const officialGacha = createGachaRoute(db)
 
+// 钱包属于登录身份，不依赖学生训练师档案；管理员预览也不能拿演示余额消费。
+router.get('/wallet', authMiddleware, (req, res) => {
+  const user = db.prepare('SELECT grade,game_points FROM users WHERE id=?').get(req.userId)
+  if (!user) return res.status(401).json({ error: '登录身份不存在' })
+  const shards = db.prepare('SELECT COALESCE(SUM(count),0) AS total FROM player_fragments WHERE user_id=?').get(req.userId).total
+  const economy = readEconomy(db)
+  res.json({ points: user.game_points, shards, prices: {
+    single: routePrice(db, economy.gacha.single, user.grade),
+    ten: routePrice(db, economy.gacha.ten, user.grade),
+  } })
+})
+
 // 本地演出不是权威战斗：明确拒绝结果记账，不能把客户端自报胜负计入战绩或奖励。
 router.post('/battle/pve/result', authMiddleware, (_req, res) => {
   res.status(501).json({ success: false, code: 'AUTHORITATIVE_BATTLE_REQUIRED',

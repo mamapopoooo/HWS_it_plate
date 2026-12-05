@@ -11,8 +11,9 @@ import { useRouter } from 'vue-router';
 import SpiritCard from '@/components/gacha/SpiritCard.vue';
 import GachaPack from '@/components/gacha/GachaPack.vue';
 import { ECONOMY, PETS, getPet, tierName, type PetTemplate } from '@/config/gameConfig';
-import { drawPrice, pityProgress, rateTable } from '@/utils/gacha';
-import { drawWithReceipt, fetchOwned, fetchProfile, fetchWallet } from '@/api/adapter';
+import { pityProgress, rateTable } from '@/utils/gacha';
+import { drawWithReceipt, fetchOwned, fetchGachaWallet } from '@/api/adapter';
+import { gachaRejection } from '@/utils/gachaFailure';
 const router = useRouter();
 const emit = defineEmits<{
     (e: 'wallet', points: number): void;
@@ -24,7 +25,8 @@ interface Shown {
     isNew: boolean;
     fragments: number;
 }
-const grade = ref<6 | 7>(6);
+const walletReady = ref(false);
+const prices = ref({ single: 0, ten: 0 });
 const wallet = ref(0);
 const fragments = ref(0);
 // shortcut: 缺少只读累计次数接口；首次回执前不显示虚构的零次进度。
@@ -35,21 +37,22 @@ const error = ref('');
 /** 请求未确认：可能已扣款/已发放，必须让用户去核对，不能当失败重试 */
 const pendingCheck = ref(false);
 onMounted(async () => {
-    const [profile, ownedMap, w] = await Promise.all([fetchProfile(), fetchOwned(), fetchWallet()]);
-    grade.value = profile.grade;
+    try {
+    const [ownedMap, w] = await Promise.all([fetchOwned(), fetchGachaWallet()]);
     owned.value = new Set(Object.keys(ownedMap));
     wallet.value = w.points;
     emit('wallet', w.points);
     fragments.value = w.shards;
+    prices.value = w.prices;
+    walletReady.value = true;
+    } catch {
+        error.value = '钱包未获取，请重新登录或刷新；当前不能抽卡。';
+    }
 });
 const results = ref<Shown[]>([]);
 const playing = ref<Shown[] | null>(null);
 let drawTrigger: HTMLButtonElement | null = null;
 const featured = computed(() => PETS.filter(p => p.tier === 3).slice(0, 4));
-const prices = computed(() => ({
-    single: drawPrice('single', grade.value),
-    ten: drawPrice('ten', grade.value),
-}));
 const pity = computed(() => pityProgress(pulls.value ?? 0));
 const rates = computed(() => rateTable());
 const ownedCount = computed(() => owned.value.size);
@@ -69,7 +72,7 @@ function toShown(rows: Array<{
     return out;
 }
 async function play(kind: 'single' | 'ten', event?: Event) {
-    if (busy.value || playing.value || pendingCheck.value)
+    if (!walletReady.value || busy.value || playing.value || pendingCheck.value)
         return;
     const cost = kind === 'single' ? prices.value.single : prices.value.ten;
     if (wallet.value < cost) {
@@ -98,7 +101,19 @@ async function play(kind: 'single' | 'ten', event?: Event) {
             owned.value.add(r.pet.id);
         playing.value = shown;
     }
-    catch {
+    catch (err) {
+        const rejection = gachaRejection(err);
+        if (rejection) {
+            const response = (err as { response?: { status?: number; data?: { current?: unknown } } }).response;
+            const current = response?.data?.current;
+            if (response?.status === 400 && typeof current === 'number' && Number.isSafeInteger(current) && current >= 0) {
+                wallet.value = current;
+                emit('wallet', current);
+            }
+            if (response?.status === 401) walletReady.value = false;
+            error.value = rejection;
+            return;
+        }
         // 超时/网络错误：不重试、不本地回落
         pendingCheck.value = true;
         error.value = '请求未确认：可能已扣款或已发放，请到「图鉴 / 封神榜」核对后再操作';
@@ -125,8 +140,8 @@ function back() {
         <p>卦象有灵，一签一缘 · 已收集 <b class="num">{{ ownedCount }}</b> 只</p>
       </div>
       <div class="gk__wallet">
-        <span class="gk__coin">⛁ <b class="num">{{ wallet }}</b> 灵石</span>
-        <span class="gk__shard">◈ <b class="num">{{ fragments }}</b> 灵纹碎片</span>
+        <span class="gk__coin">⛁ <b class="num">{{ walletReady ? wallet : '未获取' }}</b> 灵石</span>
+        <span class="gk__shard">◈ <b class="num">{{ walletReady ? fragments : '未获取' }}</b> 灵纹碎片</span>
       </div>
     </header>
 
@@ -157,17 +172,17 @@ function back() {
     <section class="gk__actions">
       <button
         class="gw-seal gw-seal--primary gk__draw"
-        :disabled="busy || !!playing || pendingCheck || wallet < prices.single"
+        :disabled="!walletReady || busy || !!playing || pendingCheck || wallet < prices.single"
         @click="play('single', $event)"
       >
-        {{ busy ? '开签中…' : '单签' }}<span class="gw-seal__hint">{{ prices.single }} 灵石</span>
+        {{ busy ? '开签中…' : '单签' }}<span class="gw-seal__hint">{{ walletReady ? prices.single : '待确认' }} 灵石</span>
       </button>
       <button
         class="gw-seal gk__draw"
-        :disabled="busy || !!playing || pendingCheck || wallet < prices.ten"
+        :disabled="!walletReady || busy || !!playing || pendingCheck || wallet < prices.ten"
         @click="play('ten', $event)"
       >
-        {{ busy ? '开签中…' : '十连' }}<span class="gw-seal__hint">{{ prices.ten }} 灵石 · 省 {{ prices.single * 10 - prices.ten }}</span>
+        {{ busy ? '开签中…' : '十连' }}<span class="gw-seal__hint">{{ walletReady ? `${prices.ten} 灵石 · 省 ${prices.single * 10 - prices.ten}` : '价格待确认' }}</span>
       </button>
 
     </section>

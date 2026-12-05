@@ -1,0 +1,33 @@
+{
+  "scope": "browser_mock_only",
+  "results": [
+    {
+      "width": 1440,
+      "wallet": 0,
+      "shards": 0,
+      "posts": 0,
+      "buttonsDisabled": true
+    },
+    {
+      "width": 1440,
+      "wallet": "unavailable",
+      "shards": "unavailable",
+      "posts": 0,
+      "buttonsDisabled": true
+    },
+    {
+      "width": 390,
+      "wallet": 0,
+      "shards": 0,
+      "posts": 0,
+      "buttonsDisabled": true
+    },
+    {
+      "width": 390,
+      "wallet": "unavailable",
+      "shards": "unavailable",
+      "posts": 0,
+      "buttonsDisabled": true
+    }
+  ]
+}
