@@ -1,0 +1,11 @@
+{
+  "_comment": "修行境界：按累计获得积分划分（含已消耗）。数值只在这里改，页面不得写死。",
+  "realms": [
+    { "key": "lianqi", "name": "练气", "min": 0, "desc": "初入修行的课堂新人" },
+    { "key": "zhuji", "name": "筑基", "min": 100, "desc": "根基已立，可驭灵兽" },
+    { "key": "jindan", "name": "金丹", "min": 300, "desc": "结丹有成，斗法渐稳" },
+    { "key": "yuanying", "name": "元婴", "min": 500, "desc": "元婴初成，可窥高阶灵兽" },
+    { "key": "huashen", "name": "化神", "min": 800, "desc": "神识外放，四象亦可争锋" },
+    { "key": "dacheng", "name": "大乘", "min": 1000, "desc": "功德圆满，墨境之巅" }
+  ]
+}
