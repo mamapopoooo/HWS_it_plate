@@ -1,0 +1,52 @@
+[
+  {
+    "id": "pet_qinglong",
+    "source": "exec-5492a7ca-64ca-4cc7-b00e-46bae54be08b.png",
+    "path": "public/gacha/cards/qinglong-front.webp",
+    "width": 768,
+    "height": 1280,
+    "quality": 78,
+    "bytes": 249216,
+    "sha256": "027f0453a7dc1e2beafc3638c8f6e6d56dc84688fd5c292e71c99c1fad452457"
+  },
+  {
+    "id": "pet_zhuque",
+    "source": "exec-09e2d2e6-2251-4607-99f5-4fd69befe962.png",
+    "path": "public/gacha/cards/zhuque-front.webp",
+    "width": 768,
+    "height": 1280,
+    "quality": 78,
+    "bytes": 241260,
+    "sha256": "7e3e51e942f1f84c0c2923a95db2c7137b9c7dbeecec7d9a4e6da59e60830b7e"
+  },
+  {
+    "id": "pet_xuanwu",
+    "source": "exec-1a5b4d7e-fbbf-486f-b52c-a7428c1594f3.png",
+    "path": "public/gacha/cards/xuanwu-front.webp",
+    "width": 768,
+    "height": 1280,
+    "quality": 74,
+    "bytes": 242606,
+    "sha256": "02101258a26b5404a93b644e412feb25a0895f94102f7343e8c1e05f2e39cb6c"
+  },
+  {
+    "id": "pet_yinyu",
+    "source": "exec-8fa553dd-763d-4b01-b1d4-58945a98b4a6.png",
+    "path": "public/gacha/cards/yinyu-front.webp",
+    "width": 768,
+    "height": 1280,
+    "quality": 78,
+    "bytes": 221598,
+    "sha256": "adf7198a9d82b27d535bd8049918326947ae596e4d3bc03435e5ca0baf5aae19"
+  },
+  {
+    "id": "pet_yangyu",
+    "source": "exec-c05dde07-690d-41f5-a7b1-56f165f68e78.png",
+    "path": "public/gacha/cards/yangyu-front.webp",
+    "width": 768,
+    "height": 1280,
+    "quality": 78,
+    "bytes": 230616,
+    "sha256": "8f718d05046853fa447c7e2410f161bf3be2f73f2a664cf267467668cfcfbdb5"
+  }
+]

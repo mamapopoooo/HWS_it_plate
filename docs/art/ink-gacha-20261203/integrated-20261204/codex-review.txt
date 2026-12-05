@@ -1,0 +1,6 @@
+未发现 P1。实际查看了 1440 和 390 两张画廊截图，确认两项 P2。
+
+- **阳鱼品阶印在双端都被鱼头压住。** 白色鱼头盖到左上角品阶印的下半部，「极」字对比不足。底部「阳鱼 · 太阳」题签仍可读。[SpiritCard.vue](/D:/工作/pet-garden-gpt-gacha/src/components/gacha/SpiritCard.vue:178)
+- **鼠标移到题签或页脚时，二鱼前景会回中。** 指针监听绑在画层，题签和页脚是叠在它上方的同级元素。鼠标仍在卡内，切入这些区域却会触发画层的 `pointerleave`，导致视差中断。[SummonArtwork.vue](/D:/工作/pet-garden-gpt-gacha/src/components/gacha/SummonArtwork.vue:20)
+
+二鱼前景与背景为独立资源，已沿 `SpiritCard` 接入抽签结果和开包。缺图降级、触屏跳过视差和减少动态均已核对源码。白虎沿用原资源，差异未恢复出金特效或音效，也未涉及 API 规则。指针行为依据代码判定，未重跑浏览器交互或单测。

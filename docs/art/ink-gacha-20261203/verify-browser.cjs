@@ -1,2 +1,2 @@
-// 当前定稿版本的浏览器验证入口。
-require('./cinematic-20261204/verify-pack-regression.cjs')
+// 现行：四象与分层二鱼十连回归。
+require('./integrated-20261204/verify-pack.cjs')

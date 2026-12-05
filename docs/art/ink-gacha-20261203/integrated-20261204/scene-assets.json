@@ -1,0 +1,38 @@
+[
+  {
+    "id": "pet_qinglong",
+    "scene": "东方·春山云海·前爪探镜",
+    "source": "exec-3c1cfccb-da95-43f9-8b7e-37d5089f2483.png",
+    "sourceSha256": "e1387535b88f30ae438b4235a757484d1c367dc27f20c49fabad4d27ca97fd44",
+    "path": "public/gacha/cards/qinglong-scene-front.webp",
+    "width": 768,
+    "height": 1280,
+    "quality": 82,
+    "bytes": 233566,
+    "sha256": "2448a621d7b431b7d4458436960caf6ad8cb417fa27c49b3b3301159debce634"
+  },
+  {
+    "id": "pet_zhuque",
+    "scene": "南方·赤霞火山·近翼俯冲",
+    "source": "exec-ff811954-61f0-457c-99c3-b85dac79e213.png",
+    "sourceSha256": "7085dbacb58668849c7f541b6a53de0788cdcab61e41190c92e1dfabfde86821",
+    "path": "public/gacha/cards/zhuque-scene-front.webp",
+    "width": 768,
+    "height": 1280,
+    "quality": 82,
+    "bytes": 236556,
+    "sha256": "a5a4c98e6897fe34f0735ac4a7d7619dbba28517c9e34e639dd8ec337a0a31c0"
+  },
+  {
+    "id": "pet_xuanwu",
+    "scene": "北方·冰潭雪岳·低机位巨爪",
+    "source": "exec-6bd96fc3-a9d5-4716-be38-b385471d0754.png",
+    "sourceSha256": "8d184f8098a4c58c2fa1d02706386df26e7a0add7e456a59bfd95be8a055a7f1",
+    "path": "public/gacha/cards/xuanwu-scene-front.webp",
+    "width": 768,
+    "height": 1280,
+    "quality": 82,
+    "bytes": 248150,
+    "sha256": "f4230324f0603b67712ad5bd9deca8f9271c83de1ff1f48f5a0c121ecfd427fd"
+  }
+]
