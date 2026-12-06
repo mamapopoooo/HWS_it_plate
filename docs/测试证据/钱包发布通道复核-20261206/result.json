@@ -1,0 +1,20 @@
+{
+  "timeUtc": "2026-12-06T14:32:24.104663+00:00",
+  "scope": "public read-only GET,no login,no purchase",
+  "http": [
+    {
+      "path": "/api/health",
+      "unauthenticatedGetStatus": 200
+    },
+    {
+      "path": "/api/v2/wallet",
+      "unauthenticatedGetStatus": 404
+    }
+  ],
+  "backendSsh": "publickey authentication rejected",
+  "backendDirectoryWritable": false,
+  "stagedPackageSha256": "026232f0b7b2de1c4d29847f62cfb8c2dee650e62fefb62d4941f4c8da97681e",
+  "deploymentCompleted": false,
+  "adminLiveVerified": false,
+  "dsh": "received: independent dev-dsh-ui-20261206 work in progress,not accepted or merged"
+}
