@@ -9,7 +9,8 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { type Gender, SKINS, skinPrice } from '@/config/contentConfig'
 import { ECONOMY } from '@/config/gameConfig'
-import { fetchCharacter, fetchWallet, saveSkin } from '@/api/adapter'
+import { fetchCharacter, fetchGachaWallet, saveSkin, fetchTitleStatus, saveTitle, type TitleStatus } from '@/api/adapter'
+import RealmStatus from '@/components/layout/RealmStatus.vue'
 
 const router = useRouter()
 
@@ -17,23 +18,56 @@ const grade = ref(6)
 const nickname = ref('')
 const realname = ref('')
 const gender = ref<Gender>('female')
-const wallet = ref(0)
+const wallet = ref<number | null>(null)
 
 /** 已拥有与当前穿戴（由 adapter 填充） */
 const owned = ref<Set<string>>(new Set())
 const wearing = ref('')
+const titleStatus = ref<TitleStatus | null>(null)
+const titleSaving = ref(false)
+const titleError = ref('')
+const activeTitle = computed(() => titleStatus.value?.titles.find((title) =>
+  title.name === titleStatus.value?.current && title.unlocked)?.name ?? '')
+
+async function pickTitle(name: string) {
+  const status = titleStatus.value
+  if (!status || titleSaving.value || (name !== '' && !status.titles.some((title) => title.name === name && title.unlocked))) return
+  titleSaving.value = true
+  titleError.value = ''
+  try {
+    await saveTitle(name)
+    status.current = name
+  } catch (error) {
+    const status = (error as { response?: { status?: number } })?.response?.status
+    titleError.value = status === 403
+      ? '服务端拒绝佩戴该称号，请刷新解锁状态。'
+      : '称号保存未确认，请刷新核对；未自动重试。'
+  } finally {
+    titleSaving.value = false
+  }
+}
+
+async function loadTitles() {
+  try {
+    titleStatus.value = await fetchTitleStatus()
+  } catch {
+    titleStatus.value = null
+    titleError.value = '称号状态未获取，请刷新后再选择。'
+  }
+}
 
 async function load() {
-  const [ch, w] = await Promise.all([fetchCharacter(), fetchWallet()])
+  const [ch, w] = await Promise.all([fetchCharacter(), fetchGachaWallet().catch(() => null)])
   nickname.value = ch.nickname
   realname.value = ch.realName
   gender.value = ch.gender
   wearing.value = ch.skinId
   owned.value = new Set(ch.ownedSkinIds)
-  wallet.value = w.points
+  wallet.value = w?.points ?? null
 }
 
 onMounted(load)
+onMounted(loadTitles)
 
 const list = computed(() =>
   SKINS.filter((s) => s.gender === gender.value).sort((a, b) => a.sortOrder - b.sortOrder),
@@ -65,7 +99,7 @@ async function buyOrWear(id: string) {
   }
   const price = priceOf(id)
   if (price === 0) return // 0 元皮肤靠解锁，不卖
-  if (wallet.value < price) return
+  if (wallet.value === null || wallet.value < price) return
   wallet.value -= price
   owned.value = new Set([...owned.value, id])
   wearing.value = id
@@ -99,7 +133,7 @@ function back() {
         <h1>修行者</h1>
         <p>{{ displayName }} · 皮肤只改外观，不加属性</p>
       </div>
-      <div class="chr__wallet">⛁ <b class="num">{{ wallet }}</b></div>
+      <div class="chr__wallet">⛁ <b class="num">{{ wallet ?? '未获取' }}</b></div>
     </header>
 
     <main class="chr__body">
@@ -139,6 +173,7 @@ function back() {
             :key="skin.id"
             class="skin"
             :class="{ 'is-wearing': wearing === skin.id, 'is-owned': canWear(skin.id) }"
+            :disabled="wallet === null && !canWear(skin.id)"
             @click="buyOrWear(skin.id)"
           >
             <span class="skin__swatch" :data-theme="skin.theme" />
@@ -167,12 +202,58 @@ function back() {
         <p class="chr__fine">
           姓名来自花名册，不可修改。改昵称花费 <b class="num">{{ ECONOMY.character.nicknameChange }}</b> 灵石。
         </p>
+
+        <section class="chr__titles" aria-label="称号与境界">
+          <h2 class="chr__sub">称号与境界</h2>
+          <p class="chr__fine">
+            <RealmStatus :realm-key="titleStatus?.realmKey ?? null" :lifetime-points="titleStatus?.lifetimePoints ?? null" />
+            · 当前称号 {{ activeTitle || '未佩戴' }}
+          </p>
+          <div v-if="titleStatus" class="chr__title-options">
+            <button
+              v-for="title in titleStatus.titles"
+              :key="title.id"
+              class="chr__title-option"
+              :disabled="!title.unlocked || titleSaving"
+              :aria-pressed="activeTitle === title.name"
+              :title="title.desc"
+              @click="pickTitle(title.name)"
+            >{{ title.name }}{{ title.unlocked ? '' : ' · 未解锁' }}</button>
+            <button class="chr__title-option" :disabled="titleSaving || !titleStatus.current" @click="pickTitle('')">取消佩戴</button>
+          </div>
+          <p v-if="titleError" role="alert" class="chr__fine">{{ titleError }}</p>
+        </section>
       </section>
     </main>
   </div>
 </template>
 
 <style scoped>
+.chr__title-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chr__title-option {
+  padding: 7px 12px;
+  border: 1px solid var(--ink-3);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  background: var(--paper-light);
+  cursor: pointer;
+}
+.chr__title-option[aria-pressed="true"] {
+  border-color: var(--cinnabar);
+  color: var(--cinnabar);
+}
+.chr__title-option:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.chr__title-option:focus-visible {
+  outline: 2px solid var(--cinnabar);
+  outline-offset: 3px;
+}
 .chr {
   display: flex;
   flex-direction: column;

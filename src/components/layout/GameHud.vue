@@ -3,11 +3,15 @@
  * 顶部 HUD（横向卷轴）
  * 只负责展示；数据由页面传入，组件不请求接口。
  */
+import RealmStatus from './RealmStatus.vue'
+
 defineProps<{
   displayName: string
   grade: number
   className: string
-  realm: string
+  realmKey: string | null
+  lifetimePoints: number | null
+  titleName?: string
   level: number
   points: number
   todayPoints: number
@@ -42,7 +46,11 @@ const onAvatar = () => emit('avatar')
 
     <div class="hud__who">
       <div class="hud__name">{{ displayName }} · {{ className || `G${grade} 班` }}</div>
-      <div class="hud__sub">修行境界 <em>{{ realm }}</em> · 今日功名 +{{ todayPoints }}</div>
+      <div class="hud__sub">
+        <RealmStatus :realm-key="realmKey" :lifetime-points="lifetimePoints" />
+        <span v-if="titleName"> · 称号「{{ titleName }}」</span>
+        · 今日功名 +{{ todayPoints }}
+      </div>
     </div>
 
     <div class="hud__spacer" />
@@ -178,7 +186,8 @@ const onAvatar = () => emit('avatar')
     padding: 8px 12px;
   }
   .hud__sub {
-    display: none;
+    display: block;
+    font-size: 10px;
   }
   .hud__stats .hud__stat:nth-child(n + 3) {
     display: none;
