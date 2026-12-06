@@ -1,0 +1,77 @@
+diff --git a/src/api/adapter.ts b/src/api/adapter.ts
+index 64ebe7d..00a0c88 100644
+--- a/src/api/adapter.ts
++++ b/src/api/adapter.ts
+@@ -527,3 +527,37 @@ function pickEvaluations(data: unknown): EvaluationRow[] | null {
+ export async function fetchEvaluations(classId: string, pageSize = 10): Promise<EvaluationRow[]> {
+   return tryGet(`/evaluations?classId=${classId}&pageSize=${pageSize}`, pickEvaluations, DEMO_EVALUATIONS)
+ }
++
++/** DSH 提议的公共契约，待 Codex 选择接收。 */
++export interface TitleStatus {
++  current: string
++  realmKey: string | null
++  lifetimePoints: number | null
++  titles: Array<{ id: string; name: string; desc: string; unlocked: boolean; enabled?: boolean }>
++}
++
++export async function fetchTitleStatus(): Promise<TitleStatus> {
++  const data = asRecord((await api.get('/v2/trainer/titles', { timeout: TIMEOUT })).data)
++  const rows = asArray(data?.titles)
++  const points = data?.lifetimePoints
++  if (!data || !rows || typeof data.current !== 'string' ||
++      !(data.realmKey === null || typeof data.realmKey === 'string') ||
++      !(points === null || (typeof points === 'number' && Number.isSafeInteger(points) && points >= 0))) {
++    throw new Error('称号状态未确认')
++  }
++  const titles = rows.map(raw => {
++    const row = asRecord(raw)
++    if (!row || typeof row.id !== 'string' || !row.id || typeof row.name !== 'string' || !row.name ||
++        typeof row.desc !== 'string' || typeof row.unlocked !== 'boolean' ||
++        (row.enabled !== undefined && typeof row.enabled !== 'boolean')) {
++      throw new Error('称号条目未确认')
++    }
++    return { id: row.id, name: row.name, desc: row.desc, unlocked: row.unlocked && row.enabled !== false }
++  })
++  return { current: data.current, realmKey: data.realmKey as string | null, lifetimePoints: points as number | null, titles }
++}
++
++export async function saveTitle(title: string): Promise<void> {
++  const data = asRecord((await api.post('/v2/trainer/update-title', { title }, { timeout: 10000 })).data)
++  if (data?.success !== true || data.title !== title) throw new Error('称号回执未确认')
++}
+diff --git a/src/api/titleStatus.test.ts b/src/api/titleStatus.test.ts
+new file mode 100644
+--- /dev/null
++++ b/src/api/titleStatus.test.ts
+@@ -0,0 +1,30 @@
++import { afterEach, expect, it, vi } from 'vitest'
++const mocks = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
++vi.mock('@/composables/useAuth', () => ({ useAuth: () => ({ api: mocks }) }))
++import { fetchTitleStatus, saveTitle } from './adapter'
++
++afterEach(() => vi.resetAllMocks())
++
++it.each([null, 0, 300])('保留累计值%s，禁用称号不能因unlocked=true而开放', async (points) => {
++  mocks.get.mockResolvedValue({ data: {
++    current: '', lifetimePoints: points, realmKey: points === null ? null : 'jindan',
++    titles: [{ id: 'draft', name: '草案', desc: '模拟', unlocked: true, enabled: false }],
++  } })
++  const status = await fetchTitleStatus()
++  expect(status.lifetimePoints).toBe(points)
++  expect(status.titles[0].unlocked).toBe(false)
++})
++
++it.each([undefined, -1, '300', Number.NaN])('错误累计%s拒绝展示', async (points) => {
++  mocks.get.mockResolvedValue({ data: { current: '', lifetimePoints: points, realmKey: null, titles: [] } })
++  await expect(fetchTitleStatus()).rejects.toThrow('未确认')
++})
++
++it('保存须有成功标记及原值回显，空串原样发送', async () => {
++  mocks.post.mockResolvedValueOnce({ data: { success: true, title: '' } })
++  await expect(saveTitle('')).resolves.toBeUndefined()
++  expect(mocks.post.mock.calls[0][1]).toEqual({ title: '' })
++  mocks.post.mockResolvedValueOnce({ data: { success: true, title: '不同内容' } })
++  await expect(saveTitle('模拟')).rejects.toThrow('未确认')
++  expect(mocks.post).toHaveBeenCalledTimes(2)
++})
