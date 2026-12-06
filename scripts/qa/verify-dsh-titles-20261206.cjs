@@ -9,7 +9,8 @@ const Database = require('better-sqlite3')
 const repo = path.resolve(__dirname, '../..')
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'mojing-dsh-titles-'))
 const databaseFile = path.join(temporary, 'simulated.db')
-const out = path.join(repo, 'docs/测试证据/DSH-20261206')
+// 重跑不能覆盖交付方原始证据；由调用方指定独立输出，否则使用临时目录。
+const out = process.env.MOJING_QA_OUT || fs.mkdtempSync(path.join(os.tmpdir(), 'mojing-dsh-title-evidence-'))
 fs.mkdirSync(out, { recursive: true })
 const api = 'http://127.0.0.1:19622/api'
 const site = 'http://127.0.0.1:19621/pet-garden'

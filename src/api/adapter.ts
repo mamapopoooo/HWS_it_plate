@@ -527,3 +527,37 @@ function pickEvaluations(data: unknown): EvaluationRow[] | null {
 export async function fetchEvaluations(classId: string, pageSize = 10): Promise<EvaluationRow[]> {
   return tryGet(`/evaluations?classId=${classId}&pageSize=${pageSize}`, pickEvaluations, DEMO_EVALUATIONS)
 }
+
+/** 称号/境界只展示服务端权威回执；缺失累计证据保留 null。 */
+export interface TitleStatus {
+  current: string
+  realmKey: string | null
+  lifetimePoints: number | null
+  titles: Array<{ id: string; name: string; desc: string; unlocked: boolean; enabled?: boolean }>
+}
+
+export async function fetchTitleStatus(): Promise<TitleStatus> {
+  const data = asRecord((await api.get('/v2/trainer/titles', { timeout: TIMEOUT })).data)
+  const rows = asArray(data?.titles)
+  const points = data?.lifetimePoints
+  if (!data || !rows || typeof data.current !== 'string' ||
+      !(data.realmKey === null || typeof data.realmKey === 'string') ||
+      !(points === null || (typeof points === 'number' && Number.isSafeInteger(points) && points >= 0))) {
+    throw new Error('称号状态未确认')
+  }
+  const titles = rows.map(raw => {
+    const row = asRecord(raw)
+    if (!row || typeof row.id !== 'string' || !row.id || typeof row.name !== 'string' || !row.name ||
+        typeof row.desc !== 'string' || typeof row.unlocked !== 'boolean' ||
+        (row.enabled !== undefined && typeof row.enabled !== 'boolean')) {
+      throw new Error('称号条目未确认')
+    }
+    return { id: row.id, name: row.name, desc: row.desc, unlocked: row.unlocked && row.enabled !== false }
+  })
+  return { current: data.current, realmKey: data.realmKey as string | null, lifetimePoints: points as number | null, titles }
+}
+
+export async function saveTitle(title: string): Promise<void> {
+  const data = asRecord((await api.post('/v2/trainer/update-title', { title }, { timeout: 10000 })).data)
+  if (data?.success !== true || data.title !== title) throw new Error('称号回执未确认')
+}
