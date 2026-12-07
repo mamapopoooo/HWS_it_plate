@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-07",
+  "scope": "Codex SSH read-only verification and one backed-up static entry replacement",
+  "reviewedDshCommits": ["5313c34", "83d6440"],
+  "liveRouteGitBlobMatchesIntegrationAndDsh": "e79b5a09ff1552f4c7a26d8df4a72c0d51c9493a",
+  "liveRouteSha256": "41e74e1b39cd29ed29373b1bfdab1548482f4e0b547ad011920d897a4dfb0091",
+  "gachaEntryBeforeSha256": "7bc7aafb4750c5db7d6ab20068ac76430f1592f01552f7d725dd3e1926031dd8",
+  "missingOldEntryScript": "index-D1pw1JHq.js",
+  "gachaEntryBackup": "/home/site-deploy/backups/gacha-index-20261207-before-codex.html",
+  "gachaEntryAfterAndRootSha256": "da9d4b2cac4d5dedadf85616942f2e991172d596121acbcab9678cebd869e6c3",
+  "newEntryScript": "index-CmIzU5wi.js",
+  "codexBackendDeployPerformed": false,
+  "codexProductionDatabaseOrAccountChanges": false,
+  "codexRealAdminSessionVerified": false,
+  "dshBackendChannelExists": true,
+  "restrictedPublisherUsedByCodex": false,
+  "publisherReview": "P1: unvalidated root archive extraction, fixed staging directories, imprecise process selection, health status not a failure gate",
+  "titleFollowupCommit": "166737c",
+  "titleFollowupDeployed": false
+}
