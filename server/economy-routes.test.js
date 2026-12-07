@@ -58,6 +58,14 @@ async function call(path, body, id = 'demo-user', method) {
 }
 const points = () => db.prepare("SELECT game_points FROM users WHERE id='demo-user'").get().game_points
 
+it('管理员无训练师档案时钱包仍返回真实零余额与价格，不造游戏档案', async () => {
+  db.prepare("INSERT INTO users(id,username,role,grade,game_points) VALUES('mock-admin-wallet','mock-admin-wallet','admin',6,0)").run()
+  const res = await fetch(base + '/api/v2/wallet', { headers: { Authorization: `Bearer ${generateToken('mock-admin-wallet')}` } })
+  expect(res.status).toBe(200)
+  expect(await res.json()).toMatchObject({ points: 0, shards: 0, prices: { single: 5, ten: 45 } })
+  expect(db.prepare('SELECT * FROM trainers WHERE user_id=?').get('mock-admin-wallet')).toBeUndefined()
+})
+
 it('我的宠物保留种子配置的 WebP 地址与版本参数', async () => {
   db.prepare("UPDATE player_pets SET template_id = 'pet_luwu' WHERE id = 'demo-pet'").run()
   const result = await call('/api/v3/pets/my')

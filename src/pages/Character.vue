@@ -8,8 +8,9 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { type Gender, SKINS, skinPrice } from '@/config/contentConfig'
-import { ECONOMY, TITLES, defaultTitle, realmProgress, titleUnlocked } from '@/config/gameConfig'
-import { fetchCharacter, fetchProfile, fetchTitleStatus, fetchWallet, saveSkin, saveTitle } from '@/api/adapter'
+import { ECONOMY } from '@/config/gameConfig'
+import { fetchCharacter, fetchGachaWallet, saveSkin, fetchTitleStatus, saveTitle, type TitleStatus } from '@/api/adapter'
+import RealmStatus from '@/components/layout/RealmStatus.vue'
 
 const router = useRouter()
 
@@ -17,83 +18,56 @@ const grade = ref(6)
 const nickname = ref('')
 const realname = ref('')
 const gender = ref<Gender>('female')
-const wallet = ref(0)
+const wallet = ref<number | null>(null)
 
 /** 已拥有与当前穿戴（由 adapter 填充） */
 const owned = ref<Set<string>>(new Set())
 const wearing = ref('')
-
-/** 称号：等级 / 境界 / 活动 三类，已解锁可任选 */
-const trainerLevel = ref(1)
-const lifetimePoints = ref(0)
-const chosenTitle = ref('')
+const titleStatus = ref<TitleStatus | null>(null)
 const titleSaving = ref(false)
 const titleError = ref('')
-/** 服务端称号状态（成就类解锁与防刷以服务端为准） */
-const serverTitles = ref<Array<{ id: string; name: string; source: string; desc: string; unlocked: boolean }> | null>(null)
+const activeTitle = computed(() => titleStatus.value?.titles.find((title) =>
+  title.name === titleStatus.value?.current && title.unlocked)?.name ?? '')
 
-const realmInfo = computed(() => realmProgress(lifetimePoints.value))
-const titleState = computed(() => ({
-  level: trainerLevel.value,
-  realmKey: realmInfo.value.current.key,
-  events: [] as string[],
-}))
-const titleList = computed(() => {
-  if (serverTitles.value) {
-    return serverTitles.value.map((t) => ({ ...t, require: '', source: t.source }))
-  }
-  return TITLES.map((t) => ({ ...t, unlocked: titleUnlocked(t, titleState.value) }))
-})
-const activeTitle = computed(() => {
-  if (serverTitles.value) {
-    const unlocked = serverTitles.value.filter((t) => t.unlocked).map((t) => t.name)
-    if (chosenTitle.value && unlocked.includes(chosenTitle.value)) return chosenTitle.value
-    return unlocked[0] ?? ''
-  }
-  const chosen = TITLES.find((t) => t.name === chosenTitle.value)
-  if (chosen && titleUnlocked(chosen, titleState.value)) return chosen.name
-  return defaultTitle(titleState.value)?.name ?? ''
-})
-
-function sourceLabel(source: string): string {
-  if (source === 'level') return '等级'
-  if (source === 'realm') return '境界'
-  if (source === 'achievement') return '成就'
-  return '活动'
-}
-
-async function pickTitle(t: { name: string; unlocked: boolean }) {
-  if (!t.unlocked || titleSaving.value) return
+async function pickTitle(name: string) {
+  const status = titleStatus.value
+  if (!status || titleSaving.value || (name !== '' && !status.titles.some((title) => title.name === name && title.unlocked))) return
   titleSaving.value = true
   titleError.value = ''
-  const ok = await saveTitle(t.name)
-  if (ok) chosenTitle.value = t.name
-  else titleError.value = '称号保存失败，请稍后重试（未自动重试）'
-  titleSaving.value = false
+  try {
+    await saveTitle(name)
+    status.current = name
+  } catch (error) {
+    const status = (error as { response?: { status?: number } })?.response?.status
+    titleError.value = status === 403
+      ? '服务端拒绝佩戴该称号，请刷新解锁状态。'
+      : '称号保存未确认，请刷新核对；未自动重试。'
+  } finally {
+    titleSaving.value = false
+  }
+}
+
+async function loadTitles() {
+  try {
+    titleStatus.value = await fetchTitleStatus()
+  } catch {
+    titleStatus.value = null
+    titleError.value = '称号状态未获取，请刷新后再选择。'
+  }
 }
 
 async function load() {
-  const [ch, w, profile] = await Promise.all([fetchCharacter(), fetchWallet(), fetchProfile()])
-  trainerLevel.value = profile.trainerLevel
-  lifetimePoints.value = profile.lifetimePoints ?? profile.points
-  chosenTitle.value = profile.title
-
-  const status = await fetchTitleStatus()
-  if (status) {
-    serverTitles.value = status.titles
-    trainerLevel.value = status.level || trainerLevel.value
-    lifetimePoints.value = status.lifetimePoints || lifetimePoints.value
-    if (status.current) chosenTitle.value = status.current
-  }
+  const [ch, w] = await Promise.all([fetchCharacter(), fetchGachaWallet().catch(() => null)])
   nickname.value = ch.nickname
   realname.value = ch.realName
   gender.value = ch.gender
   wearing.value = ch.skinId
   owned.value = new Set(ch.ownedSkinIds)
-  wallet.value = w.points
+  wallet.value = w?.points ?? null
 }
 
 onMounted(load)
+onMounted(loadTitles)
 
 const list = computed(() =>
   SKINS.filter((s) => s.gender === gender.value).sort((a, b) => a.sortOrder - b.sortOrder),
@@ -125,7 +99,7 @@ async function buyOrWear(id: string) {
   }
   const price = priceOf(id)
   if (price === 0) return // 0 元皮肤靠解锁，不卖
-  if (wallet.value < price) return
+  if (wallet.value === null || wallet.value < price) return
   wallet.value -= price
   owned.value = new Set([...owned.value, id])
   wearing.value = id
@@ -159,7 +133,7 @@ function back() {
         <h1>修行者</h1>
         <p>{{ displayName }} · 皮肤只改外观，不加属性</p>
       </div>
-      <div class="chr__wallet">⛁ <b class="num">{{ wallet }}</b></div>
+      <div class="chr__wallet">⛁ <b class="num">{{ wallet ?? '未获取' }}</b></div>
     </header>
 
     <main class="chr__body">
@@ -199,6 +173,7 @@ function back() {
             :key="skin.id"
             class="skin"
             :class="{ 'is-wearing': wearing === skin.id, 'is-owned': canWear(skin.id) }"
+            :disabled="wallet === null && !canWear(skin.id)"
             @click="buyOrWear(skin.id)"
           >
             <span class="skin__swatch" :data-theme="skin.theme" />
@@ -228,32 +203,57 @@ function back() {
           姓名来自花名册，不可修改。改昵称花费 <b class="num">{{ ECONOMY.character.nicknameChange }}</b> 灵石。
         </p>
 
-        <h2 class="chr__sub">称号</h2>
-        <p class="chr__fine">
-          当前境界 <b>{{ realmInfo.current.name }}</b> · 佩戴「{{ activeTitle || '未佩戴' }}」。
-          称号来自等级、境界或活动，已解锁的可任选一个显示。
-        </p>
-        <div class="chr__titles">
-          <button
-            v-for="t in titleList"
-            :key="t.id"
-            class="chr__title"
-            :class="{ 'is-on': activeTitle === t.name, 'is-locked': !t.unlocked }"
-            :disabled="!t.unlocked || titleSaving"
-            :title="t.unlocked ? t.desc : '未解锁：' + t.desc"
-            @click="pickTitle(t)"
-          >
-            <span class="chr__title-name">{{ t.name }}</span>
-            <span class="chr__title-src">{{ sourceLabel(t.source) }}</span>
-          </button>
-        </div>
-        <p v-if="titleError" class="chr__fine chr__fine--bad">{{ titleError }}</p>
+        <section class="chr__titles" aria-label="称号与境界">
+          <h2 class="chr__sub">称号与境界</h2>
+          <p class="chr__fine">
+            <RealmStatus :realm-key="titleStatus?.realmKey ?? null" :lifetime-points="titleStatus?.lifetimePoints ?? null" />
+            · 当前称号 {{ activeTitle || '未佩戴' }}
+          </p>
+          <div v-if="titleStatus" class="chr__title-options">
+            <button
+              v-for="title in titleStatus.titles"
+              :key="title.id"
+              class="chr__title-option"
+              :disabled="!title.unlocked || titleSaving"
+              :aria-pressed="activeTitle === title.name"
+              :title="title.desc"
+              @click="pickTitle(title.name)"
+            >{{ title.name }}{{ title.unlocked ? '' : ' · 未解锁' }}</button>
+            <button class="chr__title-option" :disabled="titleSaving || !titleStatus.current" @click="pickTitle('')">取消佩戴</button>
+          </div>
+          <p v-if="titleError" role="alert" class="chr__fine">{{ titleError }}</p>
+        </section>
       </section>
     </main>
   </div>
 </template>
 
 <style scoped>
+.chr__title-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chr__title-option {
+  padding: 7px 12px;
+  border: 1px solid var(--ink-3);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  background: var(--paper-light);
+  cursor: pointer;
+}
+.chr__title-option[aria-pressed="true"] {
+  border-color: var(--cinnabar);
+  color: var(--cinnabar);
+}
+.chr__title-option:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.chr__title-option:focus-visible {
+  outline: 2px solid var(--cinnabar);
+  outline-offset: 3px;
+}
 .chr {
   display: flex;
   flex-direction: column;
@@ -503,40 +503,6 @@ function back() {
   background: rgba(255, 253, 246, 0.85);
   border: 1px solid rgba(28, 28, 36, 0.22);
   border-radius: var(--r-sm);
-}
-.chr__titles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-.chr__title {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  padding: 4px 10px;
-  font-size: 12px;
-  color: var(--ink);
-  background: linear-gradient(180deg, var(--paper-light), var(--paper-2));
-  border: 1px solid rgba(28, 28, 36, 0.22);
-  border-radius: 999px;
-  cursor: pointer;
-}
-.chr__title.is-on {
-  color: #f7f7f7;
-  background: var(--ink);
-  border-color: var(--ink);
-}
-.chr__title.is-locked {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-.chr__title-src {
-  font-size: 10px;
-  opacity: 0.7;
-}
-.chr__fine--bad {
-  color: #8a2b2b;
 }
 .chr__fine {
   margin: 10px 0 0;

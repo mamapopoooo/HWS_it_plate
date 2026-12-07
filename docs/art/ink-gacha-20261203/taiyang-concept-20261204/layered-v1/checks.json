@@ -1,0 +1,29 @@
+{
+  "alpha": {
+    "width": 971,
+    "height": 1619,
+    "fullyTransparent": 593111,
+    "opaque": 624763,
+    "neutralWhiteOpaque": 489111,
+    "neutralGrayOpaque": 23202,
+    "opaqueRedPixels": 0
+  },
+  "checks": [
+    {
+      "width": 1440,
+      "decoded": true,
+      "noOverflow": true,
+      "keyboard": true,
+      "toggle": true,
+      "reducedMotion": true
+    },
+    {
+      "width": 390,
+      "decoded": true,
+      "noOverflow": true,
+      "keyboard": true,
+      "toggle": true,
+      "reducedMotion": true
+    }
+  ]
+}

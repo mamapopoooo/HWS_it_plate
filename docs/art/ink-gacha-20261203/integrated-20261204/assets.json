@@ -1,0 +1,46 @@
+[
+  {
+    "id": "pet_yinyu",
+    "layer": "background",
+    "tone": "dark",
+    "source": "docs/art/ink-gacha-20261203/taiyin-concept-20261204/layered-v4/background.png",
+    "sourceSha256": "7dd48ad56ea41b7355c37c371a9f9af1a77fa406b4ca232a412af6c0fad4c3fa",
+    "path": "public/gacha/cards/yinyu-background.webp",
+    "bytes": 94646,
+    "quality": 86,
+    "sha256": "e399749a763153ad7ea62970967548882d9ee6b1d39a49c0b8f348feab299f6e"
+  },
+  {
+    "id": "pet_yinyu",
+    "layer": "subject",
+    "tone": "dark",
+    "source": "docs/art/ink-gacha-20261203/taiyin-concept-20261204/layered-v4/subject.png",
+    "sourceSha256": "11fbcc1213a8bf0b3fc75f25f45039dc3a9772f827d0f1c2a17ca7d82199fac0",
+    "path": "public/gacha/cards/yinyu-subject.webp",
+    "bytes": 237516,
+    "quality": 86,
+    "sha256": "763293d176e0e173a1166b430b2759e8bbf292181977306c72530ec76b7c12ce"
+  },
+  {
+    "id": "pet_yangyu",
+    "layer": "background",
+    "tone": "light",
+    "source": "docs/art/ink-gacha-20261203/taiyang-concept-20261204/layered-v1/background.png",
+    "sourceSha256": "e753a3309285ade8aab05a2a26a37659a5d2b843a4e633bbf3297ac1ec47a0b5",
+    "path": "public/gacha/cards/yangyu-background.webp",
+    "bytes": 94322,
+    "quality": 86,
+    "sha256": "09ae4e8dbcb5682269db9a1b741789064d34c82d371d61eb3a03ef043ff533ac"
+  },
+  {
+    "id": "pet_yangyu",
+    "layer": "subject",
+    "tone": "light",
+    "source": "docs/art/ink-gacha-20261203/taiyang-concept-20261204/layered-v1/subject.png",
+    "sourceSha256": "6e39ac7e5d4e78cd86d3b43630c8f7e938e313bf3b4bc5fff7b9eda5e65f8e97",
+    "path": "public/gacha/cards/yangyu-subject.webp",
+    "bytes": 231858,
+    "quality": 86,
+    "sha256": "d439b5ea1f3b9995a5f42e8452698c27946d89f4d779eaed3713287093ed23ed"
+  }
+]

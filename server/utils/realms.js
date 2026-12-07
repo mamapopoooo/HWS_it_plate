@@ -1,31 +1,14 @@
-/**
- * 修行境界（服务端只读 seeds，用于称号/展示校验）
- * 数值唯一来源：docs/seeds/realms.json
- */
 import { readFileSync } from 'node:fs'
 
-const SEEDS_URL = new URL('../../docs/seeds/realms.json', import.meta.url)
+const { realms } = JSON.parse(readFileSync(new URL('../../docs/seeds/realms.json', import.meta.url), 'utf8'))
 
-let cache = null
-export function loadRealms() {
-  if (cache) return cache
-  try {
-    cache = JSON.parse(readFileSync(SEEDS_URL, 'utf8')).realms ?? []
-  } catch {
-    cache = []
-  }
-  return cache
+export function lifetimePoints(db, userId) {
+  // 没有获分证据时保留未知态，不拿当前余额补历史。
+  return db.prepare('SELECT SUM(amount) AS points FROM game_points_records WHERE user_id = ? AND amount > 0')
+    .get(userId).points
 }
 
-export const REALMS_FALLBACK = loadRealms()
-
-/** 按累计积分返回境界 key；空表时返回 lianqi */
-export function realmKeyOfPoints(points, realms = loadRealms()) {
-  if (!realms.length) return 'lianqi'
-  let current = realms[0]
-  for (const r of realms) {
-    if (points >= r.min) current = r
-    else break
-  }
-  return current.key
+export function realmForPoints(points) {
+  const index = points === null ? -1 : realms.findLastIndex(realm => points >= realm.min)
+  return { key: realms[index]?.key ?? null, reached: realms.slice(0, index + 1).map(realm => realm.key) }
 }

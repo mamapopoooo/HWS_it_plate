@@ -1,5 +1,6 @@
 import { createTeacherPointsRoute } from '../utils/teacherPoints.js'
-import { allowedTitleNames, achievementUnlocked, gachaStats, loadTitles } from '../utils/titles.js'
+import { lifetimePoints } from '../utils/realms.js'
+import { trainerTitleState } from '../utils/titles.js'
 // 墨境 v2.0 游戏 API 路由
 import { Router } from 'express'
 import { v4 as uuidv4 } from 'uuid'
@@ -16,6 +17,18 @@ import { createAwakenRoute } from '../utils/awakenRoute.js'
 
 const router = Router()
 const officialGacha = createGachaRoute(db)
+
+// 钱包属于登录身份，不依赖学生训练师档案；管理员预览也不能拿演示余额消费。
+router.get('/wallet', authMiddleware, (req, res) => {
+  const user = db.prepare('SELECT grade,game_points FROM users WHERE id=?').get(req.userId)
+  if (!user) return res.status(401).json({ error: '登录身份不存在' })
+  const shards = db.prepare('SELECT COALESCE(SUM(count),0) AS total FROM player_fragments WHERE user_id=?').get(req.userId).total
+  const economy = readEconomy(db)
+  res.json({ points: user.game_points, shards, prices: {
+    single: routePrice(db, economy.gacha.single, user.grade),
+    ten: routePrice(db, economy.gacha.ten, user.grade),
+  } })
+})
 
 // 本地演出不是权威战斗：明确拒绝结果记账，不能把客户端自报胜负计入战绩或奖励。
 router.post('/battle/pve/result', authMiddleware, (_req, res) => {
@@ -81,9 +94,7 @@ router.get('/trainer/me', authMiddleware, (req, res) => {
       (SELECT gender FROM students WHERE student_no = u.username LIMIT 1) AS roster_gender,
       COALESCE((SELECT SUM(amount) FROM game_points_records r
                 WHERE r.user_id = t.user_id AND r.created_at >= ?), 0) AS today_points,
-      (SELECT COALESCE(SUM(r.amount), 0) FROM game_points_records r
-WHERE r.user_id = t.user_id AND r.amount > 0) AS lifetime_points,
-(SELECT COUNT(*) FROM battle_records b
+      (SELECT COUNT(*) FROM battle_records b
         WHERE (b.player_a_id = t.user_id OR b.player_b_id = t.user_id) AND b.created_at >= ?) AS today_battles,
       COALESCE((SELECT SUM(count) FROM player_fragments f WHERE f.user_id = t.user_id), 0) AS fragment_total
     FROM trainers t
@@ -95,7 +106,7 @@ WHERE r.user_id = t.user_id AND r.amount > 0) AS lifetime_points,
     return res.status(404).json({ error: '训练师信息不存在' })
   }
 
-  res.json({ trainer })
+  res.json({ trainer: { ...trainer, lifetime_points: lifetimePoints(db, req.userId) } })
 })
 
 // 训练师升级
@@ -119,41 +130,23 @@ router.post('/trainer/level-up', authMiddleware, (req, res) => {
 
 // 更新训练师称号
 router.post('/trainer/update-title', authMiddleware, (req, res) => {
-  const raw = req.body?.title
-  if (typeof raw !== 'string') {
-    return res.status(400).json({ error: '称号格式无效：title 必须是字符串（空串表示取消佩戴）' })
+  const title = req.body?.title
+  if (typeof title !== 'string') {
+    return res.status(400).json({ error: '称号必须是字符串，空串表示取消佩戴' })
   }
-  const title = raw.trim()
-  // 空串 = 取消佩戴（回落到默认称号）
-  const allowed = allowedTitleNames(db, req.userId)
-  if (!allowed.names.has(title)) {
-    return res.status(403).json({ error: '该称号尚未解锁，不能佩戴', title })
+  const state = trainerTitleState(db, req.userId)
+  if (!state) return res.status(404).json({ error: '训练师信息不存在' })
+  if (title !== '' && !state.unlocked.includes(title)) {
+    return res.status(403).json({ error: '该称号尚未解锁，不能佩戴' })
   }
   db.prepare('UPDATE trainers SET title = ? WHERE user_id = ?').run(title, req.userId)
   res.json({ success: true, title })
 })
 
-// 称号状态：已解锁哪些 + 抽卡成就统计（只读）
 router.get('/trainer/titles', authMiddleware, (req, res) => {
-  const allowed = allowedTitleNames(db, req.userId)
-  const stats = gachaStats(db, req.userId)
-  const titles = loadTitles().map((t) => ({
-    id: t.id,
-    name: t.name,
-    source: t.source,
-    require: t.require,
-    desc: t.desc,
-    unlocked: allowed.names.has(t.name),
-  }))
-  res.json({
-    titles,
-    unlocked: titles.filter((t) => t.unlocked).map((t) => t.name),
-    current: db.prepare('SELECT title FROM trainers WHERE user_id = ?').get(req.userId)?.title ?? '',
-    level: allowed.level,
-    realmKey: allowed.realmKey,
-    lifetimePoints: allowed.lifetime,
-    gacha: { pulls: stats.pulls, firstTier3At: stats.firstTier3At, tier3Count: stats.tier3Count },
-  })
+  const state = trainerTitleState(db, req.userId)
+  if (!state) return res.status(404).json({ error: '训练师信息不存在' })
+  res.json(state)
 })
 
 // ========== 宠物接口 ==========

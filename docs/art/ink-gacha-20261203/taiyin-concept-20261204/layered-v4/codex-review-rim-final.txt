@@ -1,0 +1,1 @@
+只读复验确认，平面模式已通过 `filter: var(--rim-light)` 保留亮边，`verify.cjs` 也已加入平面模式下计算所得 `filter` 不为 `none` 的断言。亮边功能项可关闭，但 `prefers-reduced-motion` 中仍有一处重复的 `--rim-light` 声明，去重尚未完成。

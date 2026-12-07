@@ -146,6 +146,17 @@ export async function fetchWallet(): Promise<Wallet> {
   return { points: profile.points, shards: profile.shards }
 }
 
+/** 消费页的钱包与价格必须来自实际账号，失败上抛，禁止演示回落。 */
+export async function fetchGachaWallet(): Promise<Wallet & { prices: { single: number; ten: number } }> {
+  const data = asRecord((await api.get('/v2/wallet', { timeout: TIMEOUT })).data)
+  const prices = asRecord(data?.prices)
+  const valid = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0
+  if (!data || !prices || !valid(data.points) || !valid(data.shards) || !valid(prices.single) || !valid(prices.ten)) {
+    throw new Error('钱包或价目未确认，请刷新后重试')
+  }
+  return { points: data.points, shards: data.shards, prices: { single: prices.single, ten: prices.ten } }
+}
+
 /* ---------------- 宠物与图鉴 ---------------- */
 
 function pickOwned(data: unknown): OwnedMap | null {
@@ -573,4 +584,38 @@ function pickEvaluations(data: unknown): EvaluationRow[] | null {
 /** 最近积分流水（按班级） */
 export async function fetchEvaluations(classId: string, pageSize = 10): Promise<EvaluationRow[]> {
   return tryGet(`/evaluations?classId=${classId}&pageSize=${pageSize}`, pickEvaluations, DEMO_EVALUATIONS)
+}
+
+/** 称号/境界只展示服务端权威回执；缺失累计证据保留 null。 */
+export interface TitleStatus {
+  current: string
+  realmKey: string | null
+  lifetimePoints: number | null
+  titles: Array<{ id: string; name: string; desc: string; unlocked: boolean; enabled?: boolean }>
+}
+
+export async function fetchTitleStatus(): Promise<TitleStatus> {
+  const data = asRecord((await api.get('/v2/trainer/titles', { timeout: TIMEOUT })).data)
+  const rows = asArray(data?.titles)
+  const points = data?.lifetimePoints
+  if (!data || !rows || typeof data.current !== 'string' ||
+      !(data.realmKey === null || typeof data.realmKey === 'string') ||
+      !(points === null || (typeof points === 'number' && Number.isSafeInteger(points) && points >= 0))) {
+    throw new Error('称号状态未确认')
+  }
+  const titles = rows.map(raw => {
+    const row = asRecord(raw)
+    if (!row || typeof row.id !== 'string' || !row.id || typeof row.name !== 'string' || !row.name ||
+        typeof row.desc !== 'string' || typeof row.unlocked !== 'boolean' ||
+        (row.enabled !== undefined && typeof row.enabled !== 'boolean')) {
+      throw new Error('称号条目未确认')
+    }
+    return { id: row.id, name: row.name, desc: row.desc, unlocked: row.unlocked && row.enabled !== false }
+  })
+  return { current: data.current, realmKey: data.realmKey as string | null, lifetimePoints: points as number | null, titles }
+}
+
+export async function saveTitle(title: string): Promise<void> {
+  const data = asRecord((await api.post('/v2/trainer/update-title', { title }, { timeout: 10000 })).data)
+  if (data?.success !== true || data.title !== title) throw new Error('称号回执未确认')
 }
