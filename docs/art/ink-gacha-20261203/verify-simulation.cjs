@@ -1,2 +1,2 @@
-// 当前定稿版本的浏览器验证入口。
-require('./cinematic-20261204/verify-cinematic.cjs')
+// 现行：四象与分层二鱼实际接入。
+require('./integrated-20261204/verify-browser.cjs')

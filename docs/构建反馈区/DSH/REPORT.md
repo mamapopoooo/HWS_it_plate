@@ -589,3 +589,15 @@ L5 学号不存在 401    L6 空姓名 400        L7 legacy stu_* 409  L8 教师
 - DS-BLK-01、DS-BLK-02
 - DS-01 的两个问题（B/D 长期去留、`/admin/students` 落点）
 - 一条供身份盘点用的事实：`POST /api/v3/roster/students` 建学生时会**同时创建 `users` 行**（`username=学号`、`role=student`），所以"教师占学号"冲突需手工构造才能复现
+
+## 2026-12-06 本机 DSH 前端称号/境界/背景三态候选
+
+request_id=handoff-20261205-dsh-01。独立工作区 D:/工作/pet-garden-dsh-ui-20261206，分支 dev-dsh-ui-20261206，基线 ce285d89bfba3f1ec1fbc27953932c55c06eae27，代码/证据提交 8b654f082286ce9bbb3dc43316b399af6912bf58。
+
+Character/GameLobby/GameHud 与 RealmStatus 接服务端称号状态，累计null显示未定，0保持0，不拿余额计算境界。锁定称号禁用，保存成功后更新，403明确拒绝，网络失败提示核对且不自动重试，可用空串取消。背景三态常显、aria-pressed、可见焦点，390px保留HUD境界。Character复用Codex严格fetchGachaWallet，读取失败显示未获取并禁用未持有皮肤按钮；钱包实现未重写。
+
+重要接收依赖为 docs/handoffs/title-adapter-20261206.patch。该独立公共提议补丁增加 fetchTitleStatus/saveTitle、TitleStatus 和八项契约测试，由Codex选择应用。前端依赖此补丁；不应用不能独立通过类型检查。本人仅为验证临时应用，完成后恢复src/api，未将公共API文件提交本分支。后台、正式seeds、抽卡组件、媒体和生产均未修改。
+
+临时应用上述补丁后，41文件463项测试、类型零错误、构建与产物检查通过。保留CSS247.1KB、既有大包等告警。脚本 scripts/qa/verify-dsh-titles-20261206.cjs 在19621/19622、mkdtemp新SQLite与全模拟账号下完成七组Edge结果，证据 docs/测试证据/DSH-20261206/result.json 和四张截图已实看。真实模拟接口验证无证据null、消费后累计300/金丹不降、锁定403零更新、保存与取消、1440/390三态往返及视频实际恢复、Enter焦点；网络失败/null响应注入明确区分。角色原有fetchCharacter档案回落仍属基线行为，截图不作真实角色档案或衣橱交易验收。未运行生产验收，暂无已核实可用后端管理通道。
+
+首次确认消息01a24bc0-1dbe-7453-8986-a151ba27cfc1已入Codex回审队列，resume提示没有daemon；公共依赖登记01a24bc1-1bd2-72d2-bba9-91a83a8f579a已入队。未把入队写成已读或已审核。完成通知随后按指定回审对话单次发送并补记录。

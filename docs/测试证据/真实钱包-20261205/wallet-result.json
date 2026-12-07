@@ -1,0 +1,17 @@
+{
+  "scope": "browser_mock_only",
+  "results": [
+    {
+      "wallet": 0,
+      "shards": 0,
+      "posts": 0,
+      "buttonsDisabled": true
+    },
+    {
+      "wallet": "unavailable",
+      "shards": "unavailable",
+      "posts": 0,
+      "buttonsDisabled": true
+    }
+  ]
+}

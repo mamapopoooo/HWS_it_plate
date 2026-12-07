@@ -7,7 +7,7 @@
  */
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { fetchCharacter, fetchEvents, fetchProfile } from '@/api/adapter'
+import { fetchCharacter, fetchEvents, fetchProfile, fetchTitleStatus, type TitleStatus } from '@/api/adapter'
 import { DEMO_PROFILE } from '@/api/demo'
 import type { CharacterState, Profile } from '@/api/types'
 import { activeEvents, eventPhase, SKINS } from '@/config/contentConfig'
@@ -33,13 +33,21 @@ const router = useRouter()
 
 /**
  * 背景模式（可用 URL 参数对比效果）：
- *   ?bg=breath  静态图 + 镜头呼吸（默认）
- *   ?bg=video   循环视频
+ *   ?bg=breath  静态图 + 镜头呼吸
+ *   ?bg=video   循环视频（默认）
  *   ?bg=still   纯静态
- *   ?bgui=1     显示右下角切换条（开发环境默认显示）
+ * 背景切换条常显，可用键盘操作。
  */
 const bgMode = ref<'breath' | 'still' | 'video'>('video')
-const bgSwitch = ref(false)
+const backgroundVideo = ref<HTMLVideoElement | null>(null)
+const backgroundNeedsPlay = ref(false)
+async function playBackgroundVideo() {
+  const video = backgroundVideo.value
+  if (!video || bgMode.value !== 'video') return
+  video.muted = true
+  try { await video.play(); if (backgroundVideo.value === video) backgroundNeedsPlay.value = false }
+  catch { if (backgroundVideo.value === video) backgroundNeedsPlay.value = true }
+}
 const baseUrl = import.meta.env.BASE_URL
 /**
  * 背景素材版本号：换视频/海报时 +1。
@@ -53,6 +61,9 @@ const posterUrl = `${baseUrl}backgrounds/lobby.jpg?v=${BG_VERSION}`
 
 /** 玩家档案：由 adapter 填充（真接口优先，未就绪回落占位） */
 const profile = ref<Profile>(DEMO_PROFILE)
+const titleStatus = ref<TitleStatus | null>(null)
+const titleName = computed(() => titleStatus.value?.titles.find((title) =>
+  title.name === titleStatus.value?.current && title.unlocked)?.name ?? '')
 const character = ref<CharacterState | null>(null)
 const portraitFailed = ref(false)
 const portraitSrc = computed(() => {
@@ -67,7 +78,9 @@ onMounted(async () => {
   const q = new URLSearchParams(window.location.search)
   const bg = q.get('bg')
   if (bg === 'video' || bg === 'still' || bg === 'breath') bgMode.value = bg
-  bgSwitch.value = q.has('bgui') || import.meta.env.DEV
+  void fetchTitleStatus().then((status) => { titleStatus.value = status }).catch(() => {
+    titleStatus.value = null
+  })
 
   const [nextProfile, nextCharacter, list] = await Promise.all([fetchProfile(), fetchCharacter(), fetchEvents()])
   profile.value = nextProfile
@@ -209,7 +222,10 @@ onUnmounted(() => {
     <div class="lobby__bg" :class="`is-${bgMode}`" aria-hidden="true">
       <video
         v-if="bgMode === 'video'"
+        ref="backgroundVideo"
         class="lobby__bg-video"
+        @canplay="playBackgroundVideo"
+        @playing="backgroundNeedsPlay = false"
         :src="videoUrl"
         :poster="posterUrl"
         autoplay
@@ -219,6 +235,8 @@ onUnmounted(() => {
         preload="auto"
       />
     </div>
+
+    <button v-if="backgroundNeedsPlay && bgMode === 'video'" class="lobby__play-background" @click="playBackgroundVideo">播放动态背景</button>
 
     <!-- 云气层：两团极淡的云以不同速度横移，营造"云在走"的呼吸感（纯 CSS，无额外素材） -->
     <div class="lobby__fx" aria-hidden="true">
@@ -230,7 +248,9 @@ onUnmounted(() => {
       :display-name="profile.displayName"
       :grade="profile.grade"
       :class-name="profile.className"
-      :realm="profile.realm"
+      :realm-key="titleStatus?.realmKey ?? null"
+      :lifetime-points="titleStatus?.lifetimePoints ?? null"
+      :title-name="titleName"
       :level="profile.trainerLevel"
       :points="profile.points"
       :today-points="profile.todayPoints"
@@ -367,11 +387,10 @@ onUnmounted(() => {
       <button class="gw-seal" @click="() => router.push('/ranking')">封神榜</button>
     </footer>
 
-    <!-- 背景对比切换条（开发环境或 ?bgui=1 时显示） -->
-    <div v-if="bgSwitch" class="bg-switch" role="group" aria-label="背景效果对比">
-      <button :class="{ 'is-on': bgMode === 'breath' }" @click="bgMode = 'breath'">镜头呼吸</button>
-      <button :class="{ 'is-on': bgMode === 'video' }" @click="bgMode = 'video'">循环视频</button>
-      <button :class="{ 'is-on': bgMode === 'still' }" @click="bgMode = 'still'">纯静态</button>
+    <div class="bg-switch" role="group" aria-label="背景效果">
+      <button :aria-pressed="bgMode === 'breath'" :class="{ 'is-on': bgMode === 'breath' }" @click="bgMode = 'breath'">镜头呼吸</button>
+      <button :aria-pressed="bgMode === 'video'" :class="{ 'is-on': bgMode === 'video' }" @click="bgMode = 'video'">循环视频</button>
+      <button :aria-pressed="bgMode === 'still'" :class="{ 'is-on': bgMode === 'still' }" @click="bgMode = 'still'">纯静态</button>
     </div>
   </div>
 </template>
@@ -390,7 +409,7 @@ onUnmounted(() => {
 .lobby__bg {
   position: absolute;
   inset: 0;
-  z-index: -2;
+  z-index: 0;
   background-image: url('/pet-garden/backgrounds/lobby.jpg');
   background-size: cover;
   background-position: center 46%;
@@ -455,7 +474,7 @@ onUnmounted(() => {
 .lobby__fx {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 1;
   overflow: hidden;
   pointer-events: none;
 }
@@ -536,6 +555,10 @@ onUnmounted(() => {
 .bg-switch button.is-on {
   color: #f7f7f7;
   background: linear-gradient(180deg, #2b2b2b, var(--cinnabar-d));
+}
+.bg-switch button:focus-visible {
+  outline: 2px solid var(--cinnabar);
+  outline-offset: 2px;
 }
 
 .lobby__body {
@@ -814,4 +837,5 @@ onUnmounted(() => {
     display: none;
   }
 }
+.lobby__play-background{position:absolute;right:24px;top:110px;z-index:5;padding:8px 14px;border:1px solid var(--line);border-radius:24px;background:var(--paper-light);color:var(--ink);cursor:pointer;}
 </style>

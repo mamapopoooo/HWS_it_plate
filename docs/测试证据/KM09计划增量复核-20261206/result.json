@@ -1,0 +1,10 @@
+{
+  "source": "5e6747b",
+  "scope": "plan-code-extraction-only,no-production-core-execution",
+  "issue": "missing pets arrays pass shallow state guard and throw instead of STATE_INVALID",
+  "exception": {
+    "name": "TypeError",
+    "message": "Cannot read properties of undefined (reading 'find')"
+  },
+  "stateUnchanged": true
+}

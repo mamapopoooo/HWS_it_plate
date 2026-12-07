@@ -1,0 +1,24 @@
+{
+  "apiIsolation": true,
+  "records": [
+    {
+      "width": 1440,
+      "posts": 1,
+      "noPreReveal": true,
+      "clickedRareOnly": true,
+      "remainingBacksRetained": true,
+      "allTenOpened": true,
+      "focusRestored": true
+    },
+    {
+      "width": 390,
+      "posts": 1,
+      "noPreReveal": true,
+      "clickedRareOnly": true,
+      "remainingBacksRetained": true,
+      "allTenOpened": true,
+      "focusRestored": true
+    }
+  ],
+  "errors": []
+}

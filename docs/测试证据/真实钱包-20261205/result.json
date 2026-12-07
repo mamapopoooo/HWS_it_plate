@@ -1,0 +1,53 @@
+{
+  "scope": "browser_mock_only",
+  "results": [
+    {
+      "mode": "balance",
+      "kind": "single",
+      "posts": 1,
+      "text": "积分不足，本次抽卡未执行，请刷新余额或联系老师。"
+    },
+    {
+      "mode": "balance",
+      "kind": "ten",
+      "posts": 1,
+      "text": "积分不足，本次抽卡未执行，请刷新余额或联系老师。"
+    },
+    {
+      "mode": "auth",
+      "kind": "single",
+      "posts": 1,
+      "text": "登录状态已失效，本次抽卡被拒绝，请重新登录后再试。"
+    },
+    {
+      "mode": "auth",
+      "kind": "ten",
+      "posts": 1,
+      "text": "登录状态已失效，本次抽卡被拒绝，请重新登录后再试。"
+    },
+    {
+      "mode": "server",
+      "kind": "single",
+      "posts": 1,
+      "text": "请求未确认：可能已扣款或已发放，请到「图鉴 / 封神榜」核对后再操作 （未自动重试，避免重复扣款）"
+    },
+    {
+      "mode": "server",
+      "kind": "ten",
+      "posts": 1,
+      "text": "请求未确认：可能已扣款或已发放，请到「图鉴 / 封神榜」核对后再操作 （未自动重试，避免重复扣款）"
+    },
+    {
+      "mode": "invalid",
+      "kind": "single",
+      "posts": 1,
+      "text": "请求未确认：可能已扣款或已发放，请到「图鉴 / 封神榜」核对后再操作 （未自动重试，避免重复扣款）"
+    },
+    {
+      "mode": "invalid",
+      "kind": "ten",
+      "posts": 1,
+      "text": "请求未确认：可能已扣款或已发放，请到「图鉴 / 封神榜」核对后再操作 （未自动重试，避免重复扣款）"
+    }
+  ]
+}

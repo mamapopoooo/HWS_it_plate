@@ -1,0 +1,111 @@
+{
+  "_comment": "称号：三个来源——等级(level)、境界(realm)、活动(event)。已解锁的可任选一个显示；未解锁只展示条件。",
+  "titles": [
+    {
+      "id": "t_lv1",
+      "name": "初入山门",
+      "source": "level",
+      "require": 1,
+      "desc": "踏入墨境的第一天"
+    },
+    {
+      "id": "t_lv3",
+      "name": "勤学不辍",
+      "source": "level",
+      "require": 3,
+      "desc": "训练师等级达到 3 级"
+    },
+    {
+      "id": "t_lv5",
+      "name": "笃行致远",
+      "source": "level",
+      "require": 5,
+      "desc": "训练师等级达到 5 级"
+    },
+    {
+      "id": "t_lv7",
+      "name": "通达万象",
+      "source": "level",
+      "require": 7,
+      "desc": "训练师等级达到 7 级"
+    },
+    {
+      "id": "t_realm_lianqi",
+      "name": "山客",
+      "source": "realm",
+      "require": "lianqi",
+      "desc": "境界达到练气"
+    },
+    {
+      "id": "t_realm_zhuji",
+      "name": "听松",
+      "source": "realm",
+      "require": "zhuji",
+      "desc": "境界达到筑基"
+    },
+    {
+      "id": "t_realm_jindan",
+      "name": "照影",
+      "source": "realm",
+      "require": "jindan",
+      "desc": "境界达到金丹"
+    },
+    {
+      "id": "t_realm_yuanying",
+      "name": "凌云",
+      "source": "realm",
+      "require": "yuanying",
+      "desc": "境界达到元婴"
+    },
+    {
+      "id": "t_realm_huashen",
+      "name": "观澜",
+      "source": "realm",
+      "require": "huashen",
+      "desc": "境界达到化神"
+    },
+    {
+      "id": "t_realm_dacheng",
+      "name": "归墟",
+      "source": "realm",
+      "require": "dacheng",
+      "desc": "境界达到大乘"
+    },
+    {
+      "id": "t_evt_liangyi",
+      "name": "两仪同修",
+      "source": "event",
+      "require": "event_liangyi",
+      "desc": "节气榜文「两仪降临」限定"
+    },
+    {
+      "id": "t_evt_classwar",
+      "name": "班级战将",
+      "source": "event",
+      "require": "event_classwar",
+      "desc": "班级战第一赛季限定"
+    },
+    {
+      "id": "t_evt_gacha",
+      "name": "十连有缘",
+      "source": "event",
+      "require": "event_gacha10",
+      "desc": "活动期间完成一次十连"
+    },
+    {
+      "id": "t_ach_ouhuang",
+      "name": "欧皇",
+      "source": "achievement",
+      "require": "ach_gacha_lucky10",
+      "desc": "前 10 抽就出四象及以上"
+    },
+    {
+      "id": "t_ach_feijiu",
+      "name": "非酋",
+      "source": "achievement",
+      "require": "ach_gacha_pity60",
+      "desc": "草案：吃满 60 抽保底才出四象。用户已选 A（保留此语义），等总审核确认后启用；原定「100 抽没出」因保底 60 抽必出而无法达成",
+      "enabled": false
+    }
+  ]
+}

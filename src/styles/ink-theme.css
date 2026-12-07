@@ -60,8 +60,12 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
 
 /* 大厅：山水为底，导航与纸面保持轻盈，灵宠保留原色。 */
 #app .lobby { min-height: 100dvh; }
-#app .lobby__bg::after { background: linear-gradient(90deg, #f5f6f3ed, #f5f6f385 48%, #f5f6f3c7), linear-gradient(180deg, #f5f6f3a8, #f5f6f300 65%); }
-#app .lobby__fx { opacity: .25; }
+/* 保留视频动态；只在边缘和功能区提亮，不用厚白幕盖住中央山水。 */
+#app .lobby__bg::after { background: linear-gradient(90deg, #f5f6f39e, #f5f6f340 20%, #f5f6f30a 50%, #f5f6f329), linear-gradient(180deg, #f5f6f32e, #f5f6f300 40%, #f5f6f326); }
+#app .lobby__bg-video { opacity: 1; visibility: visible; }
+#app .lobby > .hud { position: relative; z-index: 2; }
+@media(max-width:760px) { #app .lobby__bg::after { background: linear-gradient(180deg, #f5f6f359, #f5f6f319 30%, #f5f6f30a 55%, #f5f6f32e); } }
+#app .lobby__fx { opacity: .10; }
 #app .hud { min-height: 88px; padding: 16px clamp(20px, 4vw, 64px); gap: 24px; background: #fcfdfae8; border-bottom: 1px solid var(--line); box-shadow: none; }
 #app .hud__brand { display: flex; gap: 12px; align-items: center; flex: none; margin-right: 24px; color: var(--ink); text-decoration: none; font: 26px var(--font-title); letter-spacing: .12em; }
 #app .hud__brand-seal { display: grid; place-items: center; width: 34px; height: 38px; color: var(--seal); border: 1px solid var(--seal); font-size: 22px; }

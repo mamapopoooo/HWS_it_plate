@@ -1,0 +1,14 @@
+{
+  "scope": "isolated_simulation_only",
+  "production": false,
+  "results": [
+    "真实模拟接口无获分证据为null，角色页未定",
+    "真实模拟抽卡消费后余额减少，累计300和金丹保持",
+    "真实模拟称号锁定403零更新，可用称号保存与空串取消成功",
+    "网络故障注入，保存未确认且无乐观更新/自动重试",
+    "Edge 1440背景三态往返，视频实际恢复播放，Enter焦点保留，境界可见",
+    "Edge 390背景三态往返，视频实际恢复播放，Enter焦点保留，境界可见",
+    "null响应注入复验，390px未定不采用余额"
+  ],
+  "dependency": "docs/handoffs/title-adapter-20261206.patch applied temporarily"
+}

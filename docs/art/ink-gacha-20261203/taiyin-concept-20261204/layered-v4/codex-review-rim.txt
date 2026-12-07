@@ -1,0 +1,1 @@
+P2：`index.html:6` 中 `.is-flat .subject` 的 `filter: none` 会关闭新增轮廓光。切换到 `flat` 模式后，头部和背脊会失去这层高亮。
