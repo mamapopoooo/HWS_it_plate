@@ -12,18 +12,22 @@ function gachaStats(db, userId) {
   let firstTier3At = 0
   let tier3Count = 0
   let unknownTierCount = 0
+  let unknownBeforeFirstTier3 = 0
   for (const [index, row] of rows.entries()) {
     // 旧抽卡和旧模板都可能被迁移填成 1。模板同为 1 时须有八卦字段佐证。
     const templateTier = row.template_tier === 1 && !row.template_trigram ? null : row.template_tier
     const tier = legacyEggs.has(row.egg_type) && (row.tier === 1 || row.tier == null)
       ? templateTier : row.tier
-    if (!validTier(tier)) unknownTierCount++
+    if (!validTier(tier)) {
+      unknownTierCount++
+      if (!firstTier3At) unknownBeforeFirstTier3++
+    }
     else if (tier >= 3) {
       tier3Count++
       if (!firstTier3At) firstTier3At = index + 1
     }
   }
-  return { pulls: rows.length, firstTier3At, tier3Count, unknownTierCount }
+  return { pulls: rows.length, firstTier3At, tier3Count, unknownTierCount, unknownBeforeFirstTier3 }
 }
 
 export function trainerTitleState(db, userId) {
@@ -39,9 +43,8 @@ export function trainerTitleState(db, userId) {
       (title.source === 'realm' && realm.reached.includes(title.require)) ||
       (title.source === 'achievement' && title.require === 'ach_gacha_lucky10' &&
         gacha.firstTier3At > 0 && gacha.firstTier3At <= 10) ||
-      // 非酋：吃满保底才出四象（用户 2026-12-07 批准）；有未知 tier 时不给，避免误判
       (title.source === 'achievement' && title.require === 'ach_gacha_pity60' &&
-        gacha.unknownTierCount === 0 && gacha.firstTier3At >= 60)
+        gacha.firstTier3At === 60 && gacha.unknownBeforeFirstTier3 === 0)
     ),
   }))
   return {
