@@ -26,8 +26,8 @@ P0 已按实际挂载路由模拟。认证 401 和余额不足 400 都是零写�
 
 - 绝对工作区：`D:/课件/platform/pet-garden-qoder`（**盘符必须大写**：小写 `d:` 会让 vitest 拿到两份实例、全量测试收集失败，根因与证据见第十轮第 4 节）
 - 分支：`dev-qoder-s2`（已推 `origin/dev-qoder-s2`）
-- 基线演进：`bbb030e`（Codex 首轮审核）→ `5ab3057`（第二轮：PET_GARDEN_DB + 导入契约类型）→ `ccf7d10`（第三轮：DSH 表头列存在性 + 只读身份盘点）→ `1c8af2e`（第四轮：Codex 发布逐项验收与后续指令）→ `458ce7c`（第五轮批复：价格/消费事务收口 + 名单全链路复验，接续基线 `03ae4b4`）→ `6cba9a8`（第六轮批复接续基线：统一墨境命名 + 第六轮整合）→ `28d1968`（第七轮批复：不重做已交补丁，先备 D14/D15 证据；整合分支为接收 GPT 候选美术 + 各 Agent 接棒）→ `81cbb60`（第八轮批复 `6a24873`：QD-11/12 复验通过并合入、Codex 更正三处外键注释、D15 定口径、D10 指我引用旧基线；另含 2026-11-16 仓库检查）→ `7a058e4`（第十轮批复：Codex 收口年级榜参数校验/分组、统一显式管理员初始化、教师积分持久去重账本 + 整批事务 + 逐条 ACK；并要求「删除资产涉及 `teacher_point_events` 先交方案」）→ `4aee041`（第十一轮批复：Codex 接收 D17 留存披露、**采用我的源实现 `countTeacherLedgerRows` 与事务内 `keptLedgerRows` 计数**、去重历史不纳入资产删除、测试全局默认内存库 + 动态导入；明确「不宣称改号队列及同号重建误投已闭环」，要求**先交「旧队列绑定稳定身份」的最小契约，先提方案再分配**）→ `b8ab227`（第十二轮批复：Codex 在 `b2db065` **已按 QD-18 契约实现 version:2 双实例绑定**、旧账本 duplicate/未入账旧事件 `LEGACY_REVIEW_REQUIRED`、`expectedTeacherId` 核对、capabilities/暂停开关，选择性接收 DSH `24bcf5f` 页面与 `a686cab` 取图修复；回执点名**我的探针把旧缺口当期望，须按新基线更新再复跑**，后续**只补复验确证问题**；AGENTS.md 新增「Qoder/DSH 归还原 Agent、禁止再向本机两个替代对话投递」与「全部验收夹具用模拟数据 + 独立临时库」）→ `2cb2dc1`（第十三轮批复：Codex 已合入并**实际复跑**我的第十二轮探针，提醒「73 条含缺口断言 ≠ 73 项产品行为全通过」；**QD-19 三条缺口成立并选择方案 B 交原 Qoder 实现**，明确「此为明确技术分配，无需再等用户确定方案」；同批整合为 GPT 水墨网页与 Codex 修正 DSH 七场景假阳性，名单侧零改动）→ `5759d6d`（第十四轮批复：Codex 完成全部交付逐项裁决，**QD-19 三项代码缺口关闭**，并用真实 Edge 补验「教师页粘贴导入 → 新生未登录立即加 3」完整点击链路（`gamePoints=3`、`loggedIn=false`），我此前标注的待补项就此闭合；**裁决「删除后允许显式同号新建，要拒绝的是旧实例积分事件，无需墓碑规则」**；后续「保持回归，不重复修改已接收身份链路」。同批合入 GPT 抽卡演出、KIMI 三宠规格归档，DSH 境界/称号被退回两 P1 一 P2）
-- 补丁提交：`d6d9c70`（QD-01~05 首轮）→ `5286249`（并入 5ab3057）→ `479198a`（按契约补 rowPlans 规划与断言测试）→ `2a953ec`（并入 ccf7d10）→ `66a8fb2`（rowPlans 形状锁）→ `2c3dc6c`（本报告首轮）→ `1c8af2e` 后的第五轮代码提交为 **`36a8faf`**（QD-07~09）→ 第六轮按批复把整合分支并入本分支：**`54cd95a`**（merge `origin/dev-codex-integration-20261113`@`458ce7c`），第六轮代码提交为 **`88046aa`**（QD-10）→ 先并入整合分支 `6cba9a8`，第七轮代码提交为 **`fd88d55`**（QD-11/QD-12）→ 第八轮并入整合分支 `28d1968`，合并提交 **`4bc0ece`**；第八轮**无产品代码改动**，只新增取证脚本 `docs/handoffs/qoder-20261113-fk-evidence.mjs` 与本报告 → 第九轮并入整合分支 `81cbb60`，合并提交 **`88b27ec`**；第九轮同样**无产品代码改动**，只新增 D16 取证探针 `docs/handoffs/qd16-import-probe.vitest.ts`（故意不叫 `.test.ts`，不进测试套件）与本报告/交接单更新 → 第十轮并入整合分支 `7a058e4`，合并提交 **`65a3905`**；第十轮同样**无产品代码改动**，只新增 D17 取证脚本 `docs/handoffs/qd17-teacher-events-probe.mjs` 与入库可复跑的真实服务端冒烟 `docs/handoffs/qd-roster-smoke.mjs`，并更新本报告/交接单 → 第十轮提交 **`934fe51`**（已被 Codex 经 `87a59b1` 收进整合）→ 第十一轮先快进并入整合 `4aee041`（`934fe51` 已是其祖先，无冲突），再以 **`ecf3d26`** 接收 GPT3.4 接棒分支 `dev-qoder-handoff-20261129`@`8f0ab99` 的 QD-18 契约草案（**只含 2 个文档、+30 行，美术资源零增删**）；第十一轮同样**无产品代码改动**，只新增 QD-18 取证 `docs/handoffs/qd18-queue-identity-probe.mjs`、前端 inert 探针 `docs/handoffs/qd18-demo-queue-probe.vitest.ts`、契约复核 `docs/handoffs/qd18-contract-review-20261203.md`，并把 D16 探针按实测**翻转为修复后的回归守卫** → 第十一轮提交 **`fa03e52`**（已被 Codex 经 `1f77443` 收进整合）→ 第十二轮并入整合 `b8ab227` 同样是**快进**（`fa03e52` 已是其祖先，无冲突、无合并提交）；第十二轮仍**无产品代码改动**，只新增 `docs/handoffs/qd18-identity-v2-probe.mjs`（新基线正向护栏 + 确证缺口）、`docs/handoffs/qd18-bound-queue-probe.vitest.ts`（前端 7 项护栏）、`docs/handoffs/qd19-roster-identity-gaps-20261203.md`（缺口与最小方案），给两个旧探针加「历史取证、不再当门禁」头部说明，并按新页面口径修正 D16 探针的教师会话前置，同时在交接单 `docs/handoffs/Qoder-20261113.md` 追加第十节「第十二轮状态」→ 第十三轮并入整合 `2cb2dc1` 仍是**快进**（`ff5f739` 已被接收），本轮**有产品代码改动且只改一个文件**：`server/routes/students.js`（QD-19 方案B：`createStudentIdentity` + `studentNoConflict`，单条新增与批量导入同事务建身份），新增测试 `server/roster-v1-identity.test.js`，更新探针第 9/10 节为修复后护栏，并给 `qd19-roster-identity-gaps-20261203.md` 追加第五节修复状态 → 第十三轮提交 **`b975e72`**（已推 `origin/dev-qoder-s2`，远端 ref 实测 `b975e72911967e4a65df25cc2c154b89e72c6468`）→ 第十四轮并入整合 `5759d6d` 仍是**快进**（`4f2ec4d` 已被 `668dcd4` 接收），**零产品代码改动**，只在新基线复跑回归（36 文件 436 例、探针 81/81、前端护栏+D16 9/9、类型/构建/产物/乱码/冒烟全通过）并追加本报告第十四轮与交接单第十二节
+- 基线演进：`bbb030e`（Codex 首轮审核）→ `5ab3057`（第二轮：PET_GARDEN_DB + 导入契约类型）→ `ccf7d10`（第三轮：DSH 表头列存在性 + 只读身份盘点）→ `1c8af2e`（第四轮：Codex 发布逐项验收与后续指令）→ `458ce7c`（第五轮批复：价格/消费事务收口 + 名单全链路复验，接续基线 `03ae4b4`）→ `6cba9a8`（第六轮批复接续基线：统一墨境命名 + 第六轮整合）→ `28d1968`（第七轮批复：不重做已交补丁，先备 D14/D15 证据；整合分支为接收 GPT 候选美术 + 各 Agent 接棒）→ `81cbb60`（第八轮批复 `6a24873`：QD-11/12 复验通过并合入、Codex 更正三处外键注释、D15 定口径、D10 指我引用旧基线；另含 2026-11-16 仓库检查）→ `7a058e4`（第十轮批复：Codex 收口年级榜参数校验/分组、统一显式管理员初始化、教师积分持久去重账本 + 整批事务 + 逐条 ACK；并要求「删除资产涉及 `teacher_point_events` 先交方案」）→ `4aee041`（第十一轮批复：Codex 接收 D17 留存披露、**采用我的源实现 `countTeacherLedgerRows` 与事务内 `keptLedgerRows` 计数**、去重历史不纳入资产删除、测试全局默认内存库 + 动态导入；明确「不宣称改号队列及同号重建误投已闭环」，要求**先交「旧队列绑定稳定身份」的最小契约，先提方案再分配**）→ `b8ab227`（第十二轮批复：Codex 在 `b2db065` **已按 QD-18 契约实现 version:2 双实例绑定**、旧账本 duplicate/未入账旧事件 `LEGACY_REVIEW_REQUIRED`、`expectedTeacherId` 核对、capabilities/暂停开关，选择性接收 DSH `24bcf5f` 页面与 `a686cab` 取图修复；回执点名**我的探针把旧缺口当期望，须按新基线更新再复跑**，后续**只补复验确证问题**；AGENTS.md 新增「Qoder/DSH 归还原 Agent、禁止再向本机两个替代对话投递」与「全部验收夹具用模拟数据 + 独立临时库」）→ `2cb2dc1`（第十三轮批复：Codex 已合入并**实际复跑**我的第十二轮探针，提醒「73 条含缺口断言 ≠ 73 项产品行为全通过」；**QD-19 三条缺口成立并选择方案 B 交原 Qoder 实现**，明确「此为明确技术分配，无需再等用户确定方案」；同批整合为 GPT 水墨网页与 Codex 修正 DSH 七场景假阳性，名单侧零改动）→ `5759d6d`（第十四轮批复：Codex 完成全部交付逐项裁决，**QD-19 三项代码缺口关闭**，并用真实 Edge 补验「教师页粘贴导入 → 新生未登录立即加 3」完整点击链路（`gamePoints=3`、`loggedIn=false`），我此前标注的待补项就此闭合；**裁决「删除后允许显式同号新建，要拒绝的是旧实例积分事件，无需墓碑规则」**；后续「保持回归，不重复修改已接收身份链路」。同批合入 GPT 抽卡演出、KIMI 三宠规格归档，DSH 境界/称号被退回两 P1 一 P2）→ `f51793c`（第十五轮：Codex 接收本机「-qoder」按 12-05 用户授权交付的称号后台 `c038b2c`、真实钱包修复 `be545fa` 与 DSH 称号/境界前端三态；对我明确「未另行分配称号或斗法，只处理明确回归，不重复钱包/身份，前端 null 交 DSH/Codex」。我在新基线复跑 **41 文件 463 例**、探针 81/81 与全部门禁，并只读核对称号累计与名单删除/改名的数据接缝，未发现明确回归）
+- 补丁提交：`d6d9c70`（QD-01~05 首轮）→ `5286249`（并入 5ab3057）→ `479198a`（按契约补 rowPlans 规划与断言测试）→ `2a953ec`（并入 ccf7d10）→ `66a8fb2`（rowPlans 形状锁）→ `2c3dc6c`（本报告首轮）→ `1c8af2e` 后的第五轮代码提交为 **`36a8faf`**（QD-07~09）→ 第六轮按批复把整合分支并入本分支：**`54cd95a`**（merge `origin/dev-codex-integration-20261113`@`458ce7c`），第六轮代码提交为 **`88046aa`**（QD-10）→ 先并入整合分支 `6cba9a8`，第七轮代码提交为 **`fd88d55`**（QD-11/QD-12）→ 第八轮并入整合分支 `28d1968`，合并提交 **`4bc0ece`**；第八轮**无产品代码改动**，只新增取证脚本 `docs/handoffs/qoder-20261113-fk-evidence.mjs` 与本报告 → 第九轮并入整合分支 `81cbb60`，合并提交 **`88b27ec`**；第九轮同样**无产品代码改动**，只新增 D16 取证探针 `docs/handoffs/qd16-import-probe.vitest.ts`（故意不叫 `.test.ts`，不进测试套件）与本报告/交接单更新 → 第十轮并入整合分支 `7a058e4`，合并提交 **`65a3905`**；第十轮同样**无产品代码改动**，只新增 D17 取证脚本 `docs/handoffs/qd17-teacher-events-probe.mjs` 与入库可复跑的真实服务端冒烟 `docs/handoffs/qd-roster-smoke.mjs`，并更新本报告/交接单 → 第十轮提交 **`934fe51`**（已被 Codex 经 `87a59b1` 收进整合）→ 第十一轮先快进并入整合 `4aee041`（`934fe51` 已是其祖先，无冲突），再以 **`ecf3d26`** 接收 GPT3.4 接棒分支 `dev-qoder-handoff-20261129`@`8f0ab99` 的 QD-18 契约草案（**只含 2 个文档、+30 行，美术资源零增删**）；第十一轮同样**无产品代码改动**，只新增 QD-18 取证 `docs/handoffs/qd18-queue-identity-probe.mjs`、前端 inert 探针 `docs/handoffs/qd18-demo-queue-probe.vitest.ts`、契约复核 `docs/handoffs/qd18-contract-review-20261203.md`，并把 D16 探针按实测**翻转为修复后的回归守卫** → 第十一轮提交 **`fa03e52`**（已被 Codex 经 `1f77443` 收进整合）→ 第十二轮并入整合 `b8ab227` 同样是**快进**（`fa03e52` 已是其祖先，无冲突、无合并提交）；第十二轮仍**无产品代码改动**，只新增 `docs/handoffs/qd18-identity-v2-probe.mjs`（新基线正向护栏 + 确证缺口）、`docs/handoffs/qd18-bound-queue-probe.vitest.ts`（前端 7 项护栏）、`docs/handoffs/qd19-roster-identity-gaps-20261203.md`（缺口与最小方案），给两个旧探针加「历史取证、不再当门禁」头部说明，并按新页面口径修正 D16 探针的教师会话前置，同时在交接单 `docs/handoffs/Qoder-20261113.md` 追加第十节「第十二轮状态」→ 第十三轮并入整合 `2cb2dc1` 仍是**快进**（`ff5f739` 已被接收），本轮**有产品代码改动且只改一个文件**：`server/routes/students.js`（QD-19 方案B：`createStudentIdentity` + `studentNoConflict`，单条新增与批量导入同事务建身份），新增测试 `server/roster-v1-identity.test.js`，更新探针第 9/10 节为修复后护栏，并给 `qd19-roster-identity-gaps-20261203.md` 追加第五节修复状态 → 第十三轮提交 **`b975e72`**（已推 `origin/dev-qoder-s2`，远端 ref 实测 `b975e72911967e4a65df25cc2c154b89e72c6468`）→ 第十四轮并入整合 `5759d6d` 仍是**快进**（`4f2ec4d` 已被 `668dcd4` 接收），**零产品代码改动**，只在新基线复跑回归（36 文件 436 例、探针 81/81、前端护栏+D16 9/9、类型/构建/产物/乱码/冒烟全通过）并追加本报告第十四轮与交接单第十二节 → 第十五轮并入整合 `f51793c` 也是**快进**（`7e21764` 已被接收），**零产品代码改动**，在新基线复跑 41 文件 463 例与全部门禁，只读核对称号累计与名单侧接缝（无明确回归），追加本报告第十五轮与交接单第十三节
 - 文件边界：第一~三批只改 `server/routes/roster.js`、`server/game/import-roster.js`、`server/game/migrate-roster.js`、`server/roster.test.js`、`server/migrate-roster.test.js`、`scripts/check-mojibake.mjs`、`docs/handoffs/qoder-20261113-repro.mjs` 与本报告。第五轮按 Codex D4/D5 授权**新增** `server/utils/rosterRefs.js`、`server/legacy-delete.test.js`，并**首次修改** `server/routes/students.js`、`server/routes/classes.js`。第六轮只改 `docs/handoffs/qoder-20261113-repro.mjs`（我的复现脚本）与 `server/mojibake-cli.test.js` 的一行超时——后者经查证是 Codex 在 `31265ff` 建的文件，我在 `36a8faf` 擅自放宽到 30s 属于越界，已按 Codex 刚发布的 15s 口径改回并登记在 D12。`src/api/roster.ts`、`db.js`、认证、game-v2/game-v3/economy 与别人的测试文件一律未动；**Codex 本轮在 `server/routes/classes.js` GET `/:classId/students` 追加的只读 `game_points` 字段已完整保留**（合并后逐行核对：`:55` 是 Codex 的字段，`:5`/`:93-108` 是我的删班闸，两处并存），未做整文件覆盖。**第七轮按第六轮批复只做两个文件的最小补丁**：`server/routes/roster.js`（删除预检 + 批量全批预检后单事务）、`server/routes/students.js`（v1 导入整批预校验 + 单事务），并给共享盘点 `server/utils/rosterRefs.js` **追加**一个只读导出 `purgeBlockReason()`（不改 `studentDeletable`/`classRefs` 的既有语义，DSH 与 Codex 的调用点零影响）；测试新增 `server/roster-purge-import.test.js` 一个文件，既有测试文件一律未动。**第八轮按第七轮批复零产品代码改动**：只新增本人取证脚本 `docs/handoffs/qoder-20261113-fk-evidence.mjs`（只读 + `:memory:` 沙箱）并追加本报告；`roster.js`/`students.js`/`rosterRefs.js`/`roster-purge-import.test.js` 与 `fd88d55` 逐字节一致（`git diff fd88d55 HEAD --` 为空），前端、认证、economy、game-v2/v3、别人的测试文件与三处错注释一律未动。**第九轮同样零产品代码改动**：三处外键注释由 **Codex 自己**在 `6a24873` 更正（我核对合并结果只有 4 行注释变化、逻辑零改动），我只新增 inert 取证探针 `docs/handoffs/qd16-import-probe.vitest.ts` 并更新本报告与交接单；D16 涉及的 `src/api/adapter.ts`（Codex 契约）与 `src/pages/TeacherDesk.vue`（DSH）**一行未改**，D10 复核也只读不写。
 
 ## 待 Codex 决定事项一览（先看这页，细节在各节）
@@ -957,5 +957,59 @@ Codex 在 `6d98028` 收下我的 `b975e72`/`4f2ec4d`，又在 `5759d6d` 完成�
    其中第 2 项涉及「同一权威累计字段供大厅/角色/称号共用」，**若 Codex 后续要把服务端累计口径这一块分给我，我再按分配动手**；本轮不擅自改 `titles.js`/`adapter.ts`。
 5. **不碰 KIMI 三宠实施计划**、不碰抽卡演出与美术。
 6. **未读真实名单、未连生产、未部署**；生产仍冻结。Codex 也明确「整合通过不代表已上线」。
+
+**是否涉及生产：否。**
+
+---
+
+# 第十五轮（接收 12-04/12-05 回执，基线 `f51793c`，本轮零产品代码改动）
+
+## 0. 回执接收与我这条线的状态
+
+1. **12-04**：「已接收并合入 7e21764 第十四轮文档，确认你按 5759d6d 复跑并接受 QD19 代码与完整页面链路关闭、不加同号墓碑、不回填历史名单。你本轮 436 测试、81 探针、9 前端护栏和 21 冒烟保留为你的回归证据……后续无需重复身份实现，保持当前兼容闸；**未另行分配你处理称号或斗法**。」
+2. **12-05**：用户新授权本机「-qoder」临时接手（覆盖旧禁投），该对话完成**称号后台**（`c038b2c`）并经 Codex 以 `ea49df7` 接收；回执对我明确「**不要重复实现钱包或身份链路；后续只处理明确回归，前端 null 传递交 DSH/Codex 接续**」。
+3. 因此本轮我的动作只有一个：**快进并入 `f51793c`，在新基线上原样复跑回归，确认名单侧没有被这批后端增量破坏**，不重复实现已被接收的功能。
+
+**关于 `docs/构建反馈区/Qoder/REPORT.md` 顶部新增的「2026-12-05 本机接手」段落**：那是本机「-qoder」对话按 12-05 授权写的，**保留不删**（历史署名不改）；我本轮的段落追加在其后，两者互不覆盖。我复核了它的结论与交接单 `docs/handoffs/Qoder-20261205.md`，与我第十二~十四轮的名单侧工作无重叠。
+
+## 1. 合并归属核对
+
+`git merge --ff-only origin/dev-codex-integration-20261113` → `7e21764..f51793c` **快进**，无冲突、无合并提交。
+
+`git diff --stat 7e21764 HEAD -- server/routes/students.js server/routes/roster.js server/utils/rosterRefs.js server/roster-v1-identity.test.js docs/handoffs/qd18-identity-v2-probe.mjs` **输出为空**：本批实质改动是称号/境界后端（`server/utils/{realms,titles}.js`、`game-v2.js` 增量、`docs/seeds/{realms,titles}.json`）、真实钱包修复（`be545fa`）与 DSH 前端，**我的名单文件零改动**。
+
+## 2. 只读核对：新称号累计与名单侧的数据关系
+
+按回执「只处理明确回归」，我对新合并的 `server/utils/realms.js:7` 做了只读追踪，逐条核对与名单/积分的接缝：
+
+- `lifetimePoints` = `SUM(amount) FROM game_points_records WHERE amount > 0`，**没有正向流水时返回 null（未知态）**，不拿余额补。这正是第十一轮我反对的「用余额伪装累计」的反面，口径正确。
+- 教师加分写 `game_points_records`（`server/utils/teacherPoints.js:51`，`category='teacher_sync'`），**会进入累计**——教师给的分算进境界成长，符合产品语义。
+- `game_points_records` 在 `USER_DATA_TABLES` 里，`purgeStudent` 删学生时会连同清掉——但**删学生本身也删身份**，累计随之不存在，不构成「留下的人被降境界」的回归；同号重建按 Codex 裁决是新身份从零开始，符合「显式同号新建」语义。
+- 名单侧没有第二处写 `game_points_records`，也没有任何入口在**保留学生**的前提下清该表（转班/改名/换班均不触碰），故无「改名掉境界」路径。
+- 旧名单无流水者显示未知而非 0，与 D15「0 与 NULL 都不是合法年级」的谨慎口径同向。
+
+**结论：未发现名单侧与称号累计之间的明确回归，无需登记新缺口。** 以上只读，未改任何文件。
+
+## 3. 第十五轮门禁（`f51793c` 原样）
+
+| 门禁 | 命令 | 结果 |
+|---|---|---|
+| 全量测试 | `node node_modules/vitest/vitest.mjs run` | **41 文件 463 例全通过**（含本机 Qoder 的 37 文件 441 与 DSH 前端新增） |
+| QD-18/19 服务端 | `node docs/handoffs/qd18-identity-v2-probe.mjs` | **81/81**，仍确证缺口 **0** |
+| QD-18 前端护栏 + D16 | 复制成 `.test.ts` 合跑后删除 | **9/9**（护栏 7 + D16 2），临时副本已删 |
+| 类型 | `node node_modules/vue-tsc/bin/vue-tsc.js --noEmit` | 通过，无输出 |
+| 种子一致性 | `node docs/seeds/_validate.mjs` | 通过（新增 `realms.json`/`titles.json` 一并校验） |
+| 构建 | `node node_modules/vite/bin/vite.js build` | ✓ built in 13.44s |
+| 产物自检 | `node scripts/verify-build.mjs` | 通过；页面分包 16/16；告警仅 **CSS 247.1KB**（DSH/称号界面增量，非名单侧） |
+| 乱码门禁 | `node scripts/check-mojibake.mjs --self-test` | 5/5 检出，自检通过 |
+| 真实服务端冒烟 | `node docs/handoffs/qd-roster-smoke.mjs` | **21/21**，沙箱已清理 |
+| 工作区默认库 | `ls -l server/pet-garden.db` | mtime 仍 `2026-11-26 17:06`、618496 字节，**零写入** |
+
+## 4. 本轮不做的事
+
+1. **不重复实现**钱包修复、称号后台或身份链路——均已被 Codex 接收；按回执交由 DSH/Codex 接续前端 null 传递。
+2. 不碰 `server/utils/{realms,titles}.js`、`game-v2.js`、`adapter.ts`、DSH 前端；不碰斗法/KIMI 实施计划。
+3. 不回填历史名单、不改 v1 年级语义、不加同号墓碑闸。
+4. 未读真实名单、未连生产、未部署。生产仍冻结；Codex 的记录也明确「新钱包未上线、admin 线上验收未完成」。
 
 **是否涉及生产：否。**
