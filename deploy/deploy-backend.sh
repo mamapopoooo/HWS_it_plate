@@ -26,9 +26,16 @@ rm -f /tmp/pg-deploy-server.tgz /tmp/pg-deploy-seeds.tgz
 tar -czf /tmp/pg-deploy-server.tgz --exclude=node_modules --exclude='*.db' --exclude='*.db-*' server
 tar -czf /tmp/pg-deploy-seeds.tgz -C docs seeds
 
-echo "== 2/4 上传 =="
+echo "== 2/4 生成 SHA 清单并上传 =="
+rm -rf /tmp/pg-deploy-stage && mkdir -p /tmp/pg-deploy-stage
+tar -xzf /tmp/pg-deploy-server.tgz -C /tmp/pg-deploy-stage
+tar -xzf /tmp/pg-deploy-seeds.tgz -C /tmp/pg-deploy-stage
+( cd /tmp/pg-deploy-stage && find server seeds -type f | sort | while read -r f; do sha256sum "$f" | awk '{f=$2; sub(/^\*/,"",f); print $1"  "f}'; done ) > /tmp/pg-deploy-manifest.txt
+echo "  清单文件数: $(wc -l < /tmp/pg-deploy-manifest.txt)"
+
 scp -i "$KEY" -o BatchMode=yes /tmp/pg-deploy-server.tgz "$HOST:pg-deploy-server.tgz"
 scp -i "$KEY" -o BatchMode=yes /tmp/pg-deploy-seeds.tgz "$HOST:pg-deploy-seeds.tgz"
+scp -i "$KEY" -o BatchMode=yes /tmp/pg-deploy-manifest.txt "$HOST:pg-deploy-manifest.txt"
 
 echo "== 3/4 服务器侧发布（受限 sudo） =="
 $SSH "sudo /usr/local/bin/pg-deploy-backend"

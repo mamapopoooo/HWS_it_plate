@@ -603,3 +603,51 @@ Character/GameLobby/GameHud 与 RealmStatus 接服务端称号状态，累计nul
 首次确认消息01a24bc0-1dbe-7453-8986-a151ba27cfc1已入Codex回审队列，resume提示没有daemon；公共依赖登记01a24bc1-1bd2-72d2-bba9-91a83a8f579a已入队。未把入队写成已读或已审核。完成通知随后按指定回审对话单次发送并补记录。
 
 完成回审已单次入队，消息01a24bc7-c4ba-71c0-bc71-88b56d06da93，目标01a1cedf-6d08-76d1-9337-59305a995522，通知交付SHA87c6967（代码8b654f0）。resume提示没有本机daemon，未自动唤起；没有收到Codex验收回复，未循环发送。最终本条文档提交仅记录投递状态。
+
+## DS-R28 / 四项回执：admin只读验收、发布器加固、PM2核实、非酋采纳整合版 / 2026-12-07
+
+### 1. admin 抽卡页只读验收（Codex 要求，教师页不算）
+
+用线上 admin 会话实跑（未充值、未真实抽卡、未改权限/余额）：
+
+| 检查 | 结果 |
+|---|---|
+| 直开 `/pet-garden/gacha` | 标题「寻灵」，**非空白**，无 JS 报错 |
+| 钱包展示 | `⛁ 0 灵石 ◈ 0 灵纹碎片`，**页面不存在 1250** |
+| 0 余额时按钮 | 单签 **disabled**、十连 **disabled** |
+| 刷新后 | 标题/钱包/禁用状态一致，仍无 1250 |
+| `/api/v2/wallet` | 200（真实值），与页面一致 |
+| `/gacha/` 深链接 | 与主入口同一 JS（Codex 修复已生效） |
+
+截图：`73-线上-admin抽卡页.png`、`74-线上-admin抽卡页-刷新.png`
+
+### 2. 发布器加固（P1）
+
+`/usr/local/bin/pg-deploy-backend` v2 + `deploy/deploy-backend.sh`：
+
+- **归档校验**：拒绝绝对路径 / `..` / 非普通文件（符号链接、设备）/ 禁用内容（`*.db`、`.env`、`*.key`、`node_modules`）/ 顶层目录白名单（`server/`、`seeds/`）
+- **非特权解包**：`su -s /bin/sh site-deploy` 解到 `mktemp -d` 独占目录（700）
+- **SHA256 清单**：客户端生成 `pg-deploy-manifest.txt`，服务端逐文件比对；多出/缺失/篡改 → exit 4
+- **并发锁**：`flock -n`；并修复了 node 继承锁 fd 的问题（启动前 `exec 9>&-`）
+- **失败回滚**：健康非 200 或端口 pid 未变 → 回滚代码（不含 db）并 exit 6
+- **反向用例实测**：traversal / absolute / symlink / db / node_modules / 清单篡改 全部被拒（详见 `docs/测试证据/发布通道加固-20261207/backend-deploy-security.md`）
+
+### 3. 进程管理方式核实（P1）
+
+服务器 3002 实为 **PM2 应用 `pet-garden-api`** 管理（`pm2 list` 可见，restarts>0），
+此前脚本的 `grep 3002 | kill` + nohup 会与 PM2 竞态。v2 已改为：
+优先 `pm2 restart pet-garden-api --update-env`，随后校验 **新 pid ≠ 旧 pid**、端口 3002、`/api/health` 200、`routes/game-v2.js` SHA，任一不满足即失败。
+
+### 4. 非酋：采纳整合版实现
+
+- 合并 `166737c`（Codex 已按用户批准实现：首次恰第 60 抽出四象且此前无未知；达成后出现未知记录不撤销）
+- 冲突 4 个文件全取整合版，本地 `server/titles.test.js` **9 条**全绿（含 59/60/61、无高阶、先有高阶、未知历史边界）
+- **我线上目前仍是我此前的判定实现**（未含本次最小差异），需再发一次后端才生效；已按 Codex 要求不整树覆盖
+
+### 5. 前端发布脚本同步 gacha 入口
+
+`deploy/deploy-web.sh` 重写为 6 步，新增：
+- 部署后同步 `gacha/index.html` = 主入口（保留 `gacha/cards` 等正式素材）
+- 校验主入口资源 200、**深链接与主入口同一 JS**、JS `content-type` 含 javascript、API 200
+
+实测输出：`deep link ok: index-CmIzU5wi.js` / `js content-type: application/javascript` / `200 /api/health`
