@@ -1267,6 +1267,61 @@ it('状态版本不符时拒绝，不进入配置计算或随机阶段', () => {
   expect(rng.calls()).toBe(0)
 })
 
+const expectStateInvalid = (battleId, action, mutate) => {
+  const { state } = start(battleId)
+  mutate(state)
+  const before = JSON.stringify(state)
+  const rng = sequenceRng([0.5])
+  let result
+  expect(() => {
+    result = submitPlayerAction(state, action, sandboxConfig, rng)
+  }).not.toThrow()
+  expect(result).toMatchObject({ ok: false, code: 'STATE_INVALID', events: [] })
+  expect(result.state).toBe(state)
+  expect(JSON.stringify(state)).toBe(before)
+  expect(rng.calls()).toBe(0)
+}
+
+it('补位阶段缺失 pets 数组时返回 STATE_INVALID 而不是抛出 TypeError', () => {
+  expectStateInvalid('missing-pets', { type: 'replace', petInstanceId: 'p2' }, (state) => {
+    state.phase = 'awaiting_replacement'
+    state.teams.player.activeIndex = null
+    delete state.teams.player.pets
+  })
+})
+
+it('恢复状态缺少技能数组时在任何 activePet 或技能访问前拒绝', () => {
+  expectStateInvalid('missing-skills', { type: 'basic' }, (state) => {
+    delete state.teams.player.pets[0].skills
+  })
+})
+
+it('恢复状态存在重复宠物实例 ID 时拒绝且零 RNG', () => {
+  expectStateInvalid('duplicate-pet', { type: 'basic' }, (state) => {
+    state.teams.player.pets[1].instanceId = state.teams.player.pets[0].instanceId
+  })
+})
+
+it('恢复状态的主战索引越界、为小数或类型错误时拒绝', () => {
+  for (const activeIndex of [-1, 3, 1.5, '0']) {
+    expectStateInvalid(`bad-active-${String(activeIndex)}`, { type: 'basic' }, (state) => {
+      state.teams.player.activeIndex = activeIndex
+    })
+  }
+})
+
+it('恢复状态的 hp、energy 或技能冷却为非数值时拒绝', () => {
+  expectStateInvalid('bad-hp', { type: 'basic' }, (state) => {
+    state.teams.player.pets[0].hp = '1'
+  })
+  expectStateInvalid('bad-energy', { type: 'basic' }, (state) => {
+    state.teams.player.energy = Number.NaN
+  })
+  expectStateInvalid('bad-cooldown', { type: 'basic' }, (state) => {
+    state.teams.player.pets[0].skills[0].remainingCooldown = Number.POSITIVE_INFINITY
+  })
+})
+
 it('眩晕取消技能时不扣灵力、不进入冷却', () => {
   const { state } = start()
   state.teams.player.pets[0].stunCharges = 1
@@ -1559,9 +1614,56 @@ import { validateDuelV1Config } from './config.js'
 
 const clone = (value) => JSON.parse(JSON.stringify(value))
 const reject = (state, code) => ({ ok: false, code, state, events: [] })
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
+const isNonNegativeNumber = (value) => Number.isFinite(value) && value >= 0
+const hasNonNegativeFields = (value, fields) => isRecord(value) && fields.every((field) => isNonNegativeNumber(value[field]))
+
+function validateBattleState(state) {
+  if (!isRecord(state) || state.schemaVersion !== 1 || !isRecord(state.teams)) return false
+  if (!Number.isInteger(state.turn) || state.turn < 1) return false
+  for (const field of ['actionCursor', 'eventCursor', 'rngCursor']) {
+    if (!Number.isInteger(state[field]) || state[field] < 0) return false
+  }
+  if (!Array.isArray(state.log) || !isRecord(state.environment) || !isRecord(state.intents)) return false
+  if (!['player', 'enemy'].includes(state.tieBreakSide)) return false
+
+  for (const side of ['player', 'enemy']) {
+    const team = state.teams[side]
+    if (!isRecord(team) || !Array.isArray(team.pets) || team.pets.length !== 3) return false
+    if (!isNonNegativeNumber(team.energy)) return false
+    if (team.activeIndex !== null && (!Number.isInteger(team.activeIndex) || team.activeIndex < 0 || team.activeIndex >= team.pets.length)) return false
+
+    const instanceIds = new Set()
+    for (const pet of team.pets) {
+      if (!isRecord(pet) || typeof pet.instanceId !== 'string' || !pet.instanceId || instanceIds.has(pet.instanceId)) return false
+      instanceIds.add(pet.instanceId)
+      if (!Number.isFinite(pet.maxHp) || pet.maxHp <= 0 || !isNonNegativeNumber(pet.hp) || pet.hp > pet.maxHp) return false
+      for (const field of ['baseAtk', 'baseDef', 'spd']) {
+        if (!isNonNegativeNumber(pet[field])) return false
+      }
+      if (!Array.isArray(pet.skills)) return false
+      const skillIds = new Set()
+      for (const skill of pet.skills) {
+        if (!isRecord(skill) || typeof skill.id !== 'string' || !skill.id || skillIds.has(skill.id)) return false
+        skillIds.add(skill.id)
+        if (!hasNonNegativeFields(skill, ['cost', 'cooldown', 'remainingCooldown'])) return false
+      }
+      if (!hasNonNegativeFields(pet.shield, ['value', 'turns'])) return false
+      if (!hasNonNegativeFields(pet.atkBuff, ['ratio', 'turns'])) return false
+      if (!isNonNegativeNumber(pet.stunCharges)) return false
+      if (pet.burn !== null) {
+        if (!hasNonNegativeFields(pet.burn, ['damage', 'turns'])) return false
+        if (!['player', 'enemy'].includes(pet.burn.sourceSide)) return false
+        if (typeof pet.burn.sourcePetInstanceId !== 'string' || !pet.burn.sourcePetInstanceId) return false
+      }
+    }
+    if (team.activeIndex !== null && team.pets[team.activeIndex].hp <= 0) return false
+  }
+  return true
+}
 
 export function validatePlayerAction(state, action, config) {
-  if (!state || state.schemaVersion !== 1 || !state.teams?.player || !state.teams?.enemy) return 'STATE_INVALID'
+  if (!validateBattleState(state)) return 'STATE_INVALID'
   try {
     validateDuelV1Config(config)
   } catch {
@@ -1614,7 +1716,7 @@ export function submitPlayerAction(state, action, config, rng) {
 }
 ```
 
-所有预检必须在 `clone` 和任何 RNG 调用之前完成。AI 意图已在 `createBattle` 或上一回合补位后生成；本函数不得为无效玩家输入调用 AI。
+所有预检必须在 `clone` 和任何 RNG 调用之前完成。`validateBattleState` 是 `validatePlayerAction` 的第一步，必须先于 `pets.find`、`activePet`、技能查找和数值比较完成双方三宠数组、唯一实例、主战索引、生命/灵力/冷却及后续回合所需状态结构的校验；配置合法不能代替恢复状态合法。任何残缺、重复实例、非法索引或非数值状态都返回 `STATE_INVALID`，不得抛出 `TypeError`，并保持原对象、空事件和零 RNG。AI 意图已在 `createBattle` 或上一回合补位后生成；本函数不得为无效玩家输入调用 AI。
 
 - [ ] **Step 5: 实现完整回合执行、成本、排序、原子胜负与结束推进**
 
@@ -2096,7 +2198,7 @@ git push origin dev-kimi
 | 灵潮、风穴、共鸣与多卦聚合 | Task 3、Task 4、Task 6 |
 | AI 预告前锁定、合法行动、可解释评分、同分 RNG | Task 5、Task 6 |
 | 全灭、20 回合、存活数、生命比例、整数比较 | Task 6、Task 7 |
-| plain object、事件目标、公开视图、序列化与完整重放 | Task 2、Task 6、Task 7 |
+| plain object、恢复状态必要结构、重复实例/非法索引/非数值拒绝、事件目标、公开视图、序列化与完整重放 | Task 2、Task 6、Task 7 |
 | 总纲/清单同步、旧核心保持、完整门禁 | Task 8 |
 | 正式 38 宠技能内容、页面、权威路由、迁移和奖励 | 明确留给后续分别批准，不在本实施范围 |
 

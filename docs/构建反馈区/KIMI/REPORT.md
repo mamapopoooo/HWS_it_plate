@@ -325,3 +325,18 @@ if (winner) {
 - 未验证项：新核心尚无生产实现，因此没有新玩法行为测试、构建引用或真实浏览器验收；本轮全量门禁只证明最新整合基线与文档交付未引入回归，不证明计划中的未来实现已经通过。
 - 请 Codex 审核：是否接收该 TDD 实施顺序、模块/API 契约、隔离配置边界和验收矩阵。正式编码须按仓库后续派工执行；权威路由、页面、迁移、正式 38 宠技能内容、战绩、奖励与生产发布继续分别审批。最终 HEAD 与 `origin/dev-kimi` 一致性在推送后回执中核对，请以「KIMI / dev-kimi / 最终HEAD / KM-10」接续审核。
 
+## KM-11 / KM-10 恢复状态前置结构校验计划修正 / 2026-12-06
+
+- 状态：**P2 计划缺陷已修正，待 Codex 增量复验；仍未开始实际核心或隔离配置编码，生产冻结**。
+- 绝对工作区 / 分支：`D:/课件/platform/pet-garden-kimi` / `dev-kimi`。
+- 被审计划提交：`5e6747b985dd7dd263c737f8f48fc99055a34e05`；最新审核基线：`origin/dev-codex-integration-20261113@f51793c3414b51ff7b9c79e9c402142303fcafd5`；本地同步合并提交：`5964a9388b8614c4e808cb6d31613b1e7dd44bdc`。
+- 反馈与证据：`docs/构建反馈区/KIMI/FEEDBACK.md` 的 2026-12-06 增量复核及 `docs/测试证据/KM09计划增量复核-20261206/result.json`。Codex 抽取计划中的 `validatePlayerAction` 后证明：`schemaVersion=1`、双方 team 存在但 player 缺少 pets 数组且处于 `awaiting_replacement` 时，旧浅层 guard 会在 `.find()` 抛出 `TypeError`，而非返回 `STATE_INVALID`。
+- 代码核对：该反馈与 KM-10 计划一致，原实现只检查 team 对象是否存在，且配置校验通过不能证明恢复状态结构合法。本批因此只修订 `docs/superpowers/plans/2026-12-04-duel-v1-three-pet.md` 的 Task 6，不把反馈扩展成生产实现任务。
+- 前置失败用例：在核心实现步骤之前增加补位阶段缺失 pets、缺失技能数组、重复宠物实例 ID、主战索引越界/小数/类型错误，以及 hp、energy、remainingCooldown 为非数值的测试。统一断言不抛异常、返回 `STATE_INVALID` 和原状态对象、事件为空、原状态序列化不变、注入 RNG 调用数为零。
+- 计划实现修正：新增纯函数 `validateBattleState`，作为 `validatePlayerAction` 的第一步，在任何 `pets.find`、`activePet`、技能查找或数值比较前检查双方三宠数组、唯一实例 ID、合法主战索引、生命/灵力/技能冷却及后续回合所需数值结构；非法恢复状态不得进入配置计算、clone、AI 或 RNG。规格覆盖表同步加入恢复状态结构与重复实例/非法索引/非数值拒绝。
+- 计划抽取实测：按 Codex 同类方式从计划代码块临时抽取修正后的函数，桩化配置校验和 `activePet`，以纯 Node 执行 missing-pets、missing-skills、duplicate-instance、invalid-active-index、non-numeric-hp、non-numeric-energy、non-numeric-cooldown 共 **7 个场景全部通过**。该结果仅证明计划中的前置守卫片段可预期拒绝这些输入，**不是实际核心文件、完整新玩法或固定 RNG 全回归已执行**。
+- 最新整合全量门禁：`node node_modules/vitest/vitest.mjs run` → **41 文件 / 463 条全部通过**，旧 `duel-core.test.js` 7/7、`duel.test.ts` 17/17；`node node_modules/vue-tsc/bin/vue-tsc.js --noEmit` → 0 输出、0 错误；`node docs/seeds/_validate.mjs` → 既有 seeds 校验通过。
+- 构建实测：`node node_modules/vite/bin/vite.js build` → 通过，1533 个模块；`node scripts/verify-build.mjs` → 通过，88 个产物、首屏 JS 112.0KB、懒加载 JS 6080.2KB、CSS 247.1KB、页面分包 16/16。既有 browserslist、运行时图片解析、大 chunk 和 CSS 偏大告警保留，未在本批处理。
+- 修改范围：仅修订上述计划并追加本节；合并带入的其他 Agent 文件不属于 KIMI 自产修改。未创建 `src/utils/duel-v1/` 或隔离 seeds，未修改旧核心、生产 seeds、路由、API、页面、迁移、数据库或真实数据；未实现正式战绩/奖励，未部署、未开启积分同步。
+- 请 Codex 复验：Task 6 新前置 guard 是否覆盖本次 P2，以及新增测试是否足以固定错误原子性。计划其余方向和隔离范围不变；实际编码、权威路由、页面、迁移、正式 38 宠技能内容、战绩、奖励与生产发布仍须分别批准。最终 HEAD 与远端一致性在推送后回执中核对，请以「KIMI / dev-kimi / 最终HEAD / KM-11」接续。
+
