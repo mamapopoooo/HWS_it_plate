@@ -176,62 +176,6 @@ export async function fetchOwned(): Promise<OwnedMap> {
   return tryGet('/v2/pets/my', pickOwned, DEMO_OWNED)
 }
 
-export interface TitleStatus {
-  titles: Array<{ id: string; name: string; source: string; require: string | number; desc: string; unlocked: boolean }>
-  unlocked: string[]
-  current: string
-  level: number
-  realmKey: string
-  lifetimePoints: number
-  gacha: { pulls: number; firstTier3At: number; tier3Count: number }
-}
-
-/** 称号状态（服务端权威：成就类解锁、防刷校验都以服务端为准） */
-export async function fetchTitleStatus(): Promise<TitleStatus | null> {
-  try {
-    const { data } = await api.get('/v2/trainer/titles', { timeout: TIMEOUT })
-    const row = asRecord(data)
-    const list = asArray(row?.titles)
-    if (!row || !list) return null
-    return {
-      titles: list.map((raw) => {
-        const t = asRecord(raw) ?? {}
-        return {
-          id: str(t.id),
-          name: str(t.name),
-          source: str(t.source),
-          require: (t.require as string | number) ?? '',
-          desc: str(t.desc),
-          unlocked: t.unlocked === true,
-        }
-      }),
-      unlocked: (asArray(row.unlocked) ?? []).map((x) => str(x)),
-      current: str(row.current, ''),
-      level: num(row.level, 1),
-      realmKey: str(row.realmKey, 'lianqi'),
-      lifetimePoints: num(row.lifetimePoints),
-      gacha: {
-        pulls: num(asRecord(row.gacha)?.pulls),
-        firstTier3At: num(asRecord(row.gacha)?.firstTier3At),
-        tier3Count: num(asRecord(row.gacha)?.tier3Count),
-      },
-    }
-  } catch {
-    return null
-  }
-}
-
-/** 保存佩戴称号；空串表示回到默认称号 */
-export async function saveTitle(title: string): Promise<boolean> {
-  try {
-    const { data } = await api.post('/v2/trainer/update-title', { title }, { timeout: TIMEOUT })
-    return data?.success === true
-  } catch {
-    return false
-  }
-}
-
-/* ---------------- 任务 / 成就 ---------------- */
 
 function pickQuests(data: unknown): QuestProgress[] | null {
   const rows = asArray(asRecord(data)?.progress)

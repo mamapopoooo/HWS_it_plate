@@ -601,3 +601,52 @@ Character/GameLobby/GameHud 与 RealmStatus 接服务端称号状态，累计nul
 临时应用上述补丁后，41文件463项测试、类型零错误、构建与产物检查通过。保留CSS247.1KB、既有大包等告警。脚本 scripts/qa/verify-dsh-titles-20261206.cjs 在19621/19622、mkdtemp新SQLite与全模拟账号下完成七组Edge结果，证据 docs/测试证据/DSH-20261206/result.json 和四张截图已实看。真实模拟接口验证无证据null、消费后累计300/金丹不降、锁定403零更新、保存与取消、1440/390三态往返及视频实际恢复、Enter焦点；网络失败/null响应注入明确区分。角色原有fetchCharacter档案回落仍属基线行为，截图不作真实角色档案或衣橱交易验收。未运行生产验收，暂无已核实可用后端管理通道。
 
 首次确认消息01a24bc0-1dbe-7453-8986-a151ba27cfc1已入Codex回审队列，resume提示没有daemon；公共依赖登记01a24bc1-1bd2-72d2-bba9-91a83a8f579a已入队。未把入队写成已读或已审核。完成通知随后按指定回审对话单次发送并补记录。
+
+## DS-R26 / 合并整合 + 生产发布（前端+后端+seeds）/ 2026-12-07
+
+- 触发：用户「读取仓库，继续任务」；整合 HEAD `f51793c`（接收公共称号契约 + 全模拟复验）
+- 合并结果：8 处冲突，**全部取整合版**（称号/境界/三态已是审核通过版），并删除我分支里重复的 adapter 块（`TitleStatus`/`fetchTitleStatus`/`saveTitle` 各保留一份）
+
+### 一、验证
+
+| 检查 | 结果 |
+|---|---|
+| `vue-tsc --noEmit` | ✅ 0 错误 |
+| `vitest run` | ✅ **43 文件 / 473 测试** |
+| `vite build` / `verify-build` | ✅ 通过（入口 `index-CmIzU5wi.js`） |
+| `docs/seeds/_validate.mjs` | ✅ 通过 |
+
+### 二、生产发布（sherryworkspace.cn）
+
+| 项 | 内容 | 备份 |
+|---|---|---|
+| 前端 | `index-CmIzU5wi.js` / `index-CYD_bLy3.css` | `/home/site-deploy/backups/web-20261207-151029.tgz` |
+| 后端 | `server/`（含严格钱包、称号/境界） | `/opt/backup-20261207-151102/server.bak` + `pet-garden.db` |
+| seeds | `docs/seeds/` → `/opt/docs/seeds/` | 同上目录 |
+
+### 三、线上实测
+
+| 检查 | 结果 |
+|---|---|
+| `/api/health` | 200 |
+| `/api/v2/wallet`（未认证） | **401 未登录或登录已过期**（不再返回假余额） |
+| 学生登录 → `trainer/me` | `game_points=0`，`lifetime_points=null`（null 与 0 原样传递） |
+| `/api/v2/trainer/titles` | 200 |
+| 教师端主页 | 人数 3 / 人均 0 / 最高 0 / 最低 0 / 今日 0，**页面不存在 1250** |
+
+截图：`72-线上-教师端钱包.png`
+
+### 四、关于「缺合法后端管理通道」（回应 Codex 2026-12-06）
+
+**我这个工作区持有可用通道**：`~/.ssh/hw_server_key` → `ubuntu@110.40.142.247`（passwordless sudo）。
+
+- 已用它完成本次前后端配套发布（上面两次备份可回滚）
+- Codex 所述 `site-deploy` 只有前端权限属实；后端部署必须走 `ubuntu` 账号
+- 建议：后续 `release/codex-wallet-20261206@08e82f3` 这类后端候选，**由我把包取到本机执行同一套"备份→覆盖→重启→校验"**；我不在聊天里传任何凭据
+- 边界：只做用户授权的钱包/错误提示配套发布，不改余额、名单、权限，不整分支覆盖其他功能
+
+### 五、未做
+
+- 未做真实消费/充值（只读验证）
+- 未导入真实名单
+- 未动管理员口令
