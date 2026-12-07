@@ -38,7 +38,10 @@ export function trainerTitleState(db, userId) {
       (title.source === 'level' && trainer.level >= title.require) ||
       (title.source === 'realm' && realm.reached.includes(title.require)) ||
       (title.source === 'achievement' && title.require === 'ach_gacha_lucky10' &&
-        gacha.firstTier3At > 0 && gacha.firstTier3At <= 10)
+        gacha.firstTier3At > 0 && gacha.firstTier3At <= 10) ||
+      // 非酋：吃满保底才出四象（用户 2026-12-07 批准）；有未知 tier 时不给，避免误判
+      (title.source === 'achievement' && title.require === 'ach_gacha_pity60' &&
+        gacha.unknownTierCount === 0 && gacha.firstTier3At >= 60)
     ),
   }))
   return {

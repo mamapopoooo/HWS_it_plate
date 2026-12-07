@@ -125,3 +125,30 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3002/api/health
 | schema | 启动时自动增量迁移；`user_version=0`，表数 49（迁移以表结构判断，不依赖版本号） |
 | 回滚验证 | 前端：`pet-garden.old` 与 `backups/web-*.tgz` 可直接覆盖；后端：还原 `server-code.tgz` + `pet-garden.db` 后重启 |
 | 遗留风险 | 线上管理员口令仍为默认值，需尽快修改 |
+
+
+---
+
+## 6. 受限后端发布通道（2026-12-07 起）
+
+前端用 `site-deploy` 账号；后端不再需要 root 密钥，改为**受限 sudo 脚本**：
+
+| 项 | 值 |
+|---|---|
+| 服务器脚本 | `/usr/local/bin/pg-deploy-backend`（root:root 755） |
+| sudoers | `/etc/sudoers.d/pg-deploy-backend`：`site-deploy ALL=(root) NOPASSWD: /usr/local/bin/pg-deploy-backend` |
+| 上传位置 | `site-deploy@服务器:~/pg-deploy-server.tgz` + 可选 `~/pg-deploy-seeds.tgz` |
+| 客户端命令 | `bash deploy/deploy-backend.sh` |
+
+脚本行为：备份 `/opt/backup-<时间戳>`（代码 + db）→ 覆盖 `/opt/pet-garden-server` →
+同步 `/opt/docs/seeds`（若给了 seeds 包）→ 重启 3002 → `/api/health` 校验。
+
+### 为什么这样设计
+
+- 仓库是 public，**不能放 root 私钥**
+- `site-deploy` 只被授权执行这一个脚本，无法任意改后端文件、改 sudoers 或碰其他目录
+- 需要回滚时：`/opt/backup-<时间戳>/server.bak` + `pet-garden.db` 直接覆盖回去再重启
+
+### 轮换/撤销
+
+`sudo rm /etc/sudoers.d/pg-deploy-backend` 即可立刻收回后端发布权限，前端权限不受影响。

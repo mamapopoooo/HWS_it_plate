@@ -650,3 +650,39 @@ Character/GameLobby/GameHud 与 RealmStatus 接服务端称号状态，累计nul
 - 未做真实消费/充值（只读验证）
 - 未导入真实名单
 - 未动管理员口令
+
+## DS-R27 / 后端发布通道入仓 + 非酋按用户批准启用 / 2026-12-07
+
+### 一、后端通道（回应 Codex「缺合法后端管理 SSH 通道」）
+
+不再依赖 root 密钥，改为**受限 sudo 脚本**，已实测可用：
+
+| 项 | 内容 |
+|---|---|
+| 服务器 | `/usr/local/bin/pg-deploy-backend`（root:root 755） |
+| sudoers | `/etc/sudoers.d/pg-deploy-backend`：`site-deploy ALL=(root) NOPASSWD: /usr/local/bin/pg-deploy-backend` |
+| 上传 | `site-deploy@…:~/pg-deploy-server.tgz`（可选 `~/pg-deploy-seeds.tgz`） |
+| 客户端 | **`bash deploy/deploy-backend.sh`**（新增，仓库内） |
+| 行为 | 备份 `/opt/backup-<时间戳>`（代码+db）→ 覆盖后端 → 同步 seeds → 重启 3002 → health 校验 |
+
+- 已有的加密前端密钥（`deploy/keys/site-deploy-20261126.key.enc`）**同时适用**，Codex 无需新凭据
+- 权限边界：只能执行这一个脚本；不能任意改后端文件、改 sudoers、碰其他目录；撤销只需删 sudoers 文件
+- 文档：`deploy/README.md` §6
+
+**实测**：用 `site-deploy` 走该通道发布后端，输出
+`backup: /opt/backup-20261207-152300 / health=200`。
+
+### 二、非酋：用户已批准，正式启用
+
+用户 2026-12-07 明确："非酋草案直接跟他说通过"。
+
+| 项 | 内容 |
+|---|---|
+| seeds | `t_ach_feijiu.enabled = true`，desc 注明批准日期与「100 抽不可达」原因 |
+| 判定 | `firstTier3At >= 60` 且 `unknownTierCount === 0`（有未知 tier 时不给，避免误判） |
+| 测试 | `server/titles.test.js` 改为"满 60 抽解锁、可佩戴 200、欧皇/活动仍 403" |
+| 线上 | `/trainer/titles` 返回 `非酋 enabled:true, unlocked:false`（该生 0 抽）；未达成时佩戴 → **403** |
+
+### 三、验证
+
+`vitest 43 文件 473 测试`、`vue-tsc 0`、`seeds 校验通过`、后端已通过受限通道重新发布（备份 `backup-20261207-152300`）。

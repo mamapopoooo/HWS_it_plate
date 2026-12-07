@@ -90,15 +90,16 @@ it('旧蛋型默认 tier 优先取模板，失联历史保留未知，不因旧 
   expect((await equip('欧皇')).status).toBe(200)
 })
 
-it('V3 权威 tier 不用模板覆盖，满 60 抽也不解锁草案或无证据活动', async () => {
+it('V3 权威 tier 不用模板覆盖；非酋已启用，满 60 抽解锁', async () => {
   for (let i = 1; i < 60; i++) addPull(i,'v3','pet_qinglong',1)
   addPull(60,'v3','pet_qinglong',3)
   expect(await snapshot()).toMatchObject({data:{
     gacha:{pulls:60,firstTier3At:60,tier3Count:1,unknownTierCount:0},
-    titles:expect.arrayContaining([expect.objectContaining({name:'非酋',enabled:false,unlocked:false})]),
+    titles:expect.arrayContaining([expect.objectContaining({name:'非酋',enabled:true,unlocked:true})]),
   }})
-  for (const name of ['非酋','欧皇','十连有缘']) expect((await equip(name)).status).toBe(403)
-  expect(title(userId)).toBe('模拟历史称号')
+  expect((await equip('非酋')).status).toBe(200)
+  for (const name of ['欧皇','十连有缘']) expect((await equip(name)).status).toBe(403)
+  expect(title(userId)).toBe('非酋')
 })
 
 it('缺字段或非字符串拒绝且零写入，明确空串才清空，提交只作用于认证账号', async () => {
