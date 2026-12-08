@@ -1,0 +1,66 @@
+{
+  "scope": "public_readonly_GET_and_production_static_assets_with_mocked_API",
+  "timeUtc": "2026-12-07T07:31:24.383Z",
+  "publicGet": {
+    "entries": [
+      {
+        "pathname": "/pet-garden/",
+        "entry": "/pet-garden/assets/index-CmIzU5wi.js",
+        "sha256": "da9d4b2cac4d5dedadf85616942f2e991172d596121acbcab9678cebd869e6c3"
+      },
+      {
+        "pathname": "/pet-garden/gacha/",
+        "entry": "/pet-garden/assets/index-CmIzU5wi.js",
+        "sha256": "da9d4b2cac4d5dedadf85616942f2e991172d596121acbcab9678cebd869e6c3"
+      }
+    ],
+    "health": 200,
+    "walletUnauthenticated": 401
+  },
+  "realAdminSessionVerified": false,
+  "productionWrites": 0,
+  "results": [
+    {
+      "width": 1440,
+      "mode": "zero",
+      "posts": 0,
+      "disabled": true,
+      "noDemo1250": true
+    },
+    {
+      "width": 1440,
+      "mode": "unavailable",
+      "posts": 0,
+      "disabled": true,
+      "noDemo1250": true
+    },
+    {
+      "width": 1440,
+      "mode": "insufficient",
+      "posts": 1,
+      "disabled": true,
+      "noDemo1250": true
+    },
+    {
+      "width": 390,
+      "mode": "zero",
+      "posts": 0,
+      "disabled": true,
+      "noDemo1250": true
+    },
+    {
+      "width": 390,
+      "mode": "unavailable",
+      "posts": 0,
+      "disabled": true,
+      "noDemo1250": true
+    },
+    {
+      "width": 390,
+      "mode": "insufficient",
+      "posts": 1,
+      "disabled": true,
+      "noDemo1250": true
+    }
+  ]
+}

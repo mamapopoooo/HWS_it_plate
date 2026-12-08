@@ -1,0 +1,10 @@
+{
+  "scope": "source inspection and isolated fake-file rollback reproduction; no production deployment/database access",
+  "serverPublisherSha256": "51cb3e1b14c953d42c88fc7a6fce57f9f82f745bff545e1c401b974c3810d25e",
+  "simulatedNewDatabaseDataOverwritten": true,
+  "lockClosedBeforeRestartAndHealth": true,
+  "seedBackupOrRollbackPresent": false,
+  "versionShaOnlyPrintedNotCompared": true,
+  "publisherApproved": false,
+  "nonFeijiuFinalPatchDeployed": false
+}
