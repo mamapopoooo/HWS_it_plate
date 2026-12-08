@@ -152,3 +152,32 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3002/api/health
 ### 轮换/撤销
 
 `sudo rm /etc/sudoers.d/pg-deploy-backend` 即可立刻收回后端发布权限，前端权限不受影响。
+
+
+---
+
+## 7. 后端发布器 v3（2026-12-08 加固）
+
+服务器脚本 `/usr/local/bin/pg-deploy-backend`（当前 SHA `cdba240f…`），客户端 `deploy/deploy-backend.sh`。
+
+| 机制 | 说明 |
+|---|---|
+| 不可变快照 | 上传包与清单立即复制到 root 独占 `mktemp -d`（755/644，root 所有），验证与解包都用同一份字节 |
+| 归档校验 | 拒绝绝对路径 / `..` / 符号链接·设备 / `*.db`·`.env`·`*.key`·`node_modules` / 顶层非 `server/`、`seeds/` |
+| 非特权解包 | `su -s /bin/sh site-deploy` 解到独占目录 |
+| SHA 清单门禁 | 安装后、重启后各比对一次逐文件 SHA；不一致 → 回滚并退出非零 |
+| 逐文件回滚 | 只备份/恢复清单内文件；**不删 APP 整树，不动 db/WAL/SHM/node_modules** |
+| 持锁到结束 | `flock` 由父进程持有；仅启动子服务的子 shell 关闭继承 FD；并发发布第二个 exit 3 |
+| 重启方式 | 检测 PM2 应用 `pet-garden-api`（校验 cwd/脚本归属）→ `pm2 restart`；否则按 pid+cmdline 精确 kill 后 nohup |
+| 失败处理 | health/pid/SHA 任一失败 → restore_files + 重启 + exit 6/7/8 |
+
+### 前端发布（v3）
+
+- 备份失败（tar 非零或空包）→ **中止**，不删线上 assets
+- 新资产先落 `assets.new` 校验，旧 assets 改名 `assets.old-<stamp>` 保留最近 2 份
+- `index.html` 与 `gacha/index.html` 用 tmp+mv 原子切换
+- 校验：主入口资源 200、深链接 JS 与主入口一致、JS content-type 含 javascript、API 200
+
+### 撤销
+
+`sudo rm /etc/sudoers.d/pg-deploy-backend` 立即收回后端发布权限（前端权限不受影响）。

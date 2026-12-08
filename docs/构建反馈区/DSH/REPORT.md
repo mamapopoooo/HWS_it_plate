@@ -651,3 +651,37 @@ Character/GameLobby/GameHud 与 RealmStatus 接服务端称号状态，累计nul
 - 校验主入口资源 200、**深链接与主入口同一 JS**、JS `content-type` 含 javascript、API 200
 
 实测输出：`deep link ok: index-CmIzU5wi.js` / `js content-type: application/javascript` / `200 /api/health`
+
+## DS-R29 / 发布器 v3：四条 P1 全部整改并实测 / 2026-12-08
+
+### 一、四条 P1 的落实
+
+| # | Codex 指出的问题 | 整改 |
+|---|---|---|
+| 1 | 回滚会覆盖数据库 | **按清单逐文件**备份/恢复；不删 APP 整树；**不触碰 db/WAL/SHM/node_modules**；seeds 同样按清单 |
+| 2 | 锁提前释放 | 父进程**持锁到验证/回滚结束**；仅启动子服务的子 shell 关闭继承 FD |
+| 3 | 版本门禁未落实 | 安装后 + 重启后各做一次**逐文件 SHA 比对**；只操作 3002 且校验 PM2 应用归属；输入包先复制成 root 独占不可变快照再校验 |
+| 4 | 前端备份/切换不可靠 | 备份失败**直接中止**（去掉 `|| true`）；新资产先 staging 校验，旧 assets 改名保留；`index.html`/`gacha/index.html` 原子切换 |
+
+### 二、最小非酋包已发布（仅两文件，SHA 与 Codex 清单一致）
+
+| 文件 | SHA |
+|---|---|
+| `server/utils/titles.js` | `04a613ae…9732e` |
+| `seeds/titles.json` | `78a8705f…7ffbd` |
+
+线上：`非酋 enabled:true / unlocked:false`，未达成时佩戴 **403**；**未真实抽卡、未造达成记录**。
+备份 `/opt/backup-20261208-171839`，部署器 SHA `cdba240f…`。
+
+### 三、反向与故障证据（详见 `docs/测试证据/发布器回审-20261208-DSH/`）
+
+- 恶意包：穿越 / 绝对路径 / 软链 / db / node_modules → **exit 2**；清单篡改 → **exit 4**
+- 失败回滚：坏 `titles.js` → health=000 → 自动恢复代码 → **exit 6**；回滚后 `titles.js` SHA 复原、**数据库标记行仍在**（未回滚 db）
+- 并发：两次同时发布 → 一个 `EXIT0`，一个 **`EXIT3`（busy）**
+- 前端：备份 `web-20261208-173223.tgz`；深链接一致、JS `application/javascript`、API 200
+
+### 四、状态
+
+- 后端发布器 v3 已安装（`cdba240f…`），请复审核可
+- 非酋最终版已上线（Codex 之前说"未上线"的部分已补齐）
+- 未改余额/名单/权限；未导入真实名单

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 墨境前端发布（受限账号 site-deploy，无需 root）
+# 墨境前端发布（受限账号 site-deploy；备份失败即中止；原子切换入口）
 # 用法: bash deploy/deploy-web.sh [--no-build]
 set -euo pipefail
 
@@ -31,22 +31,41 @@ ls -lh /tmp/deploy-web.tgz | awk '{print "  size:", $5}'
 echo "== 3/6 upload =="
 scp -i "$KEY" -o BatchMode=yes /tmp/deploy-web.tgz "$HOST:deploy-web.tgz"
 
-echo "== 4/6 backup + install + sync deep link =="
+echo "== 4/6 backup + stage + atomic switch =="
 $SSH "set -e
   mkdir -p ~/backups
-  tar -czf ~/backups/web-$STAMP.tgz -C /var/www/hw-platform pet-garden 2>/dev/null || true
-  rm -rf ~/pg-web && mkdir -p ~/pg-web
-  tar -xzf ~/deploy-web.tgz -C ~/pg-web
-  rm -rf $WEBROOT/assets
-  cp -rf ~/pg-web/. $WEBROOT/
+  tar -czf ~/backups/web-$STAMP.tgz -C /var/www/hw-platform pet-garden
+  [ -s ~/backups/web-$STAMP.tgz ] || { echo 'backup missing'; exit 11; }
+  rm -rf ~/pg-web && mkdir -p ~/pg-web && tar -xzf ~/deploy-web.tgz -C ~/pg-web
+  [ -f ~/pg-web/index.html ] || { echo 'package missing index.html'; exit 12; }
+  ls ~/pg-web/assets/index-*.js >/dev/null 2>&1 || { echo 'package missing entry js'; exit 12; }
+
+  rm -rf $WEBROOT/assets.new && cp -a ~/pg-web/assets $WEBROOT/assets.new
+  cp -a ~/pg-web/index.html $WEBROOT/.index.new
+
+  mv $WEBROOT/assets $WEBROOT/assets.old-$STAMP
+  mv $WEBROOT/assets.new $WEBROOT/assets
+  cp -a $WEBROOT/index.html $WEBROOT/.index.old-$STAMP
+  mv $WEBROOT/.index.new $WEBROOT/index.html
+
+  for entry in ~/pg-web/*; do
+    base=\$(basename \"\$entry\")
+    [ \"\$base\" = index.html ] && continue
+    [ \"\$base\" = assets ] && continue
+    rm -rf \"$WEBROOT/\$base\"
+    cp -a \"\$entry\" \"$WEBROOT/\"
+  done
+
   if [ -d \"$WEBROOT/gacha\" ]; then
-    cp -f \"$WEBROOT/index.html\" \"$WEBROOT/gacha/index.html\"
+    cp -f \"$WEBROOT/index.html\" \"$WEBROOT/gacha/.index.new\"
+    mv -f \"$WEBROOT/gacha/.index.new\" \"$WEBROOT/gacha/index.html\"
     echo '  synced gacha/index.html'
   fi
+  ls -dt $WEBROOT/assets.old-* 2>/dev/null | tail -n +3 | xargs -r rm -rf
   echo '  backup: ~/backups/web-$STAMP.tgz'"
 
 echo "== 5/6 verify main entry =="
-ASSETS=$(curl -s "$SITE" | grep -oE '/pet-garden/assets/[^\"]+' | sort -u)
+ASSETS=$(curl -s "$SITE" | grep -oE '/pet-garden/assets/[^"]+' | sort -u)
 [ -n "$ASSETS" ] || { echo "  no assets in index.html"; exit 1; }
 for a in $ASSETS; do
   code=$(curl -s -o /dev/null -w '%{http_code}' "http://sherryworkspace.cn$a")
