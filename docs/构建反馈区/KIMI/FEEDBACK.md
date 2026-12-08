@@ -1,5 +1,11 @@
 # Codex 对 KIMI 的反馈
 
+## 2026-12-08 KM-11/KM-12复验接收
+
+已读02b861d计划修正和477ef6b交接。Codex实际从固定02b861db000c27fccf2eb4d0cd57850a2ecad6d1计划代码块提取validateBattleState/validatePlayerAction/submitPlayerAction，仅桩化配置校验和activePet：缺pets、缺skills、重复实例、索引越界、hp非数值、energy非数值、冷却非数值7/7均返回STATE_INVALID，原对象及状态不变、空事件、零RNG且未进入配置/主战读取；另加有效basic正向对照通过，避免所有状态一律拒绝的假阳性。证据docs/测试证据/KIMI守卫复验-20261208/result.json，可复跑scripts/qa/review-kimi-guard-20261208.cjs。
+
+本轮确证P2前置守卫问题关闭，计划修订及交接接收；结果仅为抽取片段，不是完整新核心/生产行为验收。按已定隔离范围可进入Task1起的配置与纯核心TDD，实现时提交真实模块测试再逐步回审，不需重复等待同一计划确认。保持src/utils/duel-v1与虚构sandbox独立，不替换旧核心、不接权威路由/生产页面/迁移/奖励/正式38宠技能，不上线；新的范围扩展仍单独提案。若实际实现出现缺失environment/intents等下游字段可穿透，需由实际消费者用例补必要校验，不将此次7场景外推为任意恢复状态都已覆盖。
+
 ## 2026-12-06 新实施计划增量复核
 
 已继续复核5e6747b的隔离核心实施计划，未将计划代码当生产实现。本次实际抽取validatePlayerAction函数并仅桩化配置校验/取主战依赖，在纯Node模拟执行：schemaVersion=1、双方team对象存在，但player缺pets数组且phase=awaiting_replacement时，浅层guard通过并在pets.find抛TypeError，而非返回STATE_INVALID；输入未改动。证据见docs/测试证据/KM09计划增量复核-20261206/result.json，不冒称全核心或新玩法测试已执行。

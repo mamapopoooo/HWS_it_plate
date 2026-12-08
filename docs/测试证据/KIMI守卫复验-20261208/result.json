@@ -1,0 +1,56 @@
+{
+  "ref": "02b861db000c27fccf2eb4d0cd57850a2ecad6d1",
+  "scope": "extracted_plan_guard_only_with_stubbed_config_and_activePet",
+  "validBasicControl": true,
+  "results": [
+    {
+      "name": "missingPets",
+      "code": "STATE_INVALID",
+      "unchanged": true,
+      "events": 0,
+      "rngCalls": 0
+    },
+    {
+      "name": "missingSkills",
+      "code": "STATE_INVALID",
+      "unchanged": true,
+      "events": 0,
+      "rngCalls": 0
+    },
+    {
+      "name": "duplicateInstance",
+      "code": "STATE_INVALID",
+      "unchanged": true,
+      "events": 0,
+      "rngCalls": 0
+    },
+    {
+      "name": "invalidActive",
+      "code": "STATE_INVALID",
+      "unchanged": true,
+      "events": 0,
+      "rngCalls": 0
+    },
+    {
+      "name": "nonNumericHp",
+      "code": "STATE_INVALID",
+      "unchanged": true,
+      "events": 0,
+      "rngCalls": 0
+    },
+    {
+      "name": "nonNumericEnergy",
+      "code": "STATE_INVALID",
+      "unchanged": true,
+      "events": 0,
+      "rngCalls": 0
+    },
+    {
+      "name": "nonNumericCooldown",
+      "code": "STATE_INVALID",
+      "unchanged": true,
+      "events": 0,
+      "rngCalls": 0
+    }
+  ]
+}

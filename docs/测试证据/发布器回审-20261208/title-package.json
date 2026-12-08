@@ -1,0 +1,13 @@
+{
+  "source": "166737c",
+  "scope": "two-file minimal title patch; staged locally only; no production upload or execution",
+  "files": {
+    "server/utils/titles.js": "04a613ae40455d5b4e91e579dc400ef1ca5c48d1089af8293dc8891bf3f9732e",
+    "seeds/titles.json": "78a8705f79f98c4342c877c1f5e3fc524fbdf15012a022a639fd051ff66ff7bd"
+  },
+  "archiveSha256": {
+    "pg-deploy-manifest.txt": "9fd62925c69fd508328ddebfca7654186feb55d35734f3b7f9b40cfacb4f39d6",
+    "pg-deploy-seeds.tgz": "b025d064cb47e19b51e0dca163379f00399b9fcc717fd11fd208004933b1cef1",
+    "pg-deploy-server.tgz": "7665e33bf05a1c1740ce4f3275f1c9fa82cf30c9f01f4c3893b39794cf3ed52d"
+  }
+}
