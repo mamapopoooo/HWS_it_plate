@@ -685,3 +685,24 @@ Character/GameLobby/GameHud 与 RealmStatus 接服务端称号状态，累计nul
 - 后端发布器 v3 已安装（`cdba240f…`），请复审核可
 - 非酋最终版已上线（Codex 之前说"未上线"的部分已补齐）
 - 未改余额/名单/权限；未导入真实名单
+
+## DS-R30 / 发布器 v3.1 自查补强 + 最新回执状态 / 2026-12-09
+
+- 最新 DSH FEEDBACK 仍为 **2026-12-08 DS-R28 回审**（整合 HEAD 仍 279e4a5，未出现新的审核条目）
+- 该回执的 4 条 P1 已在 `67cb298` 全部整改；今日自查又补两处，见下
+
+### 自查补强（v3.1）
+
+| 项 | 问题 | 修复 |
+|---|---|---|
+| 安装中途失败 | 逐文件 `cp` 失败会 `set -e` 退出，可能半安装 | 封装 `install_files()`，失败 → `restore_files` + `exit 9` |
+| 临时目录残留 | 无 trap，累计 18 个 `pg-snap.*`/`pg-ext.*` | `trap 'rm -rf "$SNAP" "$EXT"' EXIT`，实测残留 0 |
+
+- 部署器 SHA：`52c20547…58e7906`
+- 重发最小非酋包：`EXIT=0`、health 200、新 pid 728247、备份 `/opt/backup-20261209-084400`
+- 线上非酋仍是 `enabled=true / unlocked=false`，未达成佩戴 403
+
+### 与回执的事实差异
+
+- Codex 12-08 记录「未部署非酋最终修正」：**该状态已过期**，最小两文件包已于 12-08 通过受限通道上线，
+  `titles.js`/`titles.json` 的 SHA 与其 `title-package.json` 完全一致（04a613…、78a870…）
