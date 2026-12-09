@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+# pg-deploy-backend v3 (site-deploy via sudo, no args)
+# Safety: immutable snapshot -> validate -> unprivileged extract -> manifest verify
+#         -> per-file backup/install (never delete APP tree, never touch db/WAL/SHM/node_modules)
+#         -> install SHA gate -> restart (PM2 or nohup) -> health/pid gate -> rollback on failure
+set -euo pipefail
+
+HOME_DIR=/home/site-deploy
+SRC_TAR=$HOME_DIR/pg-deploy-server.tgz
+SRC_MAN=$HOME_DIR/pg-deploy-manifest.txt
+SRC_SEEDS=$HOME_DIR/pg-deploy-seeds.tgz
+APP=/opt/pet-garden-server
+DOCS=/opt/docs/seeds
+PORT=3002
+LOCK=/var/lock/pg-deploy-backend.lock
+
+exec 9>"$LOCK"
+flock -n 9 || { echo "busy: another publish is running"; exit 3; }
+
+[ -f "$SRC_TAR" ] || { echo "missing $SRC_TAR"; exit 1; }
+[ -f "$SRC_MAN" ] || { echo "missing $SRC_MAN"; exit 1; }
+
+# ---- immutable snapshot (validate and install from the SAME bytes) ----
+SNAP=$(mktemp -d /tmp/pg-snap.XXXXXX); chmod 700 "$SNAP"
+cp -- "$SRC_TAR" "$SNAP/server.tgz"
+cp -- "$SRC_MAN" "$SNAP/manifest.txt"
+if [ -f "$SRC_SEEDS" ]; then cp -- "$SRC_SEEDS" "$SNAP/seeds.tgz"; fi
+chmod 755 "$SNAP"
+chmod 644 "$SNAP"/*   # readable by site-deploy (read-only, root-owned)
+echo "snapshot: $SNAP"
+echo "server-tgz-sha: $(sha256sum "$SNAP/server.tgz" | cut -d' ' -f1)"
+
+validate() {
+  local pkg=$1
+  tar -tzf "$pkg" | grep -Eq '(^/|(^|/)\.\.(/|$))' && { echo "REJECT path traversal: $pkg"; exit 2; }
+  tar -tvzf "$pkg" | grep -Eqv '^[d-]' && { echo "REJECT non-regular entry: $pkg"; exit 2; }
+  tar -tzf "$pkg" | grep -Eq '(^|/)(node_modules|\.env|\.git)(/|$)|\.(db|sqlite|key|pem|p12)(-|$)' && { echo "REJECT forbidden content: $pkg"; exit 2; }
+  tar -tzf "$pkg" | awk -F/ 'NF>1{print $1}' | sort -u | grep -Eqv '^(server|seeds)$' && { echo "REJECT top-level whitelist: $pkg"; exit 2; }
+  return 0
+}
+echo "== validate archive =="
+validate "$SNAP/server.tgz"
+if [ -f "$SNAP/seeds.tgz" ]; then validate "$SNAP/seeds.tgz"; fi
+
+# ---- manifest parse (paths limited to server/ or seeds/) ----
+MAN=$SNAP/manifest.txt
+tr -d '\r' < "$MAN" | awk '{f=$2; sub(/^\*/,"",f); print $1"  "f}' | sed '/^$/d' | sort -k2 > "$SNAP/manifest.canon"
+# simpler whitelist check
+while read -r _sha path; do case "$path" in server/*|seeds/*) ;; *) echo "REJECT manifest path: $path"; exit 2;; esac; done < "$SNAP/manifest.canon"
+echo "manifest entries: $(wc -l < "$SNAP/manifest.canon")"
+
+# ---- unprivileged extract into exclusive dir ----
+EXT=$(mktemp -d /tmp/pg-ext.XXXXXX); chmod 755 "$EXT"; chown site-deploy:site-deploy "$EXT"
+trap 'rm -rf "$SNAP" "$EXT"' EXIT
+echo "== extract (as site-deploy) =="
+( exec 9>&-; su -s /bin/sh site-deploy -c "tar -xzf '$SNAP/server.tgz' -C '$EXT'" )
+if [ -f "$SNAP/seeds.tgz" ]; then ( exec 9>&-; su -s /bin/sh site-deploy -c "tar -xzf '$SNAP/seeds.tgz' -C '$EXT'" ); fi
+
+# ---- verify extracted tree matches manifest exactly ----
+actual=$(cd "$EXT" && { [ -d server ] && find server -type f; [ -d seeds ] && find seeds -type f; true; } 2>/dev/null | sort | while read -r f; do sha256sum "$f" | awk '{p=$2; sub(/^\*/,"",p); print $1"  "p}'; done)
+if [ "$actual" != "$(cat "$SNAP/manifest.canon")" ]; then
+  echo "REJECT manifest mismatch"; diff <(cat "$SNAP/manifest.canon") <(echo "$actual") | head -20 || true; exit 4
+fi
+echo "manifest verify OK"
+
+# ---- per-file backup + install (never touch db/WAL/SHM/node_modules) ----
+STAMP=$(date +%Y%m%d-%H%M%S)
+BACKUP=/opt/backup-$STAMP
+mkdir -p "$BACKUP/files"
+: > "$BACKUP/new-files.txt"
+target_of() { case "$1" in server/*) echo "$APP/${1#server/}";; seeds/*) echo "$DOCS/${1#seeds/}";; esac; }
+
+
+
+verify_installed() {
+  local bad=0
+  while read -r sha path; do
+    tgt=$(target_of "$path")
+    got=$(sha256sum "$tgt" 2>/dev/null | cut -d' ' -f1 || true)
+    [ "$got" = "$sha" ] || { echo "SHA mismatch: $path (want ${sha:0:12} got ${got:0:12})"; bad=1; }
+  done < "$SNAP/manifest.canon"
+  [ "$bad" = "0" ]
+}
+restore_files() {
+  echo "== restoring code files only (db untouched) =="
+  while read -r _sha path; do
+    tgt=$(target_of "$path")
+    if [ -f "$BACKUP/files/$path" ]; then cp -p "$BACKUP/files/$path" "$tgt"; else rm -f "$tgt"; fi
+    chown ubuntu:ubuntu "$tgt" 2>/dev/null || true
+  done < "$SNAP/manifest.canon"
+}
+
+install_files() {
+while read -r sha path; do
+  tgt=$(target_of "$path")
+  mkdir -p "$(dirname "$tgt")"
+  if [ -f "$tgt" ]; then
+    mkdir -p "$BACKUP/files/$(dirname "$path")"; cp -p "$tgt" "$BACKUP/files/$path"
+  else
+    echo "$path" >> "$BACKUP/new-files.txt"
+  fi
+  cp -p "$EXT/$path" "$tgt"; chown ubuntu:ubuntu "$tgt"
+done < "$SNAP/manifest.canon"
+}
+
+echo "== install (per-file) =="
+if ! install_files; then echo "install failed -> rollback"; restore_files; exit 9; fi
+
+echo "== install SHA gate =="
+if ! verify_installed; then restore_files; exit 7; fi
+echo "install SHA gate OK"
+
+OLD_PID=$(ss -ltnp 2>/dev/null | grep ":$PORT" | grep -oP 'pid=\K[0-9]+' | head -1 || true)
+restart_service() {
+  if sudo -u ubuntu pm2 describe pet-garden-api >/dev/null 2>&1; then
+    DESC=$(sudo -u ubuntu pm2 jlist 2>/dev/null || true)
+    echo "$DESC" | grep -q 'pet-garden-server/index.js' || { echo "REJECT pm2 target mismatch"; return 5; }
+    echo "restart via pm2 pet-garden-api"
+    ( exec 9>&-; sudo -u ubuntu pm2 restart pet-garden-api --update-env >/dev/null 2>&1 )
+  else
+    if [ -n "${OLD_PID:-}" ]; then
+      CMD=$(tr '\0' ' ' < "/proc/$OLD_PID/cmdline" 2>/dev/null || true)
+      case "$CMD" in *pet-garden-server/index.js*) kill "$OLD_PID"; sleep 2;; *) echo "REJECT 3002 owner: $CMD"; return 5;; esac
+    fi
+    ( exec 9>&-; cd "$APP" && nohup sudo -u ubuntu node index.js > server.log 2>&1 & )
+  fi
+  return 0
+}
+
+echo "== restart =="
+if ! restart_service; then restore_files; restart_service || true; exit 5; fi
+code=000
+for _ in $(seq 1 25); do
+  sleep 1
+  code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT/api/health" || true)
+  [ "$code" = "200" ] && break
+done
+NEW_PID=$(ss -ltnp 2>/dev/null | grep ":$PORT" | grep -oP 'pid=\K[0-9]+' | head -1 || true)
+echo "health=$code old_pid=${OLD_PID:-none} new_pid=${NEW_PID:-none}"
+if [ "$code" != "200" ] || [ -z "$NEW_PID" ] || [ "$NEW_PID" = "${OLD_PID:-}" ]; then
+  echo "FAIL health/pid gate -> rollback code"
+  restore_files
+  restart_service || true
+  exit 6
+fi
+echo "== post-restart SHA gate =="
+if ! verify_installed; then
+  echo "FAIL post-restart SHA gate -> rollback code"
+  restore_files; restart_service || true; exit 8
+fi
+echo "backup: $BACKUP"
+echo "health: $code"
+echo "listen: $(ss -ltnp 2>/dev/null | grep ":$PORT" | head -1)"
+echo "version-sha: $(sha256sum "$APP/routes/game-v2.js" | cut -d' ' -f1)"
+echo "OK"

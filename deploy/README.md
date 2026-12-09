@@ -181,3 +181,25 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3002/api/health
 ### 撤销
 
 `sudo rm /etc/sudoers.d/pg-deploy-backend` 立即收回后端发布权限（前端权限不受影响）。
+
+
+---
+
+## 8. 服务端发布器源码（已入仓）
+
+| 项 | 位置 |
+|---|---|
+| 服务端 runner | `deploy/server/pg-deploy-backend`（安装到 `/usr/local/bin/pg-deploy-backend`） |
+| sudoers | `site-deploy ALL=(root) NOPASSWD: /usr/local/bin/pg-deploy-backend` |
+| 客户端封装 | `deploy/deploy-backend.sh`（生成 SHA 清单 + 上传 + 调用） |
+| 对照说明 | `docs/构建反馈区/DSH/发布器v3对照-20261209.md` |
+
+安装（需要 root 一次性）：
+
+```bash
+sudo install -o root -g root -m 755 deploy/server/pg-deploy-backend /usr/local/bin/pg-deploy-backend
+echo 'site-deploy ALL=(root) NOPASSWD: /usr/local/bin/pg-deploy-backend' | sudo tee /etc/sudoers.d/pg-deploy-backend
+sudo chmod 440 /etc/sudoers.d/pg-deploy-backend
+```
+
+> 注意：入仓副本用于审计/复现，**线上以此文件为准时请核对 SHA**（当前 `52c20547…`）。
