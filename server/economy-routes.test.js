@@ -341,3 +341,25 @@ it('名单全链路：预演不写库、提交、英文登录、改学号、转�
   expect(teacherView.status).toBe(200)
   expect(teacherView.data.students.find(row => row.student_no === '0100')).toMatchObject({ game_points: 73, total_points: 0 })
 })
+
+
+it('候选整站闭环：登录、老师入账、扣费、称号、装扮及匿名榜单共用同一身份', async () => {
+  const login = await call('/api/v2/auth/student/login', { studentNo:'0001', realName:'Demo Name' })
+  expect(login).toMatchObject({status:200,data:{user:{id:'demo-user',grade:7}}})
+  const entry = {version:2,studentId:'s1',userId:'demo-user',eventId:crypto.randomUUID(),studentNo:'0001',amount:300,reason:'示例课堂'}
+  const award = () => call('/api/v2/teacher/sync-points',{records:[entry],expectedTeacherId:'demo-teacher'},'demo-teacher')
+  expect((await award()).status).toBe(200)
+  expect((await award()).data.results[0].status).toBe('duplicate')
+  expect((await call('/api/v2/wallet')).data.points).toBe(1300)
+  expect((await call('/api/v2/gacha/draw',{kind:'single'}))).toMatchObject({status:200,data:{cost:3,newPoints:1297}})
+  expect((await call('/api/v2/trainer/titles'))).toMatchObject({status:200,data:{lifetimePoints:300,realmKey:'jindan'}})
+  expect((await call('/api/v2/trainer/update-title',{title:'照影'})).status).toBe(200)
+  const quote=(await call('/api/v3/character/shop')).data.skins.find(x=>x.id==='skin_school_m')
+  expect(quote.price).toBe(36)
+  expect((await call('/api/v3/character/buy-skin',{skinId:quote.id,expectedPrice:quote.price}))).toMatchObject({status:200,data:{cost:36,newPoints:1261}})
+  expect((await call('/api/v3/character/equip-skin',{skinId:quote.id})).status).toBe(200)
+  expect((await call('/api/v3/character/me'))).toMatchObject({status:200,data:{character:{currentSkin:{id:quote.id}}}})
+  expect((await call('/api/v2/trainer/me'))).toMatchObject({status:200,data:{trainer:{title:'照影',game_points:1261,lifetime_points:300}}})
+  expect((await call('/api/v3/rankings/points')).data.rankings).toEqual([{rank:1,value:1261,isMe:true}])
+  expect(db.prepare('SELECT COUNT(*) n FROM game_points_records WHERE category=?').get('teacher_sync').n).toBe(1)
+})
