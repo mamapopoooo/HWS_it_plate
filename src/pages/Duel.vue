@@ -22,6 +22,7 @@ import {
   type Side,
 } from '@/utils/duel'
 
+const devTrainingLink = import.meta.env.DEV ? { to: { name: 'three-pet-training-dev' }, label: '三宠引擎演练（仅开发）' } : null
 const devPracticeDestination = import.meta.env.DEV ? { name: 'ranked-practice-dev' } : null
 
 const router = useRouter()
@@ -200,6 +201,7 @@ function back() {
 
 <template>
   <div class="duel gw-paper">
+    <RouterLink v-if="devTrainingLink" :to="devTrainingLink.to">{{ devTrainingLink.label }}</RouterLink>
     <RouterLink v-if="devPracticeDestination" :to="devPracticeDestination">六宠同段 AI 演练（仅开发）</RouterLink>
 
     <p v-if="shieldShowcase" class="duel__showcase">{{ showcaseLabel }}</p>

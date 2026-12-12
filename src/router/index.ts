@@ -25,6 +25,7 @@ const router = createRouter({
     { path: '/custom', name: 'custom', component: () => import('@/pages/CustomPet.vue'), meta: STUDENT },
     { path: '/events', name: 'events', component: () => import('@/pages/Events.vue'), meta: STUDENT },
     { path: '/duel', name: 'duel', component: () => import('@/pages/Duel.vue'), meta: STUDENT },
+    ...(import.meta.env.DEV ? [{ path:'/duel/training', name:'three-pet-training-dev', component: () => import('@/pages/DuelTraining.vue'), meta:STUDENT }] : []),
     ...(import.meta.env.DEV ? [{ path:'/duel/practice', name:'ranked-practice-dev', component: () => import('@/pages/RankedPractice.vue'), meta:STUDENT }] : []),
 
     // ===== v3.0 学生端（Layout 嵌套路由：Qoder 页面） =====
