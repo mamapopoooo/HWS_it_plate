@@ -24,7 +24,7 @@ export function createDuelAudio() {
     if (volume) volume.gain.value = 0
   }
 
-  function play(event: DuelEvent, tear: boolean) {
+  function play(event: Pick<DuelEvent, 'kind' | 'value'>, tear: boolean) {
     const ctx = context
     if (!ctx || ctx.state !== 'running' || !volume?.gain.value) return
     const now = ctx.currentTime

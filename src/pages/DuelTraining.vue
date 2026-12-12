@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef } from 'vue'
+import BattleShieldOrb from '@/components/pet/BattleShieldOrb.vue'
+import { createDuelAudio } from '@/utils/duel-audio'
+import type { DuelEvent } from '@/utils/duel'
 import { createBattle, createSeededRandom, getPublicState, submitPlayerAction, validateDuelV1Config } from '@/utils/duel-v1'
 import type { DuelV1Action, DuelV1Config, DuelV1Event, DuelV1Side } from '@/utils/duel-v1'
 import sandbox from '../../docs/seeds/duel_v1_sandbox.json'
@@ -55,6 +58,17 @@ const skillKinds: Record<string, string> = {
 const reserves = computed(() => view.value.teams.player.pets.filter((pet, i) => pet.hp > 0 && i !== view.value.teams.player.activeIndex))
 const controls = ref<HTMLElement>()
 const error = ref('')
+const audio = createDuelAudio()
+const soundOn = ref(false)
+const changingSound = ref(false)
+async function toggleSound() {
+  if (changingSound.value) return
+  if (soundOn.value) { audio.mute(); soundOn.value = false; return }
+  changingSound.value = true
+  soundOn.value = await audio.enable()
+  changingSound.value = false
+}
+const shieldPercent = (pet: Vitals) => Math.min(100, Math.max(0, pet.shield / pet.maxHp * 100))
 async function focusAction() {
   await nextTick()
   controls.value?.querySelector('button')?.focus({ preventScroll: true })
@@ -93,7 +107,7 @@ const cues: Record<string, string> = {
   heal: '治疗', environment_damage: '境象伤害', burn: '灼烧', ko: '倒下', swap: '换宠入场', replace: '补位入场',
 }
 let generation = 0
-onBeforeUnmount(() => { generation++ })
+onBeforeUnmount(() => { generation++; void audio.close() })
 async function act(action: DuelV1Action) {
   if (playing.value) return
   const result = submitPlayerAction(state.value, action, config, rng)
@@ -105,11 +119,26 @@ async function act(action: DuelV1Action) {
   const current = ++generation
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   events.value = []
+  const damagingSounds = new Set<number>()
+  const tearingSkills = new Set(config.skills.filter(skill => ['damage_burn', 'damage_aoe'].includes(skill.effectCode)).map(skill => skill.id))
+  const enemyIntent = result.events.find(event => event.kind === 'intent' && event.side === 'enemy')?.intent
+  const soundKinds: Record<string, DuelEvent['kind']> = { hit: 'hit', crit: 'crit', miss: 'miss', burn: 'hit', environment_damage: 'hit',
+    heal: 'heal', shield_gain: 'shield', shield_absorb: 'shield', ko: 'ko' }
   for (const event of result.events) {
     events.value = [...events.value, event]
     const side = event.targetSide
     if (event.value === 0 && ['hit', 'crit', 'burn', 'environment_damage'].includes(event.kind)) continue
     if (!side || !event.targetPetInstanceId || !cues[event.kind]) continue
+    if (soundOn.value) {
+      const kind = soundKinds[event.kind]
+      const attack = event.kind === 'hit' || event.kind === 'crit'
+      const intent = event.side === 'player' ? action : enemyIntent
+      const tear = event.kind === 'burn' || (attack && intent?.type === 'skill' && tearingSkills.has(intent.skillId))
+      if (kind && (!attack || !damagingSounds.has(event.actionSeq))) {
+        audio.play({ kind, value: event.value }, tear)
+        if (attack) damagingSounds.add(event.actionSeq)
+      }
+    }
     applyVitals(event, playbackVitals.value[event.targetPetInstanceId])
     if (event.kind === 'swap' || event.kind === 'replace') stageIds.value[side] = event.targetPetInstanceId
     frame.value = event
@@ -139,7 +168,10 @@ function restart() {
 
 <template>
   <main class="training">
-    <header><h1>三宠斗法演练</h1><p>本地测试 · 双方均为虚构阵容</p></header>
+    <header class="training-header">
+      <div><h1>三宠斗法演练</h1><p>本地测试 · 双方均为虚构阵容</p></div>
+      <button type="button" :aria-pressed="soundOn" :disabled="changingSound" @click="toggleSound">音效{{ soundOn ? '开' : '关' }}</button>
+    </header>
     <h2 aria-live="polite">第 {{ view.turn }} 回合 · {{ phase }}</h2>
     <p v-if="view.environment.next">境象预告 · {{ view.environment.next.name }}（第 {{ view.environment.next.startTurn }} 回合）</p>
     <div class="spirit-row">
@@ -157,12 +189,15 @@ function restart() {
             :class="{ mirrored: art[displayed[side]!][2] === (side === 'player' ? 'left' : 'right') }" :src="portrait(displayed[side]!)" :alt="art[displayed[side]!][0] + '正面图'"
             @error="failedImages.push(displayed[side]!)" />
           <div v-else class="placeholder">{{ art[displayed[side]!][0] }}</div>
+          <BattleShieldOrb v-if="vitals[displayed[side]!].shield > 0" class="training-shield" />
           </div>
           <figcaption>{{ side === 'player' ? '我方' : '敌方' }} · {{ art[displayed[side]!][0] }}</figcaption>
           <div class="vitals" :class="{ low: vitals[displayed[side]!].hp <= vitals[displayed[side]!].maxHp / 4 }">
             <progress :aria-label="art[displayed[side]!][0] + '生命'" :value="vitals[displayed[side]!].hp" :max="vitals[displayed[side]!].maxHp"></progress>
-            <div>生命 {{ vitals[displayed[side]!].hp }}/{{ vitals[displayed[side]!].maxHp }}<b v-if="vitals[displayed[side]!].hp > 0 && vitals[displayed[side]!].hp <= vitals[displayed[side]!].maxHp / 4"> · 危急</b></div>
-            <div :class="{ guarded: vitals[displayed[side]!].shield > 0 }">护盾 {{ vitals[displayed[side]!].shield }}</div>
+            <div v-if="vitals[displayed[side]!].shield > 0" class="shield-gauge" aria-hidden="true">
+              <i :style="{ width: shieldPercent(vitals[displayed[side]!]) + '%' }" />
+            </div>
+            <div class="vital-value">生命 {{ vitals[displayed[side]!].hp }}<span v-if="vitals[displayed[side]!].shield > 0" class="shield-number" :aria-label="'护盾 ' + vitals[displayed[side]!].shield"> (+{{ vitals[displayed[side]!].shield }})</span>/{{ vitals[displayed[side]!].maxHp }}<b v-if="vitals[displayed[side]!].hp > 0 && vitals[displayed[side]!].hp <= vitals[displayed[side]!].maxHp / 4"> · 危急</b></div>
           </div>
         </template>
         <div v-else class="placeholder">{{ side === 'player' ? '我方' : '敌方' }}主战位空缺</div>
@@ -252,7 +287,13 @@ button:focus-visible { outline: 3px solid #02766a; outline-offset: 3px; }
 .vitals progress { display: block; margin: .2rem auto; width: 90%; height: .65rem; accent-color: #256242; }
 .vitals.low { color: #862213; }
 .vitals.low progress { accent-color: #a42e17; }
-.guarded { color: #12555f; font-weight: bold; }
+.training-header { display: flex; justify-content: space-between; align-items: center; gap: .4rem; }
+.training-header button { flex: none; min-height: 44px; }
+.training-shield { --battle-shield-size: min(86%, 12rem); --battle-shield-top: 56%; }
+.shield-gauge { width: 90%; height: 4px; border-radius: 99px; background: #9da0a14a; margin: .25rem auto; }
+.shield-gauge i { display: block; height: 100%; border-radius: inherit; background: #6f7781; }
+.shield-number { margin: 0; color: #535b66; font-weight: 700; }
+@media (max-width: 480px) { .training-shield { --battle-shield-size: min(81%, 7.4rem); --battle-shield-top: 61%; } }
 @media (max-width: 480px) {
   .training .training-stage { min-height: 0; height: auto; }
   .training-stage img,.placeholder { height: 7rem; }
