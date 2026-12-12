@@ -46,6 +46,7 @@ watch(
 )
 
 const image = computed(() => (pet.value ? formImage(pet.value, form.value) : ''))
+const showsBaseArt = computed(() => form.value > 1 && Boolean(pet.value?.formImages?.['1']) && !pet.value?.formImages?.[String(form.value)])
 const accent = computed(() => tier.value?.bezelColor ?? '#858585')
 
 /** 觉醒一次的价格（按品阶） */
@@ -91,7 +92,7 @@ function back() {
       <!-- 立绘 + 形态 -->
       <section class="pd__art">
         <div class="pd__frame" :style="{ '--accent': accent }">
-          <img v-if="!failed" :src="image" :alt="`${pet.name} ${formName(form)}`" @error="failed = true" />
+          <img v-if="!failed" :src="image" :alt="`${pet.name} ${formName(showsBaseArt ? 1 : form)}`" @error="failed = true" />
           <span v-else class="pd__glyph">{{ trigramGlyphs(pet.trigram) }}</span>
         </div>
 
@@ -107,6 +108,7 @@ function back() {
             {{ formName(n) }}
           </button>
         </div>
+        <p v-if="showsBaseArt && !failed" class="pd__form-hint">该形态立绘未完成，暂显示初始形态。</p>
         <p class="pd__form-hint">
           形态 = 觉醒阶 + 1（当前觉醒 {{ awaken }} 阶 · 上限 {{ tier?.awakenCap ?? 0 }} 阶）
         </p>

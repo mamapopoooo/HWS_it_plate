@@ -3,7 +3,7 @@
   "_imageConvention": "/pet-garden/pets/{id 去 pet_ 前缀}/form{N}.png",
   "_styleBalance": "目标：萌 8 / 俊 10 / 雅 10 / 奇 10；每阶至少 2 种风格，单种风格在同阶内不超过 50%，萌系不低于 15%",
   "pets": [
-    { "id": "pet_luwu",        "name": "陆吾",     "pinyin": "lù wú",              "tier": 1, "trigram": "qian", "style": "jun", "source": "西次三经", "role": "守卫", "description": "昆仑之守，人面虎身九尾，司天之九部。", "sortOrder": 1 },
+    { "id": "pet_luwu",        "name": "陆吾",     "pinyin": "lù wú",              "tier": 1, "trigram": "qian", "style": "jun", "source": "西次三经", "role": "守卫", "description": "昆仑之守，人面虎身九尾，司天之九部。", "sortOrder": 1, "formImages": { "1": "/pet-garden/pets/luwu/form1.webp" } },
     { "id": "pet_kaimingshou", "name": "开明兽",   "pinyin": "kāi míng shòu",      "tier": 1, "trigram": "qian", "style": "qi",  "source": "海内西经", "role": "守卫", "description": "昆仑门神，九首人面，虎身而立。", "sortOrder": 2 },
     { "id": "pet_yingzhao",    "name": "英招",     "pinyin": "yīng zhāo",          "tier": 1, "trigram": "qian", "style": "jun", "source": "西次三经", "role": "速攻", "description": "马身人面，虎纹鸟翼，司天帝之苑。", "sortOrder": 3 },
 
