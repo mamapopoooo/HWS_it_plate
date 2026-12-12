@@ -174,6 +174,53 @@ describe('教师持久事件与事务', () => {
   })
 })
 
+describe('V3皮肤商店发布关', () => {
+  const catalog = '/api/v3/character/shop', buy = '/api/v3/character/buy-skin', equip = '/api/v3/character/equip-skin'
+  const id = 'demo-character-skin'
+  const character = () => db.prepare("INSERT INTO characters(id,user_id) VALUES('fixture-character','demo-user')").run()
+  it('权威报价、购买、穿戴后重新请求仍返回所有权、余额与当前皮肤', async () => {
+    character()
+    expect(await call(catalog)).toMatchObject({status:200,data:{balance:1000,owned:[],equippedSkinId:'',hasCharacter:true}})
+    expect((await call(catalog)).data.skins.find(s => s.id===id)).toMatchObject({price:4,basePrice:6})
+    expect((await call(equip,{skinId:id})).status).toBe(400)
+    expect((await call(buy,{skinId:id,expectedPrice:4})).data).toMatchObject({cost:4,newPoints:996})
+    expect((await call(equip,{skinId:id})).data).toMatchObject({equippedSkinId:id})
+    expect((await call(catalog)).data).toMatchObject({balance:996,owned:[id],equippedSkinId:id})
+  })
+  it('仅扣一次，陈旧报价、余额不足和下架不扣也不发', async () => {
+    character()
+    expect(await call(buy,{skinId:id,expectedPrice:6})).toMatchObject({status:409,data:{code:'PRICE_CHANGED',price:4}})
+    expect(points()).toBe(1000)
+    db.exec("UPDATE users SET game_points=3 WHERE id='demo-user'")
+    expect((await call(buy,{skinId:id,expectedPrice:4})).status).toBe(400)
+    expect(points()).toBe(3)
+    db.exec("UPDATE users SET game_points=1000 WHERE id='demo-user'; UPDATE character_skins SET is_active=0 WHERE id='demo-character-skin'")
+    expect((await call(buy,{skinId:id,expectedPrice:4})).status).toBe(404)
+    expect(points()).toBe(1000)
+    db.exec("UPDATE character_skins SET is_active=1 WHERE id='demo-character-skin'")
+    const both = await Promise.all([call(buy,{skinId:id,expectedPrice:4}),call(buy,{skinId:id,expectedPrice:4})])
+    expect(both.map(x=>x.status).sort()).toEqual([200,400])
+    expect(points()).toBe(996)
+    expect((await call(catalog)).data.owned).toEqual([id])
+  })
+  it('真实种子按主题读取经济价，限定奖励不会买到', async () => {
+    character();
+    const r=await call(catalog);
+    expect(r.status).toBe(200);
+    const school=r.data.skins.find(s=>s.id==='skin_school_m');
+    expect(school.price).toBe(Math.round(school.basePrice * .6));
+    expect((await call(buy,{skinId:school.id,expectedPrice:school.price})).status).toBe(200);
+    expect((await call(buy,{skinId:'skin_season_m'})).status).toBe(404);
+    expect((await call(buy,{skinId:'skin_graduate_m'})).status).toBe(404);
+  })
+  it('未登录不能读个人商店；拥有但无角色不能声称穿戴成功', async () => {
+    expect((await fetch(base + catalog)).status).toBe(401)
+    expect((await call(catalog)).data.hasCharacter).toBe(false)
+    expect((await call(buy,{skinId:id,expectedPrice:4})).status).toBe(200)
+    expect((await call(equip,{skinId:id})).status).toBe(404)
+  })
+})
+
 describe('真实挂载消费接口', () => {
   it('G7道具单价按配置四舍五入，数量是单价整数倍；G6保留原价', async () => {
     const r = await call('/api/v2/shop/buy', { itemId: 'demo-item', quantity: 3 })

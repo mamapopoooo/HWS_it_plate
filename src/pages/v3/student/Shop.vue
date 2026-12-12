@@ -82,8 +82,8 @@
                 <div class="skin-theme">{{ skin.theme || '通用' }}</div>
                 <div class="skin-price-row">
                   <span class="skin-price">{{ getDisplayPrice(skin) }}</span>
-                  <span v-if="hasDiscount" class="skin-original-price">{{ skin.base_price || getBasePrice(skin) }}</span>
-                  <span v-if="hasDiscount" class="discount-tag">G7优惠</span>
+                  <span v-if="skin.price < skin.basePrice" class="skin-original-price">{{ skin.basePrice }}</span>
+                  <span v-if="skin.price < skin.basePrice" class="discount-tag">G7优惠</span>
                 </div>
               </div>
 
@@ -97,13 +97,15 @@
                 <button
                   v-else-if="isOwned(skin.id)"
                   class="action-btn equip-btn"
+                  :disabled="busy || !hasCharacter"
                   @click="handleEquip(skin.id)"
                 >穿戴</button>
                 <button
                   v-else
                   class="action-btn buy-btn"
+                  :disabled="busy || !hasCharacter || myPoints < skin.price"
                   @click="handleBuy(skin)"
-                >购买</button>
+                >{{ myPoints < skin.price ? "积分不足" : "购买" }}</button>
               </div>
             </div>
           </div>
@@ -119,20 +121,23 @@
       </div>
     </div>
 
+    <p class="shop-feedback" role="status" v-if="feedback">{{ feedback }}</p>
+    <button v-if="loadFailed" @click="loadSkins" :disabled="busy || loading">重新加载</button>
+
     <!-- 购买确认弹窗 -->
-    <div v-if="confirmSkin" class="modal-overlay" @click="confirmSkin = null">
+    <div v-if="confirmSkin" class="modal-overlay" @click="!busy && (confirmSkin = null)">
       <div class="modal-content" @click.stop>
         <div class="modal-title">确认购买</div>
         <div class="modal-body">
           <p>确定花费 <strong class="price-highlight">{{ getDisplayPrice(confirmSkin) }}</strong> 积分
-            <span v-if="hasDiscount" class="discount-note">（G7优惠价）</span>
+            <span v-if="confirmSkin.price < confirmSkin.basePrice" class="discount-note">（G7优惠价）</span>
             购买「{{ confirmSkin.name }}」？
           </p>
           <p class="balance-note">当前余额：{{ myPoints }} 积分</p>
         </div>
         <div class="modal-actions">
-          <button class="modal-cancel" @click="confirmSkin = null">取消</button>
-          <button class="modal-confirm" @click="doBuySkin">确认购买</button>
+          <button class="modal-cancel" :disabled="busy" @click="confirmSkin = null">取消</button>
+          <button class="modal-confirm" :disabled="busy" @click="doBuySkin">{{ busy ? "处理中…" : "确认购买" }}</button>
         </div>
       </div>
     </div>
@@ -140,133 +145,98 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useGameStore } from '@/stores/game'
 import { useAuthStore } from '@/stores/auth'
-import { v3Character } from '@/api/v3'
-import { ECONOMY, priceFor } from '@/config/gameConfig'
-
-interface Skin {
-  id: string
-  name: string
-  theme: string
-  image: string
-  price: number
-  base_price?: number
-  category?: string
-}
+import { v3Character, type CharacterShopSkin as Skin } from '@/api/v3'
 
 const gameStore = useGameStore()
 const authStore = useAuthStore()
-
 const activeTab = ref<'props' | 'skins'>('skins')
 const skins = ref<Skin[]>([])
 const loading = ref(false)
+const busy = ref(false)
+const feedback = ref('')
+const loadFailed = ref(false)
+const hasCharacter = ref(false)
 const confirmSkin = ref<Skin | null>(null)
 const ownedSkinIds = ref<string[]>([])
-
-// 道具列表（预留）
+const equippedSkinId = ref('')
+const myPoints = ref(0)
 const propItems = ref<Array<{ id: string; name: string; icon: string; desc: string; price: number }>>([])
 
-// 当前年级
-const grade = computed(() => authStore.user?.grade || 6)
-
-// G7 折扣
-const hasDiscount = computed(() => grade.value === 7)
-
-// 积分余额
-const myPoints = computed(() => authStore.user?.gamePoints || 0)
-
-// 当前装备皮肤 ID
-const equippedSkinId = computed(() => gameStore.character?.current_skin_id || '')
-
-// 皮肤分类基础价格映射
-const skinCategoryBase: Record<string, number> = {
-  school: ECONOMY.skin.school,
-  hanfu: ECONOMY.skin.hanfu,
-  season: ECONOMY.skin.season,
-  graduate: ECONOMY.skin.graduate
-}
-
-function getBasePrice(skin: Skin): number {
-  if (skin.base_price) return skin.base_price
-  const cat = skin.category || 'school'
-  return skinCategoryBase[cat] || ECONOMY.skin.school
-}
-
-function getDisplayPrice(skin: Skin): number {
-  const base = getBasePrice(skin)
-  return priceFor(base, grade.value)
-}
-
-function isOwned(skinId: string): boolean {
-  return ownedSkinIds.value.includes(skinId)
-}
-
-function isEquipped(skinId: string): boolean {
-  return equippedSkinId.value === skinId
-}
+const getDisplayPrice = (skin: Skin) => skin.price
+const isOwned = (id: string) => ownedSkinIds.value.includes(id)
+const isEquipped = (id: string) => equippedSkinId.value === id
+const messageOf = (e: unknown) => e instanceof Error ? e.message : '暂时无法连接服务器'
 
 async function loadSkins() {
   loading.value = true
+  loadFailed.value = false
   try {
-    const data = await v3Character.getSkins()
-    skins.value = data.skins || []
-    ownedSkinIds.value = data.owned || []
-  } catch (e: any) {
-    alert('加载皮肤列表失败：' + (e.message || '未知错误'))
+    const data = await v3Character.getShop()
+    skins.value = data.skins
+    ownedSkinIds.value = [...data.owned]
+    equippedSkinId.value = data.equippedSkinId
+    myPoints.value = data.balance
+    hasCharacter.value = data.hasCharacter
+    if (!hasCharacter.value) feedback.value = '请先创建角色后购买皮肤'
+  } catch (e) {
+    loadFailed.value = true
+    hasCharacter.value = false
+    feedback.value = '未能刷新商店：' + messageOf(e)
   } finally {
     loading.value = false
   }
 }
 
-async function handleBuy(skin: Skin) {
-  const price = getDisplayPrice(skin)
-  if (myPoints.value < price) {
-    alert(`积分不足，需要 ${price} 积分，当前余额 ${myPoints.value} 积分`)
-    return
-  }
+function handleBuy(skin: Skin) {
+  if (busy.value || !hasCharacter.value || myPoints.value < skin.price) return
   confirmSkin.value = skin
 }
 
 async function doBuySkin() {
-  if (!confirmSkin.value) return
+  const skin = confirmSkin.value
+  if (!skin || busy.value) return
+  busy.value = true
   try {
-    await v3Character.buySkin(confirmSkin.value.id)
-    ownedSkinIds.value.push(confirmSkin.value.id)
-    alert(`成功购买「${confirmSkin.value.name}」`)
+    const result = await v3Character.buySkin(skin.id, skin.price)
+    myPoints.value = result.newPoints
+    if (!isOwned(skin.id)) ownedSkinIds.value.push(skin.id)
+    feedback.value = '已购买「' + skin.name + '」'
+    void authStore.refreshUser().catch(() => {})
+  } catch (e) {
+    feedback.value = messageOf(e) + '。请按刷新后的余额和拥有状态核对。'
+  } finally {
     confirmSkin.value = null
-    // 刷新用户积分
-    await authStore.refreshUser()
-  } catch (e: any) {
-    alert('购买失败：' + (e.message || '未知错误'))
+    await loadSkins()
+    busy.value = false
   }
 }
 
 async function handleEquip(skinId: string) {
+  if (busy.value || !hasCharacter.value || !isOwned(skinId)) return
+  busy.value = true
   try {
     await v3Character.equipSkin(skinId)
-    await gameStore.loadCharacter()
-    alert('穿戴成功')
-  } catch (e: any) {
-    alert('穿戴失败：' + (e.message || '未知错误'))
+    equippedSkinId.value = skinId
+    feedback.value = '穿戴成功'
+    void gameStore.loadCharacter().catch(() => {})
+  } catch (e) {
+    feedback.value = '未能穿戴：' + messageOf(e)
+  } finally {
+    await loadSkins()
+    busy.value = false
   }
 }
 
-function buyProp(prop: { id: string; name: string; price: number }) {
-  if (myPoints.value < prop.price) {
-    alert(`积分不足，需要 ${prop.price} 积分`)
-    return
-  }
-  alert(`「${prop.name}」道具功能即将开放`)
+function buyProp(_prop: unknown) {
+  feedback.value = '道具商铺尚未开放'
 }
 
-onMounted(async () => {
-  await gameStore.loadConfig()
-  await gameStore.loadCharacter()
-  await loadSkins()
-})
+onMounted(loadSkins)
 </script>
+
 
 <style scoped>
 .v3-shop {

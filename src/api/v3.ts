@@ -78,6 +78,21 @@ export const v3Collection = {
 
 // ========== 角色 ==========
 
+export interface CharacterShopSkin {
+  id: string
+  name: string
+  theme: string
+  image: string
+  price: number
+  basePrice: number
+}
+export interface CharacterShop {
+  skins: CharacterShopSkin[]
+  owned: string[]
+  balance: number
+  equippedSkinId: string
+  hasCharacter: boolean
+}
 export const v3Character = {
   /** 我的角色 */
   getMe() {
@@ -105,11 +120,16 @@ export const v3Character = {
     return request('/character/skins')
   },
 
-  /** 购买皮肤 */
-  buySkin(skinId: string) {
-    return request('/character/buy-skin', {
+  /** 商店以服务端报价、所有权和当前穿戴为准 */
+  getShop() {
+    return request<CharacterShop>('/character/shop', { cache: 'no-store' })
+  },
+
+  /** 购买皮肤：服务端复核确认时的价格 */
+  buySkin(skinId: string, expectedPrice?: number) {
+    return request<{ success: true; newPoints: number; cost: number }>('/character/buy-skin', {
       method: 'POST',
-      body: JSON.stringify({ skinId })
+      body: JSON.stringify({ skinId, expectedPrice })
     })
   }
 }

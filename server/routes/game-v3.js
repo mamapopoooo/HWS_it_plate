@@ -7,7 +7,7 @@ import { v4 as uuidv4 } from 'uuid'
 import { db } from '../db.js'
 import { authMiddleware } from '../middleware/auth.js'
 
-import { routePrice, debit } from '../utils/economy.js'
+import { routePrice, readEconomy, debit } from '../utils/economy.js'
 import { createGachaRoute } from '../utils/gachaRoute.js'
 
 import { createAwakenRoute } from '../utils/awakenRoute.js'
@@ -238,8 +238,9 @@ router.post('/character/equip-skin', authMiddleware, (req, res) => {
   const owned = db.prepare('SELECT * FROM player_character_skins WHERE user_id = ? AND skin_id = ?').get(req.userId, skinId)
   if (!owned) return res.status(400).json({ error: '未拥有该皮肤' })
 
-  db.prepare('UPDATE characters SET current_skin_id = ?, updated_at = ? WHERE user_id = ?').run(skinId, Date.now(), req.userId)
-  res.json({ success: true })
+  const result = db.prepare('UPDATE characters SET current_skin_id = ?, updated_at = ? WHERE user_id = ?').run(skinId, Date.now(), req.userId)
+  if (result.changes !== 1) return res.status(404).json({ error: '角色不存在' })
+  res.json({ success: true, equippedSkinId: skinId })
 })
 
 // GET /character/skins — 可购买皮肤列表
@@ -248,30 +249,63 @@ router.get('/character/skins', (req, res) => {
   res.json({ skins })
 })
 
-// POST /character/buy-skin
-router.post('/character/buy-skin', authMiddleware, (req, res) => {
-  const { skinId } = req.body
-  const skin = db.prepare('SELECT * FROM character_skins WHERE id = ? AND is_active = 1').get(skinId)
-  if (!skin) return res.status(404).json({ error: '皮肤不存在' })
+function purchasableBasePrice(skin) {
+  // Reward-only skins never become shop purchases. Old seed imports stored NULL
+  // because the single price source is economy.skin[theme].
+  try {
+    const rule = JSON.parse(skin.unlock_json || '{}') ?? {};
+    if (typeof rule !== 'object' || Array.isArray(rule) || Object.keys(rule).length || ['base', 'graduate'].includes(skin.theme)) return null;
+    const prices = readEconomy(db).skin;
+    const base = skin.price ?? (prices && Object.hasOwn(prices, skin.theme) ? prices[skin.theme] : null);
+    return Number.isSafeInteger(base) && base >= 0 ? base : null;
+  } catch { return null; }
+}
 
-  const owned = db.prepare('SELECT * FROM player_character_skins WHERE user_id = ? AND skin_id = ?').get(req.userId, skinId)
-  if (owned) return res.status(400).json({ error: '已拥有该皮肤' })
-
+// Account-specific catalog. The legacy public listing remains unchanged.
+router.get('/character/shop', authMiddleware, (req, res) => {
   const user = db.prepare('SELECT game_points, grade FROM users WHERE id = ?').get(req.userId)
   if (!user) return res.status(401).json({ error: '登录身份不存在' })
-  const price = routePrice(db, skin.price, user.grade)
+  const character = db.prepare('SELECT current_skin_id FROM characters WHERE user_id = ?').get(req.userId)
+  const owned = db.prepare('SELECT DISTINCT skin_id FROM player_character_skins WHERE user_id = ?').all(req.userId).map(row => row.skin_id)
+  const skins = db.prepare('SELECT id, name, theme, image, price, unlock_json FROM character_skins WHERE is_active = 1 ORDER BY sort_order,id').all()
+    .flatMap(skin => {
+      const base = purchasableBasePrice(skin);
+      return base === null ? [] : [{ id: skin.id, name: skin.name, theme: skin.theme, image: skin.image, basePrice: base, price: routePrice(db, base, user.grade) }];
+    })
+  res.set('Cache-Control', 'private, no-store')
+  res.json({ skins, owned, balance: user.game_points, equippedSkinId: character?.current_skin_id || '', hasCharacter: !!character })
+})
 
-  if (user.game_points < price) {
-    return res.status(400).json({ error: '积分不足', required: price, current: user.game_points })
+// POST /character/buy-skin — serialize price, debit and ownership on the same transaction.
+router.post('/character/buy-skin', authMiddleware, (req, res) => {
+  const { skinId, expectedPrice } = req.body || {}
+  if (typeof skinId !== 'string' || !skinId.trim() || (expectedPrice !== undefined && (!Number.isSafeInteger(expectedPrice) || expectedPrice < 0))) {
+    return res.status(400).json({ error: '皮肤或报价无效' })
   }
 
-  db.transaction(() => {
+  const purchase = db.transaction(() => {
+    const skin = db.prepare('SELECT price, theme, unlock_json FROM character_skins WHERE id = ? AND is_active = 1').get(skinId)
+    if (!skin) return [404, { error: '皮肤已下架或不存在', code: 'SKIN_UNAVAILABLE' }]
+    const user = db.prepare('SELECT game_points, grade FROM users WHERE id = ?').get(req.userId)
+    if (!user) return [401, { error: '登录身份不存在' }]
+    const owned = db.prepare('SELECT 1 FROM player_character_skins WHERE user_id = ? AND skin_id = ?').get(req.userId, skinId)
+    if (owned) return [400, { error: '已拥有该皮肤', code: 'SKIN_OWNED' }]
+    const base = purchasableBasePrice(skin);
+    if (base === null) return [404, { error: '皮肤未在商店出售', code: 'SKIN_UNAVAILABLE' }];
+    const price = routePrice(db, base, user.grade)
+    if (expectedPrice !== undefined && expectedPrice !== price) {
+      return [409, { error: '价格已变动，请按最新价格重新确认', code: 'PRICE_CHANGED', price }]
+    }
+    if (user.game_points < price) {
+      return [400, { error: '积分不足', required: price, current: user.game_points }]
+    }
     debit(db, req.userId, price)
     db.prepare('INSERT INTO player_character_skins (id, user_id, skin_id, obtained_at) VALUES (?, ?, ?, ?)')
       .run(uuidv4(), req.userId, skinId, Date.now())
-
-  })()
-  res.json({ success: true, newPoints: user.game_points - price, cost: price })
+    return [200, { success: true, newPoints: user.game_points - price, cost: price }]
+  })
+  const [status, payload] = purchase.immediate()
+  res.status(status).json(payload)
 })
 
 // ========== 造物接口 ==========

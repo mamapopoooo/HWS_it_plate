@@ -66,7 +66,7 @@ function back() {
       <div class="sp__wallet">⛁ <b class="num">{{ wallet }}</b> 灵石</div>
     </header>
 
-    <p class="sp__notice">集市成交尚未开通：当前只展示价目，不会扣灵石；开通后按后端商品下单项价结算。</p>
+    <p class="sp__notice">道具区只展示价目，不扣灵石。<RouterLink :to="{ name: 'student-shop' }">前往角色皮肤商店</RouterLink></p>
 
     <nav class="sp__tabs">
       <button

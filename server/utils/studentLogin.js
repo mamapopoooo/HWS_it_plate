@@ -50,6 +50,12 @@ export function createStudentLogin(db) {
         .run(userId, studentNo, student.name, student.name_en || '', student.grade, student.class_id, now, now)
     }
     db.prepare('INSERT OR IGNORE INTO trainers (user_id) VALUES (?)').run(userId)
+    // Students imported after the character migration also need a basic avatar.
+    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='characters'").get()) {
+      const gender = student.gender === 'female' ? 'female' : 'male'
+      db.prepare('INSERT OR IGNORE INTO characters (id,user_id,gender,nickname,created_at,updated_at) VALUES (?,?,?, ?,?,?)')
+        .run(uuidv4(),userId,gender,'',now,now)
+    }
     return { user: toPublicUser(db, db.prepare('SELECT * FROM users WHERE id = ?').get(userId)) }
   })
 
