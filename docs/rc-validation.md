@@ -15,6 +15,8 @@ npm run build:check
 
 Windows 若拦截 PowerShell 的 `npm.ps1`，用 `npm.cmd` 执行以上 npm 命令。候选已用 Node.js 22.22.0 复验。`npm ci` 需要能下载锁文件中的依赖；不能拿旧的 `node_modules` 替代新机验收。服务端需要 `server/`、同层的 `docs/seeds/` 及依赖；名单和服务配置另行安全交接。
 
+**干净克隆记录（2026-12-13）**：Windows 从 GitHub 获取 `861979b`，以 Node.js 22.22.0 / npm 10.9.4、全新 npm 缓存在线执行 `npm ci --no-audit --no-fund`（390 个包）；未复用旧工作区依赖。41 个测试文件、473 项测试、种子、类型/构建和产物检查通过。此记录只证明该版本能在干净的 Windows 环境复现；未验证离线安装、Linux 发布或依赖安全扫描。
+
 | 模块 | 换机验收 | 发布范围 |
 | --- | --- | --- |
 | 战斗 | 本地浏览器打开 `docs/previews/mojing-six-tactics-v8.html`，验护盾球、灰条、破盾、撕裂音效和静音 | 保留原有玩法；候选 1v1 新增音效与有盾时的血条/特效，不新增正式技能 |
