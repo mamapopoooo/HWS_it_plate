@@ -465,24 +465,33 @@ router.post('/events/:eventId/claim', authMiddleware, (req, res) => {
 // ========== 排行榜接口（改造：三榜） ==========
 
 // GET /rankings/:id — 按 metric 读 ranking_config
-router.get('/rankings/:id', (req, res) => {
-  const config = db.prepare('SELECT * FROM ranking_config WHERE id = ?').get(req.params.id)
+router.get('/rankings/:id', authMiddleware, (req, res) => {
+  const viewer = db.prepare("SELECT grade FROM users WHERE id = ? AND role = 'student' AND COALESCE(is_guest,0) = 0").get(req.userId)
+  if (!viewer) return res.status(403).json({ error: '仅学生账号可查看排行榜' })
+  const config = db.prepare('SELECT id,metric,scope FROM ranking_config WHERE id = ? AND is_active = 1').get(req.params.id)
   if (!config) return res.status(404).json({ error: '榜单不存在' })
+  if (!['global','grade'].includes(config.scope)) return res.status(400).json({ error: '不支持的榜单范围' })
 
   const rawGrade = req.query.grade
   if (rawGrade !== undefined && (typeof rawGrade !== 'string' || !['6', '7'].includes(rawGrade))) {
     return res.status(400).json({ error: '年级仅支持6或7' })
   }
-  const filterGrade = config.scope === 'grade' && rawGrade !== undefined
+  const filterGrade = config.scope === 'grade'
+  if (filterGrade && (![6, 7].includes(viewer.grade) || (rawGrade !== undefined && Number(rawGrade) !== viewer.grade))) {
+    return res.status(403).json({ error: '只能查看本人年级榜' })
+  }
+
   const metrics = { points: 'MAX(u.game_points)', power: 'COALESCE(SUM(pp.power),0)', collection_rate: 'COUNT(DISTINCT pp.template_id)' }
-  const metric = metrics[config.metric]
   if (!Object.hasOwn(metrics, config.metric)) return res.status(400).json({ error: '不支持的榜单指标' })
-  const rankings = db.prepare(`SELECT username,real_name,grade,value,RANK() OVER (ORDER BY value DESC) AS rank
-    FROM (SELECT u.username,u.real_name,u.grade,${metric} AS value
+  const metric = metrics[config.metric]
+  const rankings = db.prepare(`SELECT id,value,RANK() OVER (ORDER BY value DESC) AS rank
+    FROM (SELECT u.id,${metric} AS value
       FROM users u LEFT JOIN player_pets pp ON pp.user_id=u.id
-      WHERE u.role='student' ${filterGrade ? 'AND u.grade=?' : ''} GROUP BY u.id)
-    ORDER BY value DESC,username LIMIT 100`).all(...(filterGrade ? [Number(rawGrade)] : []))
-  res.json({ config, rankings })
+      WHERE u.role='student' AND COALESCE(u.is_guest,0) = 0 ${filterGrade ? 'AND u.grade=?' : ''} GROUP BY u.id)
+    ORDER BY value DESC,id LIMIT 100`).all(...(filterGrade ? [viewer.grade] : []))
+    .map(({id,value,rank}) => ({ value, rank, isMe: id === req.userId }))
+  res.set('Cache-Control', 'private, no-store')
+  res.json({ rankings })
 })
 
 // ========== 辅助函数 ==========

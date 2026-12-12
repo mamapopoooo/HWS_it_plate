@@ -690,51 +690,64 @@ router.post('/achievements/:id/claim', authMiddleware, (req, res) => {
   res.json({ success: true, reward: achievement.reward_points })
 })
 
-// ========== 排行榜接口 ==========
+// ========== 排行榜接口：旧路径兼容，认证且匿名 ==========
+function legacyRankingViewer(req, res) {
+  const viewer = db.prepare("SELECT grade,class_id_ref FROM users WHERE id = ? AND role = 'student' AND COALESCE(is_guest,0) = 0").get(req.userId)
+  if (!viewer || ![6,7].includes(viewer.grade)) {
+    res.status(403).json({ error: '仅有年级的学生账号可查看排行榜' })
+    return null
+  }
+  const rawGrade = req.query.grade
+  if (rawGrade !== undefined && (typeof rawGrade !== 'string' || !['6','7'].includes(rawGrade))) {
+    res.status(400).json({ error: '年级仅支持6或7' })
+    return null
+  }
+  if (rawGrade !== undefined && Number(rawGrade) !== viewer.grade) {
+    res.status(403).json({ error: '只能查看本人年级榜' })
+    return null
+  }
+  res.set('Cache-Control', 'private, no-store')
+  return viewer
+}
 
-// 积分排行榜
-router.get('/ranking/points', (req, res) => {
+router.get('/ranking/points', authMiddleware, (req, res) => {
+  const viewer = legacyRankingViewer(req, res)
+  if (!viewer) return
   const rankings = db.prepare(`
-    SELECT username, real_name, grade, game_points,
-           RANK() OVER (ORDER BY game_points DESC) as rank
-    FROM users WHERE role = 'student'
-    ORDER BY game_points DESC LIMIT 100
-  `).all()
-
+    SELECT id, game_points, RANK() OVER (ORDER BY game_points DESC) AS rank
+    FROM users WHERE role = 'student' AND COALESCE(is_guest,0) = 0 AND grade = ?
+    ORDER BY game_points DESC,id LIMIT 100
+  `).all(viewer.grade).map(({id,game_points,rank}) => ({ game_points, points: game_points, rank, is_me: id === req.userId }))
   res.json({ rankings })
 })
 
-// PVP排行榜
-router.get('/ranking/pvp', (req, res) => {
-  const season = db.prepare('SELECT * FROM seasons WHERE is_active = 1').get()
-  if (!season) {
-    return res.json({ rankings: [] })
-  }
-
+router.get('/ranking/pvp', authMiddleware, (req, res) => {
+  const viewer = legacyRankingViewer(req, res)
+  if (!viewer) return
+  const season = db.prepare('SELECT id,name FROM seasons WHERE is_active = 1').get()
+  if (!season) return res.json({ rankings: [] })
   const rankings = db.prepare(`
-    SELECT u.username, u.real_name, pr.points, pr.tier, pr.wins, pr.losses,
-           RANK() OVER (ORDER BY pr.points DESC) as rank
-    FROM pvp_rankings pr
-    JOIN users u ON pr.user_id = u.id
-    WHERE pr.season_id = ?
-    ORDER BY pr.points DESC LIMIT 100
-  `).all(season.id)
-
+    SELECT u.id, pr.points, pr.tier, pr.wins, pr.losses,
+           RANK() OVER (ORDER BY pr.points DESC) AS rank
+    FROM pvp_rankings pr JOIN users u ON pr.user_id = u.id
+    WHERE pr.season_id = ? AND u.role = 'student' AND COALESCE(u.is_guest,0) = 0 AND u.grade = ?
+    ORDER BY pr.points DESC,u.id LIMIT 100
+  `).all(season.id,viewer.grade).map(({id,points,tier,wins,losses,rank}) => ({ points,tier,wins,losses,rank,is_me: id === req.userId }))
   res.json({ rankings, season: season.name })
 })
 
-// 班级排行榜
-router.get('/ranking/class', (req, res) => {
+router.get('/ranking/class', authMiddleware, (req, res) => {
+  const viewer = legacyRankingViewer(req, res)
+  if (!viewer) return
   const rankings = db.prepare(`
-    SELECT c.name, SUM(u.game_points) as total_points,
-           RANK() OVER (ORDER BY SUM(u.game_points) DESC) as rank
-    FROM classes c
-    JOIN users u ON c.id = u.class_id_ref
-    WHERE u.role = 'student'
-    GROUP BY c.id
-    ORDER BY total_points DESC
-  `).all()
-
+    SELECT id, total_points, RANK() OVER (ORDER BY total_points DESC) AS rank
+    FROM (
+      SELECT c.id, SUM(u.game_points) AS total_points
+      FROM classes c JOIN users u ON c.id = u.class_id_ref
+      WHERE u.role = 'student' AND COALESCE(u.is_guest,0) = 0 AND u.grade = ?
+      GROUP BY c.id
+    ) ORDER BY total_points DESC,id LIMIT 100
+  `).all(viewer.grade).map(({id,total_points,rank}) => ({ total_points,rank,is_me: id === viewer.class_id_ref }))
   res.json({ rankings })
 })
 

@@ -54,13 +54,12 @@
           <!-- 前三名领奖台 -->
           <div v-if="topThree.length > 0" class="podium">
             <div
-              v-for="entry in topThree"
-              :key="entry.rank"
+              v-for="(entry, idx) in topThree"
+              :key="idx"
               :class="['podium-item', 'podium-' + entry.rank]"
             >
               <div class="podium-badge">{{ rankBadge(entry.rank) }}</div>
-              <div class="podium-name">{{ entry.real_name || entry.name || '无名' }}</div>
-              <div class="podium-grade">{{ gradeLabel(entry.grade) }}</div>
+              <div class="podium-name">{{ entry.isMe ? '我' : '榜友 ' + (idx + 1) }}</div>
               <div class="podium-value">{{ formatValue(entry.value) }}</div>
             </div>
           </div>
@@ -75,9 +74,9 @@
           <!-- 完整排行列表 -->
           <div class="ranking-list">
             <div
-              v-for="entry in rankingList"
-              :key="entry.rank"
-              :class="['rank-row', { 'is-me': isCurrentUser(entry) }, { 'is-top3': entry.rank <= 3 }]"
+              v-for="(entry, idx) in rankingList"
+              :key="idx"
+              :class="['rank-row', { 'is-me': entry.isMe }, { 'is-top3': entry.rank <= 3 }]"
             >
               <div class="rank-num-wrap">
                 <span v-if="entry.rank <= 3" class="rank-medal">{{ rankBadge(entry.rank) }}</span>
@@ -85,10 +84,8 @@
               </div>
               <div class="rank-info">
                 <span class="rank-name">
-                  {{ entry.real_name || entry.name || '无名' }}
-                  <span v-if="isCurrentUser(entry)" class="me-tag">我</span>
+                  {{ entry.isMe ? '我' : '榜友 ' + (idx + 1) }}
                 </span>
-                <span class="rank-grade">{{ gradeLabel(entry.grade) }}</span>
               </div>
               <div class="rank-value">{{ formatValue(entry.value) }}</div>
             </div>
@@ -103,11 +100,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useGameStore } from '@/stores/game'
-import { useAuthStore } from '@/stores/auth'
 import { v3Rankings } from '@/api/v3'
 
 const gameStore = useGameStore()
-const authStore = useAuthStore()
 
 // --- 标签页配置 ---
 const tabs = [
@@ -119,7 +114,8 @@ const tabs = [
 const activeTab = ref('points')
 const loading = ref(false)
 const error = ref('')
-const rankingList = ref<any[]>([])
+type RankingEntry = { value: number, rank: number, isMe: boolean }
+const rankingList = ref<RankingEntry[]>([])
 
 // --- 计算 ---
 const topThree = computed(() => rankingList.value.filter(e => e.rank <= 3))
@@ -131,13 +127,6 @@ function rankBadge(rank: number): string {
   return String(rank)
 }
 
-function gradeLabel(grade: number | string): string {
-  const g = Number(grade)
-  if (g === 6) return 'G6'
-  if (g === 7) return 'G7'
-  return grade ? `${grade}年级` : ''
-}
-
 function formatValue(value: any): string {
   if (typeof value === 'number') {
     return value.toLocaleString()
@@ -145,31 +134,22 @@ function formatValue(value: any): string {
   return String(value || '0')
 }
 
-function isCurrentUser(entry: any): boolean {
-  const me = authStore.user
-  if (!me) return false
-  return entry.user_id === me.id || entry.userId === me.id || entry.username === me.username
-}
-
 // --- 数据加载 ---
+let requestVersion = 0
 async function loadRankingData() {
+  const version = ++requestVersion
   loading.value = true
   error.value = ''
   rankingList.value = []
-
   try {
-    const grade = authStore.user?.grade
-    const data = await v3Rankings.get(activeTab.value, grade)
-    rankingList.value = data.rankings || data.list || data || []
-    // 确保是数组
-    if (!Array.isArray(rankingList.value)) {
-      rankingList.value = []
-    }
+    const data = await v3Rankings.get(activeTab.value)
+    if (version !== requestVersion) return
+    rankingList.value = Array.isArray(data?.rankings) ? data.rankings : []
   } catch (e: any) {
+    if (version !== requestVersion) return
     error.value = e.message || '加载榜单失败'
-    rankingList.value = []
   } finally {
-    loading.value = false
+    if (version === requestVersion) loading.value = false
   }
 }
 

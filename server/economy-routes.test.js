@@ -87,7 +87,8 @@ describe('年级榜参数与分组', () => {
     const r=await call('/api/v3/rankings/test-grade?grade=7')
     expect(r.status).toBe(200)
     expect(r.data.rankings).toHaveLength(1)
-    expect(r.data.rankings[0]).toMatchObject({ username:'0001',rank:1,grade:7 })
+    expect(r.data.rankings[0]).toEqual({ rank:1,isMe:true,value: { points:1000,power:0,collection_rate:1 }[metric] })
+    expect((await call('/api/v3/rankings/test-grade?grade=6')).status).toBe(403)
   })
   it.each(['abc','0','','6%20OR%201=1','6&grade=7'])('拒绝非法年级%s而非SQL报错', async grade => {
     db.exec("INSERT OR REPLACE INTO ranking_config(id,name,metric,scope) VALUES('test-grade','测试','points','grade')")

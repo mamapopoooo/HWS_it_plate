@@ -11,6 +11,7 @@ import { reactive } from 'vue'
 // 名单写请求保持失败上抛；供页面通过统一 adapter 入口接入。
 export * from './roster'
 import { useAuth } from '@/composables/useAuth'
+import { request } from './index'
 import { EVENTS } from '@/config/contentConfig'
 import type { EventDef } from '@/config/contentConfig'
 import {
@@ -22,7 +23,6 @@ import {
   DEMO_OWNED,
   DEMO_PROFILE,
   DEMO_QUESTS,
-  DEMO_RANK,
   DEMO_STUDENTS,
   DEMO_SUBMISSIONS,
 } from './demo'
@@ -224,31 +224,29 @@ export async function fetchAchievements(): Promise<AchievementState[]> {
 
 /* ---------------- 排行榜 ---------------- */
 
-function pickRank(data: unknown): RankRow[] | null {
+export async function fetchRanking(metric: 'points' | 'power' | 'collection', _legacyGrade?: number): Promise<RankRow[]> {
+  // The authenticated v3 endpoint derives grade from the account. Never show
+  // demo entries as real rankings when the request fails or returns bad data.
+  const data = await request(`/api/v3/rankings/${metric}`)
   const rows = asArray(asRecord(data)?.rankings)
-  if (!rows) return null
-  return rows.map((raw) => {
-    const r = asRecord(raw) ?? {}
-    const nickname = str(r.nickname)
-    const realName = str(r.real_name)
-    return {
-      userId: str(r.user_id),
-      nickname,
-      realName,
-      gender: (str(r.gender, 'female') === 'male' ? 'male' : 'female') as Gender,
-      points: num(r.points),
-      power: num(r.power),
-      collection: num(r.collection),
-      rate: num(r.rate),
-      me: Boolean(r.is_me),
+  if (!rows) throw new Error('榜单响应格式错误')
+  return ok(rows.map((raw, index) => {
+    const row = asRecord(raw)
+    if (!row || typeof row.value !== 'number' || !Number.isFinite(row.value) || typeof row.isMe !== 'boolean') {
+      throw new Error('榜单响应格式错误')
     }
-  })
-}
-
-export async function fetchRanking(metric: 'points' | 'power' | 'collection', grade: number): Promise<RankRow[]> {
-  const path =
-    metric === 'points' ? '/v2/ranking/points' : metric === 'power' ? '/v2/ranking/pvp' : '/v2/ranking/class'
-  return tryGet(`${path}?grade=${grade}`, pickRank, DEMO_RANK)
+    return {
+      userId: String(index + 1),
+      nickname: row.isMe ? '我' : '榜友 ' + (index + 1),
+      realName: '',
+      gender: 'female',
+      points: metric === 'points' ? row.value : 0,
+      power: metric === 'power' ? row.value : 0,
+      collection: metric === 'collection' ? row.value : 0,
+      rate: 0,
+      me: row.isMe,
+    }
+  }))
 }
 
 /* ---------------- 角色 ---------------- */
