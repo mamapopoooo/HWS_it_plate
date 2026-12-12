@@ -5,8 +5,8 @@
  * 用法：node scripts/verify-build.mjs
  * 检查项：
  *   1. dist 存在且 index.html 引用的是 /pet-garden/ 基路径（部署在子路径下，写错就整站白屏）
- *   2. index.html 里引用的每个 js/css 文件都真实存在（hash 对不上说明 dist 是旧的）
- *   3. 13 个 v3 页面各自产出独立分包
+ *   2. index.html 的资源及 CSS 引用的站内静态文件都存在且非空
+ *   3. 已列入验收的 v3 页面各自产出独立分包
  *   4. v1 页面（Home / PetPreview / 旧 Battle）不再出现在产物里
  *   5. 打印产物体积，超阈值告警
  */
@@ -15,6 +15,7 @@ import { join } from 'node:path'
 
 const DIST = 'dist'
 const ASSETS = join(DIST, 'assets')
+const BASE = '/pet-garden/'
 const problems = []
 const warnings = []
 
@@ -31,9 +32,22 @@ if (!html.includes('/pet-garden/')) {
 
 /* ---------- 2. 引用的资源都存在 ---------- */
 const refs = [...html.matchAll(/(?:src|href)="(\/pet-garden\/[^"]+)"/g)].map((m) => m[1])
-for (const ref of refs) {
-  const rel = ref.replace(/^\/pet-garden\//, '')
-  if (!existsSync(join(DIST, rel))) problems.push(`index.html 引用了不存在的资源: ${ref}（dist 可能是旧的）`)
+function checkRef(ref, owner) {
+  const rel = ref.slice(BASE.length).split(/[?#]/, 1)[0]
+  if (rel.includes('\\') || rel.split('/').some((part) => !part || part === '.' || part === '..')) {
+    problems.push(owner + " 引用了无效的站内资源路径: " + ref)
+    return
+  }
+  const file = statSync(join(DIST, rel), { throwIfNoEntry: false })
+  if (!file?.isFile() || file.size === 0) problems.push(owner + " 引用了不存在或为空的资源: " + ref)
+}
+for (const ref of refs) checkRef(ref, 'index.html')
+
+const files = readdirSync(ASSETS)
+for (const file of files.filter((name) => name.endsWith('.css'))) {
+  const css = readFileSync(join(ASSETS, file), 'utf8')
+  const urls = new Set([...css.matchAll(/url\(\s*([\x22\x27]?)(\/pet-garden\/[^\s)"']+)\1\s*\)/g)].map((m) => m[2]))
+  for (const url of urls) checkRef(url, file)
 }
 
 /* ---------- 3. v3 页面分包齐全 ---------- */
@@ -55,7 +69,6 @@ const EXPECTED = [
   'AdminReview',
   'ContentAdmin',
 ]
-const files = readdirSync(ASSETS)
 for (const name of EXPECTED) {
   if (!files.some((f) => f.startsWith(name + '-') && f.endsWith('.js'))) {
     problems.push(`缺少页面分包: ${name}-*.js`)
