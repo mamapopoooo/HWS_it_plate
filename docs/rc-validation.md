@@ -45,3 +45,9 @@ Windows 若拦截 PowerShell 的 `npm.ps1`，用 `npm.cmd` 执行以上 npm 命�
 同一前端开发服务打开 `/pet-garden/duel/training?preview=1`。这是双方各三宠、由独立客户端引擎计算的固定虚构训练，含普攻/灵力/技能/护盾/换宠/补位/境象/回合结算；不匹配、不联网、不读真实宠物或上报战绩。与六宠同段 AI 匹配演练是两个入口，目前没有合并。现有正式战斗不切换引擎，生产包不含本训练入口和示例配置。
 
 离线版：从仓库根运行 `node scripts/build-duel-training-offline.mjs`（需要已安装依赖，输出到临时目录；可在命令后传入新的输出文件名）。HTML 内嵌画面、六张立绘、规则与音效，无需服务器；下载后用 Edge 或 Chrome 打开。切换到玄武再点护盾可看独立灰条与 `HP (+盾)/上限`，点击「音效关」启用，灼烧/群攻及暴击有较长音效。
+
+### 玩家验收入口：六宠同场全屏版
+
+用 `node scripts/build-duel-six-offline.mjs` 导出玩家试玩版，或直接在 Windows Edge 打开 `docs/previews/mojing-six-tactics-v8.html`。从开局起双方各三只同时在战场上，指令和战报都在场景里。「模式 → 先盾后疗 → 逐步执行」可看金色蜂窝盾、灰条和盾值。离线 AI 使用虚构分数，演练不联网、不计分。
+
+`DuelTraining.vue` 及 `build-duel-training-offline.mjs` 是独立的旧轮换引擎诊断入口，场上始终各一只，不替代六宠战术玩法，不作玩家验收交付。验收包必须用实际收到的同一 HTML 在 Edge 检查：初始双方各三只可见、场景铺满视口且不滚动、每只宠物可独立下令、盾条与撕裂音、完整结算与重开。
