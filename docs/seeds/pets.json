@@ -5,9 +5,9 @@
   "pets": [
     { "id": "pet_luwu",        "name": "陆吾",     "pinyin": "lù wú",              "tier": 1, "trigram": "qian", "style": "jun", "source": "西次三经", "role": "守卫", "description": "昆仑之守，人面虎身九尾，司天之九部。", "sortOrder": 1, "formImages": { "1": "/pet-garden/pets/luwu/form1.webp" } },
     { "id": "pet_kaimingshou", "name": "开明兽",   "pinyin": "kāi míng shòu",      "tier": 1, "trigram": "qian", "style": "qi",  "source": "海内西经", "role": "守卫", "description": "昆仑门神，九首人面，虎身而立。", "sortOrder": 2 },
-    { "id": "pet_yingzhao",    "name": "英招",     "pinyin": "yīng zhāo",          "tier": 1, "trigram": "qian", "style": "jun", "source": "西次三经", "role": "速攻", "description": "马身人面，虎纹鸟翼，司天帝之苑。", "sortOrder": 3 },
+    { "id": "pet_yingzhao",    "name": "英招",     "pinyin": "yīng zhāo",          "tier": 1, "trigram": "qian", "style": "jun", "source": "西次三经", "role": "速攻", "description": "马身人面，虎纹鸟翼，司天帝之苑。", "sortOrder": 3, "formImages": { "1": "/pet-garden/pets/yingzhao/form1.webp" } },
 
-    { "id": "pet_zheng",       "name": "狰",       "pinyin": "zhēng",              "tier": 1, "trigram": "kun",  "style": "qi",  "source": "西山经",   "role": "输出", "description": "章莪之山，五尾一角，其音如击石。", "sortOrder": 4 },
+    { "id": "pet_zheng",       "name": "狰",       "pinyin": "zhēng",              "tier": 1, "trigram": "kun",  "style": "qi",  "source": "西山经",   "role": "输出", "description": "章莪之山，五尾一角，其音如击石。", "sortOrder": 4, "formImages": { "1": "/pet-garden/pets/zheng/form1.webp" } },
     { "id": "pet_huan",        "name": "讙",       "pinyin": "huān",               "tier": 1, "trigram": "kun",  "style": "meng","source": "西次三经", "role": "控制", "description": "翼望之山，一目三尾，善御凶。", "sortOrder": 5 },
     { "id": "pet_bo",          "name": "驳",       "pinyin": "bó",                 "tier": 1, "trigram": "kun",  "style": "jun", "source": "西次四经", "role": "坦克", "description": "中曲之山，马身一角，虎爪锯齿，能驯猛兽。", "sortOrder": 6 },
 
