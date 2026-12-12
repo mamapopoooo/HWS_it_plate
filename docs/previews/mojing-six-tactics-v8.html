@@ -556,5 +556,7 @@ byId("arena").addEventListener("click",e=>{const b=e.target.closest("[data-arena
 });
 function closeDemo(){byId("late").closest("details").open=false;} byId("late").onclick=()=>{setup();preset(false);closeDemo();byId("step").focus();};byId("save").onclick=()=>{setup();preset(true);closeDemo();byId("step").focus();};byId("step").onclick=()=>advance(false);byId("rest").onclick=()=>advance(true);byId("restart").onclick=()=>{if(!running)setup(match);closeDemo();};
  document.querySelectorAll("[data-rank]").forEach(b=>b.onclick=()=>{if(running)return;const score=Number(b.dataset.rank),bot=matchBot(score);if(!bot){byId("match-status").textContent="当前没有同段近分对手";return;}setup({score,bot});closeDemo();});
- updateSound();setup();
+ const injectedPractice = null;
+ if(injectedPractice){for(const control of document.querySelectorAll(".match-buttons,#late,#save"))control.style.display='none';}
+ updateSound();setup(injectedPractice);
 </script></html>

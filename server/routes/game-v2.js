@@ -15,7 +15,19 @@ import { createGachaRoute } from '../utils/gachaRoute.js'
 
 import { createAwakenRoute } from '../utils/awakenRoute.js'
 
+import { createRankedAiMatchRoute } from '../utils/rankedAiMatch.js'
+
 const router = Router()
+// DEV-only: fixed roster, never writes official scores, rewards or results.
+if (process.env.NODE_ENV !== 'production' && process.env.PET_GARDEN_RANKED_PRACTICE === '1') {
+  const practiceTeam = ['pet_qinglong','pet_zhuque','pet_yinyu']
+  const practiceCatalog = [
+    { id:'practice-bronze', tier:'bronze', score:1000, teams:practiceTeam, enabled:true },
+    { id:'practice-silver', tier:'silver', score:1100, teams:practiceTeam, enabled:true },
+    { id:'practice-gold', tier:'gold', score:1300, teams:practiceTeam, enabled:true }
+  ]
+  router.get('/battle/practice/match', authMiddleware, createRankedAiMatchRoute(db, practiceCatalog))
+}
 const officialGacha = createGachaRoute(db)
 
 // 钱包属于登录身份，不依赖学生训练师档案；管理员预览也不能拿演示余额消费。

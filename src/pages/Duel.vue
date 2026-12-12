@@ -21,6 +21,8 @@ import {
   type Side,
 } from '@/utils/duel'
 
+const devPracticeDestination = import.meta.env.DEV ? { name: 'ranked-practice-dev' } : null
+
 const router = useRouter()
 
 const PLAYER_PET = 'pet_baihu'
@@ -164,6 +166,7 @@ function back() {
 
 <template>
   <div class="duel gw-paper">
+    <RouterLink v-if="devPracticeDestination" :to="devPracticeDestination">六宠同段 AI 演练（仅开发）</RouterLink>
 
     <header class="duel__head">
       <button class="duel__back" @click="back">← 大厅</button>
