@@ -6,11 +6,12 @@
  * 特效层目前用 CSS 实现，签名已按 docs/战斗引擎选型.md §5 预留，
  * 后续换 PixiJS / Rive 只替换特效层，不动本页流程。
  */
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { calcPower, formName, tierName, trigramGlyphs, trigramLabel } from '@/config/gameConfig'
 import { fetchOpponent, reportBattle } from '@/api/adapter'
 import { DEMO_OPPONENT } from '@/api/demo'
+import { createDuelAudio } from '@/utils/duel-audio'
 import {
   createFighter,
   endTurn,
@@ -24,6 +25,25 @@ import {
 const devPracticeDestination = import.meta.env.DEV ? { name: 'ranked-practice-dev' } : null
 
 const router = useRouter()
+const shieldShowcase = import.meta.env.DEV && router.currentRoute.value.query.fx === 'shield'
+const showcaseLabel = import.meta.env.DEV ? '护盾视觉演练（不匹配、不记战绩）' : ''
+const audio = createDuelAudio()
+const soundOn = ref(false)
+const switchingSound = ref(false)
+onBeforeUnmount(() => { void audio.close() })
+async function toggleSound() {
+  if (switchingSound.value) return
+  if (soundOn.value) {
+    audio.mute()
+    soundOn.value = false
+    return
+  }
+  switchingSound.value = true
+  soundOn.value = await audio.enable()
+  switchingSound.value = false
+}
+const shieldPercent = (fighter: DuelFighter) => Math.min(100, Math.max(0, fighter.shield / fighter.maxHp * 100))
+
 
 const PLAYER_PET = 'pet_baihu'
 const PLAYER_LEVEL = 7
@@ -68,10 +88,13 @@ function floatOf(e: DuelEvent) {
 }
 
 /** 表现层：飘字 + 抖动（换引擎时只改这个函数） */
-async function playFx(e: DuelEvent) {
-  const target: Side = e.kind === 'heal' || e.kind === 'shield' || e.kind === 'buff' ? e.side : e.side === 'player' ? 'enemy' : 'player'
+async function playFx(e: DuelEvent, absorbed: boolean, tear: boolean) {
+  if (soundOn.value) audio.play(e, tear)
+  if ((e.kind === 'hit' || e.kind === 'crit') && e.value === 0) return sleep(340)
+  const own = e.kind === 'heal' || e.kind === 'buff' || (e.kind === 'shield' && !absorbed)
+  const target: Side = own ? e.side : e.side === 'player' ? 'enemy' : 'player'
   const id = ++floatSeq
-  floats.value.push({ id, side: target, text: floatOf(e), kind: e.kind })
+  floats.value.push({ id, side: target, text: absorbed ? '护盾吸收 ' + e.value : floatOf(e), kind: e.kind })
   if (e.kind === 'hit' || e.kind === 'crit' || e.kind === 'ko') {
     shaking.value = target
     setTimeout(() => (shaking.value = null), 260)
@@ -82,10 +105,13 @@ async function playFx(e: DuelEvent) {
   await sleep(340)
 }
 
-async function runEvents(events: DuelEvent[]) {
-  for (const e of events) {
+async function runEvents(events: DuelEvent[], skillCode: string) {
+  const tear = skillCode === 'damage_burn'
+  for (const [index, e] of events.entries()) {
     log.value.push(e)
-    await playFx(e)
+    // The engine emits absorbed shield immediately before the matching damage event.
+    const next = events[index + 1]?.kind
+    await playFx(e, e.kind === 'shield' && (next === 'hit' || next === 'crit'), tear)
   }
 }
 
@@ -101,7 +127,14 @@ function makeEnemy(): DuelFighter {
   return createFighter(s.petId, s.level, s.awakenLevel) ?? createFighter(DEMO_OPPONENT.petId, 7, 3)!
 }
 
+function setShowcaseShields() {
+  if (!shieldShowcase) return
+  player.value.shield = Math.round(player.value.maxHp * 0.2)
+  enemy.value.shield = Math.round(enemy.value.maxHp * 0.08)
+}
+
 onMounted(async () => {
+  if (shieldShowcase) return setShowcaseShields()
   const myPower = calcPower(player.value.tier, player.value.level, player.value.awaken)
   const opp = await fetchOpponent(myPower)
   opponentSpec.value = { petId: opp.petId, level: opp.level, awakenLevel: opp.awakenLevel }
@@ -112,13 +145,13 @@ function checkOver() {
   if (enemy.value.hp <= 0) {
     over.value = true
     winner.value = 'player'
-    void reportBattle({ winner: 'player', turns: turn.value, playerPetId: PLAYER_PET })
+    if (!shieldShowcase) void reportBattle({ winner: 'player', turns: turn.value, playerPetId: PLAYER_PET })
     return true
   }
   if (player.value.hp <= 0) {
     over.value = true
     winner.value = 'enemy'
-    void reportBattle({ winner: 'enemy', turns: turn.value, playerPetId: PLAYER_PET })
+    if (!shieldShowcase) void reportBattle({ winner: 'enemy', turns: turn.value, playerPetId: PLAYER_PET })
     return true
   }
   return false
@@ -130,13 +163,13 @@ async function cast(skillCode: string) {
   busy.value = true
 
   const pEvents = resolveSkill(player.value, enemy.value, skillCode, 'player')
-  await runEvents(pEvents)
+  await runEvents(pEvents, skillCode)
 
   if (!checkOver()) {
     await sleep(260)
     const enemySkill = pickEnemySkill(enemy.value)
     const eEvents = resolveSkill(enemy.value, player.value, enemySkill, 'enemy')
-    await runEvents(eEvents)
+    await runEvents(eEvents, enemySkill)
     checkOver()
   }
 
@@ -151,6 +184,7 @@ async function cast(skillCode: string) {
 function restart() {
   player.value = createFighter(PLAYER_PET, PLAYER_LEVEL, PLAYER_AWAKEN)!
   enemy.value = makeEnemy()
+  setShowcaseShields()
   turn.value = 1
   log.value = []
   floats.value = []
@@ -168,6 +202,7 @@ function back() {
   <div class="duel gw-paper">
     <RouterLink v-if="devPracticeDestination" :to="devPracticeDestination">六宠同段 AI 演练（仅开发）</RouterLink>
 
+    <p v-if="shieldShowcase" class="duel__showcase">{{ showcaseLabel }}</p>
     <header class="duel__head">
       <button class="duel__back" @click="back">← 大厅</button>
       <div class="duel__turn">
@@ -176,6 +211,9 @@ function back() {
         <span class="duel__turn-label">回合</span>
       </div>
       <div class="duel__hint">对宫互冲 ×1.3 · 暴击 12% · 闪避 8%</div>
+      <button class="duel__back duel__sound" type="button" :aria-pressed="soundOn" :disabled="switchingSound" @click="toggleSound">
+        音效{{ soundOn ? '开' : '关' }}
+      </button>
     </header>
 
     <main class="duel__field">
@@ -190,15 +228,18 @@ function back() {
           <div class="fighter__bar">
             <i :style="{ width: enemyHpPercent + '%' }" />
           </div>
-          <div class="fighter__nums num">{{ enemy.hp }} / {{ enemy.maxHp }}</div>
+          <div v-if="enemy.shield > 0" class="fighter__shield-gauge" aria-hidden="true">
+            <i :style="{ width: shieldPercent(enemy) + '%' }" />
+          </div>
+          <div class="fighter__nums num">{{ enemy.hp }}<span v-if="enemy.shield > 0" class="fighter__shield-value"> (+{{ enemy.shield }})</span>/{{ enemy.maxHp }}</div>
           <div class="fighter__tags">
             <span>{{ trigramGlyphs(enemy.trigram) }} {{ trigramLabel(enemy.trigram) }}</span>
-            <span v-if="enemy.shield > 0">护盾 {{ enemy.shield }}</span>
           </div>
         </div>
 
         <div class="fighter__avatar">
           <span class="fighter__glyph">{{ trigramGlyphs(enemy.trigram) }}</span>
+          <span v-if="enemy.shield > 0" class="fighter__shield-orb" aria-hidden="true" />
           <span class="fighter__form">{{ formName(enemy.awaken + 1) }}</span>
         </div>
 
@@ -217,6 +258,7 @@ function back() {
       <section class="fighter fighter--player" :class="{ 'is-hit': shaking === 'player' }">
         <div class="fighter__avatar">
           <span class="fighter__glyph">{{ trigramGlyphs(player.trigram) }}</span>
+          <span v-if="player.shield > 0" class="fighter__shield-orb" aria-hidden="true" />
           <span class="fighter__form">{{ formName(player.awaken + 1) }}</span>
         </div>
 
@@ -229,10 +271,12 @@ function back() {
           <div class="fighter__bar fighter__bar--jade">
             <i :style="{ width: playerHpPercent + '%' }" />
           </div>
-          <div class="fighter__nums num">{{ player.hp }} / {{ player.maxHp }}</div>
+          <div v-if="player.shield > 0" class="fighter__shield-gauge" aria-hidden="true">
+            <i :style="{ width: shieldPercent(player) + '%' }" />
+          </div>
+          <div class="fighter__nums num">{{ player.hp }}<span v-if="player.shield > 0" class="fighter__shield-value"> (+{{ player.shield }})</span>/{{ player.maxHp }}</div>
           <div class="fighter__tags">
             <span>{{ trigramGlyphs(player.trigram) }} {{ trigramLabel(player.trigram) }}</span>
-            <span v-if="player.shield > 0">护盾 {{ player.shield }}</span>
             <span v-if="player.buffTurns > 0">攻击 +{{ Math.round(player.atkBuff * 100) }}%</span>
           </div>
         </div>
@@ -443,11 +487,11 @@ function back() {
 .fighter__bar > i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #626262, #909090);
+  background: linear-gradient(90deg, #2a6d55, #6ca78c);
   transition: width var(--d-base) var(--e-out);
 }
 .fighter__bar--jade > i {
-  background: linear-gradient(90deg, #858585, #bababa);
+  background: linear-gradient(90deg, #176a4d, #58a272);
 }
 .fighter__nums {
   font-size: 11px;
@@ -684,4 +728,50 @@ function back() {
     display: none;
   }
 }
+
+.fighter__shield-orb {
+  width: 86%;
+  aspect-ratio: 1;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid #f3c561;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 5% 48%, #fff2bf 0%, transparent 21%),
+    radial-gradient(ellipse at 95% 48%, #fff2bf 0%, transparent 21%),
+    radial-gradient(circle, transparent 32%, #eab63b25 72%, #ffe7a76b 98%);
+  box-shadow: inset 0 0 15px #ffce59ad, 0 0 12px #ffcb47ac;
+  pointer-events: none;
+  overflow: hidden;
+}
+.fighter__shield-orb::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.42;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='28' viewBox='0 0 32 28'%3E%3Cpath d='M0 7h8L12 0M8 7l4 7h8l4-7h8m-8 0-4-7m0 14 4 7h8M0 21h8l4-7m-4 7 4 7m12-7-4 7' fill='none' stroke='%23d89d28'/%3E%3C/svg%3E");
+}
+.fighter__shield-gauge {
+  height: 3px;
+  margin-top: 2px;
+  border-radius: 999px;
+  background: #33373e29;
+}
+.fighter__shield-gauge i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #6f7781;
+  transition: width var(--d-base) var(--e-out);
+}
+.fighter__shield-value { color: #535b66; }
+.duel__sound { margin-left: auto; white-space: nowrap; }
+.duel__showcase { margin: 0; padding: 4px 12px; color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) {
+  .fighter.is-hit, .float { animation: none; }
+  .fighter__bar > i, .fighter__shield-gauge i { transition: none; }
+}
+
 </style>
