@@ -1,0 +1,180 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>学习积分 · 教师虚构预览</title>
+<style>
+:root{color-scheme:light;font:16px/1.45 "Microsoft YaHei",system-ui,sans-serif;color:#182e23;background:#f4f6f1;--surface:#fff;--line:#d7e0d8;--accent:#215541;--hint:#674517}
+*{box-sizing:border-box}body{margin:0}main{max-width:1000px;margin:auto;padding:20px 15px 40px}header,.pane{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:14px}h1,h2,h3,p{margin:.25rem 0 .7rem}h1{font-size:1.65rem}h2{font-size:1.25rem}.pill{display:inline-block;border:1px solid #758e80;color:var(--accent);border-radius:999px;padding:.2rem .65rem;font-weight:700}small,.hint{color:#42574b}
+fieldset{padding:.55rem;border:1px solid var(--line);border-radius:9px;margin:0 0 .6rem}.controls,.grid{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.controls label{font-weight:650}.controls input,.controls select{font:inherit;color:#172d20;background:#fff;border:1px solid #587566;border-radius:.35rem;min-height:40px;padding:4px 8px}.controls button{min-height:38px;padding:.35rem .65rem;border-radius:6px;border:1px solid #87968e;color:#36473d;background:#edf1ef}.controls button:disabled{opacity:1;cursor:not-allowed}.controls :focus-visible{outline:2px solid #1b6848;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));margin:.5rem 0}.metric{border:1px solid var(--line);background:#f3f9f4;border-radius:8px;padding:.5rem}.metric strong{display:block;color:var(--accent);font-size:1.15rem}.warning{padding:.5rem;border-radius:7px;background:#fff5d7;color:#57390c}
+.table-wrap{max-width:100%;overflow:auto}table{font-size:.9rem;width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}caption{text-align:left;font-weight:700;padding:4px 0}th,td{text-align:left;border-bottom:1px solid var(--line);padding:.38rem .32rem;overflow-wrap:anywhere;vertical-align:top}thead th{color:#264333;background:#edf5ef}tbody tr:nth-child(even){background:#f7f8f7}.rank-table th:nth-child(1){width:11%}.rank-table th:nth-child(2){width:27%}.rank-table th:nth-child(3){width:17%}.rank-table th:nth-child(4){width:24%}.rank-table th:nth-child(5){width:21%}
+ul{padding-left:1.15rem}li{margin:.3rem 0}
+@media(max-width:440px){main{padding:10px 9px}header,.pane{padding:10px}h1{font-size:1.4rem}.controls{align-items:stretch}.controls label{font-size:.9rem}table{font-size:.78rem}td,th{padding:.32rem .20rem}}
+</style></head><body><main aria-label="教师学习积分预览"><header>
+<span class="pill">本机合成预览 · 不会发放</span><h1>学习积分奖励预览</h1><p>与学生演练和正式账完全分离。这里只显示候选名单、奖励口径和待核预算。</p>
+<fieldset><legend>预览范围（北京时间）</legend><div class="controls">
+<label for="month">月榜</label><select id="month"><option value="2026-12">2026 年 12 月（已冻结假数据）</option><option value="2027-01">2027 年 1 月（夹具当前月）</option></select>
+<label for="week">周内日期</label><input type="date" id="week" value="2026-12-03" min="2026-12-01" max="2027-01-31">
+</div></fieldset><div class="controls" aria-label="奖励操作（均关闭）"><button type="button" id="enable-teacher" disabled>教师自动奖励：关闭</button><button type="button" id="grant" disabled>发放积分：不可用</button></div></header>
+<section class="pane" aria-labelledby="stats-title"><h2 id="stats-title">人数与待核预算</h2><div class="grid" id="stats" aria-live="polite"></div>
+<p id="cutoff" aria-live="polite"></p></section>
+<section class="pane" aria-labelledby="monthly-title"><h2 id="monthly-title">学习月榜</h2><p class="hint">同年级，至少 3 个达标学习日；先比天数，再比各有效日首交平均正确率。两项一样才并列。</p>
+<div id="monthly"></div></section><section class="pane" aria-labelledby="weekly-title"><h2 id="weekly-title">每周满分候选</h2>
+<p class="hint">五题全对，上海自然周每人最多 +1。同人同周做多组也不叠加；跨日旧组、暴露过答案的题组均不计。</p>
+<div id="weekly"></div></section>
+<section class="pane" aria-labelledby="sources-title"><h2 id="sources-title">来源与隔离边界</h2><ul id="sources"></ul><p>学习奖励不进入课堂累积分或境界、Rank，也不增加标准战斗能力。</p><ul id="diagnostics"></ul></section></main>
+<script>
+
+"use strict";
+
+// Synthetic teacher QA. Calendar input is an already-normalized Asia/Shanghai day.
+const ISO_DAY=/^\d{4}-\d{2}-\d{2}$/;
+const MIDNIGHT=86400000;
+const SOURCES={
+  quiz:{label:"答题学币 · 可信评分",rankable:true},
+  teacher:{label:"课堂积分 · 教师来源",rankable:false},
+  legacy:{label:"历史混合账 · 不计",rankable:false},
+  unknown:{label:"来源不明 · 不计",rankable:false}
+};
+function safeDay(day){
+ if(typeof day!=="string"||!ISO_DAY.test(day))return false;
+ const ms=Date.parse(day+"T00:00:00Z");
+ return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===day;
+}
+const isoDate=ms=>new Date(ms).toISOString().slice(0,10);
+function dayPlus(d,n){return isoDate(Date.parse(d+"T00:00:00Z")+n*MIDNIGHT);}
+function weekBounds(day){
+ if(!safeDay(day))throw Error("无效的上海日期");
+ const dow=new Date(day+"T00:00:00Z").getUTCDay()||7;
+ const start=dayPlus(day,1-dow);return {start,end:dayPlus(start,6)};
+}
+function monthBounds(month){
+ const start=month+"-01"; if(typeof month!=="string"||!/^\d{4}-\d{2}$/.test(month)||!safeDay(start)||month.startsWith("9999"))throw Error("无效月份");
+ const end=new Date(start+"T00:00:00Z");end.setUTCMonth(end.getUTCMonth()+1);end.setUTCDate(0);
+ return {start,end:isoDate(end.getTime())};
+}
+const inRange=(day,{start,end})=>day>=start&&day<=end;
+function classify(source){
+ return source==="quiz_settlement"?"quiz":source==="teacher_award"?"teacher":source==="legacy_game_points"?"legacy":"unknown";
+}
+function validLabel(x){return typeof x==="string"&&/^Demo-(?:0[1-9]|1[0-9]|20)$/.test(x);}
+function validEvent(event){
+ return !!event&&typeof event.eventId==="string"&&/^[\w.-]{1,64}$/.test(event.eventId)&&safeDay(event.day);
+}
+function verifiedQuiz(e){
+ return classify(e.source)==="quiz"&&e.snapshotVerified===true&&e.freshQuestionSet===true&&e.answersPreviouslyShown===false&&e.settledDay===e.day&&e.questions===5&&
+ Number.isSafeInteger(e.ordinal)&&e.ordinal>=1&&e.ordinal<=10&&Number.isSafeInteger(e.correct)&&e.correct>=0&&e.correct<=5;
+}
+const qualifies=e=>verifiedQuiz(e)&&e.eligibleToday===true&&e.correct>=3;
+const potentialFor=rank=>rank===1?3:rank<=3?2:1;
+const validCohort=c=>typeof c==="string"&&/^Demo-G[67]$/.test(c);
+function buildTeacherPreview(students,{month,weekDate,currentMonth}={}){
+ if(!Array.isArray(students))throw Error("仅允许虚构夹具列表");
+ const monthSpan=monthBounds(month),week=weekBounds(weekDate);
+ monthBounds(currentMonth);const frozen=month<currentMonth;
+ const labels=new Set();
+ const sourceSummary=Object.fromEntries(Object.keys(SOURCES).map(k=>[k,{label:SOURCES[k].label,total:0,rankable:SOURCES[k].rankable}]));
+ const rows=[];let duplicateEvents=0,invalidEvents=0,disqualifiedQuiz=0,conflictingDaySnapshots=0;
+ for(const student of students){
+  if(!validLabel(student?.label)||labels.has(student.label)||!Array.isArray(student.events)||!validCohort(student.cohort))throw Error("无效或重复的虚构标签");
+  labels.add(student.label);
+  const days=new Map(),events=new Map(),perfectDays=new Set();
+  for(const event of student.events){
+   if(!validEvent(event)){invalidEvents++;continue;}
+   const key=event.eventId;
+   const digest=JSON.stringify([event.day,event.source,event.snapshotVerified,event.eligibleToday,event.questions,event.correct,event.ordinal,event.settledDay,event.freshQuestionSet,event.answersPreviouslyShown]);
+   const existing=events.get(key);
+   if(existing){duplicateEvents++; if(existing.digest!==digest)existing.conflict=true;continue;}
+   events.set(key,{event,digest,conflict:false});
+  }
+  for(const {event:e,conflict} of events.values()){
+   if(conflict){invalidEvents++;continue;}
+   const source=classify(e.source);
+   if(inRange(e.day,monthSpan)){
+    sourceSummary[source].total++;
+    if(source==="quiz"&&!qualifies(e))disqualifiedQuiz++;
+   }
+   if((inRange(e.day,monthSpan)||inRange(e.day,week))&&verifiedQuiz(e)){
+     const byDay=days.get(e.day)??{qualifies:false,perfect:false,byOrdinal:new Map(),conflict:false};
+     const previous=byDay.byOrdinal.get(e.ordinal);
+     if(previous!==undefined&&previous!==e.correct)byDay.conflict=true;
+     byDay.byOrdinal.set(e.ordinal,e.correct);byDay.qualifies ||= qualifies(e);
+     byDay.perfect ||= qualifies(e)&&e.correct===5;days.set(e.day,byDay);
+   }
+  }
+  const qualifiedDays=[];
+  for(const [day,x] of days){
+   if(x.conflict){conflictingDaySnapshots++;continue;}
+   if(inRange(day,monthSpan)&&x.qualifies)qualifiedDays.push(x);
+   if(inRange(day,week)&&x.perfect)perfectDays.add(day);
+  }
+  const firstCorrectSum=qualifiedDays.reduce((n,x)=>n+x.byOrdinal.get(Math.min(...x.byOrdinal.keys())),0);
+  rows.push({label:student.label,cohort:student.cohort,learningDays:qualifiedDays.length,firstCorrectSum,
+    perfectDays:perfectDays.size,perfectPreview:perfectDays.size?1:0});
+ }
+ const eligible=rows.filter(r=>r.learningDays>=3);
+ const groups=Object.groupBy(eligible,r=>r.cohort);
+ const monthly=frozen?Object.entries(groups).sort(([a],[b])=>a.localeCompare(b,"en")).map(([cohort,members])=>{
+   const ordered=members.sort((a,b)=>b.learningDays-a.learningDays||b.firstCorrectSum-a.firstCorrectSum||a.label.localeCompare(b.label,"en"));
+   let rank=0;
+   const rankList=[];
+   for(const [i,r] of ordered.entries()){
+    const before=ordered[i-1];
+    if(!before||r.learningDays!==before.learningDays||r.firstCorrectSum!==before.firstCorrectSum)rank=i+1;
+    if(rank>10)break;
+    rankList.push({label:r.label,rank,learningDays:r.learningDays,meanPercent:r.firstCorrectSum/(r.learningDays*5)*100,amount:potentialFor(rank)});
+   }
+   return {cohort,eligible:ordered.length,rankList,budget:rankList.reduce((n,r)=>n+r.amount,0),cutoffTieBudgetReview:rankList.length>10};
+ }):[];
+ return {
+  month:monthSpan,week,frozen,monthly,weekly:rows.map(({label,cohort,perfectDays,perfectPreview})=>({label,cohort,perfectDays,perfectPreview})),
+  sources:Object.values(sourceSummary),
+  accountingSources:[{label:"课堂授予",scope:"仅教师正式发放，不进入此预览奖励"},{label:"学习满分",scope:"后端核验，上海自然周每人最多 1 积分"},{label:"学习月榜",scope:"冻结上月、同年级，奖励预估待老师核准"}],
+  totals:{students:rows.length,activeStudents:rows.filter(r=>r.learningDays>0).length,eligibleStudents:eligible.length,
+    learningDays:rows.reduce((n,r)=>n+r.learningDays,0),weeklyPerfectPreview:rows.reduce((n,r)=>n+r.perfectPreview,0),
+    monthlyDisplayed:monthly.reduce((n,g)=>n+g.rankList.length,0),monthlyBudget:monthly.reduce((n,g)=>n+g.budget,0),
+    cutoffTieBudgetReview:monthly.some(g=>g.cutoffTieBudgetReview),duplicateEvents,invalidEvents,disqualifiedQuiz,conflictingDaySnapshots},
+  paid:{enabled:false,reason:"默认禁用；本页没有付款、扣分、发放能力"},teacherAutoGrant:{enabled:false},canGrant:false,fixtureOnly:true
+ };
+}
+function makePreviewFixture(){
+ const lengths=[19,18,17,16,15,14,13,12,11,10,10,10,2];
+ return lengths.map((length,i)=>{
+  const label="Demo-"+String(i+1).padStart(2,"0");
+  const events=Array.from({length},(_,n)=>({eventId:"q"+n,day:"2026-12-"+String(n+1).padStart(2,"0"),source:"quiz_settlement",
+    snapshotVerified:true,freshQuestionSet:true,answersPreviouslyShown:false,eligibleToday:true,questions:5,correct:i<3&&n<3?5:i===11?3:n<10?4:3,ordinal:1,settledDay:"2026-12-"+String(n+1).padStart(2,"0")}));
+  if(i===0)events.push({...events[0]},{...events[0],eventId:"distinct-attempt-same-day",ordinal:2},{eventId:"teacher1",day:"2026-12-22",source:"teacher_award"},
+     {eventId:"legacy1",day:"2026-12-23",source:"legacy_game_points"},{eventId:"unknown1",day:"2026-12-24",source:"legacy_or_external"},
+     {eventId:"failed1",day:"2026-12-25",source:"quiz_settlement",snapshotVerified:true,freshQuestionSet:true,answersPreviouslyShown:false,eligibleToday:false,questions:5,correct:2,ordinal:1,settledDay:"2026-12-25"});
+  if(i===11) events.push({...events[0],eventId:"same-day-later-perfect",ordinal:2,correct:5});
+  return {label,cohort:"Demo-G7",events};
+ });
+}
+
+const fixture=makePreviewFixture(),$=id=>document.getElementById(id),el=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=String(t);return n;};
+function table(label,columns,values,cls){
+ const wrap=el('div');wrap.className='table-wrap';const tbl=el('table');tbl.className=cls;
+ tbl.append(el('caption',label));const head=el('thead'), hr=el('tr');
+ for(const col of columns){const th=el('th',col);th.scope='col';hr.append(th);}head.append(hr);tbl.append(head);
+ const body=el('tbody');for(const row of values){const tr=el('tr');for(const cell of row)tr.append(el('td',cell));body.append(tr);}
+ tbl.append(body);wrap.append(tbl);return wrap;
+}
+function render(){
+ const status=$('cutoff');
+ try{
+  const r=buildTeacherPreview(fixture,{month:$('month').value,currentMonth:'2027-01',weekDate:$('week').value});
+  const t=r.totals,k=[['虚构学员',t.students],['月榜达标资格',t.eligibleStudents],['学习人日',t.learningDays],['周满分待核',t.weeklyPerfectPreview+' 积分'],['月榜待核',t.monthlyBudget+' 积分']];
+  $('stats').replaceChildren(...k.map(([label,value])=>{const a=el('div');a.className='metric';a.append(el('span',label),el('strong',value));return a;}));
+  status.className=t.cutoffTieBudgetReview?'warning':'hint';
+  status.textContent=!r.frozen?'当前月尚未冻结，不生成月榜预算。':t.cutoffTieBudgetReview?'第 10 名并列，候选增至 '+t.monthlyDisplayed+' 人，'+t.monthlyBudget+' 积分预算须教师确认。':'预算只是估算，还未发放。';
+  $('monthly').replaceChildren(...(r.monthly.length?r.monthly.map(g=>table(g.cohort+' · '+r.month.start+' 至 '+r.month.end,
+    ['名次','标签','达标日','首交正确率','待核积分'],g.rankList.map(x=>[x.rank,x.label,x.learningDays,x.meanPercent.toFixed(1)+'%',x.amount]),'rank-table')):[el('p','暂无已冻结月榜。')]));
+  $('weekly').replaceChildren(table(r.week.start+' 至 '+r.week.end,['标签','满分天数','待核积分'],r.weekly.map(x=>[x.label,x.perfectDays,x.perfectPreview]),'weekly-table'));
+  $('sources').replaceChildren(...r.accountingSources.map(x=>el('li',x.label+'：'+x.scope)));
+  $('diagnostics').replaceChildren(...r.sources.map(x=>el('li',x.label+'：'+x.total+' 条夹具来源')));
+ }catch(err){
+  status.className='warning';status.textContent=err.message;
+  for(const id of ['stats','monthly','weekly','sources','diagnostics'])$(id).replaceChildren();
+ }
+}
+$('month').addEventListener('change',render);$('week').addEventListener('change',render);render();
+</script></body></html>
