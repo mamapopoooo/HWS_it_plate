@@ -26,7 +26,8 @@
                 <span class="avatar-char">{{ genderIcon }}</span>
               </div>
               <div class="portrait-skin" v-if="currentSkin">
-                <img :src="currentSkin.image" :alt="currentSkin.name" class="skin-preview" @error="onSkinError" />
+                <img v-if="!pendingSkinArt.has(currentSkin.id)" :src="currentSkin.image" :alt="currentSkin.name" class="skin-preview" @error="onSkinError" />
+                <span v-else class="skin-art-pending">立绘待补</span>
               </div>
             </div>
             <div class="portrait-name">
@@ -103,7 +104,8 @@
                   @click="handleSkinClick(skin)"
                 >
                   <div class="skin-preview-small">
-                    <img :src="skin.image" :alt="skin.name" @error="onSkinError" />
+                    <img v-if="!pendingSkinArt.has(skin.id)" :src="skin.image" :alt="skin.name" @error="onSkinError" />
+                    <span v-else class="skin-art-pending">立绘待补</span>
                   </div>
                   <div class="skin-info">
                     <span class="skin-name">{{ skin.name }}</span>
@@ -148,6 +150,8 @@ interface Skin {
 
 const gameStore = useGameStore()
 const router = useRouter()
+// These catalogue entries have no shipped PNGs yet. Keep their ownership and labels visible.
+const pendingSkinArt = new Set(['skin_season_m', 'skin_season_f', 'skin_graduate_m', 'skin_graduate_f'])
 
 const character = computed(() => gameStore.character)
 const skins = ref<Skin[]>([])
@@ -521,6 +525,7 @@ onMounted(async () => {
   max-width: 70px;
   object-fit: contain;
 }
+.skin-art-pending { font-size: 12px; color: var(--ink-2); }
 .skin-info {
   padding: 6px 8px;
   text-align: center;

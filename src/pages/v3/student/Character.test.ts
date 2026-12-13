@@ -81,3 +81,18 @@ it('unknown authenticated ownership does not route to the shop or equip', async 
     expect(api.buySkin).not.toHaveBeenCalled()
   } finally { w.unmount(); consoleError.mockRestore() }
 })
+
+it('unreleased art stays labelled without requesting four missing PNGs', async () => {
+  const pending = ['skin_season_m', 'skin_season_f', 'skin_graduate_m', 'skin_graduate_f']
+  api.getSkins.mockResolvedValue({ skins: [...pending, 'skin_school_m'].map(id => ({ id, name: id, image: '/' + id + '.png' })) })
+  api.getShop.mockResolvedValue({ owned: ['skin_season_m'] })
+  const w = mount(Character)
+  try {
+    await flushPromises()
+    expect(w.findAll('.skin-preview-small .skin-art-pending')).toHaveLength(4)
+    expect(w.findAll('.skin-preview-small img')).toHaveLength(1)
+    expect(w.get('.skin-card.owned').text()).toContain('已拥有')
+    await w.get('.skin-card.owned').trigger('click')
+    expect(api.equipSkin).toHaveBeenCalledExactlyOnceWith('skin_season_m')
+  } finally { w.unmount() }
+})
