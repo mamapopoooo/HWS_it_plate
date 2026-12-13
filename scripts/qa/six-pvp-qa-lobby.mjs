@@ -91,6 +91,13 @@ export async function startPvpQaLobby({enabled=false,accounts,lookupAccount,look
      const ownCode=readOwnContactCode?.(actor)
      return send(200,{active:await activity(actor),...(typeof ownCode==='string'&&/^[A-Z0-9-]{12,24}$/.test(ownCode)?{ownCode}:{})})
     }
+    if(method==='POST'&&path==='/lobby/resume'){
+     if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length)return send(400,flag('INVALID_RESUME'))
+     const current=await activity(actor)
+     if(!current)return send(404,flag('NO_ACTIVE_MODE'))
+     choices.set(actor,current.mode)
+     return send(200,{mode:current.mode,path:current.phase==='playing'?'/pvp':entry(current.mode)})
+    }
     if(method==='POST'&&path==='/lobby/enter'){
      if(!body||Array.isArray(body)||Object.keys(body).join()!=='mode'||!modes.includes(body.mode))return send(400,flag('INVALID_MODE'))
      const current=await activity(actor)
@@ -99,7 +106,13 @@ export async function startPvpQaLobby({enabled=false,accounts,lookupAccount,look
      return send(200,{mode:body.mode,path:entry(body.mode)})
     }
     const mode=choices.get(actor)
-    if(!(mode==='ranked'?rankPaths:mode==='friendly'?friendPaths:new Set()).has(path))return send(409,flag('SELECT_MODE_FIRST'))
+    if(!(mode==='ranked'?rankPaths:mode==='friendly'?friendPaths:new Set()).has(path)){
+     if(method==='GET'&&(path==='/pvp'||path==='/friendly')){
+      res.writeHead(303,{Location:'/lobby','Cache-Control':'private, no-store'})
+      return res.end()
+     }
+     return send(409,flag('SELECT_MODE_FIRST'))
+    }
     if(method==='POST'&&mode==='ranked'&&path==='/pvp/queue'&&await friendlyActivity(actor))return send(409,flag('MODE_ACTIVE'))
     if(method==='POST'&&mode==='friendly'&&path==='/friendly/accept'&&typeof body?.inviteId==='string'){
      const invite=invites.prepare('SELECT sender,recipient,status FROM friendly_invites WHERE id=?').get(body.inviteId)

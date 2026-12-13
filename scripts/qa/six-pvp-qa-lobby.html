@@ -11,26 +11,33 @@ button:focus-visible{outline:3px solid #ffda85;outline-offset:2px}@media(max-wid
 <button type="button" data-mode="ranked">进入排位匹配</button></section>
 <section><h2>友谊邀战</h2><p>通过朋友私下分享的接收码邀请；不上分，不发任务、经验、物品或货币奖励。</p>
 <button type="button" data-mode="friendly">进入友谊邀战</button></section>
-</div><p id="own-code" hidden></p><p id="current"></p><p id="notice" role="status"></p></main>
+</div><p id="own-code" hidden></p><p id="current"></p><button type="button" id="resume" hidden>继续对局</button><p id="notice" role="status"></p></main>
 <script>
  let pending=false
- const current=document.getElementById('current'),notice=document.getElementById('notice')
+ const current=document.getElementById('current'),notice=document.getElementById('notice'),resume=document.getElementById('resume')
  const label=mode=>mode==='ranked'?'排位匹配':'友谊邀战'
- const show=active=>{current.textContent=active?(label(active.mode)+(active.phase==='waiting'?'正在等待配对。':'有进行中的对局。')):'当前无进行中的对局。'}
+ const show=active=>{
+  current.textContent=active?(label(active.mode)+(active.phase==='waiting'?'正在等待配对。':'有进行中的对局。')):'当前无进行中的对局。'
+  resume.hidden=!active
+  resume.textContent=active?.phase==='waiting'?'继续排队':'继续对局'
+ }
  fetch('/lobby/status').then(async r=>{
   if(!r.ok)return
   const status=await r.json();show(status.active)
   if(status.ownCode){const code=document.getElementById('own-code');code.textContent='自己的本机接收码：'+status.ownCode;code.hidden=false}
  }).catch(()=>{notice.textContent='暂未连上本机房间。'})
- for(const button of document.querySelectorAll('[data-mode]'))button.addEventListener('click',async()=>{
+ async function go(route,body){
   if(pending)return
   pending=true
   try{
-   const res=await fetch('/lobby/enter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:button.dataset.mode})})
+   const res=await fetch(route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
    const value=await res.json()
    if(res.ok&&['/pvp','/friendly'].includes(value.path)){location.assign(value.path);return}
    if(value.code==='MODE_ACTIVE'){show(value.active);notice.textContent='当前'+label(value.active.mode)+'未结束，不能切换。可返回继续。'}
+   else if(value.code==='NO_ACTIVE_MODE'){show(null);notice.textContent='原对局已结束或排队已失效。'}
    else notice.textContent='暂时无法进入，请稍后重试。'
   }catch{notice.textContent='暂未连上本机房间。'}finally{pending=false}
- })
+ }
+ for(const button of document.querySelectorAll('[data-mode]'))button.addEventListener('click',()=>void go('/lobby/enter',{mode:button.dataset.mode}))
+ resume.addEventListener('click',()=>void go('/lobby/resume',{}))
 </script>
