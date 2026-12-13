@@ -1,8 +1,11 @@
 <template>
   <div class="v3-pets">
     <div class="page-header">
-      <h1 class="page-title">我的宠物</h1>
-      <div class="filter-bar">
+      <div>
+        <h1 class="page-title">我的灵宠</h1>
+        <router-link to="/collection" class="empty-link">查看灵宠图鉴</router-link>
+      </div>
+      <div v-if="inventoryState === 'ready' && gameStore.myPets.length" class="filter-bar">
         <button
           v-for="t in tierFilters"
           :key="t.value ?? 'all'"
@@ -14,13 +17,13 @@
     </div>
 
     <!-- 战力总览 -->
-    <div class="power-summary">
-      <span>队伍总战力</span>
+    <div v-if="inventoryState === 'ready' && selectedTeam.length" class="power-summary">
+      <span>已选阵容战力</span>
       <span class="power-value">{{ totalPower }}</span>
     </div>
 
     <!-- 宠物列表 -->
-    <div class="pet-grid">
+    <div v-if="inventoryState === 'ready' && filteredPets.length" class="pet-grid">
       <div
         v-for="pet in filteredPets"
         :key="pet.id"
@@ -84,10 +87,21 @@
       </div>
     </div>
 
-    <div v-if="filteredPets.length === 0" class="empty-state">
-      <div class="empty-icon">🐾</div>
-      <div class="empty-text">暂无宠物，去求签获取吧</div>
-      <router-link to="/student/gacha" class="empty-link">前往求签 →</router-link>
+    <div v-else class="empty-state">
+      <div class="empty-icon" aria-hidden="true">🐾</div>
+      <div v-if="inventoryState === 'loading'" class="empty-text" role="status">正在读取我的灵宠…</div>
+      <template v-else-if="inventoryState === 'error'">
+        <div class="empty-text" role="status">暂时无法读取灵宠持有情况。</div>
+        <button class="filter-btn" type="button" @click="loadInventory">重试</button>
+      </template>
+      <template v-else-if="!gameStore.myPets.length">
+        <div class="empty-text" role="status">还没有自己的灵宠。图鉴中可以查看灵宠资料，不代表已拥有。</div>
+        <router-link to="/student/battle" class="empty-link">查看阵容准备</router-link>
+      </template>
+      <template v-else>
+        <div class="empty-text" role="status">这一品阶暂无已持有灵宠。</div>
+        <button class="filter-btn" type="button" @click="currentFilter = null">清除筛选</button>
+      </template>
     </div>
 
     <!-- 觉醒结果弹窗 -->
@@ -109,12 +123,13 @@
 import { ref, computed, onMounted, reactive, watch } from 'vue'
 import { useGameStore, type V3PlayerPet } from '@/stores/game'
 import { getTier, getTrigram, tierName, formName, FORM_NAMES, ECONOMY } from '@/config/gameConfig'
-import { getPetImageUrl } from '@/api/v3'
+import { getPetImageUrl, v3Pets } from '@/api/v3'
 import { formForState, nextImgState, type ImgState } from '@/utils/petImageFallback'
 
 const gameStore = useGameStore()
 
 const currentFilter = ref<number | null>(null)
+const inventoryState = ref<'loading' | 'ready' | 'error'>('loading')
 const selectedTeam = ref<string[]>([])
 const awakenResult = ref<any>(null)
 
@@ -209,9 +224,22 @@ async function handleAwaken(pet: V3PlayerPet) {
   }
 }
 
-onMounted(async () => {
-  await gameStore.loadConfig()
-  await gameStore.loadMyPets()
+async function loadInventory() {
+  inventoryState.value = 'loading'
+  try {
+    const { pets } = await v3Pets.getMyPets()
+    if (!Array.isArray(pets) || !pets.every(pet => typeof pet?.id === 'string' && typeof pet.template_id === 'string')) {
+      throw new Error('Unable to confirm inventory')
+    }
+    gameStore.myPets = pets
+    inventoryState.value = 'ready'
+  } catch {
+    inventoryState.value = 'error'
+  }
+}
+onMounted(() => {
+  void gameStore.loadConfig().catch(() => { /* Filtering config does not determine ownership. */ })
+  void loadInventory()
 })
 </script>
 
