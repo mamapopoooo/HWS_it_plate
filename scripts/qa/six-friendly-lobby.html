@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>友谊邀战 · 本机验收</title>
+<style>
+:root{font:16px/1.5 system-ui,"Microsoft YaHei",sans-serif;color:#f4eee1;background:#172e25}*{box-sizing:border-box}body{margin:0}
+main{max-width:650px;margin:auto;padding:14px}h1{font-size:clamp(1.5rem,6vw,2.1rem);margin:5px 0}p,ul{margin:7px 0}section{background:#233d32;border:1px solid #617362;border-radius:10px;padding:12px;margin-top:12px}
+label{display:block;margin-bottom:4px}input,button,a{font:inherit;min-height:42px;padding:5px 9px;border-radius:7px;border:1px solid #a0b0a2}
+input{max-width:100%;color:#f4eee1;background:#293f34}button,a{background:#dbecc9;color:#193429;cursor:pointer}
+a[hidden]{display:none}a{display:inline-flex;align-items:center;text-decoration:none}
+ul{list-style:none;padding:0}li{border-top:1px solid #617362;padding:8px 0}form,.buttons{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #ffdb89;outline-offset:2px}
+</style>
+<main>
+ <h1>友谊邀战</h1>
+ <p>本机双人验收 · 双方只为娱乐，不上分，无任务、经验、物品或任何货币奖励。</p>
+ <section aria-label="发送邀请">
+  <form id="send"><div><label for="code">朋友私下分享的接收码</label><input id="code" name="code" maxlength="24" autocomplete="off" required></div>
+   <button type="submit">发送友谊邀请</button></form>
+  <small>不会公开搜索学生。对方接受才开启对战。</small>
+  <p id="notice" role="status"></p>
+ </section>
+ <section aria-label="收发记录">
+  <h2>邀请记录</h2>
+  <a id="enter" href="/pvp" hidden>进入当前友谊赛</a>
+  <ul id="invites"></ul>
+ </section>
+</main>
+<script>
+'use strict'
+const el=id=>document.getElementById(id)
+const messages={INVITE_UNAVAILABLE:'接收码或邀请不可用。',INVITE_ALREADY_RECEIVED:'你已收到对方的邀请。',INVITE_LIMIT:'邀请太频繁，请稍后再试。',INVITE_EXPIRED:'邀请已过期，不会开房。',INVITE_REJECTED:'邀请已被拒绝。',FRIENDLY_ROOM_ACTIVE:'双方中有人正在进行友谊赛。'}
+const modes={pending:'待处理',accepted:'已接受',rejected:'已拒绝',expired:'已过期'}
+let busy=false,loading=false,previous=''
+const node=(name,text)=>{const n=document.createElement(name);n.textContent=text;return n}
+function render(payload){
+ const signature=JSON.stringify([payload.invites,payload.latestBattleId])
+ if(previous===signature)return
+ previous=signature
+ el('enter').hidden=!payload.latestBattleId
+ el('invites').replaceChildren(...payload.invites.map(invite=>{
+  const row=document.createElement('li')
+  row.append(node('p',(invite.direction==='sent'?'我发出':'我收到')+' · '+modes[invite.status]))
+  if(invite.status==='pending')row.append(node('small','到期时间 '+new Date(invite.expiresAt).toLocaleTimeString()))
+  if(invite.direction==='received'&&invite.status==='pending'){
+   const actions=document.createElement('div');actions.className='buttons'
+   for(const [name,cmd] of [['接受邀请','accept'],['拒绝邀请','reject']]){
+    const button=node('button',name);button.type='button'
+    button.addEventListener('click',()=>post(cmd,{inviteId:invite.inviteId}))
+    actions.append(button)
+   }
+   row.append(actions)
+  }
+  return row
+ }))
+ if(!payload.invites.length)el('invites').replaceChildren(node('li','暂无邀请'))
+}
+async function read(){
+ if(loading||busy)return
+ loading=true
+ try{
+  const r=await fetch('/friendly/inbox')
+  if(r.ok)render(await r.json())
+  else el('notice').textContent='邀请暂时不可用。'
+ }catch{el('notice').textContent='暂未连接，正在重试。'}
+ finally{loading=false}
+}
+async function post(command,payload){
+ if(busy)return
+ busy=true
+ try{
+  const result=await fetch('/friendly/'+command,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+  const content=await result.json()
+  el('notice').textContent=result.ok?({invite:'已发送，等待对方接受。',accept:'已接受，房间已开启。',reject:'已拒绝，不会开房。'})[command]
+   :messages[content.code]??'暂时无法处理邀请。'
+ }catch{el('notice').textContent='未收到回复，可稍后查看邀请状态。'}
+ finally{
+  busy=false
+  while(loading)await new Promise(r=>setTimeout(r,10))
+  await read()
+ }
+}
+el('send').addEventListener('submit',event=>{
+ event.preventDefault()
+ void post('invite',{recipientCode:el('code').value.trim().toUpperCase()})
+})
+setInterval(read,380)
+void read()
+</script>
