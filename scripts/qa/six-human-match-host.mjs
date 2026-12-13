@@ -44,8 +44,8 @@ export function openMatchedHumanPvp({ enabled=false, db, lookup, directory, turn
         const result=queue.settle(account)
         if(result.status==='matched'){notices.delete(account);load(result.battleId)}
         else if(result.status==='no-match'){
-          notices.set(account,result)
-          if(result.reason!=='QUEUE_EXPIRED')schedule(account,expiresAt,true)
+          if(result.reason==='QUEUE_EXPIRED')notices.delete(account)
+          else{notices.set(account,result);schedule(account,expiresAt,true)}
         } else if (result.status==='waiting'&&!atExpiry) schedule(account,expiresAt,true)
       } catch { /* A later poll or host restart can still recover the durable admission. */ }
     },Math.max(1,at-Date.now()))
@@ -69,7 +69,7 @@ export function openMatchedHumanPvp({ enabled=false, db, lookup, directory, turn
       else if(queued.status==='waiting')schedule(account,queued.expiresAt)
       return queued
     },
-    status(account){const live=queue.status(account);return {...(live.status==='matched'?live:notices.get(account)??live),fallbackEnabled:!!fallback}},
+    status(account){const live=queue.status(account);return {...(live.status==='waiting'?notices.get(account)??live:live),fallbackEnabled:!!fallback}},
     cancel(account){clear(account);notices.delete(account);return queue.cancel(account)},
     leave(account,battleId){
       const current=queue.status(account)

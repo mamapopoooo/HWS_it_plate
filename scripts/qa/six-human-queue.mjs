@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 const id = v => typeof v === 'string' && v.length > 0 && v.length <= 128 && v.trim() === v
 const roster = a => Array.isArray(a) && a.length === 3 && new Set(a).size === 3 && a.every(id)
 const error = code => ({ ok: false, code })
+const expiredNoticeMs = 120000 // Keep a short reason across refresh or a gateway restart, not a waiting ticket.
 const bands = new Set(['BRONZE','SILVER','GOLD','PLATINUM','DIAMOND','MASTER'])
 
 // The host supplies an authenticated account and a current server-owned admission lookup.
@@ -26,7 +27,7 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
   const put = db.prepare('INSERT INTO six_human_queue(account,team,expires) VALUES(?,?,?)')
   const remove = db.prepare('DELETE FROM six_human_queue WHERE account=? AND battle IS NULL')
   const update = db.prepare('UPDATE six_human_queue SET battle=?,side=? WHERE account=? AND battle IS NULL')
-  const candidates = db.prepare('SELECT * FROM six_human_queue WHERE battle IS NULL AND account<>? ORDER BY sequence')
+  const candidates = db.prepare('SELECT * FROM six_human_queue WHERE battle IS NULL AND account<>? AND expires>? ORDER BY sequence')
   const prune = db.prepare('DELETE FROM six_human_queue WHERE battle IS NULL AND expires<=?')
   const putAdmission = db.prepare('INSERT INTO six_human_admission VALUES(?,?,?)')
   const find = db.prepare('SELECT room FROM six_human_admission WHERE battle=?')
@@ -53,8 +54,7 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
       ...(room.opponentKind==='ranked-ai'?{opponentKind:'ranked-ai'}:{})}
   }
   const matchHuman = (account,profile,now) => {
-    for (const other of candidates.all(account)) {
-      if (other.expires<=now) continue
+    for (const other of candidates.all(account,now)) {
       const opponent = live(other.account, JSON.parse(other.team))
       if (!opponent) { remove.run(other.account); continue }
       if (profile.season !== opponent.season || profile.ruleVersion !== opponent.ruleVersion ||
@@ -72,8 +72,9 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
     return null
   }
   const enqueue = db.transaction((account, team, now) => {
-    prune.run(now)
+    prune.run(now-expiredNoticeMs)
     let current = get.get(account)
+    if (current&&!current.battle&&current.expires<=now) { remove.run(account);current=null }
     if (current?.battle) return view(current)
     const profile = live(account, team)
     if (!profile) { remove.run(account); return error('ADMISSION_UNAVAILABLE') }
@@ -90,7 +91,7 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
     const current=get.get(account)
     if(!current)return {ok:true,status:'idle'}
     if(current.battle)return view(current)
-    if(current.expires<=now){remove.run(account);return {ok:true,status:'no-match',reason:'QUEUE_EXPIRED'}}
+    if(current.expires<=now)return {ok:true,status:'no-match',reason:'QUEUE_EXPIRED'}
     const profile=live(account,JSON.parse(current.team))
     if(!profile){remove.run(account);return error('ADMISSION_UNAVAILABLE')}
     const human=matchHuman(account,profile,now)
@@ -130,7 +131,9 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
       if (!id(account)) return error('LOGIN_REQUIRED')
       const row = get.get(account)
       if (!row) return { ok:true, status:'idle' }
-      return row.battle || row.expires > safeNow() ? view(row) : { ok:true, status:'idle', reason:'QUEUE_EXPIRED' }
+      const now=safeNow()
+      if(row.battle||row.expires>now)return view(row)
+      return {ok:true,status:'idle',...(now-row.expires<expiredNoticeMs?{reason:'QUEUE_EXPIRED'}:{})}
     },
     cancel(account) {
       if (!id(account)) return error('LOGIN_REQUIRED')
@@ -138,7 +141,7 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
     },
     ...(fallback?{settle(account){return id(account)?settle.immediate(account,safeNow()):error('LOGIN_REQUIRED')}}:{}),
     activeBattles() { return active.pluck().all() },
-    waitingEntries() { return db.prepare('SELECT account,expires AS expiresAt FROM six_human_queue WHERE battle IS NULL').all() },
+    waitingEntries() { return db.prepare('SELECT account,expires AS expiresAt FROM six_human_queue WHERE battle IS NULL AND expires>?').all(safeNow()) },
     // Only trusted round hosting may load admissions; never return this through a client route.
     loadAdmission(battleId) { const row = find.get(battleId); return row ? JSON.parse(row.room) : null },
     // Trusted terminal callback only, releases both queues without deleting the admission evidence.

@@ -202,6 +202,11 @@ try{
    assert.equal((await get(1,'/pvp/queue')).body.reason,'QUEUE_EXPIRED')
    await clock(b).waitFor({state:'hidden'})
    await b.getByRole('button',{name:'开始真人匹配',exact:true}).waitFor()
+   await start(a);await clock(a).waitFor()
+   assert.equal((await get(0,'/pvp/queue')).body.status,'waiting')
+   await b.reload()
+   await b.getByText('匹配已超时，未找到同段对手。可重新排队。',{exact:true}).waitFor()
+   assert.equal((await get(1,'/pvp/queue')).body.reason,'QUEUE_EXPIRED')
   },null,7800)
   await scenario(async({pages:[a],get,enter})=>{
    await enter(a,'ranked');await start(a)

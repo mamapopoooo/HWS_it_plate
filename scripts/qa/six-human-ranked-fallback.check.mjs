@@ -47,6 +47,24 @@ if(!isMainThread){
   q.join('A',request('A'));now=6500;assert.equal(q.settle('A').reason,'QUEUE_EXPIRED')
   assert.equal(count(db),1)
  })
+ test('expired notice survives unrelated traffic and reopen without extending eligibility',t=>{
+  const db=memory(t);let now=1000;const q=engine(db,()=>now)
+  q.join('A',request('A'));now=4000
+  assert.equal(q.settle('A').reason,'QUEUE_EXPIRED')
+  assert.deepEqual(q.waitingEntries(),[])
+  assert.equal(q.join('B',request('B')).status,'waiting')
+  assert.equal(count(db),0)
+  const reopened=engine(db,()=>now)
+  assert.deepEqual(reopened.status('A'),{ok:true,status:'idle',reason:'QUEUE_EXPIRED'})
+  assert.deepEqual(reopened.status('L'),{ok:true,status:'idle'})
+  reopened.cancel('B');assert.equal(reopened.join('A',request('A')).expiresAt,7000)
+  assert.equal(reopened.status('A').status,'waiting')
+  now=127000
+  assert.deepEqual(reopened.status('A'),{ok:true,status:'idle'})
+  reopened.join('L',request('L'))
+  assert.equal(db.prepare('SELECT count(*) FROM six_human_queue WHERE account=?').pluck().get('A'),0)
+  assert.equal(count(db),0)
+ })
  test('same-season, same-tier, bounded score, explicit high rank and approved profiles only',t=>{
   const db=memory(t);const p=base();let now=1000;const q=engine(db,()=>now,()=>p)
   q.join('A',request('A'));q.join('L',request('L'));now=2001;
