@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { runInNewContext } from 'node:vm'
+import { resolveSixRound as resolve } from '../../shared/six/round.mjs'
 
 // Test the resolver shipped inside the offline page, without running its UI.
 const html = readFileSync(new URL('../../docs/previews/mojing-six-tactics-v8.html', import.meta.url), 'utf8')
@@ -10,7 +10,7 @@ const first = html.indexOf(start)
 const last = html.indexOf(end, first)
 assert(first >= 0 && last > first && html.indexOf(start, first + 1) === -1, 'Offline resolver boundary changed')
 assert.match(html.slice(last, html.indexOf('function action(step)', last)), /resolveSixRound\(input, order\(\)\)/)
-const resolve = runInNewContext(html.slice(first, last) + '\nresolveSixRound', { structuredClone })
+assert.equal(html.slice(first,last).replace(/\r\n/g,'\n'), readFileSync(new URL('../../shared/six/round.mjs', import.meta.url),'utf8').replace(/\r\n/g,'\n').slice('export '.length), 'V8 rules differ from shared module')
 
 const sides = ['player','enemy']
 function fixture(delta=0) {
