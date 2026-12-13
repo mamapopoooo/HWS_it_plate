@@ -70,7 +70,7 @@
       <router-link to="/student/battle" class="quick-card">
         <div class="quick-icon">⚔️</div>
         <div class="quick-label">斗法</div>
-        <div class="quick-value">开始</div>
+        <div class="quick-value">阵容准备</div>
       </router-link>
     </div>
 

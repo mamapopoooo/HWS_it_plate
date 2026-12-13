@@ -13,37 +13,7 @@
     <div class="page-header">
       <h1 class="page-title">斗法</h1>
       <div class="battle-info-badge">
-        <span class="battle-free">今日免费 {{ freeBattles }}/{{ maxFreeBattles }}</span>
-      </div>
-    </div>
-
-    <!-- 模式选择 -->
-    <div class="mode-section">
-      <div class="scroll-frame">
-        <div class="scroll-top"></div>
-        <div class="scroll-body">
-          <div class="mode-grid">
-            <div
-              :class="['mode-card', { active: selectedMode === 'pve' }]"
-              @click="selectedMode = 'pve'"
-            >
-              <div class="mode-icon">🏔️</div>
-              <div class="mode-name">副本</div>
-              <div class="mode-desc">挑战妖塔关卡<br/>获取修行资源</div>
-              <div class="mode-tag">PVE</div>
-            </div>
-            <div
-              :class="['mode-card', { active: selectedMode === 'pvp' }]"
-              @click="selectedMode = 'pvp'"
-            >
-              <div class="mode-icon">⚔️</div>
-              <div class="mode-name">切磋</div>
-              <div class="mode-desc">与其他修行者<br/>一决高下</div>
-              <div class="mode-tag">PVP</div>
-            </div>
-          </div>
-        </div>
-        <div class="scroll-bottom"></div>
+        <span class="battle-free">阵容准备</span>
       </div>
     </div>
 
@@ -51,12 +21,12 @@
     <div class="team-section">
       <div class="section-header">
         <h2 class="section-title">出战队伍</h2>
-        <span class="team-count">{{ team.length }}/4</span>
+        <span class="team-count">{{ team.length }}/3</span>
       </div>
 
       <!-- 已选队伍槽位 -->
       <div class="team-slots">
-        <div v-for="i in 4" :key="i" :class="['team-slot', { filled: team[i-1] }]">
+        <div v-for="i in 3" :key="i" :class="['team-slot', { filled: team[i-1] }]">
           <template v-if="team[i-1]">
             <div class="slot-pet" :style="{ borderColor: getPetColor(team[i-1]) }">
               <span class="slot-name">{{ getPetName(team[i-1]) }}</span>
@@ -82,7 +52,7 @@
             :key="pet.id"
             :class="['pool-pet', { selected: team.some(p => p.id === pet.id) }]"
             :style="{ borderColor: getPetColor(pet) }"
-            :disabled="team.length >= 4 && !team.some(p => p.id === pet.id)"
+            :disabled="team.length >= 3 && !team.some(p => p.id === pet.id)"
             @click="toggleTeamSelect(pet.id)"
           >
             <span class="pool-name">{{ pet.template_name }}</span>
@@ -97,99 +67,29 @@
       </div>
     </div>
 
-    <!-- 开始战斗按钮 -->
     <div class="action-area">
-      <button
-        :class="['start-btn', { disabled: !canStartBattle }]"
-        :disabled="!canStartBattle"
-        @click="startBattle"
-      >
-        {{ battleButtonText }}
-      </button>
+      <button class="start-btn" type="button" disabled>正式对战尚未开放</button>
+      <p role="status">可浏览自己的宠物并在此页准备阵容。阵容不会提交，不扣积分，不计战绩。</p>
       <div class="total-power">
         队伍总战力：<strong>{{ teamTotalPower }}</strong>
       </div>
     </div>
 
-    <!-- 战斗日志区域 -->
-    <div class="log-section">
-      <div class="scroll-frame">
-        <div class="scroll-top"></div>
-        <div class="scroll-body">
-          <div class="log-header">
-            <h2 class="section-title">战斗记录</h2>
-          </div>
-          <div class="log-content">
-            <div v-if="battleLog.length === 0" class="log-placeholder">
-              <div class="log-icon">⏳</div>
-              <div class="log-text">战斗引擎加载中...</div>
-              <div class="log-sub">等待KIMI完成</div>
-            </div>
-            <div v-else class="log-list">
-              <div v-for="(log, i) in battleLog" :key="i" class="log-entry">
-                <span class="log-turn">第{{ log.turn }}回合</span>
-                <span class="log-text">{{ log.text }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="scroll-bottom"></div>
-      </div>
-    </div>
-
-    <!-- 班级对战信息 -->
-    <div class="class-battle-section">
-      <div class="scroll-frame">
-        <div class="scroll-top"></div>
-        <div class="scroll-body">
-          <h2 class="section-title">班级战况</h2>
-          <div class="class-info">
-            <div class="class-stat">
-              <span class="stat-label">班级排名</span>
-              <span class="stat-value">--</span>
-            </div>
-            <div class="class-stat">
-              <span class="stat-label">本周胜场</span>
-              <span class="stat-value">0</span>
-            </div>
-            <div class="class-stat">
-              <span class="stat-label">胜率</span>
-              <span class="stat-value">--%</span>
-            </div>
-          </div>
-          <div class="class-hint">班级对战功能即将开放</div>
-        </div>
-        <div class="scroll-bottom"></div>
-      </div>
-    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useGameStore, type V3PlayerPet } from '@/stores/game'
-import { getTrigram, ECONOMY } from '@/config/gameConfig'
+import { getTrigram } from '@/config/gameConfig'
 
 const gameStore = useGameStore()
 
-const selectedMode = ref<'pve' | 'pvp'>('pve')
 const team = ref<V3PlayerPet[]>([])
-const battleLog = ref<any[]>([])
-const freeBattles = ref(0)
-const maxFreeBattles = ECONOMY.misc.battleFreePerDay
-
 const availablePets = computed(() => gameStore.myPets)
 
 const teamTotalPower = computed(() => {
   return team.value.reduce((sum, p) => sum + (p.power || 0), 0)
-})
-
-const canStartBattle = computed(() => team.value.length > 0)
-
-const battleButtonText = computed(() => {
-  if (team.value.length === 0) return '请先选择出战宠物'
-  if (selectedMode.value === 'pve') return '进入副本'
-  return '开始切磋'
 })
 
 function getPetName(pet: V3PlayerPet) { return pet.template_name || '未知' }
@@ -205,7 +105,7 @@ function toggleTeamSelect(petId: string) {
   const idx = team.value.findIndex(p => p.id === petId)
   if (idx >= 0) {
     team.value.splice(idx, 1)
-  } else if (team.value.length < 4) {
+  } else if (team.value.length < 3) {
     team.value.push(pet)
   } else {
     alert('队伍已满，最多4只宠物')
@@ -214,19 +114,6 @@ function toggleTeamSelect(petId: string) {
 
 function removeFromTeam(index: number) {
   team.value.splice(index, 1)
-}
-
-function startBattle() {
-  if (!canStartBattle.value) return
-  if (freeBattles.value >= maxFreeBattles) {
-    const cost = ECONOMY.misc.battleRefill
-    if (!confirm(`今日免费次数已用完，是否花费 ${cost} 积分继续？`)) return
-  }
-  // 战斗引擎尚未实现
-  battleLog.value = [
-    { turn: 1, text: `你的${team.value.length}只宠物进入了${selectedMode.value === 'pve' ? '副本' : '切磋场'}...` },
-    { turn: 2, text: '战斗系统正在对接中，敬请期待！' }
-  ]
 }
 
 onMounted(async () => {
@@ -409,7 +296,7 @@ onMounted(async () => {
 /* 队伍槽位 */
 .team-slots {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 10px;
   margin-bottom: 16px;
 }
