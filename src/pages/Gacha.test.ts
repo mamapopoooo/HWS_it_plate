@@ -30,6 +30,11 @@ it('钱包失败显示未获取，不用占位余额消费', async () => {
   try {
     await flushPromises()
     expect(wrapper.get('.gk__coin').text()).toContain('未获取')
+    expect(wrapper.findAll(".gk__draw")).toHaveLength(2)
+    for (const button of wrapper.findAll(".gk__draw")) {
+      expect(button.text()).toContain("价格待确认")
+      expect(button.attributes("disabled")).toBeDefined()
+    }
     expect(wrapper.get('.gk__draw').attributes('disabled')).toBeDefined()
     expect(wrapper.text()).not.toContain('1250')
   } finally { wrapper.unmount() }
@@ -40,7 +45,7 @@ it('明确拒绝不误报可能扣款，也不自动重试', async () => {
     await flushPromises()
     mocks.drawWithReceipt.mockRejectedValue({ response: { status: 400, data: { error: '积分不足', current: 0, required: 45 } } })
     await wrapper.get('.gk__draw').trigger('click'); await flushPromises()
-    expect(wrapper.text()).toContain('本次抽卡未执行')
+    expect(wrapper.text()).toContain('积分余额不足，本次求签未执行。')
     expect(wrapper.text()).not.toContain('请求未确认')
     expect(wrapper.get('.gk__coin').text()).toContain('0')
     expect(mocks.drawWithReceipt).toHaveBeenCalledTimes(1)

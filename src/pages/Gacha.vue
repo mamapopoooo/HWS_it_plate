@@ -76,7 +76,7 @@ async function play(kind: 'single' | 'ten', event?: Event) {
         return;
     const cost = kind === 'single' ? prices.value.single : prices.value.ten;
     if (wallet.value < cost) {
-        error.value = '灵石不足，去找老师加分吧';
+        error.value = '积分余额不足';
         return;
     }
     drawTrigger = event?.currentTarget as HTMLButtonElement ?? null;
@@ -104,14 +104,16 @@ async function play(kind: 'single' | 'ten', event?: Event) {
     catch (err) {
         const rejection = gachaRejection(err);
         if (rejection) {
-            const response = (err as { response?: { status?: number; data?: { current?: unknown } } }).response;
+            const response = (err as { response?: { status?: number; data?: { current?: unknown; error?: unknown } } }).response;
             const current = response?.data?.current;
             if (response?.status === 400 && typeof current === 'number' && Number.isSafeInteger(current) && current >= 0) {
                 wallet.value = current;
                 emit('wallet', current);
             }
             if (response?.status === 401) walletReady.value = false;
-            error.value = rejection;
+            error.value = response?.status === 400 && response.data?.error === '积分不足'
+                ? '积分余额不足，本次求签未执行。'
+                : rejection;
             return;
         }
         // 超时/网络错误：不重试、不本地回落
@@ -140,7 +142,7 @@ function back() {
         <p>卦象有灵，一签一缘 · 已收集 <b class="num">{{ ownedCount }}</b> 只</p>
       </div>
       <div class="gk__wallet">
-        <span class="gk__coin">⛁ <b class="num">{{ walletReady ? wallet : '未获取' }}</b> 灵石</span>
+        <span class="gk__coin">⛁ 积分余额 <b class="num">{{ walletReady ? wallet : '未获取' }}</b></span>
         <span class="gk__shard">◈ <b class="num">{{ walletReady ? fragments : '未获取' }}</b> 灵纹碎片</span>
       </div>
     </header>
@@ -175,14 +177,14 @@ function back() {
         :disabled="!walletReady || busy || !!playing || pendingCheck || wallet < prices.single"
         @click="play('single', $event)"
       >
-        {{ busy ? '开签中…' : '单签' }}<span class="gw-seal__hint">{{ walletReady ? prices.single : '待确认' }} 灵石</span>
+        {{ busy ? '开签中…' : '单签' }}<span class="gw-seal__hint">{{ walletReady ? `${prices.single} 积分` : '价格待确认' }}<template v-if="walletReady && wallet < prices.single"> · 积分余额不足</template></span>
       </button>
       <button
         class="gw-seal gk__draw"
         :disabled="!walletReady || busy || !!playing || pendingCheck || wallet < prices.ten"
         @click="play('ten', $event)"
       >
-        {{ busy ? '开签中…' : '十连' }}<span class="gw-seal__hint">{{ walletReady ? `${prices.ten} 灵石 · 省 ${prices.single * 10 - prices.ten}` : '价格待确认' }}</span>
+        {{ busy ? '开签中…' : '十连' }}<span class="gw-seal__hint">{{ walletReady ? `${prices.ten} 积分 · 省 ${prices.single * 10 - prices.ten}` : '价格待确认' }}<template v-if="walletReady && wallet < prices.ten"> · 积分余额不足</template></span>
       </button>
 
     </section>
