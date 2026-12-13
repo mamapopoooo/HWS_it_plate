@@ -20,7 +20,8 @@ button{background:var(--ink);color:white;cursor:pointer}button:disabled{backgrou
 <header class="top"><p class="small">Windows 本机演练 · 虚构题库 · 不计分</p><h1>墨境 · 今日练习</h1>
 <p>每组 5 道，答对 3 道达标。每日最多练习 10 组，只发一次学币。</p>
 <div class="wallets"><span class="chip">学币 <strong id="coins">0</strong></span><span class="chip">课堂积分 <strong id="classroom">0</strong></span><span class="chip" id="day">—</span></div></header>
-<section class="card"><h2>选一组题</h2><div class="actions"><label for="unit">练习单元</label><select id="unit"><option value="current">本单元 · 乘法</option><option value="review">旧单元 · 减法复习</option></select><button id="start" type="button">开始练习</button></div><p class="small" id="attempt"></p></section>
+<section class="card"><h2>选一组题</h2><div class="actions"><label for="unit">练习单元</label><select id="unit"><option value="current">本单元 · 乘法</option><option value="review">旧单元 · 减法复习</option></select><button id="start" type="button">开始练习</button></div><p class="small" id="attempt"></p><div id="version-controls" hidden><p class="small">活动练习版本：<strong id="active-bank-version"></strong> · 当前题组版本：<strong id="attempt-version">—</strong></p>
+<div class="actions"><input type="checkbox" id="version-approve-checkbox"><label for="version-approve-checkbox">模拟核准 v2（仅限此演练）</label><button type="button" class="secondary" id="simulate-v2" disabled>模拟切换版本</button></div></div></section>
 <section class="card" id="quiz" hidden><h2>回答 5 道题</h2><form id="quiz-form"><div id="questions"></div><button id="submit" type="submit" disabled>交卷</button></form>
 <div id="feedback" class="feedback" aria-live="polite"></div><button id="claim" type="button" hidden>领取学币</button></section>
 <section class="card"><h2>学币集市</h2><p id="shop-state">测试饰品 · 20 学币</p><div class="actions"><button id="buy" type="button" disabled>用学币购买</button><button id="next-day" class="secondary" type="button">演练：快进到明天</button></div></section>

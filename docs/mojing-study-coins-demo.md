@@ -25,3 +25,9 @@ node scripts/qa/study-coins/study-coins-demo.mjs
 在 Windows Edge 直接打开 `scripts/qa/study-coins/study-bank-preview.html`。校验草稿会报告重复题号、规范化后重复题干、错误答案、未配置年级/单元或版本，以及可用的不重复组数。5 道不同题只能出 1 组；要保证全天 10 组都不重复，需要 50 道合格变式。题量不足显示容量，不降低达标门槛来凑组。勾选通过仍只是模拟批准，不发布、不发奖励。
 
 模型用 `node --test scripts/qa/study-coins/study-bank-lint.check.cjs`，宽窄屏用 `node scripts/qa/study-coins/study-bank.edge.mjs`（Edge、playwright-core；独立工具目录可设 `MOJING_PLAYWRIGHT_ROOT`）。预览和真实教师题库权限接口尚未连接。不要粘贴学校真实题库或学生资料。
+
+### 学生页面的题库换版演练（可选）
+
+保持上面的 `MOJING_STUDY_DEMO=1`，加 `$env:MOJING_STUDY_VERSION_DEMO='1'`，再运行同一启动脚本。该可选模式只用合成乘法和标注为演练的校验题；开卷时可模拟批准新版，页面分别标出当前题库版本和已打开题组版本。开题不返回答案或内部审批摘要；原有题组按原答案评分，次日再抽到变更题才按新版给分。同日不重复题、不重复发学币。关闭该开关，普通本单元/旧单元玩法仍可用，批准接口与版本信息则不可用。生产模式永远拒绝启动。
+
+用 `node scripts/qa/study-coins/study-version-ui.edge.mjs` 复验，默认使用两个隔离实例（1280×800、390×844），自动关闭；没有学校题库、真实发奖或实际教师授权。
