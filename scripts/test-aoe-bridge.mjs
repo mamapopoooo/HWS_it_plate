@@ -34,7 +34,15 @@ test('AoE bridge: authenticated locks, dropped responses and cursor replay', asy
     if(req.method==='GET'&&url.pathname==='/snapshot'){
       const raw=url.searchParams.get('after')??'0'
       if(!/^\d+$/.test(raw)||Number(raw)>db.row.events.length)return send(400,{error:'cursor'})
-      return send(200,publicView(Number(raw)))
+      const payload=publicView(Number(raw))
+      // Bounded QA transport faults. Normal snapshots still contain whole committed rounds.
+      if(url.searchParams.has('limit')){
+        const limit=Number(url.searchParams.get('limit'))
+        if(!Number.isSafeInteger(limit)||limit<1||limit>100)return send(400,{error:'limit'})
+        payload.events=payload.events.slice(0,limit)
+      }
+      if(url.searchParams.get('reverse')==='1')payload.events.reverse()
+      return send(200,payload)
     }
     if(req.method!=='POST'||url.pathname!=='/plan')return send(404,{error:'route'})
     try{
@@ -77,8 +85,9 @@ test('AoE bridge: authenticated locks, dropped responses and cursor replay', asy
     for(const v of initial.pets)Object.assign(pick(ids.get(v.id)),{hp:v.hp,max:v.max,shield:v.shield})
     energy=initial.energy.player;enemyEnergy=initial.energy.enemy;render()
     let seq=0
-    window.replay=async after=>{
-      const res=await fetch('/snapshot?after='+after,{headers:{Authorization:bearer},redirect:'error'})
+    window.replay=async (after, shape={})=>{
+      const query=new URLSearchParams({after:String(after),...shape})
+      const res=await fetch('/snapshot?'+query,{headers:{Authorization:bearer},redirect:'error'})
       if(!res.ok)throw Error('HTTP '+res.status)
       const snap=await res.json()
       const events=snap.events.filter(e=>e.seq>seq)
@@ -126,6 +135,21 @@ test('AoE bridge: authenticated locks, dropped responses and cursor replay', asy
     assert.deepEqual(hidden.locked,['player']);assert.deepEqual(hidden.events,[])
     assert.deepEqual(Object.keys(hidden).sort(),['cursor','energy','events','locked','outcome','pets','turn'])
     assert.equal((await call('enemy','/plan',msg('enemy',turn))).data.status,'committed')
+    const before=await page.evaluate(()=>({
+      hp:pets.map(p=>p.hp),shield:pets.map(p=>p.shield),energy,turn,logs:log.length,
+      activeFx:document.querySelectorAll('#arena [data-effect="cast"]').length
+    }))
+    for(const broken of [
+      {after:cursor,shape:{limit:'7'}}, // first page of the 9-event round
+      {after:cursor+1,shape:{}},        // lock marker missing
+      {after:cursor,shape:{reverse:'1'}},
+    ]){
+      await assert.rejects(page.evaluate(({after,shape})=>replay(after,shape),broken),/invalid public batch/)
+      assert.deepEqual(await page.evaluate(()=>({
+        hp:pets.map(p=>p.hp),shield:pets.map(p=>p.shield),energy,turn,logs:log.length,
+        activeFx:document.querySelectorAll('#arena [data-effect="cast"]').length
+      })),before)
+    }
     const casts=await page.evaluate(c=>replay(c),cursor)
     const aoe=casts.filter(g=>g.move==='cleave')
     assert.deepEqual(aoe,[{move:'cleave',cast:1,targets:['e1','e2','e3']}])
