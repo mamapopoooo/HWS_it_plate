@@ -158,7 +158,13 @@ if(process.argv[2]==='--resume-fixture'){
   assert.equal(read('xp_ledger').length,9)
   assert.deepEqual(read('first_clears').map(x=>[x.account,x.trial]),[['qa-a','first-guard'],['qa-a','second-guard'],['qa-b','first-guard']])
   assert.deepEqual(read('balances'),balances)
-  if(process.argv[2]==='--view-json'){
+  if(process.argv[2]==='--loadout-proof-json'){
+   const support=db.prepare("SELECT id,account,role FROM pets WHERE account=? AND role='support'").get(paid.account)
+   assert.ok(support&&paid.participants.includes(support.id))
+   assert.equal(db.prepare('SELECT event FROM first_clears WHERE account=? AND trial=?').pluck().get(paid.account,paid.trial),paid.eventId)
+   assert.equal(db.prepare('SELECT amount FROM xp_ledger WHERE event=? AND pet=?').pluck().get(paid.eventId,support.id),paid.perPet)
+   console.log(JSON.stringify({receipt:paid,support}))
+  }else if(process.argv[2]==='--view-json'){
    const receipt=JSON.parse(child.stdout)
    assert.equal(receipt.eventId,paid.eventId)
    const rows=read('xp_ledger')
