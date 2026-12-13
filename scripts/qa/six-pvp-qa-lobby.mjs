@@ -30,10 +30,11 @@ export function readQaLaunchCommit(cwd=new URL('../../',import.meta.url)){
 }
 
 export async function startPvpQaLobby({enabled=false,accounts,lookupAccount,lookup,ownTeam,lookupTarget,readOwnContactCode,
- directory,turnMs,maxWaitMs,fallback,supportLoadout}={}){
+ directory,turnMs,maxWaitMs,fallback,supportLoadout,starter,lookupFriendly}={}){
  if(!enabled||process.env.NODE_ENV!=='development'||!Array.isArray(accounts)||
     new Set(accounts).size!==accounts.length||typeof lookupAccount!=='function')throw Error('QA lobby disabled')
  const launchCommit=readQaLaunchCommit()
+ if(starter&&typeof lookupFriendly!=='function')throw Error('Friendly QA admission required')
  const rankRoot=join(directory,'ranked'), friendRoot=join(directory,'friendly')
  mkdirSync(rankRoot,{recursive:true});mkdirSync(friendRoot,{recursive:true})
  const rankDb=new Sqlite(join(rankRoot,'queue.sqlite'))
@@ -42,7 +43,15 @@ export async function startPvpQaLobby({enabled=false,accounts,lookupAccount,look
  const inspectCookie=mode=>raw=>[...credentials[mode]].find(([,value])=>value===raw)?.[0]
  const view=createHumanPvpArenaViews()
  const rankServer=await startHumanPvp({enabled:true,accounts,matchService:ranked,ownTeam,lookupAccount:inspectCookie('ranked'),arena:view})
- const friendServer=await startFriendlyPvp({enabled:true,lookupAccount:inspectCookie('friendly'),lookupTarget,directory:friendRoot,arena:view,turnMs})
+ const prepareRoster=starter?(left,right)=>{
+  const parties=[left,right].map(actor=>lookupFriendly(actor,ownTeam(actor)))
+  if(parties.some(p=>!p)||new Set(parties.flatMap(p=>p.pets.map(pet=>pet.id))).size!==6)return null
+  return {pets:parties.flatMap((p,index)=>p.pets.map(({hp,speed,skills},slot)=>{
+   const side=index?'enemy':'player'
+   return {id:side+slot,side,hp,max:hp,shield:0,speed,skills}
+  })),energy:{player:45,enemy:45}}
+ }:undefined
+ const friendServer=await startFriendlyPvp({enabled:true,lookupAccount:inspectCookie('friendly'),lookupTarget,directory:friendRoot,arena:view,turnMs,prepareRoster})
  const origins={ranked:rankServer.origin,friendly:friendServer.origin}
  const invites=new Sqlite(join(friendRoot,'invites.sqlite'),{readonly:true,fileMustExist:true})
  const choices=new Map()
@@ -102,7 +111,12 @@ export async function startPvpQaLobby({enabled=false,accounts,lookupAccount,look
    const op=async()=>{
     if(method==='GET'&&path==='/lobby/status'){
      const ownCode=readOwnContactCode?.(actor)
-     return send(200,{active:await activity(actor),launchCommit,...(supportLoadout?{support:supportLoadout.read(actor)}:{}),...(typeof ownCode==='string'&&/^[A-Z0-9-]{12,24}$/.test(ownCode)?{ownCode}:{})})
+     return send(200,{active:await activity(actor),launchCommit,...(starter?{starter:starter.read(actor)}:{}),...(supportLoadout?{support:supportLoadout.read(actor)}:{}),...(typeof ownCode==='string'&&/^[A-Z0-9-]{12,24}$/.test(ownCode)?{ownCode}:{})})
+    }
+    if(method==='POST'&&path==='/lobby/starter'&&starter){
+     if(!body||Array.isArray(body)||typeof body!=='object'||Object.keys(body).length)return send(400,flag('INVALID_STARTER_CLAIM'))
+     const bundle=starter.claim(actor)
+     return bundle?send(200,bundle):send(403,flag('STARTER_UNAVAILABLE'))
     }
     if(method==='POST'&&path==='/lobby/support'&&supportLoadout){
      if(!body||Array.isArray(body)||Object.keys(body).join()!=='move'||!['heal','ward'].includes(body.move))return send(400,flag('INVALID_LOADOUT'))

@@ -12,7 +12,8 @@ button:focus-visible{outline:3px solid #ffda85;outline-offset:2px}@media(max-wid
 <button type="button" data-mode="ranked">进入排位匹配</button></section>
 <section><h2>友谊邀战</h2><p>通过朋友私下分享的接收码邀请；不上分，不发任务、经验、物品或货币奖励。</p>
 <button type="button" data-mode="friendly">进入友谊邀战</button></section>
-</div><section id="support" hidden><h2>虚构支援宠 · 附加技能</h2><p>首通后可二选一，改动仅在下次排队入场时生效。不增加战斗数值。</p>
+</div><section id="starter" hidden><h2>免费领取试玩阵容</h2><p>虚构试玩灵宠：守护、输出、治疗各一只。不扣积分或学币；每个账号只能领一次。</p>
+<button type="button" id="claim-starter">领取三只试玩灵宠</button><p id="starter-result" role="status"></p></section><section id="support" hidden><h2>虚构支援宠 · 附加技能</h2><p>首通后可二选一，改动仅在下次排队入场时生效。不增加战斗数值。</p>
 <button type="button" data-move="heal">装配慢疗</button>
 <button type="button" data-move="ward">装配急护</button><p id="support-status" role="status"></p></section><p id="own-code" hidden></p><p id="current"></p><button type="button" id="resume" hidden>继续对局</button><p id="notice" role="status"></p></main>
 <script>
@@ -24,6 +25,22 @@ button:focus-visible{outline:3px solid #ffda85;outline-offset:2px}@media(max-wid
   resume.hidden=!active
   resume.textContent=active?.phase==='waiting'?'继续排队':'继续对局'
  }
+ const starter=document.getElementById('starter'), claim=document.getElementById('claim-starter'), starterResult=document.getElementById('starter-result')
+ let claiming=false
+ const showStarter=value=>{
+  if(!value||![0,3].includes(value.count))return
+  starter.hidden=false;claim.hidden=value.count===3
+  starterResult.textContent=value.count===3?'已拥有 3 只：守护 · 输出 · 治疗。可参加友谊赛。':'当前拥有 0 只。先领取，再开始友谊赛。'
+ }
+ claim.addEventListener('click',async()=>{
+  if(claiming)return
+  claiming=true;claim.disabled=true
+  try{
+   const reply=await fetch('/lobby/starter',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+   if(!reply.ok)throw Error('starter unavailable')
+   showStarter(await reply.json())
+  }catch{starterResult.textContent='领取结果未确认，请重试。'}finally{claiming=false;claim.disabled=false}
+ })
  const support=document.getElementById('support'),supportStatus=document.getElementById('support-status')
  const supportButtons=[...support.querySelectorAll('button')]
  let changing=false
@@ -38,12 +55,12 @@ button:focus-visible{outline:3px solid #ffda85;outline-offset:2px}@media(max-wid
  }
  fetch('/lobby/status').then(async r=>{
   if(!r.ok)return
-  const status=await r.json();show(status.active);showSupport(status.support)
+  const status=await r.json();show(status.active);showSupport(status.support);showStarter(status.starter)
   if(typeof status.launchCommit==='string'&&/^[0-9a-f]{7}$/.test(status.launchCommit))document.getElementById('launch-commit').textContent=status.launchCommit
   if(status.ownCode){const code=document.getElementById('own-code');code.textContent='自己的本机接收码：'+status.ownCode;code.hidden=false}
  }).catch(()=>{notice.textContent='暂未连上本机房间。'})
  async function go(route,body){
-  if(pending||changing)return
+  if(pending||changing||claiming)return
   pending=true
   try{
    const res=await fetch(route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})

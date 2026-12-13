@@ -14,6 +14,7 @@ const full=flags.has('--full')
 const quick=[
  ['ranked/friendly lobby and earned skill freeze',qa+'verify-six-pvp-qa-lobby.mjs','--support-loadout'],
  ['ranked/friendly resume after gateway restart',qa+'verify-six-pvp-qa-lobby-resume.mjs'],
+ ['unranked student: free starter roster to a friendly match',qa+'verify-six-pvp-starter-friendly.mjs'],
  ['authoritative rank review with no awards',qa+'six-human-ranked-review.check.mjs'],
  ['signed study coin balance across processes',lesson+'study-signed-wallet-cold.check.mjs'],
  ['teacher monthly permissions and review',lesson+'study-teacher-monthly.edge.mjs'],

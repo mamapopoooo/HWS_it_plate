@@ -14,7 +14,7 @@ const response=(status,value)=>({status,value})
 const unavailable=()=>response(404,{code:'INVITE_UNAVAILABLE'})
 const frozenMode={mode:'friendly',ranked:false,rewardEnabled:false}
 
-export function createFriendlyInvites(db,{enabled=false,lookupTarget,clock=Date.now,ttlMs=120000,canStart=()=>true}={}){
+export function createFriendlyInvites(db,{enabled=false,lookupTarget,clock=Date.now,ttlMs=120000,canStart=()=>true,prepareRoster}={}){
  if(!enabled||process.env.NODE_ENV!=='development'||typeof lookupTarget!=='function')throw Error('friendly invitations QA disabled')
  if(!Number.isSafeInteger(ttlMs)||ttlMs<100||ttlMs>600000)throw Error('invalid invite expiry')
  db.exec(`CREATE TABLE IF NOT EXISTS friendly_invites(
@@ -24,6 +24,10 @@ export function createFriendlyInvites(db,{enabled=false,lookupTarget,clock=Date.
   CREATE TABLE IF NOT EXISTS friendly_admissions(
    battle TEXT PRIMARY KEY,invite TEXT NOT NULL UNIQUE REFERENCES friendly_invites(id),
    player TEXT NOT NULL,opponent TEXT NOT NULL,accepted INTEGER NOT NULL,CHECK(player<>opponent));`)
+ const saveRoster=prepareRoster?(() => {
+  db.exec('CREATE TABLE IF NOT EXISTS friendly_rosters (battle TEXT PRIMARY KEY REFERENCES friendly_admissions(battle), state TEXT NOT NULL)')
+  return db.prepare('INSERT INTO friendly_rosters VALUES (?,?)')
+ })():null
  const row=db.prepare('SELECT * FROM friendly_invites WHERE id=?')
  const admission=db.prepare('SELECT * FROM friendly_admissions WHERE invite=?')
  function publicView(invite,actor,now){
@@ -56,7 +60,11 @@ export function createFriendlyInvites(db,{enabled=false,lookupTarget,clock=Date.
   if(now>=invite.expires)return response(410,{code:'INVITE_EXPIRED'})
   if(accepted){
    if(!canStart(invite.sender,invite.recipient))return response(409,{code:'FRIENDLY_ROOM_ACTIVE'})
-   db.prepare('INSERT INTO friendly_admissions VALUES (?,?,?,?,?)').run(randomUUID(),invite.id,invite.sender,invite.recipient,now)
+   const state=prepareRoster?.(invite.sender,invite.recipient)
+   if(prepareRoster&&!state)return response(409,{code:'FRIENDLY_ROSTER_REQUIRED'})
+   const battle=randomUUID()
+   db.prepare('INSERT INTO friendly_admissions VALUES (?,?,?,?,?)').run(battle,invite.id,invite.sender,invite.recipient,now)
+   if(saveRoster)saveRoster.run(battle,JSON.stringify(state))
   }
   db.prepare('UPDATE friendly_invites SET status=? WHERE id=?').run(accepted?'accepted':'rejected',invite.id)
   return response(200,publicView(row.get(invite.id),actor,now))
@@ -73,20 +81,23 @@ export function createFriendlyInvites(db,{enabled=false,lookupTarget,clock=Date.
  }
 }
 
-export async function startFriendlyPvp({enabled=false,lookupAccount,lookupTarget,directory,ttlMs,turnMs=30000,clock,arena=null}={}){
+export async function startFriendlyPvp({enabled=false,lookupAccount,lookupTarget,directory,ttlMs,turnMs=30000,clock,arena=null,prepareRoster}={}){
  if(!enabled||process.env.NODE_ENV!=='development'||typeof lookupAccount!=='function'||typeof directory!=='string')throw Error('friendly PvP QA disabled')
  const db=new Sqlite(join(directory,'invites.sqlite'))
  const rooms=new Map()
  function roomFor(a){
   if(!rooms.has(a.battle)){
    if(!/^[a-f0-9-]{36}$/.test(a.battle))throw Error('invalid trusted admission ID')
+   const saved=prepareRoster?db.prepare('SELECT state FROM friendly_rosters WHERE battle=?').pluck().get(a.battle):null
+   if(prepareRoster&&!saved)throw Error('Missing trusted friendly roster')
    rooms.set(a.battle,openHumanPvpRoom({
+    ...(saved?{state:JSON.parse(saved)}:{}),
     enabled:true,accounts:[a.player,a.opponent],roomId:a.battle,filename:join(directory,'room-'+a.battle+'.sqlite'),turnMs,
    }))
   }
   return rooms.get(a.battle)
  }
- const invites=createFriendlyInvites(db,{enabled,lookupTarget,ttlMs,clock,canStart:(...people)=>
+ const invites=createFriendlyInvites(db,{enabled,lookupTarget,ttlMs,clock,prepareRoster,canStart:(...people)=>
   people.every(actor=>{const current=invites.latestAdmission(actor);return !current||roomFor(current).snapshot(actor).value.outcome!==null})
  })
  for(const saved of invites.listAdmissions())roomFor(saved)
@@ -108,7 +119,8 @@ export async function startFriendlyPvp({enabled=false,lookupAccount,lookupTarget
   const actor=lookupAccount(req.headers.cookie??'')
   if(!actor)return send(401,{code:'LOGIN_REQUIRED'})
   try{
-   if(req.method==='GET'&&req.url==='/friendly')return html(lobbyPage)
+   if(req.method==='GET'&&req.url==='/friendly')return html(prepareRoster?lobbyPage.toString()
+    .replace('const messages={',"const messages={FRIENDLY_ROSTER_REQUIRED:'双方需先回游戏大厅领齐三只灵宠，才能开始。',"):lobbyPage)
    if(req.method==='GET'&&req.url==='/friendly/inbox')return send(200,{invites:invites.inbox(actor),latestBattleId:invites.latestAdmission(actor)?.battle??null})
    if(req.method==='GET'&&req.url==='/pvp'){
     if(!invites.latestAdmission(actor))return send(404,{code:'FRIENDLY_ROOM_MISSING'})
