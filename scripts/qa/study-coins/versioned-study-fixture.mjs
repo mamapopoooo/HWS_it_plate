@@ -74,9 +74,8 @@ export function createVersionedStudyFixture({clock,minimumVariants=5,database}={
     return safe({stage:'simulated-approved',version,digest,replayed:false});
    });
  }
- function start(profile,unit){
+ function startAt(profile,unit,ptr){
    if(!profile?.allowedUnits?.includes(unit))return deny('UNIT_NOT_AVAILABLE');
-   const ptr=active(profile.grade,unit);
    if(!ptr)return deny('NO_APPROVED_UNIT');
    const key=profile.grade+':'+unit+':'+ptr.digest;
    if(keyByUnit.get(unit)!==key){
@@ -90,11 +89,19 @@ export function createVersionedStudyFixture({clock,minimumVariants=5,database}={
    // Existing open attempts still use their stored snapshot, even when the catalog has moved on.
    return quiz.start(profile,unit);
  }
+ function hasApproval({grade,unit,version,digest}){
+   return Boolean(db.prepare('SELECT 1 FROM approvals WHERE grade=? AND unit=? AND version=? AND digest=?').get(grade,unit,version,digest));
+ }
+ function start(profile,unit){return startAt(profile,unit,profile && active(profile.grade,unit));}
+ function startApproved(profile,{grade,unit,version,digest}){
+   if(profile?.grade!==grade || !hasApproval({grade,unit,version,digest})) return deny('NO_APPROVED_UNIT');
+   return startAt(profile,unit,{version,digest});
+ }
  function settlement(account,attemptId){return quiz.settlement(account,attemptId);}
  function submit(profile,attemptId,answers){return quiz.submit(profile,attemptId,answers);}
  function diagnostics(){return {
    revisions:db.prepare('SELECT count(*) AS n FROM revisions').get().n, approvals:db.prepare('SELECT count(*) AS n FROM approvals').get().n,
    active:db.prepare('SELECT count(*) AS n FROM active').get().n
  };}
- return {stageDraft,simulateApproval,start,submit,settlement,revision,diagnostics,close:()=>{quiz.close();if(!database)db.close();}};
+ return {stageDraft,simulateApproval,hasApproval,startApproved,start,submit,settlement,revision,diagnostics,close:()=>{quiz.close();if(!database)db.close();}};
 }
