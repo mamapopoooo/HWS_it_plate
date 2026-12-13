@@ -25,7 +25,7 @@ const choose=async id=>{
  await writeFile(next,id+'\n',{flag:'wx'}); await rename(next,pointer)
 }
 const current=async()=> (await readFile(pointer,'utf8')).trim()
-const types=new Map([['.js','text/javascript'],['.css','text/css'],['.html','text/html'],['.png','image/png'],['.webp','image/webp'],['.jpg','image/jpeg'],['.mp4','video/mp4']])
+const types=new Map([['.js','text/javascript'],['.css','text/css'],['.html','text/html'],['.png','image/png'],['.webp','image/webp'],['.jpg','image/jpeg'],['.mp4','video/mp4'],['.svg','image/svg+xml']])
 const apiPaths=['/api/health','/api/v3/config','/api/v2/shop/items']
 const stored=new Map(), children=[], servers=[]
 let stableFault

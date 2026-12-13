@@ -12,7 +12,7 @@ import {createRequire} from 'node:module'
 const cmp=s=>path.resolve(s).toLowerCase(), sha=b=>createHash('sha256').update(b).digest('hex')
 const dataDeny=/(?:^|\/)(?:art-review|art-delivery|logs?|keys?|secrets?|credentials?)(?:\/|$)|(?:^|\/)(?:\.|[^/]+\.(?:db|sqlite|sqlite3|pem|key|pfx|p12|env|log|backup)(?:[.-]|$))/i
 const safeName=s=>typeof s==='string'&&/^[a-zA-Z0-9_.@+-]+$/.test(s)&&!s.startsWith('.')&&!s.endsWith('.')&&!/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(s)
-const knownExt=new Map([['.js','text/javascript'],['.css','text/css'],['.html','text/html'],['.png','image/png'],['.webp','image/webp'],['.jpg','image/jpeg'],['.mp4','video/mp4']])
+const knownExt=new Map([['.js','text/javascript'],['.css','text/css'],['.html','text/html'],['.png','image/png'],['.webp','image/webp'],['.jpg','image/jpeg'],['.mp4','video/mp4'],['.svg','image/svg+xml']])
 const publicDirs=['assets','backgrounds','characters','gacha','pets']
 const runtimePackages=['express','cors','uuid','better-sqlite3']
 const seedFiles=['achievements','economy','events','pets','quests','realms','shop','skill_effects','skins','tiers','titles','trigrams']
@@ -100,6 +100,8 @@ for(const name of ['game','routes','middleware','utils']){
 }
 for(const f of seedFiles)await put('docs/seeds/'+f+'.json',path.join(source,'docs','seeds',f+'.json'))
 await put('dist/index.html',path.join(source,'dist','index.html'))
+const entryHtml=await readFile(path.join(source,'dist','index.html'),'utf8')
+if(entryHtml.includes('/pet-garden/favicon.svg'))await put('dist/favicon.svg',path.join(source,'dist','favicon.svg'))
 for(const name of publicDirs){
  await walk(path.join(source,'dist',name),'dist/'+name,(rel,d)=>d.isDirectory()||knownExt.has(path.extname(rel)),put)
 }
