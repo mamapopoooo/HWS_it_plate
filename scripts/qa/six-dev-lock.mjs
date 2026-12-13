@@ -55,7 +55,7 @@ export function startPractice({enabled=false,accounts=[],lookupAccount}={}) {
         for(const side of ['player','enemy'])b.state.energy[side]=Math.min(100,b.state.energy[side]+20)
         for(const p of b.state.pets)p.shield=0
       }
-      const reply={turn:msg.turn,seq:b.seq,outcome:b.outcome}
+      const reply={turn:msg.turn,seq:b.seq,outcome:b.outcome,events:result.events}
       b.receipts.set(msg.id,{signature,reply});return send(200,reply)
     }catch{return send(400,{error:'invalid message'})}
   })
