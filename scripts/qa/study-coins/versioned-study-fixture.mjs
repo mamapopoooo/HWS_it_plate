@@ -16,23 +16,23 @@ const revisionNum=v=>typeof v==='string'&&/^v[1-9]\d{0,4}$/.test(v)?Number(v.sli
 const normalize=({grade,unit,unitVersion,questions})=>({grade,unit,unitVersion,questions});
 const parseJSON=s=>deepFreeze(JSON.parse(s));
 
-export function createVersionedStudyFixture({clock,minimumVariants=5}={}){
- const db=new DatabaseSync(':memory:');db.exec(`
+export function createVersionedStudyFixture({clock,minimumVariants=5,database}={}){
+ const db=database??new DatabaseSync(':memory:');db.exec(`
   PRAGMA foreign_keys=ON;
-  CREATE TABLE revisions(grade TEXT NOT NULL,unit TEXT NOT NULL,version TEXT NOT NULL,digest TEXT NOT NULL,content TEXT NOT NULL,
+  CREATE TABLE IF NOT EXISTS revisions(grade TEXT NOT NULL,unit TEXT NOT NULL,version TEXT NOT NULL,digest TEXT NOT NULL,content TEXT NOT NULL,
     PRIMARY KEY(grade,unit,version),UNIQUE(grade,unit,version,digest)) STRICT;
-  CREATE TABLE approvals(grade TEXT NOT NULL,unit TEXT NOT NULL,version TEXT NOT NULL,digest TEXT NOT NULL,
+  CREATE TABLE IF NOT EXISTS approvals(grade TEXT NOT NULL,unit TEXT NOT NULL,version TEXT NOT NULL,digest TEXT NOT NULL,
     PRIMARY KEY(grade,unit,version),UNIQUE(grade,unit,version,digest),
     FOREIGN KEY(grade,unit,version,digest) REFERENCES revisions(grade,unit,version,digest)) STRICT;
-  CREATE TABLE active(grade TEXT NOT NULL,unit TEXT NOT NULL,version TEXT NOT NULL,digest TEXT NOT NULL,
+  CREATE TABLE IF NOT EXISTS active(grade TEXT NOT NULL,unit TEXT NOT NULL,version TEXT NOT NULL,digest TEXT NOT NULL,
     PRIMARY KEY(grade,unit),FOREIGN KEY(grade,unit,version,digest) REFERENCES approvals(grade,unit,version,digest)) STRICT;
-  CREATE TRIGGER no_revision_update BEFORE UPDATE ON revisions BEGIN SELECT RAISE(ABORT,'Fixture revision immutable');END;
-  CREATE TRIGGER no_revision_delete BEFORE DELETE ON revisions BEGIN SELECT RAISE(ABORT,'Fixture revision immutable');END;
-  CREATE TRIGGER no_approval_update BEFORE UPDATE ON approvals BEGIN SELECT RAISE(ABORT,'Fixture approval immutable');END;
-  CREATE TRIGGER no_approval_delete BEFORE DELETE ON approvals BEGIN SELECT RAISE(ABORT,'Fixture approval immutable');END;
+  CREATE TRIGGER IF NOT EXISTS no_revision_update BEFORE UPDATE ON revisions BEGIN SELECT RAISE(ABORT,'Fixture revision immutable');END;
+  CREATE TRIGGER IF NOT EXISTS no_revision_delete BEFORE DELETE ON revisions BEGIN SELECT RAISE(ABORT,'Fixture revision immutable');END;
+  CREATE TRIGGER IF NOT EXISTS no_approval_update BEFORE UPDATE ON approvals BEGIN SELECT RAISE(ABORT,'Fixture approval immutable');END;
+  CREATE TRIGGER IF NOT EXISTS no_approval_delete BEFORE DELETE ON approvals BEGIN SELECT RAISE(ABORT,'Fixture approval immutable');END;
  `);
  const bank=Object.create(null), keyByUnit=new Map();
- const quiz=createStudyQuizFixture({bank,clock});
+ const quiz=createStudyQuizFixture({bank,clock,database});
  const identity=({grade,unit,version})=>typeof grade==='string'&&typeof unit==='string'&&revisionNum(version)!==null;
  const withLock=fn=>{db.exec('BEGIN IMMEDIATE');try{const out=fn();db.exec('COMMIT');return out;}
   catch(error){if(db.isTransaction)db.exec('ROLLBACK');throw error;}};
@@ -96,5 +96,5 @@ export function createVersionedStudyFixture({clock,minimumVariants=5}={}){
    revisions:db.prepare('SELECT count(*) AS n FROM revisions').get().n, approvals:db.prepare('SELECT count(*) AS n FROM approvals').get().n,
    active:db.prepare('SELECT count(*) AS n FROM active').get().n
  };}
- return {stageDraft,simulateApproval,start,submit,settlement,revision,diagnostics,close:()=>{quiz.close();db.close();}};
+ return {stageDraft,simulateApproval,start,submit,settlement,revision,diagnostics,close:()=>{quiz.close();if(!database)db.close();}};
 }

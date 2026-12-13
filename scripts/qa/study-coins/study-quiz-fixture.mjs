@@ -8,15 +8,15 @@ const digest = (...items) => createHash('sha256').update(JSON.stringify(items)).
 const problem = code => ({ ok: false, code })
 
 // Synthetic QA adapter only. account and allowedUnits must come from a verified session.
-export function createStudyQuizFixture({ bank, clock, ids = randomUUID }) {
-  const db = new DatabaseSync(':memory:')
+export function createStudyQuizFixture({ bank, clock, ids = randomUUID, database }) {
+  const db = database ?? new DatabaseSync(':memory:')
   db.exec(`
-    CREATE TABLE attempts (
+    CREATE TABLE IF NOT EXISTS attempts (
       id TEXT PRIMARY KEY, account TEXT NOT NULL, day TEXT NOT NULL, ordinal INTEGER NOT NULL,
       unit TEXT NOT NULL, questions TEXT NOT NULL, answer_digest TEXT, result TEXT,
       UNIQUE(account, day, ordinal)
     );
-    CREATE UNIQUE INDEX one_open_group ON attempts(account, day) WHERE result IS NULL;
+    CREATE UNIQUE INDEX IF NOT EXISTS one_open_group ON attempts(account, day) WHERE result IS NULL;
   `)
   function transaction(fn) {
     db.exec('BEGIN IMMEDIATE')
@@ -81,5 +81,5 @@ export function createStudyQuizFixture({ bank, clock, ids = randomUUID }) {
     const row = db.prepare('SELECT result FROM attempts WHERE id=? AND account=?').get(id, account)
     return row?.result ? JSON.parse(row.result) : null
   }
-  return { start, submit, settlement, close: () => db.close() }
+  return { start, submit, settlement, close: () => { if (!database) db.close() } }
 }
