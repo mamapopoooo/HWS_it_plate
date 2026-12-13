@@ -1,6 +1,7 @@
 
 import assert from 'node:assert/strict'
 import { mkdtempSync, readdirSync, unlinkSync, rmdirSync } from 'node:fs'
+import { once } from 'node:events'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createRequire } from 'node:module'
@@ -14,6 +15,8 @@ await assert.rejects(()=>startPvpQaLobby({enabled:true,starter:{}}),/disabled/)
 process.env.NODE_ENV='development'
 const require=process.env.MOJING_PLAYWRIGHT_ROOT?createRequire(join(process.env.MOJING_PLAYWRIGHT_ROOT,'package.json')):createRequire(import.meta.url)
 const {chromium}=require('playwright-core')
+const manual=process.argv.includes('--open-edge')
+const labels=['A 号 · 新手（零持有起步）','B 号 · 好友（已备齐三只）']
 const root=mkdtempSync(join(tmpdir(),'mojing-starter-friendly-'))
 const db=new Sqlite(join(root,'inventory.sqlite'))
 const accounts=['qa-starter-new','qa-starter-peer']
@@ -50,25 +53,43 @@ const lookup=createHumanAdmissionLookup(db,{policy}), lookupFriendly=createHuman
 const ownTeam=actor=>owned.all(actor).map(p=>p.id)
 const byCookie=cookie=>accounts[cookies.indexOf(cookie)]??null
 const lookupTarget=(actor,code)=>accounts.find((a,i)=>a!==actor&&codes[i]===code)??null
-const browser=await chromium.launch({channel:'msedge',headless:true,args:['--disable-background-networking','--disable-component-update','--disable-sync','--disable-extensions']})
+const browser=await chromium.launch({channel:'msedge',headless:!manual,args:['--disable-background-networking','--disable-component-update','--disable-sync','--disable-extensions']})
 let app
 try{
  app=await startPvpQaLobby({enabled:true,accounts,lookupAccount:byCookie,lookup,ownTeam,lookupTarget,
   readOwnContactCode:actor=>codes[accounts.indexOf(actor)],directory:root,starter,lookupFriendly})
  const errors=[],external=[]
  const pages=await Promise.all(accounts.map(async(_,i)=>{
-  const ctx=await browser.newContext({viewport:i===0?{width:390,height:844}:{width:1280,height:800},reducedMotion:'reduce',serviceWorkers:'block'})
+  const ctx=await browser.newContext({viewport:manual?null:i===0?{width:390,height:844}:{width:1280,height:800},reducedMotion:'reduce',serviceWorkers:'block'})
   await ctx.addCookies([{name:'qa_starter',value:String(i),url:app.origin,httpOnly:true,sameSite:'Strict'}])
   await ctx.route('**/*',route=>{
    const url=new URL(route.request().url())
    if(url.origin===app.origin||url.protocol==='data:')return route.continue()
    external.push(url.origin);return route.abort()
   })
+  await ctx.addInitScript(({label,origin})=>{
+   if(window!==window.top||location.origin!==origin)return
+   document.addEventListener('DOMContentLoaded',()=>{
+    document.title=label+' | '+document.title
+    const marker=document.createElement('p')
+    marker.id='qa-actor-label'
+    marker.textContent=label
+    document.querySelector('main')?.prepend(marker)
+   },{once:true})
+  },{label:labels[i],origin:app.origin})
   const page=await ctx.newPage()
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto(app.origin+'/lobby')
   return page
  }))
+ for(const [i,page] of pages.entries()){
+  await page.getByText(labels[i],{exact:true}).waitFor()
+  assert.ok((await page.title()).startsWith(labels[i]))
+ }
+ if(manual){
+  console.log('A 号从零持有开始，B 号已备齐三只。接收码只显示在各自大厅。关闭任一窗口或按 Ctrl+C 即退出。')
+  await Promise.race([once(process,'SIGINT'),...pages.map(page=>once(page,'close'))])
+ }else{
  const [a,b]=pages
  const api=async(i,path,body)=>{
   const r=await fetch(app.origin+path,{method:body===undefined?'GET':'POST',headers:{
@@ -128,6 +149,7 @@ try{
   const stored=JSON.parse(admitted.prepare('SELECT state FROM friendly_rosters WHERE battle=?').pluck().get(initial.battleId))
   assert.deepEqual(stored,initial.state)
  }finally{admitted.close()}
+ for(const [i,page] of pages.entries())await page.getByText(labels[i],{exact:true}).waitFor()
  let terminal
  for(let turn=1;turn<=12;turn++){
   for(const p of pages){
@@ -156,6 +178,7 @@ try{
  assert.deepEqual(baseline(),funds);assert.deepEqual(external,[]);assert.deepEqual(errors,[])
  assert.equal(db.prepare('SELECT COUNT(*) FROM player_pets').pluck().get(),6)
  console.log('Windows Edge 390/1280: fictional zero-pet student claimed three real owned QA instances, trusted admission rejected before claim and froze roster after claim; dual-human friendly finished with no points, study coin or Rank effects.')
+ }
 }finally{
  await browser.close()
  await app?.close()
