@@ -50,9 +50,11 @@ if(!isMainThread){
  test('same-season, same-tier, bounded score, explicit high rank and approved profiles only',t=>{
   const db=memory(t);const p=base();let now=1000;const q=engine(db,()=>now,()=>p)
   q.join('A',request('A'));q.join('L',request('L'));now=2001;
-  assert.equal(q.settle('L').reason,'NO_EQUIVALENT_AI')
+  assert.equal(q.settle('L').status,'waiting')
   for(const [key,bad] of [['season','s2'],['ruleVersion','r2'],['minimumRank',2201],['approved',false],['enabled',false],['highRankBands',[]],['scoreWindow',81]]){
-   const old=p[key];p[key]=bad;assert.equal(q.settle('A').reason,'NO_EQUIVALENT_AI',key);p[key]=old
+   const old=p[key];p[key]=bad;const result=q.settle('A');
+   if(['minimumRank','highRankBands'].includes(key))assert.equal(result.status,'waiting',key);
+   else assert.equal(result.reason,'NO_EQUIVALENT_AI',key);p[key]=old
   }
   for(const [key,bad] of [['season','s2'],['ruleVersion','r2'],['tier','MASTER'],['score',2236],['approved',false],['enabled',false]]){
    const old=p.catalog[0][key];p.catalog[0][key]=bad;assert.equal(q.settle('A').reason,'NO_EQUIVALENT_AI',key);p.catalog[0][key]=old

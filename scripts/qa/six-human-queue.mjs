@@ -95,6 +95,7 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
     const human=matchHuman(account,profile,now)
     if(human)return human
     if(!fallback||now<=current.expires-maxWaitMs+fallback.afterMs)return view(current)
+    if(fallback.eligible&&!fallback.eligible(profile,scoreWindow))return view(current)
     const bot=fallback.select(profile,scoreWindow)
     if(!bot||bot.kind!=='ranked-ai'||!id(bot.profileId)||bot.season!==profile.season||
        bot.ruleVersion!==profile.ruleVersion||bot.band!==profile.band||
@@ -135,6 +136,7 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
     },
     ...(fallback?{settle(account){return id(account)?settle.immediate(account,safeNow()):error('LOGIN_REQUIRED')}}:{}),
     activeBattles() { return active.pluck().all() },
+    waitingEntries() { return db.prepare('SELECT account,expires AS expiresAt FROM six_human_queue WHERE battle IS NULL').all() },
     // Only trusted round hosting may load admissions; never return this through a client route.
     loadAdmission(battleId) { const row = find.get(battleId); return row ? JSON.parse(row.room) : null },
     // Trusted terminal callback only, releases both queues without deleting the admission evidence.

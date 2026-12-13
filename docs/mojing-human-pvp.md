@@ -19,4 +19,5 @@
 
 1. 真人队列与入场记录：`node --test scripts/qa/six-human-queue.check.mjs`。仅合成账号验证同段真实配对、无跨段/跨赛季/跨规则、相同账号无重复排位、取消及过期、另一 SQLite 连接读回原入场。队列没有 HTTP 入口，不把 QA 查表当正式账号或宠物属性的授权。
 2. 真人队列已接到双客户端定时房：`node scripts/qa/verify-six-human-matched-edge.mjs`。Windows Edge 两个独立账号从匹配按钮开始，三宠逐轮确认到同一终局；`node scripts/qa/verify-six-human-pvp.mjs` 另验提前确认、到时自动执行、两人无操作、刷新和恢复。
-3. 下一步实装高 Rank 等价 AI 补位、真人优先的竞态，以及友谊邀请的接受/拒绝/过期和不发任何东西。预发布前：用受信账号、真实归属和正式可用公开配置开局；双人跨设备与真实延迟测试、进程重启、结果去重及上分/不计分边界通过。不给用户提交结果的入口。部署在另行批准后才进行。
+3. 对等 AI 与友谊赛：`node scripts/qa/verify-six-human-ranked-ai-edge.mjs` 验证等不到真人后同段 AI 明示入场、真人确认即执行并打完整局，无等价对手则不开房。`node scripts/qa/verify-six-friendly-invites.mjs` 验证仅受邀人能接受、拒绝/过期不开房、重复只开一房，双方打到共同终局，不发奖励。
+4. 预发布前：用受信账号、真实归属和正式可用公开配置开局；双人跨设备与真实延迟测试、进程重启、结果去重及上分/不计分边界通过。不给用户提交结果的入口。部署在另行批准后才进行。

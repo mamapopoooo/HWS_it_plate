@@ -18,7 +18,7 @@ small{display:block;color:#d1d8c9}.tag{color:#ffdf9b}#notice{min-height:1.4em}
 </style>
 <main>
  <h1>六宠真人对战</h1>
- <p class="tag">本机双人 QA · 固定合成阵容 · 不计 Rank 或奖励</p>
+ <p class="tag" id="mode">本机双人 QA · 固定合成阵容 · 不计 Rank 或奖励</p>
  <p>双方各操控三只灵宠。确认后不能改；双方确认立即执行。时间到，未选的存活灵宠待命，不会交给 AI。</p>
  <section id="queue" class="panel" aria-label="真人匹配" hidden>
   <p id="queue-status" role="status">尚未排队</p>
@@ -61,7 +61,9 @@ function options(select,entries,current){
 function render(){
  if(!view)return
  el('turn').textContent=view.outcome?(view.outcome==='draw'?'对战结束 · 平局':view.outcome===view.side?'对战结束 · 我方获胜':'对战结束 · 对方获胜'):'第 '+view.turn+' 回合'
- const locks=(view.own.locked?'我方已确认':'我方未确认')+' · '+(view.opponentLocked?'对方已确认':'对方未确认')
+ const isAI=view.opponentKind==='ranked-ai'
+ if(isAI)el('mode').textContent='本机排位测试 · 对等 AI · 暂不计 Rank 或奖励'
+ const locks=(view.own.locked?'我方已确认':'我方未确认')+' · '+(isAI?'AI 已准备':view.opponentLocked?'对方已确认':'对方未确认')
  if(el('locks').textContent!==locks)el('locks').textContent=locks
  const owned=view.state.pets.filter(p=>p.side===view.side&&p.hp>0)
  el('confirm').disabled=busy||!remaining()||view.outcome!==null||view.own.locked||view.own.actions.length!==owned.length
@@ -72,7 +74,7 @@ function render(){
  el('energy').textContent='我方共享灵力 '+view.state.energy[view.side]+'/100'
  const bySide=Object.groupBy(view.state.pets,p=>p.side)
  el('teams').replaceChildren(...[view.side,Object.keys(bySide).find(side=>side!==view.side)].map(side=>{
-  const block=element('div');block.className='team';block.append(element('h2',side===view.side?'我方阵容':'对方阵容'))
+  const block=element('div');block.className='team';block.append(element('h2',side===view.side?'我方阵容':view.opponentKind==='ranked-ai'?'对等 AI 阵容':'对方阵容'))
   for(const pet of bySide[side]){
    const row=element('div');row.className='pet';row.append(element('span',label(pet)),element('span',pet.hp+' / '+pet.max+' HP'));block.append(row)
   }
@@ -97,7 +99,7 @@ function render(){
  }))
  if(view.last){
   const standby=view.last.skipped.map(id=>label(view.state.pets.find(p=>p.id===id))).join('、')
-  el('last').textContent='第 '+view.last.turn+' 回合 · '+(view.last.reason==='timeout'?'到时执行':'双方确认')+
+  el('last').textContent='第 '+view.last.turn+' 回合 · '+(view.last.reason==='timeout'?'到时执行':isAI?'我方确认 · AI 已锁定':'双方确认')+
    ' · 已结算一次（序号 '+view.last.seq+'）'+(standby?' · 待命：'+standby:'')
  }
 }
@@ -125,7 +127,7 @@ async function readQueue(){
  const waiting=data.status==='waiting';el('queue').hidden=false
  el('join').disabled=queueBusy||waiting||data.status==='matched'||queuedTeam.length!==3
  el('cancel').hidden=!waiting;el('cancel').disabled=queueBusy
- el('queue-status').textContent=waiting?'正在等待同段真人，不会补 AI。':data.status==='matched'?'匹配成功，正在进入房间。':'尚未排队'
+ el('queue-status').textContent=waiting?(data.fallbackEnabled?'正在等待同段真人。高 Rank 等不到真人时，可匹配对等 AI。':'正在等待同段真人，不会补 AI。'):data.status==='matched'?'匹配成功，正在进入房间。':data.reason==='NO_EQUIVALENT_AI'?'暂时没有对等的真人或 AI。':data.reason==='QUEUE_EXPIRED'?'匹配已超时，可重新排队。':'尚未排队'
 }
 async function queueChange(cancel){
  if(queueBusy)return

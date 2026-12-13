@@ -11,12 +11,15 @@ const usable=p=>p?.approved===true&&typeof p.version==='string'&&p.version.trim(
 // The service supplies approved policy; this is not a route, credential issuer, or settlement.
 export function buildRankedAiFallback({readPolicy,afterMs}){
  if(typeof readPolicy!=='function')throw Error('QA policy provider required')
- return {afterMs,select(player,queueWindow){
+ const eligible=(p,player,queueWindow)=>p?.enabled===true&&p.approved===true&&p.season===player.season&&p.ruleVersion===player.ruleVersion&&
+  highBands.has(player.band)&&Array.isArray(p.highRankBands)&&p.highRankBands.includes(player.band)&&
+  validInt(p.minimumRank,1,Number.MAX_SAFE_INTEGER)&&player.rank>=p.minimumRank&&
+  validInt(p.scoreWindow,0,queueWindow)&&p.profiles instanceof Map&&Array.isArray(p.catalog)
+ return {afterMs,eligible(player){const p=readPolicy();return highBands.has(player.band)&&
+  Array.isArray(p?.highRankBands)&&p.highRankBands.includes(player.band)&&
+  validInt(p.minimumRank,1,Number.MAX_SAFE_INTEGER)&&player.rank>=p.minimumRank},select(player,queueWindow){
   const p=readPolicy()
-  if(p?.enabled!==true||p.approved!==true||p.season!==player.season||p.ruleVersion!==player.ruleVersion||
-     !highBands.has(player.band)||!Array.isArray(p.highRankBands)||!p.highRankBands.includes(player.band)||
-     !validInt(p.minimumRank,1,Number.MAX_SAFE_INTEGER)||player.rank<p.minimumRank||
-     !validInt(p.scoreWindow,0,queueWindow)||!(p.profiles instanceof Map)||!Array.isArray(p.catalog))return null
+  if(!eligible(p,player,queueWindow))return null
   const templates=new Set([...p.profiles].filter(([,x])=>usable(x)).map(([id])=>id))
   const catalog=p.catalog.filter(bot=>bot?.approved===true&&bot.season===player.season&&bot.ruleVersion===player.ruleVersion)
   const bot=selectRankedAi({points:player.rank,tier:player.band},catalog,templates,{scoreWindow:p.scoreWindow})

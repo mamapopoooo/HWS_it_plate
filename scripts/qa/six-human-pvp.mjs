@@ -32,9 +32,12 @@ function planError(state,side,actions) {
 }
 
 // QA-only authoritative room. Accounts, roomId and starter state are supplied by a trusted host.
-export function openHumanPvpRoom({enabled=false,accounts=[],roomId,state:admitted,filename,turnMs=30000}={}){
+export function openHumanPvpRoom({enabled=false,accounts=[],roomId,state:admitted,filename,turnMs=30000,serverOpponent=null}={}){
  if(!enabled||process.env.NODE_ENV!=='development')throw Error('human PvP QA disabled')
- if(!Array.isArray(accounts)||accounts.length!==2||new Set(accounts).size!==2||accounts.some(a=>typeof a!=='string'||!a)||typeof filename!=='string'||
+ if(serverOpponent&&(!admitted||serverOpponent.kind!=='ranked-ai'||typeof serverOpponent.key!=='string'||!serverOpponent.key||typeof serverOpponent.plan!=='function'))
+  throw Error('Invalid QA opponent')
+ const humans=serverOpponent?1:2
+ if(!Array.isArray(accounts)||accounts.length!==humans||new Set(accounts).size!==humans||accounts.some(a=>typeof a!=='string'||!a)||typeof filename!=='string'||
     !Number.isSafeInteger(turnMs)||turnMs<100||turnMs>60000||
     (roomId!==undefined&&(typeof roomId!=='string'||!/^[a-zA-Z0-9_-]{1,128}$/.test(roomId))))throw Error('Invalid QA binding')
  const db=new Sqlite(filename)
@@ -44,11 +47,28 @@ export function openHumanPvpRoom({enabled=false,accounts=[],roomId,state:admitte
  const write=db.prepare('INSERT INTO room VALUES(1,?) ON CONFLICT(slot) DO UPDATE SET payload=excluded.payload')
  const committed=db.prepare('INSERT INTO round_commits VALUES(?,?,?)')
  const readRoom=()=>JSON.parse(read.get())
+ const opponentKind=serverOpponent?.kind??null, opponentKey=serverOpponent?.key??null
+ const nextOptions=state=>{
+  const choices=fresh()
+  if(serverOpponent){
+   const opening=structuredClone(state)
+   for(const p of opening.pets){Object.freeze(p.skills);Object.freeze(p)}
+   Object.freeze(opening.pets);Object.freeze(opening.energy);Object.freeze(opening)
+   const actions=serverOpponent.plan(opening)
+   if(planError(state,'enemy',actions)||actions.length!==live(state,'enemy').length)
+    throw Error('Invalid ranked AI plan')
+   choices.enemy={revision:1,locked:true,actions:structuredClone(actions)}
+  }
+  return choices
+ }
+
+ const initialize=db.transaction(()=>{
  const prior=read.get()
  if(prior){
   const restored=JSON.parse(prior)
-  if(json(restored.accounts)!==json(accounts)||(roomId!==undefined&&roomId!==restored.id)){
-   db.close();throw Error('QA room identity does not match')
+  if(json(restored.accounts)!==json(accounts)||(roomId!==undefined&&roomId!==restored.id)||
+     (restored.opponentKind??null)!==opponentKind||(restored.opponentKey??null)!==opponentKey){
+   throw Error('QA room identity does not match')
   }
  }
  if(!prior){
@@ -59,15 +79,18 @@ export function openHumanPvpRoom({enabled=false,accounts=[],roomId,state:admitte
     energy:Object.fromEntries(sides.map(side=>[side,admitted.energy?.[side]])),
    }
    if(!state.pets?.every(p=>p.hp>0&&Array.isArray(p.skills)&&p.skills.length&&p.skills.every(a=>resolve.moveRule(a)))||
-      !resolve(state,[],{skippedActors:state.pets.map(p=>p.id)}).ok){db.close();throw Error('Invalid admitted QA state')}
+      !resolve(state,[],{skippedActors:state.pets.map(p=>p.id)}).ok){throw Error('Invalid admitted QA state')}
   }else{
    state=fixture().state
    for(const side of sides) live(state,side).forEach((p,i)=>{p.skills=['hit',['cleave','heal','ward'][i]]})
   }
   const seed=randomBytes(32).toString('hex')
   write.run(json({id:roomId??randomUUID(),accounts,state,turnMs,turn:1,deadline:Date.now()+turnMs,outcome:null,seq:0,seed,
-   options:fresh(),receipts:{},last:null}))
+   options:nextOptions(state),receipts:{},last:null,...(serverOpponent?{opponentKind,opponentKey}:{})}))
  }
+
+ })
+ try{initialize.immediate()}catch(error){db.close();throw error}
 
  function advance(room,now,reason){
   const actions=sides.flatMap(side=>room.options[side].actions)
@@ -87,9 +110,9 @@ export function openHumanPvpRoom({enabled=false,accounts=[],roomId,state:admitte
   }else{
    room.turn++
    room.deadline=now+room.turnMs
-   room.options=fresh()
    for(const side of sides)room.state.energy[side]=Math.min(100,room.state.energy[side]+20)
    for(const p of room.state.pets)p.shield=0
+   room.options=nextOptions(room.state)
   }
   room.last=last
   committed.run(room.id,last.turn,json(last))
@@ -105,6 +128,7 @@ export function openHumanPvpRoom({enabled=false,accounts=[],roomId,state:admitte
   if(command==='snapshot'){
    return reply(200,{battleId:room.id,side,turn:room.turn,seq:room.seq,deadline:room.deadline,serverNow:now,
     state:room.state,outcome:room.outcome,last:room.last,turnMs:room.turnMs,
+    ...(room.opponentKind?{opponentKind:room.opponentKind,settlement:'disabled',rewardEnabled:false}:{}),
     own:{revision:option.revision,locked:option.locked,actions:option.actions},opponentLocked:room.options[opponent].locked,
     tie:{commitment:tieCommitment(room.seed),...(room.outcome?{seed:room.seed}:{})}})
   }
