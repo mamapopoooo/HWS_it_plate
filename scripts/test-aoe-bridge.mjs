@@ -14,6 +14,7 @@ const plan=side=>[0,1,2].map(i=>side==='player'&&i===0?{actor:'player0',move:'cl
 test('AoE bridge: authenticated locks, dropped responses and cursor replay', async t=>{
   const db={row:fixture()}
   for(const p of db.row.state.pets){p.hp=p.max=80;p.skills=p.id==='player0'?['cleave']:['ward']}
+  db.row.turn=10
   db.row.state.energy={player:95,enemy:80}
   const submit=worker(db,plan)
   const tokens=new Map(sides.map(side=>['Bearer '+randomUUID(),side]))
@@ -83,7 +84,7 @@ test('AoE bridge: authenticated locks, dropped responses and cursor replay', asy
   await page.evaluate(({initial,bearer})=>{
     const ids=new Map(initial.pets.map((p,i)=>[p.id,pets[i].id]))
     for(const v of initial.pets)Object.assign(pick(ids.get(v.id)),{hp:v.hp,max:v.max,shield:v.shield})
-    energy=initial.energy.player;enemyEnergy=initial.energy.enemy;render()
+    turn=initial.turn;energy=initial.energy.player;enemyEnergy=initial.energy.enemy;render()
     let seq=0
     window.replay=async (after, shape={})=>{
       const query=new URLSearchParams({after:String(after),...shape})
@@ -94,9 +95,16 @@ test('AoE bridge: authenticated locks, dropped responses and cursor replay', asy
       if(!events.length)return []
       const guard=ok=>{if(!ok)throw Error('invalid public batch')}
       // This fixture consumes only a whole committed round; reject a partial first action.
-      guard(snap.turn===turn+1 && events[0].kind==='round_locked' && events.at(-1).seq===snap.cursor)
+      const terminal=events.at(-1).kind==='finished'
+      guard(!result && snap.turn===(terminal?turn:turn+1) && events[0].kind==='round_locked' && events.at(-1).seq===snap.cursor)
+      if(terminal) {
+        const winner=events.at(-1)
+        guard(turn===12 && winner.turn===turn && winner.seq===seq+events.length &&
+          winner.reason==='turn_limit' && winner.outcome==='player' && winner.outcome===snap.outcome &&
+          Object.keys(winner).sort().join(',')==='kind,outcome,reason,seq,turn')
+      } else guard(snap.outcome===null)
       const groups=[],actors=new Set()
-      for(const [i,e] of events.entries()){
+      for(const [i,e] of events.slice(0,terminal?-1:events.length).entries()){
         guard(e.seq===seq+i+1 && e.turn===turn)
         const fields=e.kind==='round_locked'?[]:e.kind==='shield'?['actor','target','amount']:['actor','target','move','absorbed','loss','ko']
         guard(Object.keys(e).sort().join()===['seq','turn','kind',...fields].sort().join())
@@ -120,21 +128,29 @@ test('AoE bridge: authenticated locks, dropped responses and cursor replay', asy
         casts.push({move:step.move,cast:document.querySelectorAll('#arena [data-effect="cast"]').length,targets:step.events.map(e=>e.target)})
       }
       for(const v of snap.pets){
-        const p=pick(ids.get(v.id));guard(p.hp===v.hp&&v.shield===0);p.shield=v.shield
+        const p=pick(ids.get(v.id));guard(p.hp===v.hp&&(terminal?p.shield===v.shield:v.shield===0));p.shield=v.shield
       }
-      turn=snap.turn;energy=snap.energy.player;enemyEnergy=snap.energy.enemy;effects={};now=null;seq=snap.cursor;render()
+      turn=snap.turn;energy=snap.energy.player;enemyEnergy=snap.energy.enemy;effects={};now=null;seq=snap.cursor
+      if(terminal)result='Turn limit: player wins'
+      render()
       return casts
     }
   },{initial:publicView(0),bearer:token('player')})
-  assert.equal((await call('player','/plan',{...msg('player',1),winner:'player'})).status,400)
-  assert.equal((await call('player','/plan',msg('enemy',1))).status,400)
-  for(let turn=1;turn<=2;turn++){
+  assert.equal((await call('player','/plan',{...msg('player',10),winner:'player'})).status,400)
+  assert.equal((await call('player','/plan',msg('enemy',10))).status,400)
+  for(let turn=10;turn<=12;turn++){
     const cursor=db.row.events.length
     assert.equal((await call('player','/plan',msg('player',turn))).data.status,'locked')
     const hidden=await snapshot('enemy',cursor)
     assert.deepEqual(hidden.locked,['player']);assert.deepEqual(hidden.events,[])
     assert.deepEqual(Object.keys(hidden).sort(),['cursor','energy','events','locked','outcome','pets','turn'])
-    assert.equal((await call('enemy','/plan',msg('enemy',turn))).data.status,'committed')
+    const b=msg('enemy',turn)
+    if(turn===12){
+      cut='before_reply'
+      await assert.rejects(call('enemy','/plan',b),/fetch failed/)
+      assert.equal((await snapshot('player',cursor)).outcome,'player')
+    }
+    assert.deepEqual((await call('enemy','/plan',b)).data,{turn,status:'committed',seq:(turn-9)*9+(turn===12?1:0)})
     const before=await page.evaluate(()=>({
       hp:pets.map(p=>p.hp),shield:pets.map(p=>p.shield),energy,turn,logs:log.length,
       activeFx:document.querySelectorAll('#arena [data-effect="cast"]').length
@@ -155,7 +171,15 @@ test('AoE bridge: authenticated locks, dropped responses and cursor replay', asy
     assert.deepEqual(aoe,[{move:'cleave',cast:1,targets:['e1','e2','e3']}])
     assert.deepEqual(await page.evaluate(c=>replay(c),cursor),[])
     const state=await page.evaluate(()=>({hp:pets.slice(3).map(p=>p.hp),shield:pets.map(p=>p.shield),energy,enemyEnergy,turn,logs:log.length}))
-    assert.deepEqual(state,{hp:[80,80-13*turn,80-13*turn],shield:Array(6).fill(0),energy:95-5*turn,enemyEnergy:80,turn:turn+1,logs:6*turn})
+    const rounds=turn-9
+    if(turn===12){
+      assert.equal(await page.locator('#message').innerText(),'Turn limit: player wins')
+      assert.equal(await page.locator('#arena figure.pet:visible').count(),6)
+      assert.deepEqual(state,{hp:[80,41,41],shield:[0,28,28,71,0,0],energy:35,enemyEnergy:35,turn:12,logs:18})
+      assert.equal((await call('player','/plan',msg('player',13))).status,400)
+      assert.deepEqual((await snapshot('player',db.row.events.length)).events,[])
+      assert.equal(db.row.events.filter(e=>e.kind==='finished').length,1)
+    } else assert.deepEqual(state,{hp:[80,80-13*rounds,80-13*rounds],shield:Array(6).fill(0),energy:95-5*rounds,enemyEnergy:80,turn:turn+1,logs:6*rounds})
     console.log(JSON.stringify({resolvedTurn:turn,seq:db.row.events.length,aoe,state}))
   }
 })
