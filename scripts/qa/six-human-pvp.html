@@ -29,6 +29,7 @@ small{display:block;color:#d1d8c9}.tag{color:#ffdf9b}#notice{min-height:1.4em}
   <strong id="turn">等待连接</strong> · <span id="timer" aria-label="策略倒计时"></span>
   <p id="locks" role="status"></p>
   <p id="notice" role="status"></p>
+  <button type="button" id="leave" hidden disabled>离开本局</button>
  </section>
  <section class="panel" aria-label="阵容和行动">
   <div id="teams" class="teams"></div>
@@ -60,6 +61,8 @@ function options(select,entries,current){
 }
 function render(){
  if(!view)return
+ el('leave').hidden=view.canLeave!==true
+ el('leave').disabled=view.canLeave!==true||busy
  el('turn').textContent=view.outcome?(view.outcome==='draw'?'对战结束 · 平局':view.outcome===view.side?'对战结束 · 我方获胜':'对战结束 · 对方获胜'):'第 '+view.turn+' 回合'
  const isAI=view.opponentKind==='ranked-ai'
  if(isAI)el('mode').textContent='本机排位测试 · 对等 AI · 暂不计 Rank 或奖励'
@@ -164,6 +167,16 @@ el('controls').addEventListener('submit',event=>event.preventDefault())
 el('confirm').addEventListener('click',()=>{
  if(!view||!remaining())return
  void mutate('confirm',{battleId:view.battleId,turn:view.turn,revision:view.own.revision,requestId:crypto.randomUUID()})
+})
+el('leave').addEventListener('click',async()=>{
+ if(busy||view?.canLeave!==true)return
+ busy=true;render()
+ try{
+  const response=await fetch('/pvp/leave',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({battleId:view.battleId})})
+  if(!response.ok){el('notice').textContent='未离开本局，请刷新后检查。';return}
+  location.assign(document.querySelector('a[href="/lobby"]')?'/lobby':'/pvp')
+ }catch{el('notice').textContent='未收到离场结果，请返回大厅确认状态。'}
+ finally{busy=false;render()}
 })
 setInterval(timer,150)
 setInterval(read,450)

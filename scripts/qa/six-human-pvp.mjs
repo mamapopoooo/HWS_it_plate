@@ -233,8 +233,9 @@ export async function startHumanPvp({lookupAccount,matchService,ownTeam,arena=nu
    return send(status.ok?200:401,status.ok?{...status,teamPetIds:ownTeam(account)}:status)
   }
   const cancel=matchService&&req.url==='/pvp/queue/cancel'
+  const leave=typeof matchService?.leave==='function'&&req.url==='/pvp/leave'
   const command=types[req.url]
-  if(queueRoute||cancel){if(req.method!=='POST')return send(404,{code:'ROUTE_NOT_FOUND'})}
+  if(queueRoute||cancel||leave){if(req.method!=='POST')return send(404,{code:'ROUTE_NOT_FOUND'})}
   else if(!command||req.method!==(command==='snapshot'?'GET':'POST'))return send(404,{code:'ROUTE_NOT_FOUND'})
   let msg
   if(command!=='snapshot'){
@@ -246,13 +247,20 @@ export async function startHumanPvp({lookupAccount,matchService,ownTeam,arena=nu
    }catch{return send(400,{code:'INVALID_JSON'})}
   }
   try{
+   if(leave){
+    if(!keys(msg,'battleId')||typeof msg.battleId!=='string'||!/^[a-f0-9-]{36}$/.test(msg.battleId))
+     return send(400,{code:'INVALID_LEAVE'})
+    const {status,value}=room.leave(account,msg.battleId)
+    return send(status,value)
+   }
    if(queueRoute||cancel){
     if(cancel && !keys(msg,''))return send(400,{code:'INVALID_CANCEL'})
     const state=cancel?room.cancel(account):room.join(account,msg)
     return send(state.ok?200:state.code==='INVALID_TEAM'?400:409,state)
    }
    const {status,value}=room[command](account,msg)
-   return send(status,value)
+   return send(status,command==='snapshot'&&status===200&&typeof matchService?.leave==='function'
+    ?{...value,canLeave:['player','enemy','draw'].includes(value.outcome)}:value)
   }catch{return send(503,{code:'ROOM_TEMPORARILY_UNAVAILABLE'})}
  })
  server.listen(0,'127.0.0.1');await once(server,'listening')

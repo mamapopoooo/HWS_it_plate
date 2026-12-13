@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 import { mkdtempSync, readdirSync, unlinkSync, rmdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import Sqlite from 'better-sqlite3'
 import { startPvpQaLobby } from './six-pvp-qa-lobby.mjs'
 import { buildRankedAiFallback } from './six-human-ranked-fallback.mjs'
 
@@ -59,8 +60,10 @@ async function scenario(test,delay){
    await page.getByText('自己的本机接收码：'+codes[side],{exact:true}).waitFor()
    assert.equal(await page.getByText('自己的本机接收码：'+codes[1-side],{exact:true}).count(),0)
   }
-  const get=async(side,path)=>{
-   const res=await fetch(service.origin+path,{headers:{Cookie:jar[side]}})
+  const get=async(side,path,body)=>{
+   const res=await fetch(service.origin+path,{method:body===undefined?'GET':'POST',
+    headers:{Cookie:jar[side],...(body===undefined?{}:{'Content-Type':'application/json'})},
+    ...(body===undefined?{}:{body:JSON.stringify(body)})})
    return {status:res.status,body:await res.json()}
   }
   const enter=(page,mode)=>page.getByRole('button',{name:mode==='ranked'?'进入排位匹配':'进入友谊邀战',exact:true}).click()
@@ -88,7 +91,16 @@ async function scenario(test,delay){
    await page.getByRole('status').getByText(/未结束，不能切换/).waitFor()
    assert.ok(page.url().endsWith('/lobby'))
   }
-  await test({pages,get,enter,back,same,denied})
+  const evidence=battleId=>{
+   assert.match(battleId,/^[a-f0-9-]{36}$/)
+   const q=new Sqlite(join(folder,'ranked','queue.sqlite'),{readonly:true,fileMustExist:true})
+   const room=new Sqlite(join(folder,'ranked',battleId+'.sqlite'),{readonly:true,fileMustExist:true})
+   try{
+    return {admission:q.prepare('SELECT room FROM six_human_admission WHERE battle=?').pluck().get(battleId),
+      rounds:room.prepare('SELECT payload FROM round_commits ORDER BY turn').pluck().all()}
+   }finally{room.close();q.close()}
+  }
+  await test({pages,get,enter,back,same,denied,evidence})
   assert.deepEqual(outbound,[]);assert.deepEqual(errors,[])
   for(const context of contexts){
    const all=await context.cookies()
@@ -116,7 +128,7 @@ try{
    await Promise.race([interrupted,...pages.map(page=>once(page,'close'))])
   },12000)
  }else{
- await scenario(async({pages:[a,b],get,enter,back,same,denied})=>{
+ await scenario(async({pages:[a,b],get,enter,back,same,denied,evidence})=>{
   await enter(b,'friendly')
   await b.getByLabel('朋友私下分享的接收码').fill(codes[0])
   await b.getByRole('button',{name:'发送友谊邀请'}).click()
@@ -140,39 +152,98 @@ try{
   assert.notEqual(ranked.opponentKind,'ranked-ai')
   await denied(a,'friendly');await enter(a,'ranked')
   assert.equal((await same()).battleId,ranked.battleId)
-  let ended
-  for(let turn=1;turn<=12;turn++){
-   for(const page of [a,b]){
-    await page.getByText('第 '+turn+' 回合',{exact:true}).waitFor()
-    for(const name of ['甲','乙','丙']){
-     const card=page.getByRole('button',{name:'我方'+name+'灵宠卡',exact:true})
-     if(await card.isDisabled())continue
-     const rev=await page.evaluate(()=>view.own.revision)
-     await card.click()
-     await page.getByRole('group',{name:'技能按钮',exact:true}).getByRole('button',{name:'普攻',exact:true}).click()
-     await page.getByRole('group',{name:'选择技能目标',exact:true}).getByRole('button').first().click()
-     await page.waitForFunction(x=>!busy&&view.own.revision>x,rev)
+  assert.equal(await a.getByRole('button',{name:'离开本局'}).count(),0)
+  assert.equal((await get(0,'/pvp/leave',{battleId:ranked.battleId})).body.code,'ROOM_STILL_ACTIVE')
+  assert.equal((await get(0,'/pvp/queue',{teamPetIds:IDs(accounts[0])})).body.battleId,ranked.battleId)
+  async function playRanked(){
+   for(let turn=1;turn<=12;turn++){
+    for(const page of [a,b]){
+     await page.getByText('第 '+turn+' 回合',{exact:true}).waitFor()
+     for(const name of ['甲','乙','丙']){
+      const card=page.getByRole('button',{name:'我方'+name+'灵宠卡',exact:true})
+      if(await card.isDisabled())continue
+      const rev=await page.evaluate(()=>view.own.revision)
+      await card.click()
+      await page.getByRole('group',{name:'技能按钮',exact:true}).getByRole('button',{name:'普攻',exact:true}).click()
+      await page.getByRole('group',{name:'选择技能目标',exact:true}).getByRole('button').first().click()
+      await page.waitForFunction(x=>!busy&&view.own.revision>x,rev)
+     }
     }
+    await a.getByRole('button',{name:'确认本轮',exact:true}).click()
+    await b.getByText('我方未确认 · 对方已确认',{exact:true}).waitFor()
+    await b.getByRole('button',{name:'确认本轮',exact:true}).click()
+    await Promise.all([a,b].map(p=>p.getByText(new RegExp('第 '+turn+' 回合 · 双方确认 · 已结算一次')).waitFor()))
+    const result=await same()
+    if(result.outcome){await Promise.all([a,b].map(p=>p.getByText(/对战结束/).waitFor()));return result}
    }
-   await a.getByRole('button',{name:'确认本轮',exact:true}).click()
-   await b.getByText('我方未确认 · 对方已确认',{exact:true}).waitFor()
-   await b.getByRole('button',{name:'确认本轮',exact:true}).click()
-   await Promise.all([a,b].map(p=>p.getByText(new RegExp('第 '+turn+' 回合 · 双方确认 · 已结算一次')).waitFor()))
-   const result=await same()
-   if(result.outcome){ended=result;break}
+   assert.fail('did not reach ranked terminal')
   }
-  assert.ok(ended)
-  await Promise.all([a,b].map(back))
+  async function leave(page){
+   const home=page.waitForURL('**/lobby',{waitUntil:'domcontentloaded'})
+   const result=page.waitForResponse(r=>new URL(r.url()).pathname==='/pvp/leave')
+   await page.getByRole('button',{name:'离开本局',exact:true}).click()
+   assert.equal((await result).status(),200)
+   await home
+  }
+
+  const ended=await playRanked()
+  const oldProof=evidence(ended.battleId)
+  assert.ok(oldProof.admission);assert.ok(oldProof.rounds.length>0)
+  await leave(a)
+  assert.equal((await get(0,'/pvp/queue')).body.status,'idle')
+  let watching=(await get(1,'/pvp/snapshot')).body
+  assert.equal(watching.battleId,ended.battleId)
+  assert.deepEqual(watching.last,ended.last)
+  await b.reload()
+  await b.getByText(/对战结束/).waitFor()
+  await b.frameLocator('iframe').locator('#arena[data-committed-seq="'+ended.seq+'"]').waitFor()
+
+  await enter(a,'ranked')
+  await a.getByRole('button',{name:'开始真人匹配'}).click()
+  await a.getByText(/正在等待同段真人/).waitFor()
+  watching=(await get(1,'/pvp/snapshot')).body
+  assert.equal(watching.battleId,ended.battleId)
+  assert.deepEqual(watching.last,ended.last)
+  assert.deepEqual(evidence(ended.battleId),oldProof)
+  await leave(b);await enter(b,'ranked')
+  await b.getByRole('button',{name:'开始真人匹配'}).click()
+  await Promise.all([a,b].map(p=>p.getByText('第 1 回合',{exact:true}).waitFor()))
+  const fresh=await same()
+  assert.notEqual(fresh.battleId,ended.battleId)
+  assert.equal(fresh.turn,1);assert.equal(fresh.seq,0);assert.equal(fresh.last,null)
+  assert.deepEqual(fresh.own.actions,[]);assert.equal(fresh.own.locked,false);assert.equal(fresh.opponentLocked,false)
+  assert.deepEqual((await get(1,'/pvp/snapshot')).body.own.actions,[])
+  assert.ok(fresh.deadline-fresh.serverNow>24000)
+  assert.deepEqual(evidence(ended.battleId),oldProof)
+  await Promise.all([a,b].map(p=>p.frameLocator('iframe').locator('#arena[data-committed-seq="0"]').waitFor()))
+  const finished=await playRanked()
+  assert.equal(finished.battleId,fresh.battleId)
+  assert.equal((await get(0,'/pvp/leave',{battleId:ended.battleId})).body.code,'ROOM_BINDING_CHANGED')
+  assert.equal((await get(0,'/pvp/snapshot')).body.battleId,fresh.battleId)
+  await leave(a);await leave(b)
+  assert.deepEqual(evidence(ended.battleId),oldProof)
   await Promise.all([enter(a,'friendly'),enter(b,'friendly')])
-  await a.getByRole('button',{name:'接受邀请',exact:true}).click()
+  const inbox=(await get(0,'/friendly/inbox')).body
+  if(inbox.invites.some(invite=>invite.direction==='received'&&invite.status==='pending')){
+   const response=a.waitForResponse(r=>new URL(r.url()).pathname==='/friendly/reject')
+   await a.getByRole('button',{name:'拒绝邀请',exact:true}).click()
+   assert.equal((await response).status(),200)
+   await b.getByText('我发出 · 已拒绝',{exact:true}).waitFor()
+  }
+  await a.getByLabel('朋友私下分享的接收码').fill(codes[1])
+  const freshInvite=a.waitForResponse(r=>new URL(r.url()).pathname==='/friendly/invite')
+  await a.getByRole('button',{name:'发送友谊邀请'}).click()
+  assert.equal((await freshInvite).status(),201)
+  await b.getByRole('button',{name:'接受邀请',exact:true}).click()
   await Promise.all([a,b].map(p=>p.getByRole('link',{name:'进入当前友谊赛'}).click()))
   await Promise.all([a,b].map(p=>p.frameLocator('iframe').locator('#arena[data-committed-seq="0"]').waitFor()))
   const friend=await same()
+  assert.equal(await a.getByRole('button',{name:'离开本局'}).count(),0)
   assert.notEqual(friend.battleId,ranked.battleId)
   assert.deepEqual([friend.mode,friend.ranked,friend.rewardEnabled],['friendly',false,false])
   await denied(a,'ranked');await enter(a,'friendly')
   assert.equal((await same()).battleId,friend.battleId)
-  console.log('Same lobby / same two Edge sessions: pending ranked and live ranked reject switching; invite acceptance blocked while sender waits for ranked; rank terminal no longer blocks mode switching; both enter friendly from same lobby and cannot switch to ranked while active.')
+  console.log('Same two Edge sessions: early leave rejected; each actor releases only their old binding; peer can reload old terminal; new match has clean draft/deadline and distinct ID; stale leave rejected; original records unchanged; friendly invitation still works.')
  },20000)
  await scenario(async({pages:[a],get,enter,denied})=>{
   await enter(a,'ranked')

@@ -71,6 +71,16 @@ export function openMatchedHumanPvp({ enabled=false, db, lookup, directory, turn
     },
     status(account){const live=queue.status(account);return {...(live.status==='matched'?live:notices.get(account)??live),fallbackEnabled:!!fallback}},
     cancel(account){clear(account);notices.delete(account);return queue.cancel(account)},
+    leave(account,battleId){
+      const current=queue.status(account)
+      if(!current.ok)return {status:401,value:current}
+      if(current.status!=='matched'||current.battleId!==battleId)return {status:409,value:{code:'ROOM_BINDING_CHANGED'}}
+      const condition=load(current.battleId).snapshot(account)
+      if(condition.status!==200)return condition
+      if(!['player','enemy','draw'].includes(condition.value.outcome))return {status:409,value:{code:'ROOM_STILL_ACTIVE'}}
+      if(queue.releaseActor(account,current.battleId)!==1)return {status:409,value:{code:'ROOM_BINDING_CHANGED'}}
+      return {status:200,value:{status:'idle'}}
+    },
     snapshot:account=>choose(account,room=>room.snapshot(account)),
     draft:(account,body)=>choose(account,room=>room.draft(account,body)),
     confirm:(account,body)=>choose(account,room=>room.confirm(account,body)),

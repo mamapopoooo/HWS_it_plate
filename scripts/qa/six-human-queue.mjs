@@ -32,6 +32,7 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
   const find = db.prepare('SELECT room FROM six_human_admission WHERE battle=?')
   const active = db.prepare('SELECT DISTINCT battle FROM six_human_queue WHERE battle IS NOT NULL ORDER BY battle')
   const finish = db.prepare('DELETE FROM six_human_queue WHERE battle=?')
+  const finishActor = db.prepare('DELETE FROM six_human_queue WHERE account=? AND battle=?')
   const safeNow = () => {
     const now = clock()
     if (!Number.isSafeInteger(now) || now < 0 || !Number.isSafeInteger(now + maxWaitMs)) throw Error('Invalid queue clock')
@@ -141,5 +142,9 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
     loadAdmission(battleId) { const row = find.get(battleId); return row ? JSON.parse(row.room) : null },
     // Trusted terminal callback only, releases both queues without deleting the admission evidence.
     release(battleId) { return finish.run(battleId).changes },
+    // Trusted host supplies an already finished room; release only the caller's binding.
+    releaseActor(account,battleId) {
+      return id(account)&&id(battleId) ? finishActor.run(account,battleId).changes : 0
+    },
   }
 }

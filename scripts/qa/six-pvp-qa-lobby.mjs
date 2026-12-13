@@ -11,7 +11,7 @@ import { startFriendlyPvp } from './six-friendly-invites.mjs'
 import { createHumanPvpArenaViews } from './six-human-pvp-arena.mjs'
 
 const lobby=readFileSync(new URL('./six-pvp-qa-lobby.html',import.meta.url))
-const rankPaths=new Set(['/pvp','/pvp/arena','/pvp/arena-state','/pvp/snapshot','/pvp/draft','/pvp/confirm','/pvp/queue','/pvp/queue/cancel'])
+const rankPaths=new Set(['/pvp','/pvp/arena','/pvp/arena-state','/pvp/snapshot','/pvp/draft','/pvp/confirm','/pvp/queue','/pvp/queue/cancel','/pvp/leave'])
 const friendPaths=new Set(['/pvp','/pvp/arena','/pvp/arena-state','/pvp/snapshot','/pvp/draft','/pvp/confirm','/friendly','/friendly/inbox','/friendly/invite','/friendly/accept','/friendly/reject'])
 const modes=['ranked','friendly']
 const entry=mode=>mode==='ranked'?'/pvp':'/friendly'
