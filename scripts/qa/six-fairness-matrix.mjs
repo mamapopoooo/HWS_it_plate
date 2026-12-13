@@ -4,6 +4,7 @@ import { fixture } from './six-replay-fixture.mjs'
 import { selectPracticeAiActions as chooseAi } from './six-dev-ai.mjs'
 import { resolveSixRound as resolve } from '../../shared/six/round.mjs'
 import { tieFirstForTurn } from './six-dev-ties.mjs'
+import { selectCounterfactual } from './six-heal-counterfactual.mjs'
 
 const SIDES=['player','enemy']
 const roles=['ward','heal','cleave'] // exactly the DEV synthetic room's three specialties
@@ -27,12 +28,13 @@ function initial(modes,priority,rotate) {
  state.pets=[...team(priority),...team(SIDES.find(s=>s!==priority))]
  return state
 }
-function plan(state,side){
- if(side==='enemy')return chooseAi(state)
+function plan(state,side,policy){
+ const choose=view=>policy?selectCounterfactual(view,policy):chooseAi(view)
+ if(side==='enemy')return choose(state)
  const flipped=clone(state)
  flipped.energy={player:state.energy.enemy,enemy:state.energy.player}
  for(const pet of flipped.pets)pet.side=pet.side==='player'?'enemy':'player'
- return chooseAi(flipped)
+ return choose(flipped)
 }
 function play(spec) {
  let state=initial(spec.modes,spec.priority,spec.rotate)
@@ -40,7 +42,7 @@ function play(spec) {
  const totals=()=>Object.fromEntries(SIDES.map(side=>[side,sum(alive(state,side).map(p=>p.hp))]))
  for(let turn=1;turn<=12;turn++){
   const before={...state.energy}
-  const actions=Object.fromEntries(SIDES.map(side=>[side,plan(state,side)]))
+  const actions=Object.fromEntries(SIDES.map(side=>[side,plan(state,side,spec.policies?.[side])]))
   const used={}
   for(const side of SIDES){
    assert.ok(actions[side],spec.name+' invalid AI')
@@ -81,11 +83,19 @@ const seeded=process.argv.includes('--seeded')
 const testSeeds=['0','1','2','3','4','5','6','7','8','9'].map(c=>c.repeat(64))
 const pair=SIDES.map(side=>testSeeds.find(seed=>tieFirstForTurn(seed,1)===side))
 assert.ok(pair.every(Boolean))
-const suite=seeded ? cases.filter(c=>c.family==='mirror').flatMap(c=>pair.map(seed=>({
+const counter=process.argv.includes('--heal-counterfactual')
+const counterCases=cases.filter(c=>c.family==='mirror'&&c.priority==='player').flatMap(c=>pair.flatMap(seed=>[
+ {...c,name:c.name+'-baseline-'+tieFirstForTurn(seed,1),seed,policies:{player:'baseline',enemy:'baseline'}},
+ ...['safe-heal','ward-then-safe'].flatMap(policy=>SIDES.map(side=>({
+   ...c,seed,name:c.name+'-'+tieFirstForTurn(seed,1)+'-'+side+'-'+policy,
+   policies:Object.fromEntries(SIDES.map(s=>[s,s===side?policy:'baseline']))
+ })))
+]))
+const suite=counter ? counterCases : seeded ? cases.filter(c=>c.family==='mirror').flatMap(c=>pair.map(seed=>({
  ...c,name:c.name+'-first-'+tieFirstForTurn(seed,1),seed,
 }))) : cases
 const rows=suite.map(play)
-if (seeded) for(const seed of pair)for(const rotate of [false,true]){
+if (seeded&&!counter) for(const seed of pair)for(const rotate of [false,true]){
  const same=rows.filter(r=>r.seed===seed&&r.rotate===rotate)
  assert.equal(same.length,2)
  assert.equal(same[0].outcome,same[1].outcome,'fixed roster side still determines the result')
