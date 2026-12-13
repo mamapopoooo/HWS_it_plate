@@ -212,7 +212,7 @@ function back() {
       </div>
       <p class="gk__fine">
         保底：{{ ECONOMY.gacha.pityTier2 }} 抽内必出「{{ tierName(2) }}」及以上，{{ ECONOMY.gacha.pityTier3 }} 抽内必出「{{ tierName(3) }}」及以上；
-        最高阶「{{ tierName(5) }}」不进抽卡池，需集齐阴鱼与阳鱼后自行造物。
+        最高阶「{{ tierName(5) }}」不进抽卡池，已集齐阴鱼与阳鱼可先看造物预览，投稿暂未开放。
       </p>
     </section>
 
