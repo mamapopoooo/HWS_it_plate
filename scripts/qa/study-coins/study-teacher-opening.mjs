@@ -4,7 +4,7 @@ import { db } from '../../../server/db.js';
 import { previewPath } from './study-signed-preview.mjs';
 
 // Reuses the reviewed explicit teacher/class/revocation predicate, not the awards capability.
-export function mountStudyTeacherOpening(app, { env, quiz }) {
+export function mountStudyTeacherOpening(app, { env, quiz, readOnly = false }) {
   if (process.platform !== 'win32' || env.NODE_ENV !== 'development' ||
       env.MOJING_STUDY_SESSION_QA !== '1' || env.MOJING_STUDY_TEACHER_QA !== '1' ||
       env.PET_GARDEN_DB !== ':memory:' ||
@@ -25,12 +25,38 @@ export function mountStudyTeacherOpening(app, { env, quiz }) {
     CREATE TRIGGER IF NOT EXISTS qa_study_audit_no_delete BEFORE DELETE ON qa_study_opening_audit
       BEGIN SELECT RAISE(ABORT,'study opening audit is append-only'); END;
   `);
-  const grant = db.prepare(`
-    SELECT g.grade FROM qa_study_teacher_grants g
+  const delegatedClasses = `
+      FROM qa_study_teacher_grants g
       JOIN classes c ON c.id=g.class_id JOIN users u ON u.id=g.teacher_id
-     WHERE g.teacher_id=? AND g.class_id=? AND g.revoked_at IS NULL
-       AND u.role='teacher' AND COALESCE(u.is_guest,0)=0`);
+     WHERE g.teacher_id=? AND g.revoked_at IS NULL
+       AND u.role='teacher' AND COALESCE(u.is_guest,0)=0`;
+  const grant = db.prepare(`SELECT g.grade ${delegatedClasses} AND g.class_id=?`);
   const get = db.prepare('SELECT grade,unit,version,digest,opening_id AS openingId FROM qa_study_openings WHERE class_id=?');
+  const requireSigned = (req,res,next)=>{
+    res.set('Cache-Control','private, no-store');
+    if (!/^Bearer \S+$/.test(req.get('authorization')||'')||req.get('authorization')==='Bearer guest')
+      return res.status(401).json({ok:false,code:'SESSION_REQUIRED'});
+    return authMiddleware(req,res,next);
+  };
+  if (readOnly) {
+    const list = db.prepare(`SELECT g.class_id AS classId,g.grade,c.name AS label ${delegatedClasses} ORDER BY c.name,g.class_id`);
+    const reader = express.Router();
+    reader.get('/',requireSigned,(req,res)=>{
+      if (Object.keys(req.query).length || req.get('content-length') || req.get('transfer-encoding'))
+        return res.status(400).json({ok:false,code:'INVALID_INPUT'});
+      const allowed=list.all(req.userId);
+      if (!allowed.length) return res.status(403).json({ok:false,code:'CLASS_STATUS_UNAVAILABLE'});
+      const classes=allowed.map(({classId,grade,label})=>{
+        const current=get.get(classId);
+        return current?.grade===grade && quiz.hasApproval(current)
+          ? {label,grade,state:'open',unit:current.unit,version:current.version}
+          : {label,grade,state:'closed'};
+      });
+      return res.json({ok:true,classes});
+    });
+    app.use(previewPath+'/teacher-class-status',reader);
+    return true; // no teacher-opening write route is mounted in this mode
+  }
   const latestRevision = db.prepare('SELECT id FROM qa_study_opening_audit WHERE class_id=? ORDER BY id DESC LIMIT 1');
   const add = db.prepare('INSERT INTO qa_study_openings VALUES (?,?,?,?,?,?)');
   const drop = db.prepare('DELETE FROM qa_study_openings WHERE class_id=?');
@@ -54,12 +80,7 @@ export function mountStudyTeacherOpening(app, { env, quiz }) {
     return [200,{ok:true,opened,replayed:false,revision:Number(event.lastInsertRowid)}];
   });
   const router=express.Router();
-  router.use((req,res,next)=>{
-    res.set('Cache-Control','private, no-store');
-    if (!/^Bearer \S+$/.test(req.get('authorization')||'')||req.get('authorization')==='Bearer guest')
-      return res.status(401).json({ok:false,code:'SESSION_REQUIRED'});
-    return authMiddleware(req,res,next);
-  });
+  router.use(requireSigned);
   router.use(express.json({limit:'4kb'}));
   router.post('/',(req,res)=>{
     const b=req.body, fields=['classId','unit','version','digest','opened','expectedRevision'];
