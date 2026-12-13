@@ -58,7 +58,7 @@ Windows 若拦截 PowerShell 的 `npm.ps1`，用 `npm.cmd` 执行以上 npm 命�
 
 ### Windows 双版本回环演练（不是发布器）
 
-- 合成故障回归：`node --test scripts/qa/win-release-rollback.test.mjs`。
+- 合成故障回归：`node --test scripts/qa/win-release-rollback.check.mjs`。
 - 实际构建冒烟：准备两个不同的 Windows 候选工作区（各自已安装锁定依赖并构建），运行 `node scripts/qa/verify-real-ab.mjs <旧候选目录> <新候选目录>`。两个服务各用新建的虚构数据库，绑定随机回环端口；不要传正式目录或带真实数据的路径。
 - 实验核对入口 HTML 与直接引用的 CSS/JS 哈希、真实后端 `/api/health` 和 `/api/v3/config`。新包预检失败不切指针；新包切换后返回 503，切回旧包并重验页面和接口；健康的新、旧包可依次切换。脚本保留临时演练文件用于诊断，不操作生产。
 - 当前只是 Windows 发布切换实验。后端仍从各自候选目录运行，未覆盖全发布包、同一数据库迁移后的向后兼容、实际部署器或进程崩溃恢复。下一步用明确允许公开的文件清单生成两份可独立启动的包，排除审核素材、数据库和凭据，再验全量哈希和共享虚构数据库兼容。
