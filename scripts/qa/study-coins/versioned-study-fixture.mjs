@@ -16,7 +16,7 @@ const revisionNum=v=>typeof v==='string'&&/^v[1-9]\d{0,4}$/.test(v)?Number(v.sli
 const normalize=({grade,unit,unitVersion,questions})=>({grade,unit,unitVersion,questions});
 const parseJSON=s=>deepFreeze(JSON.parse(s));
 
-export function createVersionedStudyFixture({clock,minimumVariants=5,database}={}){
+export function createVersionedStudyFixture({clock,minimumVariants=5,database,readStudyOpening}={}){
  const db=database??new DatabaseSync(':memory:');db.exec(`
   PRAGMA foreign_keys=ON;
   CREATE TABLE IF NOT EXISTS revisions(grade TEXT NOT NULL,unit TEXT NOT NULL,version TEXT NOT NULL,digest TEXT NOT NULL,content TEXT NOT NULL,
@@ -32,7 +32,7 @@ export function createVersionedStudyFixture({clock,minimumVariants=5,database}={
   CREATE TRIGGER IF NOT EXISTS no_approval_delete BEFORE DELETE ON approvals BEGIN SELECT RAISE(ABORT,'Fixture approval immutable');END;
  `);
  const bank=Object.create(null), keyByUnit=new Map();
- const quiz=createStudyQuizFixture({bank,clock,database});
+ const quiz=createStudyQuizFixture({bank,clock,database,readStudyOpening});
  const identity=({grade,unit,version})=>typeof grade==='string'&&typeof unit==='string'&&revisionNum(version)!==null;
  const withLock=fn=>{db.exec('BEGIN IMMEDIATE');try{const out=fn();db.exec('COMMIT');return out;}
   catch(error){if(db.isTransaction)db.exec('ROLLBACK');throw error;}};
@@ -87,15 +87,16 @@ export function createVersionedStudyFixture({clock,minimumVariants=5,database}={
     keyByUnit.set(unit,key);
    }
    // Existing open attempts still use their stored snapshot, even when the catalog has moved on.
-   return quiz.start(profile,unit);
+   return quiz.start(profile,unit,ptr);
  }
  function hasApproval({grade,unit,version,digest}){
    return Boolean(db.prepare('SELECT 1 FROM approvals WHERE grade=? AND unit=? AND version=? AND digest=?').get(grade,unit,version,digest));
  }
  function start(profile,unit){return startAt(profile,unit,profile && active(profile.grade,unit));}
- function startApproved(profile,{grade,unit,version,digest}){
+ function startApproved(profile,opening){
+   const {grade,unit,version,digest}=opening;
    if(profile?.grade!==grade || !hasApproval({grade,unit,version,digest})) return deny('NO_APPROVED_UNIT');
-   return startAt(profile,unit,{version,digest});
+   return startAt(profile,unit,opening);
  }
  function settlement(account,attemptId){return quiz.settlement(account,attemptId);}
  function submit(profile,attemptId,answers){return quiz.submit(profile,attemptId,answers);}
