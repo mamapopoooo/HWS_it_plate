@@ -108,7 +108,7 @@ function toggleTeamSelect(petId: string) {
   } else if (team.value.length < 3) {
     team.value.push(pet)
   } else {
-    alert('队伍已满，最多4只宠物')
+    alert('队伍已满，最多3只灵宠')
   }
 }
 
