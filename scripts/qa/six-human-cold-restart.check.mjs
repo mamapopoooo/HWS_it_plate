@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import {fork} from 'node:child_process'
 import {randomUUID} from 'node:crypto'
-import {existsSync,mkdtempSync,readdirSync,rmdirSync,unlinkSync} from 'node:fs'
-import {join} from 'node:path'
+import {existsSync,mkdtempSync,readdirSync,rmdirSync,unlinkSync,writeSync} from 'node:fs'
+import {join,resolve} from 'node:path'
 import {tmpdir} from 'node:os'
 import {setTimeout as wait} from 'node:timers/promises'
 import Database from 'better-sqlite3'
@@ -24,10 +24,44 @@ const authOnly=s=>{
  assert(!Object.hasOwn(s,'opponentActions'));assert(!Object.hasOwn(s,'options'))
  assert(!Object.hasOwn(s.tie,'seed')||s.outcome!==null)
 }
-async function run({phase,root,cookies,prior}){
+function stopAtCommit(roomFile,phase,intent){
+ const original=Database.prototype.transaction
+ const park=inTransaction=>{
+  writeSync(1,'QA_FAULT_PARKED '+phase+' '+process.pid+' '+Number(inTransaction)+'\n')
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0)
+ }
+ Database.prototype.transaction=function(fn){
+  if(resolve(this.name)!==resolve(roomFile))return original.call(this,fn)
+  const room=this
+  const relevant=args=>args[1]==='confirm'&&args[2]?.requestId===intent.requestId
+  const before=phase==='crash-before'
+  const native=original.call(room,function(...args){
+   const value=fn.apply(this,args)
+   if(before&&relevant(args)){
+    assert.equal(value.status,200);assert.equal(value.value.seq,intent.turn);assert.equal(room.inTransaction,true)
+    park(room.inTransaction)
+   }
+   return value
+  })
+  const call=method=>function(...args){
+   const value=native[method].apply(this,args)
+   if(!before&&relevant(args)){
+    assert.equal(value.status,200);assert.equal(value.value.seq,intent.turn);assert.equal(room.inTransaction,false)
+    park(room.inTransaction)
+   }
+   return value
+  }
+  const wrapped=call('default')
+  return Object.assign(wrapped,{default:wrapped,deferred:call('deferred'),immediate:call('immediate'),exclusive:call('exclusive'),database:room})
+ }
+ return ()=>{Database.prototype.transaction=original}
+}
+
+async function run({phase,root,cookies,prior,mode}){
  assert(process.env.NODE_ENV==='development')
  const database=new Database(join(root,'queue.sqlite'))
- const host=openMatchedHumanPvp({enabled:true,db:database,lookup,directory:root,turnMs})
+ const restoreProbe=phase.startsWith('crash-')?stopAtCommit(join(root,prior.battleId+'.sqlite'),phase,prior.bRequest):()=>{}
+ const host=openMatchedHumanPvp({enabled:true,db:database,lookup,directory:root,turnMs:mode==='crash'?12000:turnMs})
  const server=await startHumanPvp({enabled:true,accounts,matchService:host,ownTeam:team,
   lookupAccount:header=>accounts[cookies.indexOf(header)]??null})
  const api=async(i,p,body,discard=false)=>{
@@ -54,14 +88,46 @@ async function run({phase,root,cookies,prior}){
    const a=await snapshot(0), b=await snapshot(1)
    assert.equal(a.battleId,b.battleId);assert.equal(a.deadline,b.deadline);assert.notEqual(a.side,b.side)
    assert.equal((await good(0,'draft',draft(a,3))).revision,1)
-   assert.equal((await good(1,'draft',draft(b,1))).revision,1)
+   assert.equal((await good(1,'draft',draft(b,mode==='crash'?3:1))).revision,1)
    const aRequest=confirm(a,'cold-round1-left'), aReceipt=await good(0,'confirm',aRequest)
    assert.equal(aReceipt.seq,0)
    const pending=await snapshot(1)
    assert.equal(pending.opponentLocked,true);assert.equal(pending.own.locked,false)
-   assert.equal(pending.own.actions.length,1);assert.equal(pending.last,null)
-   return {battleId:a.battleId,deadline:a.deadline,aRequest,aReceipt}
+   assert.equal(pending.own.actions.length,mode==='crash'?3:1);assert.equal(pending.last,null)
+   return {battleId:a.battleId,deadline:a.deadline,aRequest,aReceipt,bRequest:confirm(b,'crash-round1-right')}
   }
+  if(phase==='crash-before'||phase==='crash-after'){
+   const r=await api(1,'confirm',prior.bRequest)
+   assert.fail('Probe did not hold before HTTP response; status '+r.status)
+  }
+  if(phase==='inspect-before'){
+   const a=await snapshot(0), b=await snapshot(1)
+   assert.equal(a.battleId,prior.battleId);assert.equal(b.battleId,prior.battleId)
+   assert.equal(a.deadline,prior.deadline);assert.equal(b.deadline,prior.deadline)
+   assert.equal(a.own.locked,true);assert.equal(b.own.locked,false)
+   assert.equal(a.own.actions.length,3);assert.equal(b.own.actions.length,3)
+   assert.equal(b.last,null);assert.equal(commits(prior.battleId).length,0)
+   const committed=await good(1,'confirm',prior.bRequest)
+   assert.equal(committed.seq,1);assert.deepEqual(await good(1,'confirm',prior.bRequest),committed)
+   assert.deepEqual(commits(prior.battleId).map(c=>c.turn),[1])
+   const a2=await snapshot(0), b2=await snapshot(1)
+   await good(0,'draft',draft(a2,3));await good(1,'draft',draft(b2,3))
+   await good(0,'confirm',confirm(a2,'crash-round2-left'))
+   return {battleId:prior.battleId,deadline:b2.deadline,bRequest:confirm(b2,'crash-round2-right')}
+  }
+  if(phase==='inspect-after'){
+   const a=await snapshot(0), b=await snapshot(1)
+   assert.equal(a.battleId,prior.battleId);assert.equal(b.battleId,prior.battleId)
+   assert.equal(a.deadline,b.deadline);assert.equal(a.deadline,prior.persistedDeadline)
+   const nextDeadline=a.deadline
+   assert.deepEqual(commits(prior.battleId).map(c=>c.turn),[1,2])
+   const confirmed=await good(1,'confirm',prior.bRequest);assert.equal(confirmed.seq,2)
+   assert.deepEqual(await good(1,'confirm',prior.bRequest),confirmed)
+   assert.deepEqual(commits(prior.battleId).map(c=>c.turn),[1,2])
+   assert.equal((await snapshot(0)).deadline,nextDeadline)
+   return {battleId:a.battleId,unavailableResponse:prior.bRequest}
+  }
+
   if(phase==='during'){
    const a=await snapshot(0), b=await snapshot(1)
    assert.equal(a.battleId,prior.battleId);assert.equal(b.battleId,prior.battleId)
@@ -107,7 +173,7 @@ async function run({phase,root,cookies,prior}){
   assert.equal(terminal.battleId,prior.battleId);assert.equal(terminal.outcome,prior.outcome)
   assert.equal(terminal.deadline,null);assert.equal(commits(prior.battleId).length,12)
   return {ok:true}
- }finally{await server.close();database.close()}
+ }finally{restoreProbe();await server.close();database.close()}
 }
 
 if(process.argv.includes('--cold-worker')){
@@ -117,7 +183,7 @@ if(process.argv.includes('--cold-worker')){
  const root=mkdtempSync(join(tmpdir(),'six-human-cold-process-'))
  const cookies=accounts.map(()=> 'qa_synthetic='+randomUUID())
  const seen=new Set()
- async function worker(phase,prior){
+ async function worker(phase,prior,mode){
   const child=fork(new URL(import.meta.url),['--cold-worker'],{windowsHide:true,
    env:{SYSTEMROOT:process.env.SYSTEMROOT,TEMP:process.env.TEMP,TMP:process.env.TMP,NODE_ENV:'development'}})
   let packet
@@ -125,16 +191,59 @@ if(process.argv.includes('--cold-worker')){
    child.once('message',m=>packet=m);child.once('error',reject)
    child.once('exit',code=>code===0&&packet?.result?resolve(packet):reject(Error('Cold phase failed: '+phase)))
   })
-  const timer=setTimeout(()=>child.kill(),16000);child.send({phase,prior,root,cookies})
+  const timer=setTimeout(()=>child.kill(),16000);child.send({phase,prior,root,cookies,mode})
   try{
    const msg=await done;assert(!seen.has(msg.pid));seen.add(msg.pid)
    return msg.result
   }finally{clearTimeout(timer)}
  }
+ async function crash(phase,prior){
+  const child=fork(new URL(import.meta.url),['--cold-worker'],{windowsHide:true,
+   stdio:['ignore','pipe','inherit','ipc'],
+   env:{SYSTEMROOT:process.env.SYSTEMROOT,TEMP:process.env.TEMP,TMP:process.env.TMP,NODE_ENV:'development'}})
+  const pid=child.pid
+  assert(Number.isSafeInteger(pid)&&pid>0&&pid!==process.pid&&!seen.has(pid))
+  const expected='QA_FAULT_PARKED '+phase+' '+pid+' '+Number(phase==='crash-before')
+  let stdout='',parked=false,killSent=false,replied=false
+  const stopped=new Promise((resolve,reject)=>{
+   child.once('message',()=>{replied=true})
+   child.once('error',reject)
+   child.stdout.on('data',chunk=>{
+    stdout+=chunk.toString('utf8')
+    if(!parked&&stdout.split(/\r?\n/).includes(expected)){
+     parked=true
+     // Never enumerate Windows processes or target a detached process by name or PID.
+     assert.equal(child.pid,pid);killSent=child.kill('SIGKILL')
+    }
+   })
+   child.once('exit',(code,signal)=>{
+    if(!parked||!killSent||replied||!(signal||code!==0))reject(Error('Unproved child kill: '+phase))
+    else resolve()
+   })
+  })
+  const timer=setTimeout(()=>child.kill('SIGKILL'),12000)
+  child.send({phase,prior,root,cookies,mode:'crash'})
+  try{await stopped;seen.add(pid)}finally{clearTimeout(timer)}
+ }
+
  try {
-  let evidence=await worker('before');evidence=await worker('during',evidence)
-  evidence=await worker('finish',evidence);assert.deepEqual(await worker('after',evidence),{ok:true})
-  console.log('PASS Windows four cold processes: authenticated dual-party admission, original deadline/private drafts, unattended timeout, confirmation replay, one terminal, QA tables only')
+  if(process.argv.includes('--crash')){
+   let evidence=await worker('before',undefined,'crash');await crash('crash-before',evidence)
+   evidence=await worker('inspect-before',evidence,'crash');await crash('crash-after',evidence)
+   const artifact=new Database(join(root,evidence.battleId+'.sqlite'),{readonly:true,fileMustExist:true})
+   try{
+    const persisted=JSON.parse(artifact.prepare('SELECT payload FROM room WHERE slot=1').pluck().get())
+    assert.equal(persisted.id,evidence.battleId);assert.equal(persisted.seq,2)
+    evidence={...evidence,persistedDeadline:persisted.deadline}
+   }finally{artifact.close()}
+   evidence=await worker('inspect-after',evidence,'crash');evidence=await worker('finish',evidence,'crash')
+   assert.deepEqual(await worker('after',evidence,'crash'),{ok:true})
+   console.log('PASS Windows forced child exit on both sides of COMMIT: rollback once, committed replay once, persisted deadline, unique terminal')
+  }else{
+   let evidence=await worker('before');evidence=await worker('during',evidence)
+   evidence=await worker('finish',evidence);assert.deepEqual(await worker('after',evidence),{ok:true})
+   console.log('PASS Windows four cold processes: authenticated dual-party admission, original deadline/private drafts, unattended timeout, confirmation replay, one terminal, QA tables only')
+  }
  }finally{
   for(const name of readdirSync(root))unlinkSync(join(root,name))
   if(existsSync(root))rmdirSync(root)
