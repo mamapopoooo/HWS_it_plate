@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "status": "qa-proposal-only",
+  "businessReadable": false,
+  "runtimeInputs": {
+    "sharedMoves": "shared/six/round.mjs (read-only)",
+    "lifecycle": "existing scripts/qa/six-fairness-matrix.mjs"
+  },
+  "party": [
+    {
+      "templateId": "pet_luwu",
+      "role": "guardian",
+      "basic": "hit",
+      "signature": "ward",
+      "form1": "public/pets/luwu/form1.webp"
+    },
+    {
+      "templateId": "pet_zheng",
+      "role": "striker",
+      "basic": "hit",
+      "signature": null,
+      "form1": "public/pets/zheng/form1.webp"
+    },
+    {
+      "templateId": "pet_chiru",
+      "role": "healer",
+      "basic": "hit",
+      "signature": "heal",
+      "form1": null
+    }
+  ],
+  "hpScenarios": [
+    {
+      "id": "fixture-30",
+      "hp": 30,
+      "source": "fixture().state.pets[*].hp / max"
+    },
+    {
+      "id": "survive-two-hits",
+      "hp": 37,
+      "source": "2 × existing shared hit.value (18) + 1"
+    },
+    {
+      "id": "survive-three-hits",
+      "hp": 55,
+      "source": "3 × existing shared hit.value (18) + 1"
+    }
+  ],
+  "notApproved": [
+    "正式面板、技能装备与第二主动",
+    "新手发放",
+    "赤鱬 Form1 立绘",
+    "入场接口、权威结算与奖励"
+  ]
+}
