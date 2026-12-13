@@ -7,7 +7,7 @@ import { mkdtempSync, readdirSync, unlinkSync, rmdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import Sqlite from 'better-sqlite3'
-import { startPvpQaLobby } from './six-pvp-qa-lobby.mjs'
+import { readQaLaunchCommit,startPvpQaLobby } from './six-pvp-qa-lobby.mjs'
 import { buildRankedAiFallback } from './six-human-ranked-fallback.mjs'
 import { openSupportLoadoutQa } from './six-human-support-persistence.mjs'
 
@@ -46,6 +46,9 @@ const fallback=afterMs=>buildRankedAiFallback({afterMs,readPolicy:()=>({
 })})
 async function scenario(test,delay){
  const folder=mkdtempSync(join(tmpdir(),'mojing-pvp-lobby-'))
+ const expectedRevision=readQaLaunchCommit()
+ if(expectedRevision)assert.equal(expectedRevision,execFileSync('git',['rev-parse','--verify','HEAD'],{cwd:new URL('../../',import.meta.url),encoding:'utf8'}).trim().slice(0,7))
+ assert.equal(readQaLaunchCommit(folder),null,'a non-Git folder must not inherit an unrelated revision')
  const supportFolder=supportProof?mkdtempSync(join(tmpdir(),'mojing-synthetic-support-loadout-')):null
  const contexts=[]
  let service,store
@@ -75,10 +78,26 @@ async function scenario(test,delay){
    page.on('pageerror',e=>errors.push(e.message))
    await page.goto(service.origin+'/lobby')
    await page.getByRole('heading',{name:'六宠游戏大厅'}).waitFor()
+   await page.getByText('本机对战候选 · 正式未上线',{exact:true}).waitFor()
+   const marker=page.locator('#launch-commit')
+   if(expectedRevision){
+    assert.match(expectedRevision,/^[0-9a-f]{7}$/)
+    await marker.filter({hasText:expectedRevision}).waitFor()
+   }else assert.equal(await marker.innerText(),'未标识')
+   if(side===1&&!interactive){
+    // Render fallback for bad metadata without touching the real Git checkout.
+    const badVersion=route=>route.fulfill({json:{active:null,launchCommit:'unexpected/path/revision'}})
+    await page.route('**/lobby/status',badVersion)
+    await Promise.all([page.waitForResponse(r=>new URL(r.url()).pathname==='/lobby/status'),page.reload()])
+    assert.equal(await marker.innerText(),'未标识')
+    await page.unroute('**/lobby/status',badVersion)
+    await page.reload()
+   }
    assert.match(await page.locator('main').innerText(),/先等同段真人.*高 Rank.*对等 AI/s)
    assert.match(await page.locator('main').innerText(),/不上分，不发任务、经验、物品或货币奖励/)
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth))
    await page.getByText('自己的本机接收码：'+codes[side],{exact:true}).waitFor()
+   if(expectedRevision)assert.equal(await marker.innerText(),expectedRevision)
    assert.equal(await page.getByText('自己的本机接收码：'+codes[1-side],{exact:true}).count(),0)
   }
   const get=async(side,path,body)=>{

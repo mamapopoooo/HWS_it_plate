@@ -1,12 +1,13 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>六宠游戏大厅 · 本机 QA</title>
 <style>
 :root{font:16px/1.5 system-ui,"Microsoft YaHei",sans-serif;background:#172e25;color:#f5f0e0}*{box-sizing:border-box}body{margin:0}
+ #build{font-size:.875rem;color:#ffe2a4} #build code{white-space:nowrap}
 main{max-width:820px;margin:auto;padding:20px}section{border:1px solid #718779;background:#244034;padding:14px;border-radius:10px}
 h1,h2,p{margin:.35em 0 .6em}.choices{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
 button{font:inherit;min-height:44px;padding:5px 12px;border-radius:7px;background:#e0ebc4;color:#193125;cursor:pointer}
 button:focus-visible{outline:3px solid #ffda85;outline-offset:2px}@media(max-width:500px){.choices{grid-template-columns:1fr}}
 </style>
-<main><h1>六宠游戏大厅</h1><p>本机双人验收 · 不连接正式服务</p><div class="choices">
+<main><h1>六宠游戏大厅</h1><p id="build"><strong>本机对战候选 · 正式未上线</strong> <span aria-hidden="true">·</span> 启动基线 <code id="launch-commit">未标识</code></p><div class="choices">
 <section><h2>排位匹配</h2><p>先等同段真人；只有高 Rank 等不到真人、且有对等 AI，才回退到 AI。本机不实际结算排位分。</p>
 <button type="button" data-mode="ranked">进入排位匹配</button></section>
 <section><h2>友谊邀战</h2><p>通过朋友私下分享的接收码邀请；不上分，不发任务、经验、物品或货币奖励。</p>
@@ -38,6 +39,7 @@ button:focus-visible{outline:3px solid #ffda85;outline-offset:2px}@media(max-wid
  fetch('/lobby/status').then(async r=>{
   if(!r.ok)return
   const status=await r.json();show(status.active);showSupport(status.support)
+  if(typeof status.launchCommit==='string'&&/^[0-9a-f]{7}$/.test(status.launchCommit))document.getElementById('launch-commit').textContent=status.launchCommit
   if(status.ownCode){const code=document.getElementById('own-code');code.textContent='自己的本机接收码：'+status.ownCode;code.hidden=false}
  }).catch(()=>{notice.textContent='暂未连上本机房间。'})
  async function go(route,body){

@@ -1,5 +1,6 @@
 // HUMAN_PVP_QA_ONLY: Windows QA coordinator: one outward session, two trusted local hosts, no production routes.
 import http from 'node:http'
+import { execFileSync } from 'node:child_process'
 import { once } from 'node:events'
 import { randomUUID } from 'node:crypto'
 import { readFileSync,mkdirSync } from 'node:fs'
@@ -17,10 +18,22 @@ const modes=['ranked','friendly']
 const entry=mode=>mode==='ranked'?'/pvp':'/friendly'
 const flag=code=>({code})
 
+export function readQaLaunchCommit(cwd=new URL('../../',import.meta.url)){
+ try{
+  const env={...process.env}
+  for(const key of ['GIT_DIR','GIT_WORK_TREE','GIT_COMMON_DIR'])delete env[key]
+  const version=execFileSync('git',['rev-parse','--show-prefix','--verify','HEAD'],{
+   cwd,env,encoding:'utf8',windowsHide:true,stdio:['ignore','pipe','ignore'],timeout:1500
+  })
+  return /^\r?\n([0-9a-f]{40}|[0-9a-f]{64})\r?\n$/.exec(version)?.[1].slice(0,7)??null
+ }catch{return null}
+}
+
 export async function startPvpQaLobby({enabled=false,accounts,lookupAccount,lookup,ownTeam,lookupTarget,readOwnContactCode,
  directory,turnMs,maxWaitMs,fallback,supportLoadout}={}){
  if(!enabled||process.env.NODE_ENV!=='development'||!Array.isArray(accounts)||
     new Set(accounts).size!==accounts.length||typeof lookupAccount!=='function')throw Error('QA lobby disabled')
+ const launchCommit=readQaLaunchCommit()
  const rankRoot=join(directory,'ranked'), friendRoot=join(directory,'friendly')
  mkdirSync(rankRoot,{recursive:true});mkdirSync(friendRoot,{recursive:true})
  const rankDb=new Sqlite(join(rankRoot,'queue.sqlite'))
@@ -89,7 +102,7 @@ export async function startPvpQaLobby({enabled=false,accounts,lookupAccount,look
    const op=async()=>{
     if(method==='GET'&&path==='/lobby/status'){
      const ownCode=readOwnContactCode?.(actor)
-     return send(200,{active:await activity(actor),...(supportLoadout?{support:supportLoadout.read(actor)}:{}),...(typeof ownCode==='string'&&/^[A-Z0-9-]{12,24}$/.test(ownCode)?{ownCode}:{})})
+     return send(200,{active:await activity(actor),launchCommit,...(supportLoadout?{support:supportLoadout.read(actor)}:{}),...(typeof ownCode==='string'&&/^[A-Z0-9-]{12,24}$/.test(ownCode)?{ownCode}:{})})
     }
     if(method==='POST'&&path==='/lobby/support'&&supportLoadout){
      if(!body||Array.isArray(body)||Object.keys(body).join()!=='move'||!['heal','ward'].includes(body.move))return send(400,flag('INVALID_LOADOUT'))
