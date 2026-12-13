@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>墨境 · 今日练习</title>
+<style>
+:root{font:16px/1.55 system-ui,sans-serif;color:#172d27;background:#eef0e5;--ink:#163b31;--accent:#3d6655;--line:#c4d1c5}
+*{box-sizing:border-box}body{margin:0}main{max-width:900px;margin:auto;padding:18px;overflow-wrap:anywhere}
+.top{background:var(--ink);color:#fff9e9;border-radius:18px;padding:20px;margin-bottom:16px}
+h1,h2,p{margin:0 0 8px}h1{font-size:clamp(1.6rem,5vw,2.5rem)}h2{font-size:1.2rem}
+.small{font-size:.88rem;color:#456253}.top .small{color:#cce1d5}
+.wallets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{background:#ffffff16;border:1px solid #ffffff30;border-radius:8px;padding:5px 10px}
+.card{background:#fffdf5;border:1px solid var(--line);border-radius:14px;margin:0 0 12px;padding:16px}
+fieldset{border:1px solid var(--line);border-radius:10px;min-width:0;margin:0 0 12px}legend{font-weight:650;padding:0 5px}
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+button,select,input[type=text]{font:inherit;border:1px solid var(--accent);border-radius:8px;padding:8px 12px;min-height:44px;max-width:100%}
+button{background:var(--ink);color:white;cursor:pointer}button:disabled{background:#d9e0d8;color:#41584c;cursor:default}button.secondary{background:#f2f5ee;color:var(--ink)}
+:focus-visible{outline:3px solid #a16a36;outline-offset:2px}.choice{display:inline-flex;align-items:center;min-height:44px;margin-right:12px;gap:5px}
+#status{min-height:2em;font-weight:650}.feedback{margin-top:12px}.feedback li{padding:3px 0}.good{color:#22603f}.wrong{color:#893719}
+[hidden]{display:none!important}
+</style></head>
+<body><main>
+<header class="top"><p class="small">Windows 本机演练 · 虚构题库 · 不计分</p><h1>墨境 · 今日练习</h1>
+<p>每组 5 道，答对 3 道达标。每日最多练习 10 组，只发一次学币。</p>
+<div class="wallets"><span class="chip">学币 <strong id="coins">0</strong></span><span class="chip">课堂积分 <strong id="classroom">0</strong></span><span class="chip" id="day">—</span></div></header>
+<section class="card"><h2>选一组题</h2><div class="actions"><label for="unit">练习单元</label><select id="unit"><option value="current">本单元 · 乘法</option><option value="review">旧单元 · 减法复习</option></select><button id="start" type="button">开始练习</button></div><p class="small" id="attempt"></p></section>
+<section class="card" id="quiz" hidden><h2>回答 5 道题</h2><form id="quiz-form"><div id="questions"></div><button id="submit" type="submit" disabled>交卷</button></form>
+<div id="feedback" class="feedback" aria-live="polite"></div><button id="claim" type="button" hidden>领取学币</button></section>
+<section class="card"><h2>学币集市</h2><p id="shop-state">测试饰品 · 20 学币</p><div class="actions"><button id="buy" type="button" disabled>用学币购买</button><button id="next-day" class="secondary" type="button">演练：快进到明天</button></div></section>
+<p id="status" role="status" aria-live="polite">请选择本单元或旧单元。</p>
+</main><script src="/study-coins-demo.js" defer></script></body></html>
