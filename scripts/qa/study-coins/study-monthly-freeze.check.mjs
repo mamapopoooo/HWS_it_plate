@@ -92,6 +92,10 @@ db=new DatabaseSync(path)
 preview=createMonthlyStudyPreview({database:db,clock})
 assert.deepEqual(preview.freezePrevious(),december)
 assert.equal(total(),0)
+if(process.argv.includes('--edge-preview')){
+ const { verifyTeacherFrozenEdge }=await import('./teacher-frozen-edge.mjs')
+ await verifyTeacherFrozenEdge(preview.viewPrevious(),path)
+}
 
 // Read-only loopback surface in the fixture only. No client input and no job/award mount.
 const srv=createServer((req,res)=>{

@@ -7,23 +7,23 @@
 fieldset{padding:.55rem;border:1px solid var(--line);border-radius:9px;margin:0 0 .6rem}.controls,.grid{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.controls label{font-weight:650}.controls input,.controls select{font:inherit;color:#172d20;background:#fff;border:1px solid #587566;border-radius:.35rem;min-height:40px;padding:4px 8px}.controls button{min-height:38px;padding:.35rem .65rem;border-radius:6px;border:1px solid #87968e;color:#36473d;background:#edf1ef}.controls button:disabled{opacity:1;cursor:not-allowed}.controls :focus-visible{outline:2px solid #1b6848;outline-offset:2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));margin:.5rem 0}.metric{border:1px solid var(--line);background:#f3f9f4;border-radius:8px;padding:.5rem}.metric strong{display:block;color:var(--accent);font-size:1.15rem}.warning{padding:.5rem;border-radius:7px;background:#fff5d7;color:#57390c}
 .table-wrap{max-width:100%;overflow:auto}table{font-size:.9rem;width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}caption{text-align:left;font-weight:700;padding:4px 0}th,td{text-align:left;border-bottom:1px solid var(--line);padding:.38rem .32rem;overflow-wrap:anywhere;vertical-align:top}thead th{color:#264333;background:#edf5ef}tbody tr:nth-child(even){background:#f7f8f7}.rank-table th:nth-child(1){width:11%}.rank-table th:nth-child(2){width:27%}.rank-table th:nth-child(3){width:17%}.rank-table th:nth-child(4){width:24%}.rank-table th:nth-child(5){width:21%}
-ul{padding-left:1.15rem}li{margin:.3rem 0}
+ul{padding-left:1.15rem}li{margin:.3rem 0}#diagnostics li{overflow-wrap:anywhere}
 @media(max-width:440px){main{padding:10px 9px}header,.pane{padding:10px}h1{font-size:1.4rem}.controls{align-items:stretch}.controls label{font-size:.9rem}table{font-size:.78rem}td,th{padding:.32rem .20rem}}
 </style></head><body><main aria-label="教师学习积分预览"><header>
-<span class="pill">本机合成预览 · 不会发放</span><h1>学习积分奖励预览</h1><p>与学生演练和正式账完全分离。这里只显示候选名单、奖励口径和待核预算。</p>
-<fieldset><legend>预览范围（北京时间）</legend><div class="controls">
+<span class="pill" id="preview-badge">离线模拟模式 · 不会发放</span><h1>学习积分奖励预览</h1><p>与学生演练和正式账完全分离。这里只显示候选名单、奖励口径和待核预算。</p>
+<p id="server-month" aria-live="polite"></p><fieldset id="preview-scope"><legend>预览范围（北京时间）</legend><div class="controls">
 <label for="month">月榜</label><select id="month"><option value="2026-12">2026 年 12 月（已冻结假数据）</option><option value="2027-01">2027 年 1 月（夹具当前月）</option></select>
 <label for="week">周内日期</label><input type="date" id="week" value="2026-12-03" min="2026-12-01" max="2027-01-31">
-</div></fieldset><div class="controls" aria-label="奖励操作（均关闭）"><button type="button" id="enable-teacher" disabled>教师自动奖励：关闭</button><button type="button" id="grant" disabled>发放积分：不可用</button></div></header>
+</div></fieldset><div id="preview-actions" class="controls" aria-label="奖励操作（均关闭）"><button type="button" id="enable-teacher" disabled>教师自动奖励：关闭</button><button type="button" id="grant" disabled>发放积分：不可用</button></div></header>
 <section class="pane" aria-labelledby="stats-title"><h2 id="stats-title">人数与待核预算</h2><div class="grid" id="stats" aria-live="polite"></div>
 <p id="cutoff" aria-live="polite"></p></section>
 <section class="pane" aria-labelledby="monthly-title"><h2 id="monthly-title">学习月榜</h2><p class="hint">同年级，至少 3 个达标学习日；先比天数，再比各有效日首交平均正确率。两项一样才并列。</p>
-<div id="monthly"></div></section><section class="pane" aria-labelledby="weekly-title"><h2 id="weekly-title">每周满分候选</h2>
+<div id="monthly"></div></section><section id="weekly-pane" class="pane" aria-labelledby="weekly-title"><h2 id="weekly-title">每周满分候选</h2>
 <p class="hint">五题全对，上海自然周每人最多 +1。同人同周做多组也不叠加；跨日旧组、暴露过答案的题组均不计。</p>
 <div id="weekly"></div></section>
 <section class="pane" aria-labelledby="sources-title"><h2 id="sources-title">来源与隔离边界</h2><ul id="sources"></ul><p>学习奖励不进入课堂累积分或境界、Rank，也不增加标准战斗能力。</p><ul id="diagnostics"></ul></section></main>
 <script>
-
+/* OFFLINE_SIMULATION_MODEL_START */
 "use strict";
 
 // Synthetic teacher QA. Calendar input is an already-normalized Asia/Shanghai day.
@@ -150,7 +150,9 @@ function makePreviewFixture(){
  });
 }
 
-const fixture=makePreviewFixture(),$=id=>document.getElementById(id),el=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=String(t);return n;};
+/* OFFLINE_SIMULATION_MODEL_END */
+const frozenMonthly=document.documentElement.dataset.previewMode==='server-frozen';
+const fixture=frozenMonthly?null:makePreviewFixture(),$=id=>document.getElementById(id),el=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=String(t);return n;};
 function table(label,columns,values,cls){
  const wrap=el('div');wrap.className='table-wrap';const tbl=el('table');tbl.className=cls;
  tbl.append(el('caption',label));const head=el('thead'), hr=el('tr');
@@ -158,6 +160,35 @@ function table(label,columns,values,cls){
  const body=el('tbody');for(const row of values){const tr=el('tr');for(const cell of row)tr.append(el('td',cell));body.append(tr);}
  tbl.append(body);wrap.append(tbl);return wrap;
 }
+function renderFrozen(){
+ $('preview-badge').textContent='合成实冻计划 · 不会发放';
+ const status=$('cutoff');
+ for(const id of ['stats','monthly','sources','diagnostics'])$(id).replaceChildren();
+ $('server-month').textContent='';
+ try{
+  const plan=JSON.parse($('frozen-monthly-data')?.textContent??'null');
+  if(!plan||plan.canGrant!==false||plan.fixtureOnly!==true||!/^\d{4}-(0[1-9]|1[0-2])$/.test(plan.month)||
+     !/^[a-f0-9]{64}$/.test(plan.digest)||!Array.isArray(plan.grades)||!Number.isSafeInteger(plan.budget)||
+     !plan.grades.every(g=>g&&['G6','G7'].includes(g.grade)&&Array.isArray(g.rows)&&Number.isSafeInteger(g.budget)&&
+       typeof g.cutoffTieBudgetReview==='boolean'&&g.rows.every(r=>r&&/^Demo-(0[1-9]|1[0-9]|20)$/.test(r.label)&&
+       Number.isSafeInteger(r.rank)&&r.rank>=1&&r.rank<=10&&Number.isSafeInteger(r.amount))))
+   throw Error('Invalid frozen plan');
+  const rows=plan.grades.reduce((n,g)=>n+g.rows.length,0),tie=plan.grades.some(g=>g.cutoffTieBudgetReview);
+  $('server-month').textContent='北京时间 '+plan.month+' · 服务端已冻结 · 不可发放';
+  $('stats').append(...[['候选人数',rows],['待核预算',plan.budget+' 积分']].map(([label,value])=>{
+   const item=el('div');item.className='metric';item.append(el('span',label),el('strong',value));return item;
+  }));
+  status.className=tie?'warning':'hint';
+  status.textContent=tie?'第 10 名有并列，候选超出十人，预算须复核；不会发放。':'仅供查看，不会发放。';
+  $('monthly').append(...(plan.grades.length?plan.grades.map(g=>table((g.grade==='G6'?'六年级':'七年级')+' · '+g.grade+' · 待核 '+g.budget+' 积分',
+   ['名次','匿名标签','待核积分'],g.rows.map(r=>[r.rank,r.label,r.amount]),'rank-table')):[el('p','该月暂无达标项目。')]));
+  $('sources').append(el('li','仅显示服务端冻结的匿名月榜待发预览。'));
+  $('diagnostics').append(el('li','冻结摘要：'+plan.digest));
+ }catch{
+  status.className='warning';status.textContent='冻结月榜暂不可用，不展示示例名单，也不会发放。';
+ }
+}
+/* OFFLINE_SIMULATION_RENDER_START */
 function render(){
  const status=$('cutoff');
  try{
@@ -176,5 +207,11 @@ function render(){
   for(const id of ['stats','monthly','weekly','sources','diagnostics'])$(id).replaceChildren();
  }
 }
-$('month').addEventListener('change',render);$('week').addEventListener('change',render);render();
+/* OFFLINE_SIMULATION_RENDER_END */
+if(frozenMonthly)renderFrozen();
+else {
+ /* OFFLINE_SIMULATION_EVENTS_START */
+ $('month').addEventListener('change',render);$('week').addEventListener('change',render);render();
+ /* OFFLINE_SIMULATION_EVENTS_END */
+}
 </script></body></html>
