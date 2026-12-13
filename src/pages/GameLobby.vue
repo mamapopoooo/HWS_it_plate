@@ -7,11 +7,11 @@
  */
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { fetchCharacter, fetchEvents, fetchProfile, fetchTitleStatus, type TitleStatus } from '@/api/adapter'
+import { fetchCharacter, fetchProfile, fetchTitleStatus, type TitleStatus } from '@/api/adapter'
 import { DEMO_PROFILE } from '@/api/demo'
 import type { CharacterState, Profile } from '@/api/types'
-import { activeEvents, eventPhase, SKINS } from '@/config/contentConfig'
-import type { EventDef } from '@/config/contentConfig'
+import { SKINS } from '@/config/contentConfig'
+import { v3Events } from '@/api/v3'
 import GameHud from '@/components/layout/GameHud.vue'
 import GameDock, { type DockItem } from '@/components/layout/GameDock.vue'
 import TaijiAltar from '@/components/pet/TaijiAltar.vue'
@@ -72,7 +72,19 @@ const portraitSrc = computed(() => {
 })
 
 /** 进行中的活动（右侧榜文面板） */
-const activeEventList = ref<EventDef[]>(activeEvents())
+const activeEventList = ref<Array<{ id: string; name: string; description?: unknown }>>([])
+const activeEventState = ref<'loading' | 'ready' | 'error'>('loading')
+
+async function loadActiveEventNotices() {
+  try {
+    const { events }: { events: Array<{ id: string; name: string; description?: unknown }> } = await v3Events.getActive()
+    if (!Array.isArray(events)) throw new Error('Invalid active events')
+    activeEventList.value = events.filter(event => typeof event?.id === 'string' && typeof event.name === 'string')
+    activeEventState.value = 'ready'
+  } catch {
+    activeEventState.value = 'error'
+  }
+}
 
 onMounted(async () => {
   const q = new URLSearchParams(window.location.search)
@@ -82,11 +94,11 @@ onMounted(async () => {
     titleStatus.value = null
   })
 
-  const [nextProfile, nextCharacter, list] = await Promise.all([fetchProfile(), fetchCharacter(), fetchEvents()])
+  void loadActiveEventNotices()
+  const [nextProfile, nextCharacter] = await Promise.all([fetchProfile(), fetchCharacter()])
   profile.value = nextProfile
   character.value = nextCharacter
   portraitFailed.value = false
-  activeEventList.value = list.filter((e) => eventPhase(e) === 'active')
 })
 
 /* ---------------- 占位数据（M2 换接口） ---------------- */
@@ -362,11 +374,12 @@ onUnmounted(() => {
               <a class="side__more" @click="router.push('/events')">全部 {{ activeEventList.length }} 个 →</a>
             </em>
           </div>
-          <p v-if="activeEventList.length === 0" class="side__notice">暂无进行中的活动。</p>
+          <p v-if="activeEventState === 'ready' && activeEventList.length === 0" class="side__notice">暂无进行中的活动。</p>
+          <p v-if="activeEventState === 'loading'" class="side__notice">正在加载活动…</p>
+          <p v-if="activeEventState === 'error'" class="side__notice">活动暂不可用。</p>
           <p v-for="e in activeEventList.slice(0, 2)" :key="e.id" class="side__notice side__event">
             <b>{{ e.name }}</b>
-            <span class="side__dates num">{{ e.endDate }}</span>
-            <span class="side__edesc">{{ e.desc }}</span>
+            <span class="side__edesc">{{ typeof e.description === 'string' ? e.description : '' }}</span>
           </p>
         </section>
 
