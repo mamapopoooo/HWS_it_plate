@@ -371,6 +371,7 @@ router.post('/custom-pets/submit', authMiddleware, (req, res) => {
 
 // GET /custom-pets/my — 我的造物
 router.get('/custom-pets/my', authMiddleware, (req, res) => {
+  res.set('Cache-Control', 'private, no-store')
   const pet = db.prepare('SELECT * FROM custom_pets WHERE user_id = ?').get(req.userId)
   if (!pet) return res.json({ pet: null })
 

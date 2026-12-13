@@ -427,3 +427,12 @@ it('legacy achievement claims cannot write wallet or history while rewards are p
     }
   }
 })
+
+it('my creation preview is authenticated and never cacheable', async () => {
+  const url = base + '/api/v3/custom-pets/my'
+  expect((await fetch(url)).status).toBe(401)
+  const response = await fetch(url, { headers: { Authorization: 'Bearer ' + generateToken('demo-user') } })
+  expect(response.status).toBe(200)
+  expect(response.headers.get('cache-control')).toBe('private, no-store')
+  expect(await response.json()).toEqual({ pet: null })
+})

@@ -22,7 +22,7 @@ const router = createRouter({
     { path: '/quests', name: 'quests', redirect: { name: 'student-quests' }, meta: STUDENT },
     { path: '/achievements', name: 'achievements', component: () => import('@/pages/Achievements.vue'), meta: STUDENT },
     { path: '/character', name: 'character', component: () => import('@/pages/Character.vue'), meta: STUDENT },
-    { path: '/custom', name: 'custom', component: () => import('@/pages/CustomPet.vue'), meta: STUDENT },
+    { path: '/custom', name: 'custom', redirect: { name: 'student-custom-pet' }, meta: STUDENT },
     { path: '/events', name: 'events', component: () => import('@/pages/Events.vue'), meta: STUDENT },
     { path: '/duel', name: 'duel', component: () => import('@/pages/Duel.vue'), meta: STUDENT },
     ...(import.meta.env.DEV ? [{ path:'/duel/training', name:'three-pet-training-dev', component: () => import('@/pages/DuelTraining.vue'), meta:STUDENT }] : []),
