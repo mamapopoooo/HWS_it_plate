@@ -13,3 +13,5 @@ Windows 也可以手动开其他两种测试：
 
 - `node scripts/qa/start-six-human-demo.mjs --open-edge friendly`：两个窗口，终端仅显示这次生成的合成接收码。第一个窗口输入第二个窗口的码发邀请，第二个窗口接受后开打。
 - `node scripts/qa/start-six-human-demo.mjs --open-edge ranked-ai`：一个窗口。点击匹配，等待 12 秒后演示高 Rank 找不到对等真人时补明确标示的 AI。12 秒仅用于演示，不是正式服匹配参数。
+
+想用同一个大厅试两种入口，运行 `node scripts/qa/verify-six-pvp-qa-lobby.mjs --open-edge`。两个窗口共用这个本机大厅，可以分别进排位或发/收友谊邀请。排位进行中不能另开友谊赛，友谊赛中也不能再排位。

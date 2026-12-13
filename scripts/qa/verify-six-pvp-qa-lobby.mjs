@@ -1,0 +1,188 @@
+import assert from 'node:assert/strict'
+import { once } from 'node:events'
+import { createRequire } from 'node:module'
+import { mkdtempSync, readdirSync, unlinkSync, rmdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { startPvpQaLobby } from './six-pvp-qa-lobby.mjs'
+import { buildRankedAiFallback } from './six-human-ranked-fallback.mjs'
+
+assert.equal(process.platform,'win32')
+process.env.NODE_ENV='production'
+await assert.rejects(()=>startPvpQaLobby({enabled:true}),/disabled/)
+process.env.NODE_ENV='development'
+const require=process.env.MOJING_PLAYWRIGHT_ROOT?createRequire(join(process.env.MOJING_PLAYWRIGHT_ROOT,'package.json')):createRequire(import.meta.url)
+const {chromium}=require('playwright-core')
+const interactive=process.argv.includes('--open-edge')
+const browser=await chromium.launch({channel:'msedge',headless:!interactive,
+ args:['--disable-background-networking','--disable-component-update','--disable-sync','--disable-extensions']})
+const accounts=['qa-lobby-left','qa-lobby-right']
+const jar=['qa_lobby=test-left','qa_lobby=test-right']
+const codes=['QA-LEFT-08913541','QA-RIGHT-1905AD2']
+const IDs=account=>[0,1,2].map(index=>account+'-pet-'+index)
+const lookupAccount=cookie=>accounts[jar.indexOf(cookie)]??null
+const lookupTarget=(account,code)=>account===accounts[0]&&code===codes[1]?accounts[1]:
+ account===accounts[1]&&code===codes[0]?accounts[0]:null
+const scope={season:'QA-season',ruleVersion:'QA-rule'}
+const lookup=(account,team)=>accounts.includes(account)&&team.length===3&&team.every(id=>IDs(account).includes(id))?{
+ ...scope,band:'DIAMOND',rank:2200,
+ pets:team.map((id,i)=>({id,template:'qa-template-'+i,profileVersion:'v1',hp:37,speed:60-i,skills:['hit',['cleave','heal','ward'][i]]})),
+}:null
+const fallback=afterMs=>buildRankedAiFallback({afterMs,readPolicy:()=>({
+ enabled:true,approved:true,...scope,minimumRank:2100,highRankBands:['DIAMOND'],scoreWindow:40,
+ catalog:[{id:'qa-equivalent',enabled:true,approved:true,...scope,tier:'DIAMOND',score:2220,teams:['0','1','2']}],
+ profiles:new Map(['cleave','heal','ward'].map((move,i)=>[String(i),{approved:true,version:'v1',hp:37,speed:60-i,skills:['hit',move]}])),
+})})
+async function scenario(test,delay){
+ const folder=mkdtempSync(join(tmpdir(),'mojing-pvp-lobby-'))
+ const contexts=[]
+ let service
+ try{
+  service=await startPvpQaLobby({enabled:true,accounts,lookupAccount,ownTeam:IDs,lookup,lookupTarget,readOwnContactCode:actor=>codes[accounts.indexOf(actor)],directory:folder,fallback:fallback(delay)})
+  const pages=[],outbound=[],errors=[]
+  for(let side=0;side<2;side++){
+   const context=await browser.newContext({viewport:side?{width:390,height:844}:{width:1280,height:800},reducedMotion:'reduce',serviceWorkers:'block'})
+   contexts.push(context)
+   await context.addCookies([{name:'qa_lobby',value:jar[side].split('=')[1],url:service.origin,httpOnly:true,sameSite:'Strict'}])
+   await context.route('**/*',route=>{
+    const url=new URL(route.request().url())
+    if(url.origin===service.origin||url.protocol==='data:')return route.continue()
+    outbound.push(url.origin);return route.abort()
+   })
+   const page=await context.newPage();pages.push(page)
+   page.on('pageerror',e=>errors.push(e.message))
+   await page.goto(service.origin+'/lobby')
+   await page.getByRole('heading',{name:'六宠游戏大厅'}).waitFor()
+   assert.match(await page.locator('main').innerText(),/先等同段真人.*高 Rank.*对等 AI/s)
+   assert.match(await page.locator('main').innerText(),/不上分，不发任务、经验、物品或货币奖励/)
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth))
+   await page.getByText('自己的本机接收码：'+codes[side],{exact:true}).waitFor()
+   assert.equal(await page.getByText('自己的本机接收码：'+codes[1-side],{exact:true}).count(),0)
+  }
+  const get=async(side,path)=>{
+   const res=await fetch(service.origin+path,{headers:{Cookie:jar[side]}})
+   return {status:res.status,body:await res.json()}
+  }
+  const enter=(page,mode)=>page.getByRole('button',{name:mode==='ranked'?'进入排位匹配':'进入友谊邀战',exact:true}).click()
+  const back=async page=>{
+   if(!page.url().endsWith('/lobby')){
+    const nav=page.waitForURL('**/lobby',{waitUntil:'domcontentloaded'})
+    await page.getByRole('link',{name:'返回游戏大厅',exact:true}).click()
+    await nav
+   }
+   assert.ok(page.url().endsWith('/lobby'))
+  }
+  const same=async()=>{
+   const s=await Promise.all([get(0,'/pvp/snapshot'),get(1,'/pvp/snapshot')])
+   assert.deepEqual(s.map(x=>x.status),[200,200])
+   const [a,b]=s.map(row=>row.body)
+   assert.equal(a.battleId,b.battleId)
+   assert.deepEqual([a.side,b.side].sort(),['enemy','player'])
+   return a
+  }
+  const denied=async(page,mode)=>{
+   await back(page)
+   const res=page.waitForResponse(r=>new URL(r.url()).pathname==='/lobby/enter'&&r.status()===409)
+   await enter(page,mode)
+   assert.equal((await(await res).json()).code,'MODE_ACTIVE')
+   await page.getByRole('status').getByText(/未结束，不能切换/).waitFor()
+   assert.ok(page.url().endsWith('/lobby'))
+  }
+  await test({pages,get,enter,back,same,denied})
+  assert.deepEqual(outbound,[]);assert.deepEqual(errors,[])
+  for(const context of contexts){
+   const all=await context.cookies()
+   assert.deepEqual(all.map(c=>c.name),['qa_lobby'])
+  }
+ }finally{
+  await Promise.all(contexts.map(ctx=>ctx.close()))
+  await service?.close()
+  for(const name of ['ranked','friendly']){
+   const sub=join(folder,name)
+   for(const f of readdirSync(sub)){
+    assert.match(f,/^(?:queue|invites|(?:room-)?[a-f0-9-]{36})\.sqlite(?:-(?:journal|wal|shm))?$/)
+    unlinkSync(join(sub,f))
+   }
+   rmdirSync(sub)
+  }
+  rmdirSync(folder)
+ }
+}
+try{
+ if(interactive){
+  await scenario(async({pages})=>{
+   console.log('已打开两个 Windows Edge 虚构会话，均从同一个六宠游戏大厅进入。关闭任一窗口或 Ctrl+C 停止。')
+   const interrupted=new Promise(resolve=>{process.once('SIGINT',resolve);process.once('SIGTERM',resolve)})
+   await Promise.race([interrupted,...pages.map(page=>once(page,'close'))])
+  },12000)
+ }else{
+ await scenario(async({pages:[a,b],get,enter,back,same,denied})=>{
+  await enter(b,'friendly')
+  await b.getByLabel('朋友私下分享的接收码').fill(codes[0])
+  await b.getByRole('button',{name:'发送友谊邀请'}).click()
+  await b.getByText('我发出 · 待处理',{exact:true}).waitFor()
+  await back(b);await enter(b,'ranked')
+  await b.getByRole('button',{name:'开始真人匹配'}).click()
+  await b.getByText(/正在等待同段真人/).waitFor()
+  await denied(b,'friendly')
+
+  await enter(a,'friendly')
+  const blocked=a.waitForResponse(r=>new URL(r.url()).pathname==='/friendly/accept'&&r.status()===409)
+  await a.getByRole('button',{name:'接受邀请',exact:true}).click()
+  assert.equal((await(await blocked).json()).code,'MODE_ACTIVE')
+  await a.getByRole('status').getByText(/一方仍在排位/).waitFor()
+  assert.equal((await get(0,'/pvp/snapshot')).status,404)
+  await back(a);await enter(a,'ranked')
+  await enter(b,'ranked')
+  await a.getByRole('button',{name:'开始真人匹配'}).click()
+  await Promise.all([a,b].map(p=>p.getByText('第 1 回合',{exact:true}).waitFor()))
+  const ranked=await same()
+  assert.notEqual(ranked.opponentKind,'ranked-ai')
+  await denied(a,'friendly');await enter(a,'ranked')
+  assert.equal((await same()).battleId,ranked.battleId)
+  let ended
+  for(let turn=1;turn<=12;turn++){
+   for(const page of [a,b]){
+    await page.getByText('第 '+turn+' 回合',{exact:true}).waitFor()
+    for(const name of ['甲','乙','丙']){
+     const card=page.getByRole('button',{name:'我方'+name+'灵宠卡',exact:true})
+     if(await card.isDisabled())continue
+     const rev=await page.evaluate(()=>view.own.revision)
+     await card.click()
+     await page.getByRole('group',{name:'技能按钮',exact:true}).getByRole('button',{name:'普攻',exact:true}).click()
+     await page.getByRole('group',{name:'选择技能目标',exact:true}).getByRole('button').first().click()
+     await page.waitForFunction(x=>!busy&&view.own.revision>x,rev)
+    }
+   }
+   await a.getByRole('button',{name:'确认本轮',exact:true}).click()
+   await b.getByText('我方未确认 · 对方已确认',{exact:true}).waitFor()
+   await b.getByRole('button',{name:'确认本轮',exact:true}).click()
+   await Promise.all([a,b].map(p=>p.getByText(new RegExp('第 '+turn+' 回合 · 双方确认 · 已结算一次')).waitFor()))
+   const result=await same()
+   if(result.outcome){ended=result;break}
+  }
+  assert.ok(ended)
+  await Promise.all([a,b].map(back))
+  await Promise.all([enter(a,'friendly'),enter(b,'friendly')])
+  await a.getByRole('button',{name:'接受邀请',exact:true}).click()
+  await Promise.all([a,b].map(p=>p.getByRole('link',{name:'进入当前友谊赛'}).click()))
+  await Promise.all([a,b].map(p=>p.frameLocator('iframe').locator('#arena[data-committed-seq="0"]').waitFor()))
+  const friend=await same()
+  assert.notEqual(friend.battleId,ranked.battleId)
+  assert.deepEqual([friend.mode,friend.ranked,friend.rewardEnabled],['friendly',false,false])
+  await denied(a,'ranked');await enter(a,'friendly')
+  assert.equal((await same()).battleId,friend.battleId)
+  console.log('Same lobby / same two Edge sessions: pending ranked and live ranked reject switching; invite acceptance blocked while sender waits for ranked; rank terminal no longer blocks mode switching; both enter friendly from same lobby and cannot switch to ranked while active.')
+ },20000)
+ await scenario(async({pages:[a],get,enter,denied})=>{
+  await enter(a,'ranked')
+  await a.getByRole('button',{name:'开始真人匹配'}).click()
+  await a.getByText(/正在等待同段真人/).waitFor()
+  await a.getByText('本机排位测试 · 对等 AI · 暂不计 Rank 或奖励',{exact:true}).waitFor()
+  await a.frameLocator('iframe').locator('#arena[data-committed-seq="0"]').waitFor()
+  assert.equal((await get(0,'/pvp/snapshot')).body.opponentKind,'ranked-ai')
+  await denied(a,'friendly')
+  console.log('High Rank still waits for real players first; approved same-band AI fallback uses the same arena and cannot overlap friendly.')
+ },2600)
+ }
+}finally{await browser.close()}
