@@ -26,7 +26,9 @@ const makeState=()=>{
  return state
 }
 try {
- for(const [width,height] of (process.argv.includes("--narrow")?[[390,844]]:[[1280,800],[390,844]])){
+ const viewports=process.argv.includes('--compact')?[[320,520]]:
+  process.argv.includes('--narrow')?[[390,844]]:[[1280,800],[390,844],[320,520]]
+ for(const [width,height] of viewports){
   const folder=mkdtempSync(join(tmpdir(),'mojing-authority-arena-'))
   const file=join(folder,'fixture.sqlite')
   let service
