@@ -67,7 +67,7 @@
           <!-- 分隔线 -->
           <div v-if="topThree.length > 0" class="divider">
             <span class="divider-line"></span>
-            <span class="divider-text">以下为完整榜单</span>
+            <span class="divider-text">每项展示前100名</span>
             <span class="divider-line"></span>
           </div>
 
