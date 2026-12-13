@@ -26,6 +26,7 @@ beforeAll(async () => {
   const app = express()
   app.use(express.json())
   app.use('/api/auth', (await import('./routes/auth.js')).default)
+  app.use('/api/custom-pets', (await import('./routes/custom-pets.js')).default)
   app.use('/api/classes', (await import('./routes/classes.js')).default)
   app.use('/api/v2', (await import('./routes/game-v2.js')).default)
   app.use('/api/v3/roster', (await import('./routes/roster.js')).default)
@@ -435,4 +436,38 @@ it('my creation preview is authenticated and never cacheable', async () => {
   expect(response.status).toBe(200)
   expect(response.headers.get('cache-control')).toBe('private, no-store')
   expect(await response.json()).toEqual({ pet: null })
+})
+
+it('old and v3 student creation writes are paused without disabling admin review', async () => {
+  db.exec("CREATE TABLE IF NOT EXISTS custom_pet_images(id TEXT PRIMARY KEY,custom_pet_id TEXT,level INTEGER,image_path TEXT)")
+  db.exec("INSERT INTO custom_pets(id,user_id,name,status,created_at) VALUES('qa-pending','demo-user','fixture','pending',1700000000000)")
+  db.exec("INSERT INTO custom_pet_images VALUES('qa-image','qa-pending',1,'/fixture-image.png')")
+  try {
+    const owner = await call('/api/custom-pets')
+    expect(owner.data.pets).toHaveLength(1)
+    expect(owner.data.pets[0].images).toEqual({ 1: '/fixture-image.png' })
+    expect((await call('/api/custom-pets', undefined, 'demo-teacher')).data.pets).toEqual([])
+    const writes = () => db.prepare('SELECT total_changes()').pluck().get()
+    const before = writes()
+    for (const [method, path] of [
+      ['POST', '/api/custom-pets'], ['POST', '/api/custom-pets/qa-pending/select'],
+      ['DELETE', '/api/custom-pets/qa-pending'], ['POST', '/api/v3/custom-pets/submit'],
+    ]) {
+      expect(await call(path, {}, 'demo-user', method)).toMatchObject({
+        status: 403, data: { code: 'CUSTOM_PET_WRITES_PAUSED' },
+      })
+    }
+    expect(await call('/api/custom-pets')).toEqual(owner)
+    const review = { petId: 'qa-pending', approved: true, note: 'synthetic' }
+    expect((await call('/api/v3/admin/custom-pets/review', review)).status).toBe(403)
+    expect(writes()).toBe(before)
+    expect((await call('/api/v3/admin/custom-pets/pending', undefined, 'demo-teacher')).data.pets).toEqual([expect.objectContaining({ id: 'qa-pending' })])
+    expect(await call('/api/v3/admin/custom-pets/review', review, 'demo-teacher')).toMatchObject({
+      status: 200, data: { status: 'approved' },
+    })
+    expect(writes()).toBe(before + 1)
+    expect((await call('/api/v3/custom-pets/my')).data.pet).toMatchObject({ id: 'qa-pending', status: 'approved' })
+  } finally {
+    db.exec("DELETE FROM custom_pet_images WHERE id='qa-image'; DELETE FROM custom_pets WHERE id='qa-pending'")
+  }
 })

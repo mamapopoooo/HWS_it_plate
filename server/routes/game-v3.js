@@ -1,3 +1,4 @@
+import { rejectCustomPetWrite } from '../utils/customPetPause.js'
 // 墨境 v3.0 游戏 API 路由
 // 新增/改造接口，适配八卦+五阶品阶+中国风体系
 // 前缀：/api/v3
@@ -311,63 +312,7 @@ router.post('/character/buy-skin', authMiddleware, (req, res) => {
 // ========== 造物接口 ==========
 
 // POST /custom-pets/submit — 提交造物
-router.post('/custom-pets/submit', authMiddleware, (req, res) => {
-  const { name, image, trigram, skills } = req.body
-  if (!name || !skills || !Array.isArray(skills)) {
-    return res.status(400).json({ error: '缺少必要字段' })
-  }
-
-  // 检查是否已解锁造物权
-  const check = db.prepare(`
-    SELECT COUNT(*) as cnt FROM player_pets pp
-    JOIN pets_template pt ON pp.template_id = pt.id
-    WHERE pp.user_id = ? AND pt.id IN ('pet_yinyu', 'pet_yangyu')
-  `).get(req.userId)
-  if (check.cnt < 2) return res.status(403).json({ error: '未解锁造物权（需同时拥有阴鱼和阳鱼）' })
-
-  // 检查是否已有造物
-  const existing = db.prepare('SELECT id FROM custom_pets WHERE user_id = ?').get(req.userId)
-  if (existing) return res.status(400).json({ error: '已提交过造物' })
-
-  // 校验技能预算
-  const maxBudget = 120
-  const skillEffects = db.prepare('SELECT code, cost FROM skill_effects').all()
-  const costMap = {}
-  for (const s of skillEffects) costMap[s.code] = s.cost
-
-  let totalCost = 0
-  for (const skill of skills) {
-    const cost = costMap[skill.effectCode]
-    if (!cost) return res.status(400).json({ error: `无效技能效果：${skill.effectCode}` })
-    totalCost += cost
-  }
-  if (totalCost > maxBudget) {
-    return res.status(400).json({ error: `灵力预算超出（${totalCost}/${maxBudget}）` })
-  }
-
-  // 检查技能数
-  const tierConfig = db.prepare('SELECT skill_slots FROM tier_config WHERE tier = 5').get()
-  if (skills.length > (tierConfig?.skill_slots || 6)) {
-    return res.status(400).json({ error: `技能数超出上限（${skills.length}/${tierConfig?.skill_slots || 6}）` })
-  }
-
-  const petId = uuidv4()
-  const now = Date.now()
-  db.prepare(`
-    INSERT INTO custom_pets (id, user_id, name, image, trigram, status, power_points_used, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)
-  `).run(petId, req.userId, name, image || '', trigram || 'qian', totalCost, now, now)
-
-  const insertSkill = db.prepare(`
-    INSERT INTO custom_pet_skills (id, custom_pet_id, effect_code, params_json, sort_order)
-    VALUES (?, ?, ?, ?, ?)
-  `)
-  skills.forEach((s, i) => {
-    insertSkill.run(uuidv4(), petId, s.effectCode, JSON.stringify(s.params || {}), i)
-  })
-
-  res.json({ success: true, petId, status: 'pending' })
-})
+router.post('/custom-pets/submit', authMiddleware, rejectCustomPetWrite)
 
 // GET /custom-pets/my — 我的造物
 router.get('/custom-pets/my', authMiddleware, (req, res) => {
