@@ -41,7 +41,7 @@ export function mountStudyPreview(app, { env, quiz, approvedByClass }) {
     req.studyProfile = { account: id, grade: gate.grade, allowedUnits: [gate.unit] };
     next();
   });
-  const sameGrant = (a, b) => ['classId','grade','unit','version','digest'].every(k => a[k] === b[k]);
+  const sameGrant = (a, b) => ['classId','grade','unit','version','digest','openingId'].every(k => a[k] === b[k]);
   router.post('/start', (req, res) => {
     if (!fields(req.body, [])) return fail(res, 400, 'INVALID_INPUT');
     if (!quiz.hasApproval(req.studyGrant)) return fail(res, 403, 'CLASS_VERSION_NOT_OPEN');
