@@ -24,6 +24,8 @@ test("NFKC, whitespace around math signs and changed version cannot hide duplica
  assert(codes(ok(f)).has("DUPLICATE_UNIT_QUESTION_ID"));
  const distinct=makeFixture();rows(distinct)[0].stem="DEMO 2 − 3 = ?";rows(distinct)[1].stem="Demo 2 + 3 = ?";
  assert.equal(ok(distinct).draftReady,true);
+ const aliases=makeFixture();rows(aliases)[4].stem="合成题：计算 ５ * ４＝？";
+ assert(codes(ok(aliases)).has("DUPLICATE_UNIT_STEM"),"Equivalent numeric multiplication marks cannot hide duplicate content");
 });
 test("duplicate stable question across two submitted versions within one unit is not approved",()=>{
  const f=makeFixture(),another=structuredClone(f.groups[0]);another.unitVersion="v2";another.questions[0].version="v2";

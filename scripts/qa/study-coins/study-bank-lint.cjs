@@ -10,7 +10,8 @@ const allowed=new Map(fixturePolicy.map(x=>[x.grade+":"+x.unit,x]));
 const policyFor=g=>typeof g.grade==="string"&&typeof g.unit==="string"?allowed.get(g.grade+":"+g.unit):undefined;
 const safePart=/^[a-z][a-z0-9-]{0,39}$/;
 const answerKey=s=>typeof s==="string"?s.normalize("NFKC").replace(/\u2212/gu,"-").replace(/\s+/gu," ").trim().toLowerCase():"";
-const stemKey=s=>answerKey(s).replace(/\s*([+\-×÷*\/=^<>?!:])\s*/gu,"$1");
+const stemKey=s=>answerKey(s).replace(/\s*([+\-×÷*\/=^<>?!:])\s*/gu,"$1")
+ .replace(/(?<=\d)\*(?=-?\d)/gu,"×").replace(/(?<=\d)\/(?=-?\d)/gu,"÷");
 const safeText=(value,max)=>typeof value==="string"&&value.length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/u.test(value)&&!!answerKey(value);
 function lintImport(payload,{minimumVariants=5}={}){
  const issues=[], unitCounts=[];
