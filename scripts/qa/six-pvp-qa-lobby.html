@@ -30,7 +30,7 @@ button:focus-visible{outline:3px solid #ffda85;outline-offset:2px}@media(max-wid
   if(!value)return
   support.hidden=false
   for(const button of supportButtons){
-   button.disabled=changing||(button.dataset.move==='ward'&&!value.unlocked)
+   button.disabled=changing||!value.unlocked||button.dataset.move===value.move
    button.setAttribute('aria-pressed',String(button.dataset.move===value.move))
   }
   supportStatus.textContent='已装配：'+(value.move==='ward'?'急护':'慢疗')+(value.unlocked?'':'；首通后可换急护')

@@ -9,6 +9,7 @@ import { join } from 'node:path'
 import Sqlite from 'better-sqlite3'
 import { startPvpQaLobby } from './six-pvp-qa-lobby.mjs'
 import { buildRankedAiFallback } from './six-human-ranked-fallback.mjs'
+import { openSupportLoadoutQa } from './six-human-support-persistence.mjs'
 
 assert.equal(process.platform,'win32')
 process.env.NODE_ENV='production'
@@ -27,12 +28,6 @@ if(supportProof){
  assert.ok(supportProof.receipt.participants.includes(supportProof.support.id))
 }
 const accounts=[supportProof?.support.account??'qa-lobby-left','qa-lobby-right']
-const readMove=actor=>({move:slots.get(actor)??'heal',unlocked:actor===supportProof?.support.account})
-const slots=new Map()
-const supportLoadout=supportProof?{read:readMove,equip(actor,move){
- if(move==='ward'&&!readMove(actor).unlocked)return null
- slots.set(actor,move);return readMove(actor)
-}}:undefined
 const jar=['qa_lobby=test-left','qa_lobby=test-right']
 const codes=['QA-LEFT-08913541','QA-RIGHT-1905AD2']
 const IDs=account=>[0,1,2].map(index=>index===1&&account===supportProof?.support.account?supportProof.support.id:account+'-pet-'+index)
@@ -40,7 +35,7 @@ const lookupAccount=cookie=>accounts[jar.indexOf(cookie)]??null
 const lookupTarget=(account,code)=>account===accounts[0]&&code===codes[1]?accounts[1]:
  account===accounts[1]&&code===codes[0]?accounts[0]:null
 const scope={season:'QA-season',ruleVersion:'QA-rule'}
-const lookup=(account,team)=>accounts.includes(account)&&team.length===3&&team.every(id=>IDs(account).includes(id))?{
+const makeLookup=readMove=>(account,team)=>accounts.includes(account)&&team.length===3&&team.every(id=>IDs(account).includes(id))?{
  ...scope,band:'DIAMOND',rank:2200,
  pets:team.map((id,i)=>({id,template:'qa-template-'+i,profileVersion:'v1',hp:37,speed:60-i,skills:['hit',i===1?readMove(account).move:['cleave','heal','ward'][i]]})),
 }:null
@@ -51,9 +46,20 @@ const fallback=afterMs=>buildRankedAiFallback({afterMs,readPolicy:()=>({
 })})
 async function scenario(test,delay){
  const folder=mkdtempSync(join(tmpdir(),'mojing-pvp-lobby-'))
+ const supportFolder=supportProof?mkdtempSync(join(tmpdir(),'mojing-synthetic-support-loadout-')):null
  const contexts=[]
- let service
+ let service,store
+ const openStore=()=>openSupportLoadoutQa({enabled:true,directory:supportFolder,
+  readOwnedSupport:(actor,id)=>accounts.includes(actor)&&id===IDs(actor)[1]?{account:actor,id,role:'support'}:null,
+  readFirstClear:(actor,id)=>actor===supportProof.support.account&&id===supportProof.support.id?supportProof.receipt:null})
+ const readMove=actor=>store?store.read(actor,IDs(actor)[1]):{move:'heal',unlocked:false}
+ const supportLoadout=supportProof?{read:readMove,equip(actor,move){
+  const result=store.equip(actor,{petId:IDs(actor)[1],move});return result.ok?result:null
+ }}:undefined
+ const lookup=makeLookup(readMove)
+ const reopenSupport=()=>{if(store){store.close();store=openStore()}}
  try{
+  if(supportFolder)store=openStore()
   service=await startPvpQaLobby({enabled:true,accounts,lookupAccount,ownTeam:IDs,lookup,lookupTarget,readOwnContactCode:actor=>codes[accounts.indexOf(actor)],directory:folder,fallback:fallback(delay),supportLoadout})
   const pages=[],outbound=[],errors=[]
   for(let side=0;side<2;side++){
@@ -115,7 +121,7 @@ async function scenario(test,delay){
       rounds:room.prepare('SELECT payload FROM round_commits ORDER BY turn').pluck().all()}
    }finally{room.close();q.close()}
   }
-  await test({pages,get,enter,back,same,denied,evidence})
+  await test({pages,get,enter,back,same,denied,evidence,reopenSupport})
   assert.deepEqual(outbound,[]);assert.deepEqual(errors,[])
   for(const context of contexts){
    const all=await context.cookies()
@@ -124,6 +130,14 @@ async function scenario(test,delay){
  }finally{
   await Promise.all(contexts.map(ctx=>ctx.close()))
   await service?.close()
+  store?.close()
+  if(supportFolder){
+   for(const f of readdirSync(supportFolder)){
+    assert.match(f,/^loadout\.sqlite(?:-(?:journal|wal|shm))?$/)
+    unlinkSync(join(supportFolder,f))
+   }
+   rmdirSync(supportFolder)
+  }
   for(const name of ['ranked','friendly']){
    const sub=join(folder,name)
    for(const f of readdirSync(sub)){
@@ -143,7 +157,7 @@ try{
    await Promise.race([interrupted,...pages.map(page=>once(page,'close'))])
   },12000)
  }else{
- await scenario(async({pages:[a,b],get,enter,back,same,denied,evidence})=>{
+ await scenario(async({pages:[a,b],get,enter,back,same,denied,evidence,reopenSupport})=>{
   const equip=async move=>{
    await a.getByRole('button',{name:move==='heal'?'装配慢疗':'装配急护'}).click()
    await a.getByText('已装配：'+(move==='heal'?'慢疗':'急护'),{exact:true}).waitFor()
@@ -196,7 +210,8 @@ try{
    firstEntry=JSON.parse(evidence(ranked.battleId).admission)
    const observer=(await get(1,'/pvp/snapshot')).body
    assert.deepEqual(observer.state.pets.filter(p=>p.side===observer.side)[1].skills,['hit','heal'])
-   await back(a);await equip('heal')
+   await back(a);await equip('heal');reopenSupport()
+   assert.equal((await get(0,'/lobby/status')).body.support.move,'heal')
    await a.getByRole('button',{name:'继续对局',exact:true}).click()
    await a.getByText('第 1 回合',{exact:true}).waitFor()
    await supportButtons(a,'急护','慢疗')
