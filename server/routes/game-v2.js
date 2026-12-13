@@ -662,29 +662,9 @@ router.get('/achievements/my', authMiddleware, (req, res) => {
 })
 
 // 领取成就奖励
-router.post('/achievements/:id/claim', authMiddleware, (req, res) => {
-  const achievement = db.prepare('SELECT * FROM achievements WHERE id = ?').get(req.params.id)
-  if (!achievement) {
-    return res.status(404).json({ error: '成就不存在' })
-  }
-
-  const completed = db.prepare('SELECT * FROM player_achievements WHERE user_id = ? AND achievement_id = ?').get(req.userId, req.params.id)
-  if (!completed) {
-    return res.status(400).json({ error: '成就未解锁' })
-  }
-
-  // 检查是否已领取（通过积分记录判断）
-  const claimed = db.prepare('SELECT id FROM game_points_records WHERE user_id = ? AND reason = ?')
-    .get(req.userId, `成就奖励：${achievement.name}`)
-  if (claimed) {
-    return res.status(400).json({ error: '奖励已领取' })
-  }
-
-  db.prepare('UPDATE users SET game_points = game_points + ? WHERE id = ?').run(achievement.reward_points, req.userId)
-  db.prepare('INSERT INTO game_points_records (id, user_id, amount, reason, category, created_at) VALUES (?, ?, ?, ?, ?, ?)')
-    .run(uuidv4(), req.userId, achievement.reward_points, `成就奖励：${achievement.name}`, 'achievement', Date.now())
-
-  res.json({ success: true, reward: achievement.reward_points })
+router.post('/achievements/:id/claim', authMiddleware, (_req, res) => {
+  res.set('Cache-Control', 'no-store')
+  res.status(403).json({ code: 'ACHIEVEMENT_REWARDS_PAUSED', error: '成就奖励暂未开放，原完成记录保留' })
 })
 
 // ========== 排行榜接口：旧路径兼容，认证且匿名 ==========

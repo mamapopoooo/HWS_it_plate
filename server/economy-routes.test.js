@@ -393,3 +393,37 @@ it('legacy task claim refuses without changing wallet, XP, or existing claim his
     }
   }
 })
+
+it('legacy achievement claims cannot write wallet or history while rewards are paused', async () => {
+  const save = db.prepare("INSERT INTO achievements(id,name,category,reward_points) VALUES (?,?,'battle',30)")
+  const done = db.prepare("INSERT INTO player_achievements(user_id,achievement_id,completed_at) VALUES ('demo-user',?,?)")
+  const ids = ['qa-ach-locked', 'qa-ach-pending', 'qa-ach-claimed']
+  for (const [i, id] of ids.entries()) {
+    save.run(id, id)
+    done.run(id, i === 0 ? null : 1700000000000)
+  }
+  db.prepare("INSERT INTO game_points_records (id,user_id,amount,reason,category,created_at) VALUES ('qa-ach-ledger','demo-user',30,'existing synthetic entry','achievement',1700000000000)").run()
+  try {
+    const catalog = await call('/api/v2/achievements')
+    const history = await call('/api/v2/achievements/my')
+    expect(catalog.status).toBe(200)
+    expect(history.data.achievements.filter(ach => ids.includes(ach.id))).toHaveLength(3)
+    const changeCount = () => db.prepare('SELECT total_changes()').pluck().get()
+    const changed = changeCount()
+    for (const id of [...ids, ids[1]]) {
+      expect(await call('/api/v2/achievements/' + id + '/claim', {})).toMatchObject({
+        status: 403, data: { code: 'ACHIEVEMENT_REWARDS_PAUSED' },
+      })
+    }
+    expect(await call('/api/v2/achievements')).toEqual(catalog)
+    expect(await call('/api/v2/achievements/my')).toEqual(history)
+    expect(points()).toBe(1000)
+    expect(changeCount()).toBe(changed)
+  } finally {
+    db.prepare("DELETE FROM game_points_records WHERE id='qa-ach-ledger'").run()
+    for (const id of ids) {
+      db.prepare('DELETE FROM player_achievements WHERE achievement_id=?').run(id)
+      db.prepare('DELETE FROM achievements WHERE id=?').run(id)
+    }
+  }
+})
