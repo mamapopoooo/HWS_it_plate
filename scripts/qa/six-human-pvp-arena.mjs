@@ -43,8 +43,8 @@ const relay=`<script>
 })();
 </script>`
 const actionCardRules=Object.fromEntries(['hit','cleave','wave','heal','ward','bite','thorn','swoop'].map(move=>{
- const {cost,mode}=resolveSixRound.moveRule(move)
- return [move,{cost,mode}]
+ const {cost,mode,offset}=resolveSixRound.moveRule(move)
+ return [move,{cost,mode,offset}]
 }))
 export function renderHumanPvpArenaShell(){
  let shell=raw('./six-human-pvp.html')
@@ -66,6 +66,7 @@ export function renderHumanPvpArenaShell(){
  .pvp-pet-card{min-height:62px;text-align:left;padding:6px;font-size:.88rem;overflow-wrap:anywhere}
  .pvp-pet-card small{color:inherit;font-size:.8rem}.pvp-pet-card[aria-pressed=true],.pvp-action-buttons button[aria-pressed=true]{outline:2px solid #ffcf74;outline-offset:-2px}
  .pvp-action-buttons{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pvp-action-buttons button{min-height:44px}.pvp-action-buttons button small{color:inherit}
+ .pvp-own-order{border-top:1px solid #635a49;margin-top:8px;padding-top:6px}.pvp-own-order ol{margin:3px 0 4px;padding-left:1.45em}.pvp-own-order p,.pvp-own-order small{font-size:.85rem}.pvp-own-order [data-unsaved]{color:#ffdb98}
  #controls h3{font-size:1rem;margin:8px 0 3px}#controls p{font-size:.92rem;margin:3px 0}
  @media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0 10px}
  main>h1,main>p,#queue,main>section[aria-label="回合与倒计时"]{grid-column:1/-1}

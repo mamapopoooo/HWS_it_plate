@@ -122,6 +122,32 @@ try {
    await choose(left,['hit','heal','ward'])
    await choose(right,['hit','hit','ward'])
    assert.match(await left.locator('#energy').innerText(),/共享灵力 100\/100 · 已用 40 · 还可用 60/)
+   const savedOrder=page=>page.getByRole('list',{name:'已保存的我方预计动作'})
+   const order=page=>savedOrder(page).getByRole('listitem').allTextContents()
+   const saveSkill=async(page,index,move)=>{
+    await actor(page,index).click()
+    const rev=await page.evaluate(()=>view.own.revision)
+    await skill(page,move).click()
+    const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/pvp/draft')
+    await targets(page).getByRole('button').first().click()
+    assert.equal((await response).status(),200)
+    await page.waitForFunction(x=>!busy&&view.own.revision>x,rev)
+   }
+   assert.deepEqual(await order(left),['我方丙 · 急护 · 113','我方甲 · 普攻 · 60','我方乙 · 慢疗 · 33'])
+   assert.doesNotMatch(await savedOrder(right).innerText(),/慢疗/)
+   await actor(left,2).click()
+   await skill(left,'hit').click()
+   await left.getByText(/未保存：我方丙 · 普攻 · 58/).waitFor()
+   assert.deepEqual(await order(left),['我方丙 · 急护 · 113','我方甲 · 普攻 · 60','我方乙 · 慢疗 · 33'])
+   await left.getByRole('button',{name:'取消选目标',exact:true}).click()
+   await saveSkill(left,2,'hit')
+   assert.deepEqual(await order(left),['我方甲 · 普攻 · 60','我方丙 · 普攻 · 58','我方乙 · 慢疗 · 33'])
+   await saveSkill(left,1,'hit')
+   assert.deepEqual(await order(left),['我方甲 · 普攻 · 60','我方乙 · 普攻 · 59','我方丙 · 普攻 · 58'])
+   await saveSkill(left,1,'heal')
+   await saveSkill(left,2,'ward')
+   assert.deepEqual(await order(left),['我方丙 · 急护 · 113','我方甲 · 普攻 · 60','我方乙 · 慢疗 · 33'])
+   if(width<900){const ready=await left.getByRole('button',{name:'确认本轮'}).boundingBox();assert.ok(ready&&ready.y+ready.height<=height)}
    const rootDraft=await request(0,'/pvp/snapshot')
    await actor(left,0).click()
    await skill(left,'hit').click()
@@ -161,6 +187,8 @@ try {
     assert.deepEqual((await frame.evaluate(()=>[...window.__testFx])).sort(),['heal','impact','shield28'])
     assert.ok(await frame.evaluate(()=>window.__legacyOscillators>0))
    }
+   assert.deepEqual(await order(left),[])
+   assert.deepEqual(await order(right),[])
    // Reconnection receives the snapshot without refiring effects from an earlier round.
    await right.reload()
    await equalFrame(right,frameB)
@@ -180,6 +208,7 @@ try {
     if(a.outcome){assert.equal(a.outcome,b.outcome);terminal=a;break}
    }
    assert.ok(terminal)
+   assert.ok(await left.getByRole('region',{name:'本方预计出手顺序'}).isHidden())
    assert.ok(seenDead,'tested at least one disabled dead actor card')
    for(const [index,page] of pages.entries()){
     const expected=terminal.outcome==='draw'?'平局':terminal.outcome===(index?'enemy':'player')?'我方获胜':'对方获胜'

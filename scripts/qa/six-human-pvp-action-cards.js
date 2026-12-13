@@ -1,6 +1,38 @@
 // Only attached to the local authoritative arena shell; reuse the host's authenticated save().
 let actionSlot=null, actionTarget=null, actionTurn=null
 function humanActionHasPending(){return actionTurn===view?.turn&&actionTarget!==null&&!view.own.locked}
+function humanOwnOrder(alive,chosen,pending,rules){
+ const panel=element('section');panel.className='pvp-own-order'
+ panel.setAttribute('aria-label','本方预计出手顺序')
+ panel.hidden=!!view.outcome
+ if(panel.hidden)return panel
+ const title=element('h3','本方预计出手顺序')
+ const list=element('ol');list.setAttribute('aria-label','已保存的我方预计动作')
+ const initiative=(actor,move)=>Number.isSafeInteger(actor?.speed)&&Number.isSafeInteger(rules[move]?.offset)
+  ?actor.speed+rules[move].offset:null
+ const selected=view.own.actions.map(action=>{
+  const actor=alive.find(p=>p.id===action.actor)
+  const at=initiative(actor,action.move)
+  return at===null?null:{actor,move:action.move,at}
+ }).filter(Boolean).sort((a,b)=>b.at-a.at)
+ for(const row of selected){
+  const tied=selected.filter(other=>other.at===row.at).length>1
+  list.append(element('li',label(row.actor)+' · '+moves[row.move][0]+' · '+row.at+(tied?'（同速）':'')))
+ }
+ const readout=busy?'正在提交，排序仍按上次服务器保存的动作。':
+  selected.length?'按公开速度和技能时序计算，只列本方；预计值越高，出手越早。':'还没有已保存的行动。'
+ panel.append(title,element('p',readout),list)
+ if(pending&&chosen){
+  const at=initiative(chosen,pending)
+  if(at!==null){
+   const unsaved=element('p','未保存：'+label(chosen)+' · '+moves[pending][0]+' · '+at+'（待选目标，不计入上方顺序）')
+   unsaved.dataset.unsaved=''
+   panel.append(unsaved)
+  }
+ }
+ panel.append(element('small','不猜对手行动，也不保证我方先手；同速、倒下和落空，以服务器结算为准。'))
+ return panel
+}
 function renderHumanPvpActionCards(){
  const host=el('controls'), party=view.state.pets.filter(p=>p.side===view.side)
  const alive=party.filter(p=>p.hp>0)
@@ -81,7 +113,7 @@ function renderHumanPvpActionCards(){
  meter.textContent='共享灵力 '+energy+'/100 · 已用 '+spent+' · 还可用 '+Math.max(0,energy-spent)
  const confirm=el('confirm')
  confirm.disabled=locked||view.own.actions.length!==alive.length||humanActionHasPending()
- host.replaceChildren(tabs,element('h3',chosen?label(chosen)+' · 选择行动':'没有可行动灵宠'),hint,group,targets)
+ host.replaceChildren(tabs,element('h3',chosen?label(chosen)+' · 选择行动':'没有可行动灵宠'),hint,group,targets,humanOwnOrder(alive,chosen,actionTarget,rules))
  const restore=focusId&&[...host.querySelectorAll('button')].find(b=>b.dataset.actionKey===focusId&&!b.disabled)
  restore?.focus({preventScroll:true})
 }
