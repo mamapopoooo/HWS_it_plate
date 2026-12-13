@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "status": "proposal-only",
+  "baseCommit": "d272c4d",
+  "source": {
+    "design": "docs/mojing-pet-progression-design.md",
+    "catalog": "docs/seeds/pets.json",
+    "rules": "shared/six/round.mjs",
+    "effects": "docs/previews/mojing-six-tactics-v8.html"
+  },
+  "standardPolicy": {
+    "stats": "normalized-template",
+    "rank": "matchmaking-only",
+    "ownedLevel": "does-not-scale",
+    "awakening": "does-not-scale",
+    "rarityTier": "does-not-scale",
+    "settlement": "disabled"
+  },
+  "actions": [
+    {
+      "id": "hit",
+      "category": "single-damage",
+      "target": "foe",
+      "label": "普攻",
+      "description": "攻击一名仍在场的敌方灵宠。",
+      "fxBinding": "existing-hit",
+      "aiBinding": "living-single-foe"
+    },
+    {
+      "id": "cleave",
+      "category": "group-damage",
+      "target": "all",
+      "label": "横扫",
+      "description": "攻击所有仍在场的敌方灵宠；无需选目标。",
+      "fxBinding": "existing-melee-cleave",
+      "aiBinding": "living-enemy-roster"
+    },
+    {
+      "id": "heal",
+      "category": "healing",
+      "target": "ally",
+      "label": "蓄力治疗",
+      "description": "治疗一名仍在场的己方灵宠；目标倒下则落空，不复活。",
+      "fxBinding": "existing-green-heal-rise",
+      "aiBinding": "living-injured-ally"
+    },
+    {
+      "id": "ward",
+      "category": "shielding",
+      "target": "ally",
+      "label": "急护",
+      "description": "给一名仍在场的己方灵宠施加护盾；护盾和生命值分开显示。",
+      "fxBinding": "existing-gold-honeycomb-and-grey-hp-overlay",
+      "aiBinding": "living-ally-at-risk"
+    }
+  ],
+  "pets": [
+    {
+      "id": "pet_baihu",
+      "asset": "public/pets/baihu/form1.png",
+      "basic": "hit",
+      "signature": "cleave",
+      "secondActive": null,
+      "distinction": "普攻可集中打一只；横扫能压多只但争用共享灵力。"
+    },
+    {
+      "id": "pet_yangyu",
+      "asset": "public/pets/yangyu/form1.png",
+      "basic": "hit",
+      "signature": "heal",
+      "secondActive": null,
+      "distinction": "单体救援，不复活；等待治疗时被击倒就落空。"
+    },
+    {
+      "id": "pet_xuanwu",
+      "asset": "public/pets/xuanwu/form1.png",
+      "basic": "hit",
+      "signature": "ward",
+      "secondActive": null,
+      "distinction": "提前保护一只己方灵宠；不是治疗，换目标可以绕开。"
+    }
+  ],
+  "pending": [
+    {
+      "key": "normalized-hp-and-speed",
+      "reason": "需确认三只标准 HP 与速度，并把速度与动作时序一起核对；不用旧单宠公式或套用稀有度倍率。"
+    },
+    {
+      "key": "action-values-costs-timing",
+      "reason": "V8 有原型常数，但和策划举例的固定量/百分比不是同一口径；未批准前不写造成量、护盾量、灵力、速度偏移、冷却或回合数。"
+    },
+    {
+      "key": "second-active",
+      "reason": "设计首发为普攻加两个主动，三只第二主动均未定；不借旧技能池填空。"
+    },
+    {
+      "key": "ai-legal-selection",
+      "reason": "当前服务端回环敌方只会 hit；未来只从确认载入的动作挑选，校验存活目标、队伍共享灵力与锁定时序再评估排序。"
+    },
+    {
+      "key": "seed-role-labels",
+      "reason": "阳鱼正式种子角色仍是输出；提案为单体治疗，正式采纳前同步审核角色标签与图鉴文案，不在本次改种子。"
+    },
+    {
+      "key": "non-basic-ui-text",
+      "reason": "正式数值审核后才能在技能提示显示可信成本和先后窗口；当前不是上线技能说明。"
+    }
+  ]
+}
