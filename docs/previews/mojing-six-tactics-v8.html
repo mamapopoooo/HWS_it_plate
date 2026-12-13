@@ -64,6 +64,18 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#15292
 .arena .pet[data-striking]{z-index:8}
 .strike-mark{position:absolute;z-index:10;width:clamp(53px,10vw,100px);aspect-ratio:1;pointer-events:none;color:#ffdf9d;filter:drop-shadow(0 1px 2px #583423) drop-shadow(0 0 7px #ffe5a576);translate:-50% -50%}
 .strike-mark[data-style="spell"]{color:#acf4ef;filter:drop-shadow(0 1px 2px #123e42) drop-shadow(0 0 8px #89e5eb9e)}
+.strike-mark[data-move="wave"]{color:#b8a8ff}
+.strike-mark[data-move="thorn"]{color:#d7a0f4}
+.heal-light{position:absolute;z-index:3;inset:0;pointer-events:none;overflow:visible}
+.heal-light::before,.heal-light::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.heal-light::before{width:76%;height:20%;left:12%;bottom:9%;border:2px solid #d4ffbd;box-shadow:0 0 9px #77faae,inset 0 0 9px #71ffbb;animation:heal-rise .64s ease-out both}
+.heal-light::after{width:64%;height:16%;left:18%;bottom:9%;border:1px solid #bdfad8;box-shadow:0 0 8px #50e8a8;animation:heal-rise .58s .06s ease-out both}
+.heal-glow{position:absolute;inset:12% 15% 8%;background:radial-gradient(ellipse at 50% 84%,#7fffaf70,transparent 70%);mix-blend-mode:screen;animation:heal-glow .64s ease-out both}
+.heal-glow::before{content:"+";position:absolute;left:48%;top:28%;color:#e3ffd8;text-shadow:0 0 6px #35ee92;font:700 clamp(14px,2.2vw,25px)/1 system-ui}
+@keyframes heal-rise{0%{bottom:9%;transform:scale(.7);opacity:0}22%{opacity:1}76%{opacity:.91}100%{bottom:75%;transform:scale(1.12);opacity:0}}
+@keyframes heal-glow{0%,100%{opacity:0}25%,60%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.heal-light::before,.heal-light::after,.heal-glow{animation:none}.heal-light::after{display:none}}
+
 .strike-mark svg{display:block;width:100%;height:100%;overflow:visible}
 
 .hud-bottom{height:187px;grid-template-rows:119px 29px 24px}
@@ -399,7 +411,7 @@ function action(step) {
  for(const event of step.events) {
    const target=pick(event.target);
    if(event.kind==="heal") {
-     target.hp+=event.amount; effects[target.id]="heal";
+     target.hp+=event.amount; if(event.amount>0)effects[target.id]="heal";
      return actor.name+" 的蓄力治疗让 "+target.name+" 恢复 "+event.amount+" 生命";
    }
    if(event.kind==="shield") {
@@ -426,13 +438,15 @@ function animateStride(actor,from,to,duration){
  const f=spriteFigure(actor); f.dataset.striking="";
  return Promise.all(Array.from(f.querySelectorAll(".standee,.contact"),el=>el.animate([{translate:from},{translate:to}],{duration,easing:"cubic-bezier(.3,.02,.35,1)",fill:"forwards"}).finished));
 }
-function showClaws(ids,actor,style,reduced){
+function showImpact(ids,actor,move,style,reduced){
  const arena=byId("arena"), scene=arena.getBoundingClientRect();
  for(const id of ids){
    const box=spriteFigure(id).querySelector(".standee").getBoundingClientRect();
-   const mark=document.createElement("span"); mark.className="strike-mark"; mark.dataset.target=id; mark.dataset.style=style; mark.setAttribute("aria-hidden","true");
+   const mark=document.createElement("span"); mark.className="strike-mark"; mark.dataset.target=id; mark.dataset.style=style; mark.dataset.move=move; mark.setAttribute("aria-hidden","true");
    mark.style.left=(box.left+box.width*.5-scene.left)+"px";mark.style.top=(box.top+box.height*.5-scene.top)+"px";
-   mark.innerHTML='<svg viewBox="0 0 100 100"><g '+(team(actor)==="e"?'transform="translate(100 0) scale(-1 1)"':"")+' fill="currentColor"><path d="M11 73Q22 42 57 16Q36 46 11 73Z"/><path d="M24 87Q38 47 80 14Q58 52 24 87Z"/><path d="M48 89Q62 57 92 35Q76 64 48 89Z"/><path opacity=".5" d="m23 46 7-9-4 13zm43 25 12-13-7 16z"/></g></svg>';
+   mark.innerHTML=style==="spell"
+      ? '<svg viewBox="0 0 100 100"><g stroke="currentColor" fill="none"><circle cx="50" cy="50" r="36" opacity=".85" stroke-width="4"/><circle cx="50" cy="50" r="28" opacity=".58" stroke-dasharray="4 5" stroke-width="2"/><path d="m50 7 7 25 25 18-25 7-7 36-8-35-25-8 25-11z" fill="currentColor" fill-opacity=".3" stroke-width="3"/></g></svg>'
+      : '<svg viewBox="0 0 100 100"><g '+(team(actor)==="e"?'transform="translate(100 0) scale(-1 1)"':"")+' fill="currentColor"><path d="M11 73Q22 42 57 16Q36 46 11 73Z"/><path d="M24 87Q38 47 80 14Q58 52 24 87Z"/><path d="M48 89Q62 57 92 35Q76 64 48 89Z"/><path opacity=".5" d="m23 46 7-9-4 13zm43 25 12-13-7 16z"/></g></svg>';
    arena.append(mark);
    if(!reduced) mark.animate([{opacity:0,scale:.7},{opacity:1,scale:1,offset:.23},{opacity:.74,scale:1.05,offset:.67},{opacity:0,scale:1.11}],{duration:270,fill:"forwards"});
  }
@@ -455,16 +469,19 @@ async function advance(all){
    }
    arena.dataset.fxStage=hits.length?"impact":"resolve";
    playSkillSound(act);
-   log.unshift("第 "+turn+" 回合 · "+action(act));finish();render();
-   if(hits.length) showClaws(hits,act.actor,style,reduced);
+   log.unshift("第 "+turn+" 回合 · "+action(act));render();
+   if(hits.length) showImpact(hits,act.actor,act.move,style,reduced);
    if(shift) void animateStride(act.actor,shift,shift,1);
-   await frameDelay(hits.length?(reduced?130:105):all?(reduced?100:300):0);
+   const healed=act.events.some(event=>event.kind==="heal"&&event.amount>0);
+    const warded=act.events.some(event=>event.kind==="shield");
+    await frameDelay(hits.length?(reduced?130:105):healed?(reduced?240:640):warded?(reduced?180:420):all?100:0);
    if(token!==generation)return;
    if(shift){
      arena.dataset.fxStage="return";
      await animateStride(act.actor,shift,"0px 0px",175);
    }else if(hits.length&&!reduced) await frameDelay(170);
    if(token!==generation)return;
+   finish();
  }while(all&&queue?.length&&!result);
  delete arena.dataset.fxStage;
  effects={};running=false;render();
@@ -476,7 +493,7 @@ function draw(p){
  const shielded=p.shield>0,absorb=effect==="absorb";
  const hpBar='<progress aria-label="'+p.name+' 生命" value="'+p.hp+'" max="'+p.max+'"></progress>';
  const bars=shielded?'<span class="vital-bars"><span class="shield-bar" role="meter" aria-label="'+p.name+' 护盾" aria-valuemin="0" aria-valuenow="'+p.shield+'" aria-valuemax="'+Math.max(p.max,p.shield)+'"><i style="width:'+Math.min(100,100*p.shield/p.max)+'%"></i></span>'+hpBar+'</span>':hpBar;
- return '<figure class="pet" data-id="'+p.id+'" data-hp="'+p.hp+'" data-effect="' + (absorb?'hit':effect) + '" data-shield="'+p.shield+'" data-absorb="'+(absorb?'yes':'no')+'" style="--sole:'+art.sole+'%;--hover:'+art.hover+'%"><span class="contact" aria-hidden="true"></span><button type="button" class="standee" data-arena="'+p.id+'" data-target="'+(target?"yes":"no")+'" aria-label="'+p.name+' 战场角色" aria-pressed="'+(p.id===selected||target&&plan[selected]?.target===p.id)+'" '+(running||queue||result||!living(p)||team(p.id)!=="p"&&!target?'disabled':'')+'><img src="'+art.url+'" class="'+(art.mirror?'mirror':'')+'" alt="">' + (shielded||absorb?'<span class="shield-orb" aria-hidden="true"></span>':'') + '</button><figcaption class="identity'+(shielded?' shielded':'')+'"><b>'+p.name+'</b>'+bars+'<span class="hp">'+p.hp+(shielded?' <span class="shield-count">(+'+p.shield+')</span>':'')+'/'+p.max+(p.hp===0?' · 倒下':'')+'</span></figcaption></figure>';
+ return '<figure class="pet" data-id="'+p.id+'" data-hp="'+p.hp+'" data-effect="' + (absorb?'hit':effect) + '" data-shield="'+p.shield+'" data-absorb="'+(absorb?'yes':'no')+'" style="--sole:'+art.sole+'%;--hover:'+art.hover+'%"><span class="contact" aria-hidden="true"></span><button type="button" class="standee" data-arena="'+p.id+'" data-target="'+(target?"yes":"no")+'" aria-label="'+p.name+' 战场角色" aria-pressed="'+(p.id===selected||target&&plan[selected]?.target===p.id)+'" '+(running||queue||result||!living(p)||team(p.id)!=="p"&&!target?'disabled':'')+'><img src="'+art.url+'" class="'+(art.mirror?'mirror':'')+'" alt="">' + (shielded||absorb?'<span class="shield-orb" aria-hidden="true"></span>':'') + (effect==='heal'?'<span class="heal-light" aria-hidden="true"><span class="heal-glow"></span></span>':'') + '</button><figcaption class="identity'+(shielded?' shielded':'')+'"><b>'+p.name+'</b>'+bars+'<span class="hp">'+p.hp+(shielded?' <span class="shield-count">(+'+p.shield+')</span>':'')+'/'+p.max+(p.hp===0?' · 倒下':'')+'</span></figcaption></figure>';
 }
 function possibleTarget(p){
  const a=plan[selected];if(!a||!living(p)||running||queue||result)return false;
