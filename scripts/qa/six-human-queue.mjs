@@ -7,9 +7,11 @@ const bands = new Set(['BRONZE','SILVER','GOLD','PLATINUM','DIAMOND','MASTER'])
 
 // The host supplies an authenticated account and a current server-owned admission lookup.
 // Nothing from this internal queue is an HTTP route or an award.
-export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow = 80, maxWaitMs = 120000 } = {}) {
+export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow = 80, maxWaitMs = 120000, fallback = null } = {}) {
   if (typeof lookup !== 'function' || !Number.isSafeInteger(scoreWindow) || scoreWindow < 0 || scoreWindow > 200 ||
       !Number.isSafeInteger(maxWaitMs) || maxWaitMs < 1000 || maxWaitMs > 600000) throw Error('Invalid queue settings')
+  if(fallback&&(!Number.isSafeInteger(fallback.afterMs)||fallback.afterMs<500||fallback.afterMs>=maxWaitMs||typeof fallback.select!=='function'))
+    throw Error('Invalid fallback settings')
   db.exec(`
     CREATE TABLE IF NOT EXISTS six_human_queue (
       sequence INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -43,22 +45,15 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
     // Copy at intake; one player's later configuration cannot mutate a recorded match.
     return { season:p.season, ruleVersion:p.ruleVersion, band:p.band, rank:p.rank, pets:JSON.parse(JSON.stringify(p.pets)) }
   }
-  const view = row => row.battle
-    ? { ok:true, status:'matched', battleId:row.battle, side:row.side }
-    : { ok:true, status:'waiting', expiresAt:row.expires }
-  const enqueue = db.transaction((account, team, now) => {
-    prune.run(now)
-    let current = get.get(account)
-    if (current?.battle) return view(current)
-    const profile = live(account, team)
-    if (!profile) { remove.run(account); return error('ADMISSION_UNAVAILABLE') }
-    const serialized = JSON.stringify(team)
-    if (current && current.team !== serialized) return error('CANCEL_BEFORE_CHANGING_TEAM')
-    if (!current) {
-      put.run(account, serialized, now + maxWaitMs)
-      current = get.get(account)
-    }
+  const view = row => {
+    if (!row.battle) return {ok:true,status:'waiting',expiresAt:row.expires}
+    const room=JSON.parse(find.get(row.battle).room)
+    return {ok:true,status:'matched',battleId:row.battle,side:row.side,
+      ...(room.opponentKind==='ranked-ai'?{opponentKind:'ranked-ai'}:{})}
+  }
+  const matchHuman = (account,profile,now) => {
     for (const other of candidates.all(account)) {
+      if (other.expires<=now) continue
       const opponent = live(other.account, JSON.parse(other.team))
       if (!opponent) { remove.run(other.account); continue }
       if (profile.season !== opponent.season || profile.ruleVersion !== opponent.ruleVersion ||
@@ -73,8 +68,49 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
       update.run(battleId,'enemy',account)
       return view(get.get(account))
     }
-    return view(current)
+    return null
+  }
+  const enqueue = db.transaction((account, team, now) => {
+    prune.run(now)
+    let current = get.get(account)
+    if (current?.battle) return view(current)
+    const profile = live(account, team)
+    if (!profile) { remove.run(account); return error('ADMISSION_UNAVAILABLE') }
+    const serialized = JSON.stringify(team)
+    if (current && current.team !== serialized) return error('CANCEL_BEFORE_CHANGING_TEAM')
+    if (!current) {
+      put.run(account, serialized, now + maxWaitMs)
+      current = get.get(account)
+    }
+    return matchHuman(account,profile,now) || view(current)
   })
+  // Trusted scheduler shares the IMMEDIATE write lock with join and cancel.
+  const settle = db.transaction((account,now) => {
+    const current=get.get(account)
+    if(!current)return {ok:true,status:'idle'}
+    if(current.battle)return view(current)
+    if(current.expires<=now){remove.run(account);return {ok:true,status:'no-match',reason:'QUEUE_EXPIRED'}}
+    const profile=live(account,JSON.parse(current.team))
+    if(!profile){remove.run(account);return error('ADMISSION_UNAVAILABLE')}
+    const human=matchHuman(account,profile,now)
+    if(human)return human
+    if(!fallback||now<=current.expires-maxWaitMs+fallback.afterMs)return view(current)
+    const bot=fallback.select(profile,scoreWindow)
+    if(!bot||bot.kind!=='ranked-ai'||!id(bot.profileId)||bot.season!==profile.season||
+       bot.ruleVersion!==profile.ruleVersion||bot.band!==profile.band||
+       !Number.isSafeInteger(bot.rank)||bot.rank<0||Math.abs(bot.rank-profile.rank)>scoreWindow||
+       !Array.isArray(bot.pets)||bot.pets.length!==3||!bot.pets.every(p=>id(p?.id)&&id(p.template)&&id(p.profileVersion))||
+       new Set([...bot.pets,...profile.pets].map(p=>p.id)).size!==6)
+      return {ok:true,status:'no-match',reason:'NO_EQUIVALENT_AI',expiresAt:current.expires}
+    const battleId=randomUUID()
+    const room={battleId,season:profile.season,band:profile.band,ruleVersion:profile.ruleVersion,
+      opponentKind:'ranked-ai',settlement:'disabled',rewardEnabled:false,
+      player:{account,pets:profile.pets,role:'human'},enemy:{role:'ranked-ai',profileId:bot.profileId,pets:bot.pets}}
+    putAdmission.run(battleId,now,JSON.stringify(room))
+    update.run(battleId,'player',account)
+    return view(get.get(account))
+  })
+
   const cancel = db.transaction(account => {
     if (get.get(account)?.battle) return error('MATCH_ALREADY_STARTED')
     remove.run(account)
@@ -97,6 +133,7 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
       if (!id(account)) return error('LOGIN_REQUIRED')
       return cancel.immediate(account)
     },
+    ...(fallback?{settle(account){return id(account)?settle.immediate(account,safeNow()):error('LOGIN_REQUIRED')}}:{}),
     activeBattles() { return active.pluck().all() },
     // Only trusted round hosting may load admissions; never return this through a client route.
     loadAdmission(battleId) { const row = find.get(battleId); return row ? JSON.parse(row.room) : null },
