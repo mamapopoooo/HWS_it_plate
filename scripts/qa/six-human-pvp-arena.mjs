@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { startHumanPvp } from './six-human-pvp.mjs'
+import { resolveSixRound } from '../../shared/six/round.mjs'
 
 const raw=(name)=>readFileSync(new URL(name,import.meta.url),'utf8')
 const original=()=>raw('../../docs/previews/mojing-six-tactics-v8.html')
@@ -41,14 +42,31 @@ const relay=`<script>
  setInterval(poll,450);
 })();
 </script>`
+const actionCardRules=Object.fromEntries(['hit','cleave','wave','heal','ward','bite','thorn','swoop'].map(move=>{
+ const {cost,mode}=resolveSixRound.moveRule(move)
+ return [move,{cost,mode}]
+}))
 export function renderHumanPvpArenaShell(){
  let shell=raw('./six-human-pvp.html')
+ const component=raw('./six-human-pvp-action-cards.js')
+ if(component.toLowerCase().includes(scriptEnd))throw Error('Invalid action card boundary')
+ const begin=shell.indexOf(" el('controls').replaceChildren(...owned.map")
+ const end=shell.indexOf('\n if(view.last){',begin)
+ if(begin<0||end<=begin)throw Error('Unrecognized action selection markup')
+ shell=shell.slice(0,begin)+' renderHumanPvpActionCards()'+shell.slice(end)
+ shell=onceReplace(shell,'view.own.actions.length!==owned.length','view.own.actions.length!==owned.length||humanActionHasPending()')
+ shell=onceReplace(shell,'<script>','<script>const humanActionRules='+JSON.stringify(actionCardRules)+';\n'+component+'\n')
  const board='<section id="arena-panel" class="panel" aria-label="权威战场">' +
   '<iframe id="authoritative-arena" title="六宠权威战场" sandbox="allow-scripts" allow="autoplay" src="/pvp/arena"></iframe>' +
   '<small>战场播放已确认结果；下方或右侧提交我方行动。需要声音时点战场内的音效开关。</small></section>'
  shell=onceReplace(shell,'<section class="panel" aria-label="阵容和行动">',board+'<section class="panel" aria-label="阵容和行动">')
  shell=onceReplace(shell,'</style>',`main{max-width:1160px}.teams{display:none}
  #authoritative-arena{display:block;border:0;width:100%;height:clamp(325px,54vh,515px)}
+ .pvp-pet-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .pvp-pet-card{min-height:62px;text-align:left;padding:6px;font-size:.88rem;overflow-wrap:anywhere}
+ .pvp-pet-card small{color:inherit;font-size:.8rem}.pvp-pet-card[aria-pressed=true],.pvp-action-buttons button[aria-pressed=true]{outline:2px solid #ffcf74;outline-offset:-2px}
+ .pvp-action-buttons{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pvp-action-buttons button{min-height:44px}.pvp-action-buttons button small{color:inherit}
+ #controls h3{font-size:1rem;margin:8px 0 3px}#controls p{font-size:.92rem;margin:3px 0}
  @media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0 10px}
  main>h1,main>p,#queue,main>section[aria-label="回合与倒计时"]{grid-column:1/-1}
  #arena-panel{grid-row:span 2}main>section[aria-label="上轮结果"]{grid-column:2}}

@@ -84,14 +84,31 @@ try {
    }
    assert.match(await pages[0].frameLocator('iframe').locator('#authoritative-side').innerText(),/左侧我方/)
    assert.match(await pages[1].frameLocator('iframe').locator('#authoritative-side').innerText(),/右侧我方/)
-   async function choose(page,skillOrder){
-    for(let index=0;index<3;index++){
-     const skill=page.getByLabel('我方'+['甲','乙','丙'][index]+'技能')
-     if(!await skill.count())continue
-     const saved=page.waitForResponse(r=>new URL(r.url()).pathname==='/pvp/draft')
-     await skill.selectOption(skillOrder[index])
-     assert.equal((await saved).status(),200)
-     await page.waitForFunction(()=>!document.querySelector('select').disabled)
+   const names={hit:'普攻',heal:'慢疗',ward:'急护',cleave:'横扫'}
+   const actor=(page,index)=>page.getByRole('button',{name:'我方'+['甲','乙','丙'][index]+'灵宠卡',exact:true})
+   const targets=page=>page.getByRole('group',{name:'选择技能目标',exact:true})
+   const skill=(page,move)=>page.getByRole('group',{name:'技能按钮',exact:true}).getByRole('button',{name:names[move],exact:true})
+   async function choose(page,skills){
+    for(let i=0;i<3;i++){
+     const pet=actor(page,i)
+     if(await pet.isDisabled())continue
+     await pet.click()
+     const move=skills[i]
+     const revision=await page.evaluate(()=>view.own.revision)
+     if(move==='cleave'){
+      const saved=page.waitForResponse(r=>new URL(r.url()).pathname==='/pvp/draft')
+      await skill(page,move).click()
+      assert.equal((await saved).status(),200)
+     }else{
+      await skill(page,move).click()
+      const options=targets(page).getByRole('button')
+      assert.ok(await options.count())
+      for(const name of await options.allTextContents())assert.match(name,move==='hit'?/^对方/:/^我方/)
+      const saved=page.waitForResponse(r=>new URL(r.url()).pathname==='/pvp/draft')
+      await options.first().click()
+      assert.equal((await saved).status(),200)
+     }
+     await page.waitForFunction(previous=>!busy&&view.own.revision>previous,revision)
     }
    }
    async function equalFrame(page,packet){
@@ -104,10 +121,27 @@ try {
    const [left,right]=pages
    await choose(left,['hit','heal','ward'])
    await choose(right,['hit','hit','ward'])
+   assert.match(await left.locator('#energy').innerText(),/共享灵力 100\/100 · 已用 40 · 还可用 60/)
+   const rootDraft=await request(0,'/pvp/snapshot')
+   await actor(left,0).click()
+   await skill(left,'hit').click()
+   assert.ok(await left.getByRole('button',{name:'确认本轮'}).isDisabled())
+   assert.match(await left.locator('#controls').innerText(),/原行动仍有效/)
+   assert.deepEqual((await request(0,'/pvp/snapshot')).own.actions,rootDraft.own.actions)
+   for(const [text,expect] of [['对方乙','enemy1'],['对方甲','enemy0']]){
+    if(text==='对方甲')await skill(left,'hit').click()
+    const revision=await left.evaluate(()=>view.own.revision)
+    const edit=left.waitForResponse(r=>new URL(r.url()).pathname==='/pvp/draft')
+    await targets(left).getByRole('button',{name:text,exact:true}).click()
+    assert.equal((await edit).status(),200)
+    await left.waitForFunction(previous=>!busy&&view.own.revision>previous,revision)
+    assert.equal((await request(0,'/pvp/snapshot')).own.actions.find(a=>a.actor==='player0').target,expect)
+   }
    const confirmedRequest=left.waitForResponse(r=>new URL(r.url()).pathname==='/pvp/confirm',{timeout:6000});
    await left.getByRole('button',{name:'确认本轮'}).click();
    const confirmedResponse=await confirmedRequest;assert.equal(confirmedResponse.status(),200);
    await right.getByText('我方未确认 · 对方已确认',{exact:true}).waitFor()
+   assert.ok(await skill(left,'hit').isDisabled())
    const hold=await request(1,'/pvp/arena-state')
    assert.equal(hold.seq,0);assert.equal(hold.last,null)
    assert.deepEqual(hold.pets.map(p=>p.id),['left-1','left-2','left-3','right-1','right-2','right-3'])
@@ -132,9 +166,9 @@ try {
    await equalFrame(right,frameB)
    assert.equal(await right.frameLocator('iframe').locator('.strike-mark,.heal-glow,.shield-orb').count(),0)
 
-   let terminal
+   let seenDead=false,terminal
    for(let round=2;round<=12;round++){
-    for(const page of pages){await page.getByText('第 '+round+' 回合',{exact:true}).waitFor();await choose(page,['hit','hit','hit'])}
+    for(const page of pages){await page.getByText('第 '+round+' 回合',{exact:true}).waitFor();const team=page.getByRole('group',{name:'我方灵宠卡'});assert.equal(await team.getByRole('button').count(),3);for(const card of await team.getByRole('button').all()){if((await card.innerText()).includes('已倒下')){assert.ok(await card.isDisabled());seenDead=true}}await choose(page,['hit','hit','hit'])}
    const confirmedRequest=left.waitForResponse(r=>new URL(r.url()).pathname==='/pvp/confirm',{timeout:6000});
    await left.getByRole('button',{name:'确认本轮'}).click();
    const confirmedResponse=await confirmedRequest;assert.equal(confirmedResponse.status(),200);
@@ -146,6 +180,7 @@ try {
     if(a.outcome){assert.equal(a.outcome,b.outcome);terminal=a;break}
    }
    assert.ok(terminal)
+   assert.ok(seenDead,'tested at least one disabled dead actor card')
    for(const [index,page] of pages.entries()){
     const expected=terminal.outcome==='draw'?'平局':terminal.outcome===(index?'enemy':'player')?'我方获胜':'对方获胜'
     assert.match(await page.frameLocator('iframe').locator('#round').innerText(),new RegExp(expected))
