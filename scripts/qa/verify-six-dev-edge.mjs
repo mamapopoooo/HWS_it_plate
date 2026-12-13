@@ -1,6 +1,6 @@
 import {startPractice} from './six-dev-lock.mjs'
 import {randomUUID} from 'node:crypto'
-import fs from 'node:fs'
+import {loadSixDevPreview} from './six-dev-preview-shell.mjs'
 import {createRequire} from 'node:module'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -14,7 +14,7 @@ let browser
 try{
  browser=await chromium.launch({channel:'msedge'})
  const page=await browser.newPage({reducedMotion:'reduce'})
- const html=fs.readFileSync(new URL('../../docs/previews/mojing-six-tactics-v8.html',import.meta.url),'utf8')
+ const html=loadSixDevPreview()
  const errors=[],locks=[]
  page.on('pageerror',e=>errors.push(e.message))
  page.on('request',r=>{if(r.url()===origin+'/lock')locks.push(r.postDataJSON())})
