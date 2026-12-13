@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { offlineRoundSource } from '../../shared/six/round-offline-source.mjs'
 import { resolveSixRound as resolve } from '../../shared/six/round.mjs'
 
 // Test the resolver shipped inside the offline page, without running its UI.
@@ -10,7 +11,7 @@ const first = html.indexOf(start)
 const last = html.indexOf(end, first)
 assert(first >= 0 && last > first && html.indexOf(start, first + 1) === -1, 'Offline resolver boundary changed')
 assert.match(html.slice(last, html.indexOf('function action(step)', last)), /resolveSixRound\(input, order\(\)\)/)
-assert.equal(html.slice(first,last).replace(/\r\n/g,'\n'), readFileSync(new URL('../../shared/six/round.mjs', import.meta.url),'utf8').replace(/\r\n/g,'\n').slice('export '.length), 'V8 rules differ from shared module')
+assert.equal(html.slice(first,last).replace(/\r\n/g,'\n'), offlineRoundSource(readFileSync(new URL('../../shared/six/round.mjs', import.meta.url),'utf8')).replace(/\r\n/g,'\n').slice('export '.length), 'V8 rules differ from shared module')
 
 const sides = ['player','enemy']
 function fixture(delta=0) {

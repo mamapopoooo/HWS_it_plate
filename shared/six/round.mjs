@@ -42,7 +42,13 @@ function resolveRound(state, choices) {
     costs[actor.pet.side] += rule.cost
     queue.push({ actor: actor.index, target: target?.index, move: choice.move, initiative: actor.pet.speed + rule.offset })
   }
-  if (pets.some(p => p.hp && !selected.has(p.id))) return reject('ACTION_REQUIRED')
+  /* offline-default projection start */
+  const omitted = pets.filter(p => p.hp && !selected.has(p.id)).map(p => p.id)
+  const skipped = arguments[2]?.skippedActors
+  if (skipped === undefined ? omitted.length :
+    !Array.isArray(skipped) || skipped.length !== omitted.length || new Set(skipped).size !== skipped.length ||
+    skipped.some(id => !omitted.includes(id))) return reject('ACTION_REQUIRED')
+  /* offline-default projection end */
   if (sides.some(side => costs[side] > state.energy[side])) return reject('ENERGY_INSUFFICIENT')
 
   queue.sort((a,b) => b.initiative - a.initiative || a.actor - b.actor)

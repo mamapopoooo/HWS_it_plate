@@ -28,6 +28,7 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
   const prune = db.prepare('DELETE FROM six_human_queue WHERE battle IS NULL AND expires<=?')
   const putAdmission = db.prepare('INSERT INTO six_human_admission VALUES(?,?,?)')
   const find = db.prepare('SELECT room FROM six_human_admission WHERE battle=?')
+  const active = db.prepare('SELECT DISTINCT battle FROM six_human_queue WHERE battle IS NOT NULL ORDER BY battle')
   const finish = db.prepare('DELETE FROM six_human_queue WHERE battle=?')
   const safeNow = () => {
     const now = clock()
@@ -96,6 +97,7 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
       if (!id(account)) return error('LOGIN_REQUIRED')
       return cancel.immediate(account)
     },
+    activeBattles() { return active.pluck().all() },
     // Only trusted round hosting may load admissions; never return this through a client route.
     loadAdmission(battleId) { const row = find.get(battleId); return row ? JSON.parse(row.room) : null },
     // Trusted terminal callback only, releases both queues without deleting the admission evidence.

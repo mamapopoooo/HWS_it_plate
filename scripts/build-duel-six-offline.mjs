@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { offlineRoundSource } from '../shared/six/round-offline-source.mjs'
 
 const source = new URL('../docs/previews/mojing-six-tactics-v8.html', import.meta.url)
 const page = fs.readFileSync(source, 'utf8')
@@ -13,7 +14,7 @@ const begin = 'const resolveSixRound ='
 const end = 'function lockRound()'
 const first = page.indexOf(begin), last = page.indexOf(end)
 assert(first >= 0 && last > first && first === page.lastIndexOf(begin) && last === page.lastIndexOf(end), 'Ambiguous six-round anchors')
-const moduleText = fs.readFileSync(new URL('../shared/six/round.mjs', import.meta.url), 'utf8')
+const moduleText = offlineRoundSource(fs.readFileSync(new URL('../shared/six/round.mjs', import.meta.url), 'utf8'))
 assert(moduleText.startsWith('export ' + begin), 'Missing resolver export')
 const rules = moduleText.slice('export '.length)
 const synced = page.slice(0, first) + rules + page.slice(last)
