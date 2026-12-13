@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {checkpoint} from './study-signed-wallet-cold.check.mjs'
 import {randomBytes} from 'node:crypto'
 import {once} from 'node:events'
 import {createRequire} from 'node:module'
@@ -9,6 +10,7 @@ import walletFixture from './dual-wallet.check.cjs'
 import {createVersionedStudyFixture} from './versioned-study-fixture.mjs'
 
 assert.equal(process.platform,'win32')
+const cold=checkpoint(process.argv.slice(2))
 Object.assign(process.env,{NODE_ENV:'development',PET_GARDEN_DB:':memory:',
  PET_GARDEN_TOKEN_SECRET:randomBytes(32).toString('hex'),MOJING_STUDY_SESSION_QA:'1',MOJING_STUDY_WALLET_QA:'1'})
 const {db,initDb}=await import('../../../server/db.js')
@@ -30,7 +32,8 @@ const legacy=()=>[
  db.prepare('SELECT id,game_points FROM users WHERE role=\'student\' ORDER BY 1').all()
 ]
 const moment=Date.parse('2026-12-13T10:00:00Z'), clock=()=>moment
-const quiz=createVersionedStudyFixture({clock})
+const quizDb=new DatabaseSync(':memory:');
+const quiz=createVersionedStudyFixture({clock,database:quizDb})
 const grade='G7', version='v1'
 const grants=new Map()
 for(const [unit,factor] of [['demo-multiply',7],['demo-history',11]]){
@@ -68,10 +71,26 @@ try{await withApp({},async origin=>{
  add.run('outside','qa-coin-closed','Synthetic Outside','99087199')
  const outside=await login(origin,'99087199','Synthetic Outside')
  assert.equal((await fetch(origin+previewPath+'/wallet',{headers:{Authorization:'Bearer '+outside.token}})).status,403)
- for(const width of [390,1280]){
+ for(const width of (cold?[390]:[390,1280])){
   const name='Synthetic Coin '+width, number='990871'+width
   add.run('coin-'+width,'qa-coin-class',name,number)
-  const actor=await login(origin,number,name);coin.run(actor.user.id,actor.user.id)
+  if(cold){
+   db.prepare("INSERT INTO users(id,username,password_hash,role,is_guest,game_points) VALUES (?,?,'','student',0,0)")
+     .run('qa-signed-coin-cold-account',number)
+  }
+  const actor=await login(origin,number,name)
+  if(cold?.phase==='restore'){
+   const backed=cold.data, account=actor.user.id
+   assert.equal(account,backed.account)
+   assert.deepEqual([...grants.values()].map(x=>[x.unit,x.version,x.openingId,x.digest]),backed.grants)
+   for(const x of backed.wallet)walletDb.prepare('INSERT INTO wallet VALUES(?,?,?)').run(account,x.currency,x.balance)
+   for(const x of backed.ledger)walletDb.prepare('INSERT INTO ledger(account,kind,currency,event_id,delta,period,receipt) VALUES(?,?,?,?,?,?,?)')
+     .run(account,x.kind,x.currency,x.event_id,x.delta,x.period,x.receipt)
+   for(const x of backed.owns)walletDb.prepare('INSERT INTO owns VALUES(?,?)').run(account,x.sku)
+   for(const x of backed.attempts)quizDb.prepare('INSERT INTO attempts(id,account,day,ordinal,unit,questions,answer_digest,result,abandoned_at) VALUES(?,?,?,?,?,?,?,?,?)')
+     .run(x.id,account,x.day,x.ordinal,x.unit,x.questions,x.answer_digest,x.result,x.abandoned_at)
+  }else coin.run(actor.user.id,actor.user.id)
+
   const original=legacy()
   const context=await browser.newContext({viewport:{width,height:850},serviceWorkers:'block'}), p=await context.newPage()
   const errors=[],outsideRequests=[]
@@ -97,16 +116,39 @@ try{await withApp({},async origin=>{
    }
    const done=await react('/submit',()=>p.locator('#quiz button').click())
    assert.equal(done.correct,correct);assert.equal(done.pass,correct>=3)
-   return started.attemptId
+   return started
   }
+  if(cold?.phase==='restore'){
+   const backed=cold.data, receipt=JSON.parse(backed.ledger[0].receipt).receipt
+   await p.goto(origin+previewPath+'/ui');await signin();await expect('wallet-balance','5')
+   assert.equal(await p.locator('#wallet-buy').innerText(),'已购买测试丝带')
+   const post=(url,body)=>fetch(origin+previewPath+url,{method:'POST',headers:{
+    Authorization:'Bearer '+actor.token,'Content-Type':'application/json'},body:JSON.stringify(body)})
+   const legacyAttempt=await post('/claim',{attemptId:backed.attempts[1].id})
+   assert.equal(legacyAttempt.status,404) // do not invent or resurrect authorization for a prior attempt
+   const duplicatePurchase=await post('/test-purchase',{sku:'demo-ribbon'})
+   assert.equal(duplicatePurchase.status,200)
+   const purchase=await duplicatePurchase.json()
+   assert.equal(purchase.replayed,true);assert.equal(purchase.receipt,JSON.parse(backed.ledger[1].receipt).receipt)
+   const next=await action('demo-history',3);assert.equal(next.attemptNumber,4)
+   const duplicate=await react('/claim',()=>p.locator('#wallet-claim').click())
+   assert.equal(duplicate.receipt,receipt);assert.equal(duplicate.replayed,true);assert.equal(duplicate.credited,0)
+   await expect('wallet-balance','5')
+   assert.equal(walletDb.prepare('SELECT count(*) FROM ledger WHERE account=?').get(actor.user.id)['count(*)'],2)
+   assert.deepEqual(legacy(),original);assert.deepEqual(errors,[]);assert.deepEqual(outsideRequests,[])
+   await context.close()
+   console.log('PASS restored signed wallet: both receipts replay exactly and inherited attempt count')
+   continue
+  }
+
   await p.goto(origin+previewPath+'/ui');await signin();await expect('wallet-balance','15')
   assert(await p.locator('#wallet-buy').isDisabled())
-  const failed=await action('demo-multiply',2);assert(await p.locator('#wallet-claim').isHidden())
+  const failed=(await action('demo-multiply',2)).attemptId;assert(await p.locator('#wallet-claim').isHidden())
   const requestClaim=(token,body)=>fetch(origin+previewPath+'/claim',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)})
   assert.equal((await requestClaim(actor.token,{attemptId:failed})).status,409)
   assert.equal((await requestClaim(actor.token,{attemptId:failed,amount:99})).status,400)
   assert.equal((await requestClaim(outside.token,{attemptId:failed})).status,403)
-  const first=await action('demo-multiply',3)
+  const first=(await action('demo-multiply',3)).attemptId
   assert.notEqual(first,failed)
   const granted=await react('/claim',()=>p.locator('#wallet-claim').click())
   assert.equal(granted.credited,10);assert.equal(granted.replayed,false);assert.match(granted.receipt,/^[a-f\d-]{36}$/)
@@ -122,7 +164,15 @@ try{await withApp({},async origin=>{
   assert.equal(walletDb.prepare("SELECT balance FROM wallet WHERE account=? AND currency='classroom'").get(actor.user.id).balance,0)
   assert.deepEqual(legacy(),original)
   assert.deepEqual(errors,[]);assert.deepEqual(outsideRequests,[])
+  if(cold?.phase==='source'){
+   const account=actor.user.id
+   const rows=(db,table,by)=>db.prepare('SELECT * FROM '+table+' WHERE account=? ORDER BY '+by).all(account)
+   cold.save({account,grants:[...grants.values()].map(x=>[x.unit,x.version,x.openingId,x.digest]),
+    wallet:rows(walletDb,'wallet','currency'),ledger:rows(walletDb,'ledger','kind'),owns:rows(walletDb,'owns','sku'),
+    attempts:rows(quizDb,'attempts','ordinal')})
+  }
+
   await context.close()
  }
-})}finally{await browser.close();quiz.close();walletDb.close();db.close()}
+})}finally{await browser.close();quiz.close();quizDb.close();walletDb.close();db.close()}
 console.log('PASS Windows signed Edge 390/1280: current/review, scoring, one daily receipt, test-only coin purchase, reload with remainder, isolated ledgers')
