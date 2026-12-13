@@ -36,6 +36,7 @@ const router = createRouter({
       children: [
         { path: '', name: 'student-dashboard', component: () => import('@/pages/v3/student/Dashboard.vue') },
         { path: 'pets', name: 'student-pets', component: () => import('@/pages/v3/student/Pets.vue') },
+        { path: 'collection', name: 'student-collection', redirect: { name: 'collection' } },
         { path: 'gacha', name: 'student-gacha', component: () => import('@/pages/v3/student/Gacha.vue') },
         { path: 'ranking', name: 'student-ranking', component: () => import('@/pages/v3/student/Ranking.vue') },
         { path: 'shop', name: 'student-shop', component: () => import('@/pages/v3/student/Shop.vue') },
