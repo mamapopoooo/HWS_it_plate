@@ -24,7 +24,7 @@ const plan=side=>[0,1,2].map(i=>({actor:side+i,move:'ward',target:side+i}))
 const clone=x=>JSON.parse(JSON.stringify(x))
 
 // db.row is the entire fake transaction boundary; the worker owns no recovery state.
-function worker(db) {
+function worker(db, expectedPlan=plan) {
   return function submit(side,turn,id,actions,cut) {
     assert(sides.includes(side))
     const key=JSON.stringify([side,id]), body=JSON.stringify([turn,actions])
@@ -35,8 +35,8 @@ function worker(db) {
       return old.receipt
     }
     assert(!row.outcome && turn===row.turn,'closed turn')
-    const expected=plan(side)
-    assert.deepEqual(actions,expected,'only self-ward fixture plans accepted')
+    const expected=expectedPlan(side)
+    assert.deepEqual(actions,expected,'plan differs from the fixture plan')
     const lock={key,body,actions:clone(actions)}
     if(row.locks[side]) assert.deepEqual(row.locks[side],lock,'already locked')
     else {
