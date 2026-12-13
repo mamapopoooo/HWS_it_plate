@@ -10,6 +10,7 @@ import { startHumanPvp } from './six-human-pvp.mjs'
 import { openMatchedHumanPvp } from './six-human-match-host.mjs'
 import { buildRankedAiFallback } from './six-human-ranked-fallback.mjs'
 import { startFriendlyPvp } from './six-friendly-invites.mjs'
+import { createHumanPvpArenaViews } from './six-human-pvp-arena.mjs'
 
 assert.equal(process.platform,'win32','This demo is Windows-only.')
 const [action,mode='human',...extra]=process.argv.slice(2), checking=action==='--check-headless'
@@ -37,13 +38,14 @@ const fallback=ai?buildRankedAiFallback({afterMs:checking?1200:12000,readPolicy:
 })}):null
 let server,browser,db,host
 try{
+ const arena=createHumanPvpArenaViews()
  if(mode==='friendly'){
-  server=await startFriendlyPvp({enabled:true,lookupAccount,directory:dir,
+  server=await startFriendlyPvp({enabled:true,lookupAccount,directory:dir,arena,
    lookupTarget:(_actor,code)=>[...codes].find(([,known])=>known===code)?.[0]})
  }else{
   db=new Sqlite(join(dir,'synthetic.sqlite'))
   host=openMatchedHumanPvp({enabled:true,db,lookup,directory:dir,fallback})
-  server=await startHumanPvp({enabled:true,accounts,matchService:host,ownTeam:ids,lookupAccount})
+  server=await startHumanPvp({enabled:true,accounts,matchService:host,ownTeam:ids,lookupAccount,arena})
  }
  browser=await chromium.launch({channel:'msedge',headless:checking,
   args:['--disable-background-networking','--disable-component-update','--disable-sync','--disable-extensions']})
@@ -63,12 +65,14 @@ try{
    await b.getByRole('button',{name:'接受'}).click()
    const result=await b.evaluate(async()=>await(await fetch('/friendly/inbox')).json())
    assert(result.latestBattleId)
+   await Promise.all(pages.map(p=>p.goto(server.origin+'/pvp')))
   }else{
    for(const page of pages)await page.getByRole('button',{name:'开始真人匹配'}).click()
    await Promise.all(pages.map(p=>p.getByText('第 1 回合',{exact:true}).waitFor()))
-   if(ai)await pages[0].getByText('对等 AI 阵容',{exact:true}).waitFor()
+   if(ai)await pages[0].getByText('本机排位测试 · 对等 AI · 暂不计 Rank 或奖励',{exact:true}).waitFor()
   }
-  console.log('PASS Windows demo bootstrap:',mode)
+  await Promise.all(pages.map(p=>p.frameLocator('iframe').locator('#arena[data-committed-seq="0"]').waitFor()))
+  console.log('PASS Windows V8 demo bootstrap:',mode)
  }else{
   console.log('Opened '+pages.length+' Windows Edge session(s). Close a window or press Ctrl+C to stop. Synthetic only, no Rank or rewards.')
   if(mode==='friendly')for(const [actor,code] of codes)console.log(actor+': '+code)

@@ -73,7 +73,7 @@ export function createFriendlyInvites(db,{enabled=false,lookupTarget,clock=Date.
  }
 }
 
-export async function startFriendlyPvp({enabled=false,lookupAccount,lookupTarget,directory,ttlMs,turnMs=30000,clock}={}){
+export async function startFriendlyPvp({enabled=false,lookupAccount,lookupTarget,directory,ttlMs,turnMs=30000,clock,arena=null}={}){
  if(!enabled||process.env.NODE_ENV!=='development'||typeof lookupAccount!=='function'||typeof directory!=='string')throw Error('friendly PvP QA disabled')
  const db=new Sqlite(join(directory,'invites.sqlite'))
  const rooms=new Map()
@@ -97,9 +97,11 @@ export async function startFriendlyPvp({enabled=false,lookupAccount,lookupTarget
    res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'private, no-store'})
    res.end(JSON.stringify(value))
   }
-  const html=body=>{
+  const html=(body,isBoard=false)=>{
+   const scope=isBoard?"img-src data:; connect-src 'none'; frame-ancestors 'self'":
+    "connect-src 'self'; frame-ancestors 'none'"+(arena?"; frame-src 'self'":'')
    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store',
-    'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'"})
+    'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; "+scope})
    res.end(body)
   }
   if(req.headers['sec-fetch-site']==='cross-site'||(req.headers.origin&&req.headers.origin!=='http://'+req.headers.host))return send(403,{code:'ORIGIN_REJECTED'})
@@ -111,13 +113,18 @@ export async function startFriendlyPvp({enabled=false,lookupAccount,lookupTarget
    if(req.method==='GET'&&req.url==='/pvp'){
     if(!invites.latestAdmission(actor))return send(404,{code:'FRIENDLY_ROOM_MISSING'})
     // Reuse the original human-pvp interface; change only the QA context label and add the return link.
-    return html(pvpPage.toString().replace('本机双人 QA · 固定合成阵容 · 不计 Rank 或奖励',
+    return html((arena?.shell??pvpPage.toString()).replace('本机双人 QA · 固定合成阵容 · 不计 Rank 或奖励',
      '本机友谊赛 · 固定合成阵容 · 不上分、无奖励').replace('<main>','<main><p><a style="color:#ffe2a6" href="/friendly">返回友谊邀请</a></p>'))
    }
-   if(req.method==='GET'&&req.url==='/pvp/snapshot'){
+   if(arena&&req.method==='GET'&&req.url==='/pvp/arena'){
+    if(!invites.latestAdmission(actor))return send(404,{code:'FRIENDLY_ROOM_MISSING'})
+    return html(arena.board,true)
+   }
+   if(req.method==='GET'&&(req.url==='/pvp/snapshot'||(arena&&req.url==='/pvp/arena-state'))){
     const accepted=invites.latestAdmission(actor)
     if(!accepted)return send(404,{code:'FRIENDLY_ROOM_MISSING'})
     const out=roomFor(accepted).snapshot(actor)
+    if(req.url==='/pvp/arena-state')return send(out.status,out.status===200?arena.project(out.value):out.value)
     return send(out.status,{...out.value,...frozenMode})
    }
    const command=inviteCommands[req.url]??pvpCommands[req.url]

@@ -1,6 +1,6 @@
 # 在自己的 Windows 上试玩双人六宠
 
-这不是线上开房，不访问学校账户、不消耗货币、不影响 Rank。两个窗口代表两个虚构玩家；请让两个人各操作一侧。这一版侧重验证对战流程，并非最终画面。
+这不是线上开房，不访问学校账户、不消耗货币、不影响 Rank。两个人各操作一侧；排位 AI 演示只开一个玩家窗口。画面沿用已验收的六宠立绘、盾条、治疗和原音效，策略仍在旁边或下方选择。场景只播放服务器已结算的动作，不提前看到对手选择。
 
 1. 切到 GitHub 候选分支，使用已为项目装好的 Windows Node 22、Edge 和 Playwright。若 `playwright-core` 在单独工具目录，把 `MOJING_PLAYWRIGHT_ROOT` 设成该工具目录。
 2. 执行 `node scripts/qa/start-six-human-demo.mjs --open-edge`，打开两个独立窗口。

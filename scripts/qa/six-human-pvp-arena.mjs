@@ -1,0 +1,84 @@
+import { readFileSync } from 'node:fs'
+import { startHumanPvp } from './six-human-pvp.mjs'
+
+const raw=(name)=>readFileSync(new URL(name,import.meta.url),'utf8')
+const original=()=>raw('../../docs/previews/mojing-six-tactics-v8.html')
+const marker='<ol class="timeline" id="timeline"'
+const scriptEnd='</'+'script>'
+function onceReplace(page,from,to){
+ const index=page.indexOf(from)
+ if(index<0||page.lastIndexOf(from)!==index)throw Error('Unrecognized replay markup: '+from)
+ return page.slice(0,index)+to+page.slice(index+from.length)
+}
+
+export function renderHumanPvpBoard(){
+ const inject=raw('./six-human-arena-bridge.js')
+ if(inject.toLowerCase().includes(scriptEnd))throw Error('Invalid bridge script boundary')
+ let board=original()
+ board=onceReplace(board,marker,marker+' hidden inert aria-hidden="true"')
+ board=onceReplace(board,'<div class="hud-bottom">','<div class="hud-bottom" hidden inert aria-hidden="true">')
+ const timeline=/^.*byId\("timeline"\)\.innerHTML=.*$/m
+ if(!timeline.test(board))throw Error('Missing legacy local timeline')
+ board=board.replace(timeline,'   byId("timeline").replaceChildren();')
+ board=onceReplace(board,'<title>','<style>.hud-bottom,#timeline{display:none!important}#arena:not([data-committed-seq]){visibility:hidden}#authoritative-side{font-size:12px}</style><title>')
+ board=onceReplace(board,'墨境 · 六宠演练</h1>','墨境 · 真人战场回放</h1>')
+ return onceReplace(board,scriptEnd,scriptEnd+'<script>\n'+inject+'\n'+scriptEnd)
+}
+
+const relay=`<script>
+;(() => {
+ const arena=document.getElementById('authoritative-arena');
+ let busy=false;
+ async function send(){
+  if(busy||!arena.contentWindow)return;
+  busy=true;
+  try{const r=await fetch('/pvp/arena-state',{cache:'no-store'});
+   if(r.ok)arena.contentWindow.postMessage(await r.json(),'*');
+  }finally{busy=false;}
+ }
+ const poll=()=>send().catch(()=>{});
+ arena.addEventListener('load',poll);
+ setInterval(poll,450);
+})();
+</script>`
+export function renderHumanPvpArenaShell(){
+ let shell=raw('./six-human-pvp.html')
+ const board='<section id="arena-panel" class="panel" aria-label="权威战场">' +
+  '<iframe id="authoritative-arena" title="六宠权威战场" sandbox="allow-scripts" allow="autoplay" src="/pvp/arena"></iframe>' +
+  '<small>战场播放已确认结果；下方或右侧提交我方行动。需要声音时点战场内的音效开关。</small></section>'
+ shell=onceReplace(shell,'<section class="panel" aria-label="阵容和行动">',board+'<section class="panel" aria-label="阵容和行动">')
+ shell=onceReplace(shell,'</style>',`main{max-width:1160px}.teams{display:none}
+ #authoritative-arena{display:block;border:0;width:100%;height:clamp(325px,54vh,515px)}
+ @media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0 10px}
+ main>h1,main>p,#queue,main>section[aria-label="回合与倒计时"]{grid-column:1/-1}
+ #arena-panel{grid-row:span 2}main>section[aria-label="上轮结果"]{grid-column:2}}
+ @media(max-width:899px){main{padding-bottom:70px}#confirm{position:fixed;z-index:5;right:12px;bottom:max(12px,env(safe-area-inset-bottom));min-width:104px}}
+ </style>`)
+ return onceReplace(shell,scriptEnd,scriptEnd+relay)
+}
+
+export function projectHumanArenaFrame(snapshot){
+ const known={
+  damage:['actor','target','move','absorbed','loss','ko'],heal:['actor','target','move','amount'],shield:['actor','target','move','amount'],
+  cancelled:['actor','move'],target_down:['actor','target','move'],
+ }
+ const sides=['player','enemy']
+ const aliases=new Map(sides.flatMap((side,i)=>snapshot.state.pets.filter(p=>p.side===side).map((p,j)=>[p.id,(i?'right-':'left-')+(j+1)])))
+ const events=snapshot.last?.events.flatMap(e=>{
+  const fields=Object.hasOwn(known,e.kind)?known[e.kind]:null
+  if(!fields||!aliases.has(e.actor)||(fields.includes('target')&&!aliases.has(e.target)))return []
+  return [{kind:e.kind,...Object.fromEntries(fields.map(k=>[k,k==='actor'||k==='target'?aliases.get(e[k]):e[k]]))}]
+ })
+ return {type:'human-pvp-public-frame',viewer:snapshot.side,seq:snapshot.seq,turn:snapshot.turn,outcome:snapshot.outcome,
+  energy:snapshot.state.energy[snapshot.side],
+  pets:snapshot.state.pets.map(({id,side,hp,max,shield})=>({id:aliases.get(id),side,hp,max,shield})),
+  last:snapshot.last?{seq:snapshot.last.seq,turn:snapshot.last.turn,events}:null}
+}
+
+export function createHumanPvpArenaViews(){
+ return {board:renderHumanPvpBoard(),shell:renderHumanPvpArenaShell(),project:projectHumanArenaFrame}
+}
+
+export async function startHumanPvpArena(options={}){
+ return startHumanPvp({...options,arena:createHumanPvpArenaViews()})
+}

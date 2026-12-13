@@ -198,10 +198,12 @@ export function openHumanPvpRoom({enabled=false,accounts=[],roomId,state:admitte
 }
 
 // Standalone loopback browser fixture, not a production route.
-export async function startHumanPvp({lookupAccount,matchService,ownTeam,...options}={}){
+export async function startHumanPvp({lookupAccount,matchService,ownTeam,arena=null,...options}={}){
  if(typeof lookupAccount!=='function')throw Error('human PvP QA disabled')
  if(matchService && (!options.enabled || process.env.NODE_ENV!=='development' || typeof ownTeam!=='function'))
   throw Error('human PvP QA disabled')
+ if(arena&&(typeof arena.board!=='string'||typeof arena.shell!=='string'||typeof arena.project!=='function'))
+  throw Error('Invalid QA arena view')
  const room=matchService??openHumanPvpRoom(options)
  const types={'/pvp/snapshot':'snapshot','/pvp/draft':'draft','/pvp/confirm':'confirm'}
  const server=http.createServer(async(req,res)=>{
@@ -211,10 +213,19 @@ export async function startHumanPvp({lookupAccount,matchService,ownTeam,...optio
      (req.headers.origin&&req.headers.origin!=='http://'+req.headers.host))return send(403,{code:'ORIGIN_REJECTED'})
   const account=lookupAccount(req.headers.cookie??'')
   if(!options.accounts.includes(account))return send(401,{code:'LOGIN_REQUIRED'})
-  if(req.method==='GET'&&req.url==='/pvp'){
+  const html=isBoard=>{
+   const view=isBoard?arena.board:arena?.shell??page
+   const scope=isBoard?"img-src data:; connect-src 'none'; frame-ancestors 'self'":
+    "connect-src 'self'; frame-ancestors 'none'"+(arena?"; frame-src 'self'":'')
    res.writeHead(200,{'Content-Type':'text/html;charset=utf-8','Cache-Control':'private, no-store',
-    'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'"})
-   return res.end(page)
+    'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; "+scope})
+   return res.end(view)
+  }
+  if(req.method==='GET'&&req.url==='/pvp')return html(false)
+  if(arena&&req.method==='GET'&&req.url==='/pvp/arena')return html(true)
+  if(arena&&req.method==='GET'&&req.url==='/pvp/arena-state'){
+   try{const {status,value}=room.snapshot(account);return send(status,status===200?arena.project(value):value)}
+   catch{return send(503,{code:'ARENA_UNAVAILABLE'})}
   }
   const queueRoute=matchService&&req.url==='/pvp/queue'
   if(queueRoute&&req.method==='GET'){
