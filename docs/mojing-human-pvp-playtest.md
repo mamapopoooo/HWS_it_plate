@@ -8,3 +8,8 @@
 4. 可以在下一轮刷新任意一个窗口，核对是否还是同一个房间和当前回合。关闭任意窗口或按 Ctrl+C 结束试玩。试玩文件只在本机临时目录，不进入仓库。
 
 自动验收脚本：`node scripts/qa/verify-six-human-matched-edge.mjs`。更细的双方超时、刷新与重启验收见 `node scripts/qa/verify-six-human-pvp.mjs`。
+
+Windows 也可以手动开其他两种测试：
+
+- `node scripts/qa/start-six-human-demo.mjs --open-edge friendly`：两个窗口，终端仅显示这次生成的合成接收码。第一个窗口输入第二个窗口的码发邀请，第二个窗口接受后开打。
+- `node scripts/qa/start-six-human-demo.mjs --open-edge ranked-ai`：一个窗口。点击匹配，等待 12 秒后演示高 Rank 找不到对等真人时补明确标示的 AI。12 秒仅用于演示，不是正式服匹配参数。
