@@ -3,6 +3,7 @@ import {randomUUID} from 'node:crypto'
 // QA-only localhost listener; auth is supplied explicitly by the isolated test.
 import {resolveSixRound} from '../../shared/six/round.mjs'
 import {fixture} from './six-replay-fixture.mjs'
+import {selectPracticeAiActions} from './six-dev-ai.mjs'
 
 export function startPractice({enabled=false,accounts=[],lookupAccount}={}) {
   if (!enabled || process.env.NODE_ENV==='production' || typeof lookupAccount!=='function') throw Error('practice disabled')
@@ -27,6 +28,8 @@ export function startPractice({enabled=false,accounts=[],lookupAccount}={}) {
         if(!current){
           const {state}=fixture()
           for(const pet of state.pets)pet.skills.push('hit')
+          // The existing synthetic room exercises mixed AI choices; not official pet loadouts.
+          state.pets.filter(p=>p.side==='enemy').forEach((p,i)=>{p.skills=['hit',['ward','heal','cleave'][i]]})
           current={id:randomUUID(),state,participants:state.pets.map(p=>({id:p.id,side:p.side})),turn:1,outcome:null,seq:0,receipts:new Map()}
           battles.set(accountId,current)
         }
@@ -41,7 +44,8 @@ export function startPractice({enabled=false,accounts=[],lookupAccount}={}) {
       if(b.outcome||msg.turn!==b.turn)return send(409,{error:'closed turn'})
       const living=side=>b.state.pets.filter(p=>p.side===side&&p.hp>0)
       if(msg.actions.some(a=>!a||Object.keys(a).sort().join()!=='actor,move,target'||!living('player').some(p=>p.id===a.actor)))return send(400,{error:'invalid player action'})
-      const bot=living('enemy').map(p=>({actor:p.id,move:'hit',target:living('player')[0].id}))
+      const bot=selectPracticeAiActions(b.state)
+      if(!bot)return send(400,{error:'AI_PLAN_UNAVAILABLE'})
       const result=resolveSixRound(b.state,[...msg.actions,...bot])
       if(!result.ok)return send(400,{error:result.code})
       b.state=result.state

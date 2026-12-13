@@ -78,5 +78,9 @@ function resolveRound(state, choices) {
   return { ok: true, state: next, events }
 }
 
+// Consumers may inspect a copy of an existing rule, never mutate the resolver's table.
+Object.defineProperty(resolveRound, 'moveRule', {
+  value: (move) => typeof move === 'string' && Object.hasOwn(moves, move) ? { ...moves[move] } : null,
+});
 return resolveRound;
 })();

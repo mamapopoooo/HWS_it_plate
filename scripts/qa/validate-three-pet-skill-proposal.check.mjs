@@ -69,7 +69,8 @@ test('特效和 AI 链接有来源和选择口径，但不宣称已接',()=>{
  assert.equal(actions.ward.fxBinding,'existing-gold-honeycomb-and-grey-hp-overlay')
  assert.equal(actions.ward.aiBinding,'living-ally-at-risk')
  assert.equal(actions.cleave.aiBinding,'living-enemy-roster')
- assert.match(read('scripts/qa/six-dev-lock.mjs','utf8'),/const bot=.*move:'hit'/)
+ assert.equal(proposal.status,'proposal-only')
+ assert.match(proposal.pending.find(p=>p.key==='ai-legal-selection').reason,/正式模板尚未启用/)
  assert.ok(proposal.pending.some(p=>p.key==='ai-legal-selection'))
 })
 test('明确数值/第二主动/种子角色待策划，不发布原型',()=>{
