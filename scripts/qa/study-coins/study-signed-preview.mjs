@@ -1,4 +1,6 @@
 import express from 'express';
+import walletService from './quiz-wallet-service.cjs';
+const {claimQuiz,transact}=walletService;
 import { fileURLToPath } from 'node:url';
 import { authMiddleware } from '../../../server/middleware/auth.js';
 import { db } from '../../../server/db.js';
@@ -6,12 +8,17 @@ import { db } from '../../../server/db.js';
 export const previewPath = '/api/dev/study-preview';
 
 // QA-only: never imported by the normal server or bound to a real roster.
-export function mountStudyPreview(app, { env, quiz, approvedByClass, reviewByClass = new Map() }) {
+export function mountStudyPreview(app, { env, quiz, approvedByClass, reviewByClass = new Map(), walletDb = null, walletClock = Date.now }) {
   if (process.platform !== 'win32' || env.NODE_ENV !== 'development' ||
       env.MOJING_STUDY_SESSION_QA !== '1' || env.PET_GARDEN_DB !== ':memory:' ||
       db.prepare('PRAGMA database_list').all().some(entry => entry.file)) return false;
 
+  // This opt-in never reaches the formal application or even this preview's default scoring-only mode.
+  const coins = env.MOJING_STUDY_WALLET_QA === '1' && walletDb &&
+    walletDb.prepare('PRAGMA database_list').all().length === 1 &&
+    walletDb.prepare('PRAGMA database_list').all().every(x=>!x.file) ? walletDb : null;
   const router = express.Router();
+  if(!coins) router.all(['/wallet','/claim','/test-purchase'], (_req,res)=>res.status(404).end());
   router.get('/ui', (_req, res) => {
     res.set('Cache-Control', 'private, no-store');
     res.sendFile(fileURLToPath(new URL('./study-signed-student.html', import.meta.url)));
@@ -62,7 +69,7 @@ export function mountStudyPreview(app, { env, quiz, approvedByClass, reviewByCla
       return fail(res, 400, 'INVALID_INPUT');
     const grants = approvedGrants(req.studyGrant);
     if (!grants.length) return fail(res, 403, 'CLASS_VERSION_NOT_OPEN');
-    return res.json({ ok: true, units: grants.map(({ unit }, i) => ({ unit, kind: i === 0 ? 'current' : 'review' })) });
+    return res.json({ ok: true, ...(coins?{walletQa:true}:{}), units: grants.map(({ unit }, i) => ({ unit, kind: i === 0 ? 'current' : 'review' })) });
   });
 
   router.get('/attempts/:attemptId/availability', (req, res) => {
@@ -137,6 +144,40 @@ export function mountStudyPreview(app, { env, quiz, approvedByClass, reviewByCla
     return res.json({ ok: true, correct: r.correct, total: r.total, pass: r.pass,
       version: r.results[0]?.version });
   });
+  if (coins) {
+    router.get('/wallet', (req,res)=>{
+      if(Object.keys(req.query).length) return fail(res,400,'INVALID_INPUT');
+      if(!approvedGrants(req.studyGrant).length) return fail(res,403,'CLASS_VERSION_NOT_OPEN');
+      const account=req.studyProfile.account;
+      const row=coins.prepare("SELECT balance FROM wallet WHERE account=? AND currency='coin'").get(account);
+      if(!row) return fail(res,404,'QA_WALLET_UNAVAILABLE');
+      const sku='demo-ribbon';
+      return res.json({ok:true,balance:row.balance,sku,price:20,owned:Boolean(coins.prepare('SELECT 1 FROM owns WHERE account=? AND sku=?').get(account,sku))});
+    });
+    router.post('/claim',(req,res)=>{
+      if(Object.keys(req.query).length||!fields(req.body,['attemptId'])||typeof req.body.attemptId!=='string'||
+         !/^[A-Za-z0-9_.:-]{1,80}$/.test(req.body.attemptId))return fail(res,400,'INVALID_INPUT');
+      const account=req.studyProfile.account, id=req.body.attemptId, binding=attemptGrants.get(id);
+      if(!binding||binding.account!==account||binding.grant.classId!==req.studyGrant.classId) return fail(res,404,'ATTEMPT_NOT_FOUND');
+      if(!approvedGrants(req.studyGrant).some(g=>sameGrant(binding.grant,g)))return fail(res,403,'ATTEMPT_GRANT_CHANGED');
+      const credited=claimQuiz(coins,account,{attemptId:id},walletClock(),(owner,attempt)=>{
+        const x=quiz.settlement(owner,attempt);
+        if(!x||x.ok!==true||x.snapshotVerified!==true||x.account!==owner||x.attemptId!==attempt)return null;
+        return {account:owner,attemptId:attempt,settlement:'verified',snapshotVerified:true,attemptStartDay:x.day,
+          eligibleToday:x.eligibleToday,settledAt:x.settledAt,questionCount:x.total,correctCount:x.correct,attemptNumber:x.ordinal};
+      });
+      if(!credited.ok)return fail(res,409,credited.code);
+      return res.json({ok:true,receipt:credited.receipt,replayed:credited.replayed,credited:credited.replayed?0:credited.delta});
+    });
+    router.post('/test-purchase',(req,res)=>{
+      if(Object.keys(req.query).length||!fields(req.body,['sku'])||req.body.sku!=='demo-ribbon')return fail(res,400,'INVALID_INPUT');
+      if(!approvedGrants(req.studyGrant).length)return fail(res,403,'CLASS_VERSION_NOT_OPEN');
+      const paid=transact(coins,{account:req.studyProfile.account,kind:'purchase',eventId:'qa-demo-ribbon'},walletClock());
+      if(!paid.ok)return fail(res,409,paid.code);
+      return res.json({ok:true,receipt:paid.receipt,replayed:paid.replayed});
+    });
+  }
+
   router.use((error, _req, res, _next) => {
     if (error.type === 'entity.too.large') return fail(res, 413, 'INVALID_INPUT');
     if (error.type === 'entity.parse.failed') return fail(res, 400, 'INVALID_INPUT');

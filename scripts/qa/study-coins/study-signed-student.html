@@ -1,21 +1,48 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>练习 QA</title><style>body{font:1rem system-ui;margin:1rem;line-height:1.5}main{max-width:42rem;margin:auto}label,article{display:block;margin:.7rem 0}button,input,select{font:inherit;max-width:100%;box-sizing:border-box}button{padding:.35rem}.controls{display:flex;gap:.55rem;flex-wrap:wrap}[hidden]{display:none!important}</style>
-<main><h1>课堂练习 · 合成 QA</h1><p>仅练习评分，不发放学币、积分或 Rank 分。</p>
+<main><h1>课堂练习 · 合成 QA</h1><p>默认仅练习评分，不发放真实学币、积分或 Rank 分。</p>
 <form id="login"><label>合成学号 <input id="student" required></label><label>合成姓名 <input id="name" required></label><button>登录</button></form>
 <section id="desk" hidden><label>选单元 <select id="units"></select></label><div class="controls"><button id="start" type="button">开始或继续</button><button id="refresh" type="button">重新检查授权</button><button id="abandon" type="button" hidden>放弃失效题组</button></div></section>
+<section id="qa-wallet" hidden><h2>合成学币钱包</h2><p id="wallet-balance"></p>
+<button id="wallet-claim" type="button" hidden>领取本日学币</button>
+<button id="wallet-buy" type="button">购买测试丝带 · 20 学币</button>
+<p id="wallet-message" role="status"></p></section>
+
 <p id="status" role="status"></p><form id="quiz" hidden><div id="questions"></div><button>提交答案</button></form></main>
 <script type="module">
 const get=id=>document.getElementById(id), base=location.pathname.replace(/\/ui$/, '');
-let token, active, invalid=false, busy=false;
+let token, active, eligible, wallet, invalid=false, busy=false;
 const status=text=>get('status').textContent=text;
-const setBusy=value=>{busy=value;for(const el of document.querySelectorAll('button,input,select'))el.disabled=value;get('start').disabled=value||!get('units').options.length;};
+const setBusy=value=>{busy=value;for(const el of document.querySelectorAll('button,input,select'))el.disabled=value;get('start').disabled=value||!get('units').options.length;get('wallet-buy').disabled=value||!wallet||wallet.owned||wallet.balance<wallet.price;};
 const guarded=fn=>async event=>{event.preventDefault();if(busy)return;setBusy(true);try{await fn();}catch{status('暂时无法连接，请重试。');}finally{setBusy(false);}};
 async function api(path,body){
  const res=await fetch(path,{cache:'no-store',...(body!==undefined?{method:'POST',body:JSON.stringify(body)}:{}),
  headers:{...(body!==undefined?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})}});
  return [res.status,await res.json()];
 }
+async function refreshWallet(){
+ const [code,data]=await api(base+'/wallet');
+ if(code!==200){wallet=null;get('qa-wallet').hidden=true;return;}
+ wallet=data;get('qa-wallet').hidden=false;
+ get('wallet-balance').textContent='学币余额：'+data.balance;
+ get('wallet-buy').textContent=data.owned?'已购买测试丝带':'购买测试丝带 · '+data.price+' 学币';
+}
+get('wallet-claim').addEventListener('click',guarded(async()=>{
+ if(!wallet||!eligible)return;
+ const [code,result]=await api(base+'/claim',{attemptId:eligible});
+ if(code!==200){get('wallet-message').textContent='该题组暂不可领取。';return;}
+ await refreshWallet();
+ get('wallet-message').textContent=(result.replayed?'本日已领取，同一收据：':'本日已领取 '+result.credited+' 学币，收据：')+result.receipt;
+ eligible=null;get('wallet-claim').hidden=true;
+}));
+get('wallet-buy').addEventListener('click',guarded(async()=>{
+ if(!wallet||wallet.owned||wallet.balance<wallet.price)return;
+ const [code]=await api(base+'/test-purchase',{sku:wallet.sku});
+ if(code!==200){get('wallet-message').textContent='测试商品未购买。';return;}
+ await refreshWallet();get('wallet-message').textContent='测试丝带已购买，仅扣合成学币。';
+}));
+
 function clearQuestions(){get('quiz').hidden=true;get('questions').replaceChildren();}
 function markInvalid(){
  invalid=true;clearQuestions();get('abandon').hidden=false;
@@ -24,6 +51,8 @@ function markInvalid(){
 async function refresh(){
  const [code,data]=await api(base+'/units'), select=get('units'), previous=select.value;
  select.replaceChildren();
+ if(code===200&&data.walletQa===true)await refreshWallet();
+ else{wallet=null;eligible=null;get('qa-wallet').hidden=true;}
  if(code!==200){
   clearQuestions();
   get('abandon').hidden=true;
@@ -81,6 +110,7 @@ get('quiz').addEventListener('submit',guarded(async()=>{
  const [code,data]=await api(base+'/submit',{attemptId:active.id,answers});
  if(code===403){markInvalid();return;}
  if(code!==200){status('无法提交，请重试。');return;}
+ if(wallet){eligible=data.pass?active.id:null;get('wallet-claim').hidden=!eligible;get('wallet-message').textContent='';}
  active=null;clearQuestions();status('答对 '+data.correct+' / '+data.total+'，未发放任何奖励。');
 }));
 get('abandon').addEventListener('click',guarded(async()=>{
