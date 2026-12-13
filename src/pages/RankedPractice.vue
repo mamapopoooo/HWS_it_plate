@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { api } from '@/api'
 import preview from '../../docs/previews/mojing-six-tactics-v8.html?raw'
+import ownOrder from '@/utils/ranked-practice-own-order.js?raw'
 
 const tiers: Record<string, string> = { BRONZE:'青铜', SILVER:'白银', GOLD:'黄金', PLATINUM:'铂金', DIAMOND:'钻石', MASTER:'大师' }
 const allowedTeam = ['pet_qinglong','pet_zhuque','pet_yinyu']
@@ -27,9 +28,15 @@ async function findMatch() {
       throw new Error('演练对手未通过校验，未开启战斗。')
     }
     const marker = 'const injectedPractice = null;'
-    if (!preview.includes(marker)) throw new Error('演练页面版本不适配。')
+    const timeline = '<ol class="timeline" id="timeline"'
+    const scriptEnd = '</' + 'script>'
+    if (!preview.includes(marker) || !preview.includes(timeline) ||
+      preview.indexOf(scriptEnd)<0 || preview.indexOf(scriptEnd)!==preview.lastIndexOf(scriptEnd) ||
+      ownOrder.toLowerCase().includes('</'+'script')) throw new Error('演练页面版本不适配。')
     const bot = { rank:tiers[opponent.tier], score:opponent.score, style:opponent.tier==='BRONZE'?'分散':opponent.tier==='SILVER'?'控场':'集火' }
     document.value = preview.replace('<title>','<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; form-action \'none\'; base-uri \'none\'" /><title>').replace(marker,'const injectedPractice = '+JSON.stringify({ score, bot })+';')
+      .replace(timeline,timeline+' hidden inert aria-hidden="true" style="display:none"')
+      .replace(scriptEnd,()=> scriptEnd+'<'+'script>\n'+ownOrder+'\n'+scriptEnd)
   } catch (e) {
     hint.value = e instanceof Error ? e.message : '没有连接到演练服务。'
   } finally {

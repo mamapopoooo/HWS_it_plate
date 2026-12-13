@@ -84,15 +84,31 @@ assert.equal(await frame.locator(".pet").count(),6);
 assert.equal(await frame.locator(".pet img:visible").count(),6);assert.equal(await frame.locator("[data-rank]:visible").count(),0);
 assert.equal(await frame.locator(".side:not(.enemy) .pet").count(),3);assert.equal(await frame.locator(".side.enemy .pet").count(),3);
 assert.equal(new Set(await frame.locator(".pet").evaluateAll(xs=>xs.map(x=>x.getAttribute("data-id")))).size,6);
+const child=page.frames().find(x=>x!==page.mainFrame());
+const own=frame.locator('#ranked-own-order'), oldTimeline=frame.locator('#timeline'), ownRows=own.locator('li');
+assert.ok(await own.getByText('预计出手 · 只显示我方。同速及对手行动可能改变结果。',{exact:true}).isVisible());
+assert.ok(await oldTimeline.isHidden());assert.equal(await oldTimeline.getAttribute('aria-hidden'),'true');
+assert.equal(await oldTimeline.evaluate(node=>{node.tabIndex=0;node.focus();return document.activeElement===node}),false);
+assert.doesNotMatch(await frame.locator('body').ariaSnapshot(),/list "行动顺序"/);
+assert.equal(await page.locator('iframe').getAttribute('sandbox'),'allow-scripts');
+const choose=async(id,move)=>{await frame.locator('[data-tab="'+id+'"]').click();await frame.locator('[data-tile="'+move+'"]').click();};
+await choose('p1','hit');await choose('p2','heal');await choose('p3','ward');
+await own.getByText('慢疗：目标先倒会落空。',{exact:true}).waitFor();
+const actual=await ownRows.evaluateAll(xs=>xs.map(x=>[x.dataset.actor,x.dataset.move,Number(x.dataset.initiative)]));
+const expected=await child.evaluate(()=>[['p1','hit'],['p2','heal'],['p3','ward']].map(([p,m])=>[p,m,pick(p).speed+resolveSixRound.moveRule(m).offset]).sort((a,b)=>b[2]-a[2]));
+assert.deepEqual(actual,expected);assert.equal(await own.locator('[data-team="e"]').count(),0);
+await choose('p2','hit');
+assert.ok(await own.getByText('慢疗：目标先倒会落空。',{exact:true}).isHidden());
+await frame.locator('#rest').click();await child.waitForFunction(()=>!running);
+assert.equal(await ownRows.count(),0);
 for(let i=0;i<12;i++){
  const branches=await frame.locator("button[data-tab]:enabled").count();if(!branches)break;
  for(const id of ["p1","p2","p3"]){const tab=frame.locator('[data-tab="'+id+'"]');if(await tab.isEnabled()){await tab.click();await frame.locator('[data-tile="hit"]').click();}}
  const rest=frame.locator("#rest");if(!await rest.isEnabled())break;
  await rest.click();await page.waitForFunction(()=>{const iframe=document.querySelector("iframe");return !!iframe},{timeout:2000});
- const child=page.frames().find(x=>x!==page.mainFrame());await child.waitForFunction(()=>!running);
+ await child.waitForFunction(()=>!running);
  if(await child.evaluate(()=>!!result))break;
 }
-const child=page.frames().find(x=>x!==page.mainFrame());
 assert(await child.evaluate(()=>!!result));assert.deepEqual(requests.filter(([,p])=>p.includes("/battle")), [["GET","/api/v2/battle/practice/match"]]);assert.deepEqual(failures,[]);assert.deepEqual(blocked,[]);
 assert.equal(db.prepare("SELECT total_changes() AS n").get().n,before);
 await page.evaluate(token=>{localStorage.setItem("token",token);},generateToken("qa-rank-far"));
@@ -102,7 +118,7 @@ await page.getByText("没有同段近分对手。不会跨段匹配。",{exact:t
 assert.equal(await page.locator("iframe").count(),0);
 assert.equal(db.prepare("SELECT total_changes() AS n").get().n,before);
 assert.deepEqual(failures,[]);assert.deepEqual(blocked,[]);
-console.log("PASS Edge "+width+"x"+height+": pinned six-pet V8, six unique visible 3v3, current instance 200/404, full battle one GET, zero database writes");
+console.log("PASS Edge "+width+"x"+height+": pinned six-pet V8, six unique visible 3v3, own-only order switch and heal risk, current instance 200/404, full battle one GET, zero database writes");
 await context.close();
 }
 } finally {
