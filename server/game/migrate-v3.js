@@ -294,5 +294,15 @@ export function migrateV3() {
     console.log('✅ [v3-008] 玩家数据补充：fragments + tier保底 + form/power')
   }
 
+  // Upgrade installations whose legacy table already existed when v3-005 ran.
+  db.transaction(() => {
+    if (applied(12)) return
+    const columns = db.prepare('PRAGMA table_info(custom_pets)').all()
+    if (!columns.some(column => column.name === 'updated_at')) {
+      db.exec('ALTER TABLE custom_pets ADD COLUMN updated_at INTEGER')
+    }
+    markApplied(12, 'custom_pet_review_timestamp')
+  }).immediate()
+
   console.log('✅ v3.0 数据库迁移全部完成')
 }

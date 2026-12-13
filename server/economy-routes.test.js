@@ -11,6 +11,7 @@ beforeAll(async () => {
   db = new Database(':memory:')
   db.exec(`CREATE TABLE users(id TEXT PRIMARY KEY, username TEXT UNIQUE, password_hash TEXT, role TEXT,
     real_name TEXT, name_en TEXT, grade INTEGER, class_id_ref TEXT, is_guest INTEGER DEFAULT 0,created_at INTEGER);
+    CREATE TABLE custom_pets(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,name TEXT NOT NULL,created_at INTEGER);
     CREATE TABLE classes(id TEXT PRIMARY KEY,name TEXT,user_id TEXT,created_at INTEGER,updated_at INTEGER);
     CREATE TABLE students(id TEXT PRIMARY KEY,student_no TEXT,name TEXT,class_id TEXT NOT NULL,total_points INTEGER DEFAULT 0,created_at INTEGER);`)
   vi.doMock('./db.js', () => ({ db }))
@@ -469,5 +470,25 @@ it('old and v3 student creation writes are paused without disabling admin review
     expect((await call('/api/v3/custom-pets/my')).data.pet).toMatchObject({ id: 'qa-pending', status: 'approved' })
   } finally {
     db.exec("DELETE FROM custom_pet_images WHERE id='qa-image'; DELETE FROM custom_pets WHERE id='qa-pending'")
+  }
+})
+
+it('adds the review timestamp to a legacy custom-pet table even after v3-005 was marked', async () => {
+  expect(db.prepare('SELECT 1 FROM schema_migrations WHERE version=5').pluck().get()).toBe(1)
+  expect(db.prepare('SELECT name FROM schema_migrations WHERE version=12').pluck().get()).toBe('custom_pet_review_timestamp')
+  db.exec('ALTER TABLE custom_pets DROP COLUMN updated_at; DELETE FROM schema_migrations WHERE version=12;')
+  db.exec("INSERT INTO custom_pets(id,user_id,name,created_at,status,review_note) VALUES('qa-legacy','demo-user','archive',1700000000000,'pending','original')")
+  try {
+    const { migrateV3 } = await import('./game/migrate-v3.js')
+    migrateV3()
+    const own = () => db.prepare("SELECT * FROM custom_pets WHERE id='qa-legacy'").get()
+    expect(own()).toMatchObject({ name: 'archive', created_at: 1700000000000, status: 'pending', review_note: 'original', updated_at: null })
+    const before = own()
+    migrateV3()
+    expect(own()).toEqual(before)
+    expect(await call('/api/v3/admin/custom-pets/review', { petId: 'qa-legacy', approved: true, note: 'fixture' }, 'demo-teacher')).toMatchObject({status:200})
+    expect(own()).toMatchObject({ created_at: 1700000000000, status: 'approved', review_note: 'fixture', updated_at: expect.any(Number) })
+  } finally {
+    db.exec("DELETE FROM custom_pets WHERE id='qa-legacy'")
   }
 })
