@@ -1,0 +1,163 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'none';form-action 'none';base-uri 'none'">
+<title>合成题库 · 教师导入预览</title><style>
+:root{font:16px/1.45 "Microsoft YaHei",system-ui,sans-serif;color:#192f24;background:#f3f6ed;--line:#d2ded4;--panel:white;--accent:#26573e}*{box-sizing:border-box}body{margin:0}main{max-width:960px;margin:auto;padding:15px}section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 .8rem}h1,h2,p{margin:.2em 0 .65em}h1{font-size:1.6rem}h2{font-size:1.1rem}.badge{display:inline-block;color:#334c37;border:1px solid #779b80;border-radius:30px;padding:.15rem .55rem;font-weight:700}
+.controls{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}button,input,textarea{font:inherit}button{padding:.45rem .7rem;border:1px solid #537863;border-radius:6px;background:#e3f0e6;color:#183326;min-height:38px;cursor:pointer}button:disabled{background:#edf0ee;color:#59675d;border-color:#a8b5ae;cursor:default}.primary{background:var(--accent);color:white}label{font-weight:650}input[type=number]{width:5rem;border:1px solid #6b8a74;border-radius:5px;padding:5px}textarea{display:block;width:100%;min-height:165px;max-height:52vh;resize:vertical;font-family:ui-monospace,monospace;font-size:13px;white-space:pre;padding:.55rem;border:1px solid #789184;border-radius:6px;background:#fcfdfc}
+:focus-visible{outline:2px solid #185e38;outline-offset:2px}ul{padding-left:1.3rem}.result-wrap{max-width:100%;overflow:auto}table{width:100%;border-collapse:collapse;font-size:.9rem;table-layout:fixed}th,td{border-bottom:1px solid var(--line);text-align:left;padding:4px 5px;vertical-align:top;overflow-wrap:anywhere}th{background:#edf5ef}.warning{color:#6a3c0d}.stage{font-weight:700;color:#254d35}code{overflow-wrap:anywhere}@media(max-width:440px){main{padding:9px}section{padding:10px}h1{font-size:1.4rem}table{font-size:.8rem}}
+</style></head><body><main>
+<section><span class="badge">虚构数据 · 离线预览 · 不会发布</span><h1>教师题库导入预览</h1>
+<p>仅测试已定义的合成单元和题目版本。输入内容不会联网、保存或写入正式题库。</p><ul id="units"></ul></section>
+<section><h2>草稿与校验</h2><div class="controls"><button type="button" id="sample-five">示例：5 道</button><button type="button" id="sample-fifty">示例：50 道</button><button type="button" id="sample-invalid">示例：重复变式</button></div>
+<p><label for="payload">合成 JSON 草稿</label></p><textarea id="payload" spellcheck="false" aria-describedby="privacy-note"></textarea><p id="privacy-note">不要粘贴真实题库、班级名单或账户信息。</p>
+<div class="controls"><label for="min">每单元最少独立题</label><input id="min" type="number" min="5" max="500" step="1" value="5"><button type="button" class="primary" id="validate">校验草稿</button></div>
+<p>5 道题仅能支持 1 组不重复答题；若要 10 组、每组 5 道且全部不同，至少 50 道。</p></section>
+<section><h2>预览结论</h2><p id="status" role="status" aria-live="polite">草稿尚未校验。</p>
+<div id="summary" class="result-wrap"></div><ul id="issues"></ul><div class="controls"><input type="checkbox" id="approval" disabled><label for="approval">我确认这仅是模拟审核</label>
+<button type="button" id="confirm" disabled>模拟批准</button></div>
+<p id="stage" class="stage">草稿 · 未发布 · 未发放</p></section>
+<script>
+
+"use strict";
+
+const fixturePolicy = Object.freeze([
+  Object.freeze({ grade:"G7",unit:"demo-multiply",title:"虚构七年级 · 乘法 QA",unitVersions:Object.freeze(["v1","v2"]),questionVersions:Object.freeze(["v1","v2"]) }),
+  Object.freeze({ grade:"G6",unit:"demo-subtract",title:"虚构六年级 · 减法 QA",unitVersions:Object.freeze(["v1"]),questionVersions:Object.freeze(["v1","v2"]) })
+]);
+const strictObject=x=>x!==null&&typeof x==="object"&&!Array.isArray(x)&&[Object.prototype,null].includes(Object.getPrototypeOf(x));
+const only=(o,keys)=>Object.keys(o).every(k=>keys.includes(k));
+const allowed=new Map(fixturePolicy.map(x=>[x.grade+":"+x.unit,x]));
+const policyFor=g=>typeof g.grade==="string"&&typeof g.unit==="string"?allowed.get(g.grade+":"+g.unit):undefined;
+const safePart=/^[a-z][a-z0-9-]{0,39}$/;
+const answerKey=s=>typeof s==="string"?s.normalize("NFKC").replace(/\u2212/gu,"-").replace(/\s+/gu," ").trim().toLowerCase():"";
+const stemKey=s=>answerKey(s).replace(/\s*([+\-×÷*\/=^<>?!:])\s*/gu,"$1");
+const safeText=(value,max)=>typeof value==="string"&&value.length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/u.test(value)&&!!answerKey(value);
+function lintImport(payload,{minimumVariants=5}={}){
+ const issues=[], unitCounts=[];
+ const add=(path,code)=>issues.push({path,code});
+ const result=()=>({draftReady:issues.length===0,stage:"draft",published:false,grants:false,issues,unitCounts,minimumVariants});
+ if(!Number.isSafeInteger(minimumVariants)||minimumVariants<5||minimumVariants>500){add("minimumVariants","INVALID_MINIMUM_VARIANTS");return result();}
+ if(!strictObject(payload)||!only(payload,["synthetic","groups"])||payload.synthetic!==true||!Array.isArray(payload.groups)||payload.groups.length<1||payload.groups.length>8){
+  add("payload","SYNTHETIC_BATCH_REQUIRED");return result();
+ }
+ const seenUnits=new Map(), frozenUnitGroups=new Set();
+ for(const [gi,g] of payload.groups.entries()){
+  const path="groups["+gi+"]";
+  if(!strictObject(g)||!only(g,["grade","unit","unitVersion","questions"])){add(path,"INVALID_GROUP");continue;}
+  const cfg=policyFor(g);
+  if(!cfg){add(path+".unit","UNKNOWN_GRADE_OR_UNIT");continue;}
+  if(!cfg.unitVersions.includes(g.unitVersion)){add(path+".unitVersion","UNAPPROVED_UNIT_VERSION");continue;}
+  if(!Array.isArray(g.questions)||g.questions.length>500){add(path+".questions","INVALID_QUESTION_LIST");continue;}
+  const unitKey=cfg.grade+":"+cfg.unit;
+  const prior=seenUnits.get(unitKey);
+  if(prior!==undefined){
+   add(path+".unit","DUPLICATE_UNIT_BATCH");frozenUnitGroups.add(unitKey);
+  } else seenUnits.set(unitKey,gi);
+ }
+ const allUnitQuestions = new Map();
+ for(const [gi,g] of payload.groups.entries()){
+  const path="groups["+gi+"]";
+  if(!strictObject(g)||!only(g,["grade","unit","unitVersion","questions"]))continue;
+  const cfg=policyFor(g);
+  if(!cfg||!cfg.unitVersions.includes(g.unitVersion)||!Array.isArray(g.questions)||g.questions.length>500)continue;
+  const unitKey=cfg.grade+":"+cfg.unit;
+  if(!allUnitQuestions.has(unitKey))allUnitQuestions.set(unitKey,{group:cfg,rows:[],defs:new Map(),stemDefs:new Map(),contentDefs:new Map()});
+  const unit=allUnitQuestions.get(unitKey);
+  for(const [qi,q] of g.questions.entries()){
+   const qp=path+".questions["+qi+"]", row={valid:true,path:qp};
+   unit.rows.push(row);
+   const fault=(field,code)=>{row.valid=false;add(qp+(field?"."+field:""),code);};
+   if(!strictObject(q)||!only(q,["questionId","version","stem","type","answers","options"])){fault("","INVALID_QUESTION");continue;}
+   const id=typeof q.questionId==="string"?q.questionId:"";
+   if(!safePart.test(id))fault("questionId","INVALID_QUESTION_ID");
+   if(!cfg.questionVersions.includes(q.version))fault("version","UNAPPROVED_QUESTION_VERSION");
+   const stem=safeText(q.stem,500)?stemKey(q.stem):"";
+   if(!stem)fault("stem","INVALID_STEM");
+   if(q.type!=="short"&&q.type!=="choice")fault("type","UNKNOWN_QUESTION_TYPE");
+   const okAnswers=Array.isArray(q.answers)&&q.answers.length>=1&&q.answers.length<=8&&q.answers.every(x=>safeText(x,150));
+   const answers=okAnswers?q.answers.map(answerKey):[];
+   if(!okAnswers||new Set(answers).size!==answers.length)fault("answers","INVALID_ACCEPTED_ANSWERS");
+   let options=[];
+   if(q.type==="choice"){
+     const ok=Array.isArray(q.options)&&q.options.length>=2&&q.options.length<=6&&q.options.every(x=>safeText(x,150));
+     options=ok?q.options.map(answerKey):[];
+     if(!ok||new Set(options).size!==options.length)fault("options","INVALID_OPTIONS");
+     if(answers.length!==1||!options.includes(answers[0]))fault("answers","ANSWER_NOT_UNIQUE_OPTION");
+   }else if(Object.hasOwn(q,"options"))fault("options","UNEXPECTED_OPTIONS");
+   const duplicate=(dict,key,field,code)=>{
+    if(!key)return;
+    const prev=dict.get(key);
+    if(prev){prev.valid=false;row.valid=false;add(qp+(field?"."+field:""),code);}
+    else dict.set(key,row);
+   };
+   duplicate(unit.defs,safePart.test(id)?id:"","questionId","DUPLICATE_UNIT_QUESTION_ID");
+   duplicate(unit.stemDefs,stem,"stem","DUPLICATE_UNIT_STEM");
+   duplicate(unit.contentDefs,stem&&okAnswers?JSON.stringify([stem,q.type,answers.toSorted(),options.toSorted()]):"","","DUPLICATE_UNIT_CONTENT");
+  }
+ }
+ for(const [key,u] of allUnitQuestions){
+  const capacity=u.rows.filter(r=>r.valid).length;
+  const firstGroup=seenUnits.get(key);
+  if(capacity<minimumVariants)add("groups["+firstGroup+"].questions","INSUFFICIENT_DISTINCT_VARIANTS");
+  unitCounts.push({grade:u.group.grade,unit:u.group.unit,rows:u.rows.length,answerableDistinct:capacity,wholeDisjointGroups:Math.floor(capacity/5),eligible:!frozenUnitGroups.has(key)&&capacity>=minimumVariants&&u.rows.every(x=>x.valid)});
+ }
+ return result();
+}
+function previewApproval(payload,options,checked){
+ const lint=lintImport(payload,options);
+ return {...lint,stage:lint.draftReady&&checked===true?"simulated-approved":"draft",published:false,grants:false};
+}
+function makeFixture(kind="five"){
+ const count=kind==="fifty"?50:5;
+ const questions=Array.from({length:count},(_,i)=>({
+   questionId:"demo-q"+(i+1),version:"v1",stem:"合成题：计算 "+(i+5)+" × 4 = ?",type:i%2?"short":"choice",
+   answers:[String((i+5)*4)],...(i%2?{}:{options:[String((i+5)*4),String((i+5)*4+1),String((i+5)*4-1)]})
+ }));
+ if(kind==="invalid")questions[4]={...questions[0],questionId:"demo-q999",version:"v2",stem:" 合成题：计算 ５×４＝？ "};
+ return {synthetic:true,groups:[{grade:"G7",unit:"demo-multiply",unitVersion:"v1",questions}]};
+}
+
+const $=id=>document.getElementById(id),el=(tag,value)=>{const n=document.createElement(tag);if(value!==undefined)n.textContent=String(value);return n;};
+const descriptions={
+INVALID_MINIMUM_VARIANTS:'最低题数须为 5–500 的整数',SYNTHETIC_BATCH_REQUIRED:'需合成批次和至少一个单元',
+INVALID_GROUP:'单元字段格式错误',UNKNOWN_GRADE_OR_UNIT:'未知年级或单元',UNAPPROVED_UNIT_VERSION:'单元版本未授权',
+INVALID_QUESTION_LIST:'题目须是列表，单批不超过 500 道',DUPLICATE_UNIT_BATCH:'同一单元重复批次',
+INVALID_QUESTION:'题目字段格式错误',INVALID_QUESTION_ID:'题号格式不合格',UNAPPROVED_QUESTION_VERSION:'题目版本未授权',
+INVALID_STEM:'题干不合格',UNKNOWN_QUESTION_TYPE:'当前只支持简答/单选',INVALID_ACCEPTED_ANSWERS:'答案为空、格式错误或重复',
+INVALID_OPTIONS:'选项空缺、格式不合格或重复',ANSWER_NOT_UNIQUE_OPTION:'单选答案必须唯一且在选项中',
+UNEXPECTED_OPTIONS:'简答题不应带选项',DUPLICATE_UNIT_QUESTION_ID:'同单元重复题号',
+DUPLICATE_UNIT_STEM:'同单元重复规范题干',DUPLICATE_UNIT_CONTENT:'同单元内容完全重复',
+INSUFFICIENT_DISTINCT_VARIANTS:'独立可答题不足'
+};
+$('units').replaceChildren(...fixturePolicy.map(cfg=>el('li',cfg.title+' · '+cfg.grade+'/'+cfg.unit+'；单元版本 '+cfg.unitVersions.join('、')+'；题目版本 '+cfg.questionVersions.join('、'))));
+let checkedPayload=null;
+function clearDraft(){
+ checkedPayload=null;$('approval').checked=false;$('approval').disabled=true;$('confirm').disabled=true;
+ $('stage').textContent='草稿 · 未发布 · 未发放';$('status').textContent='草稿尚未校验。';
+ $('summary').replaceChildren();$('issues').replaceChildren();
+}
+function injectSample(kind){
+ $('payload').value=JSON.stringify(makeFixture(kind),null,2);$('min').value=kind==='fifty'?'50':'5';clearDraft();
+}
+for(const kind of ['five','fifty','invalid'])$('sample-'+kind).addEventListener('click',()=>injectSample(kind));
+for(const id of ['payload','min'])$(id).addEventListener('input',clearDraft);
+$('approval').addEventListener('change',()=>$('confirm').disabled=!(checkedPayload&&$('approval').checked));
+$('validate').addEventListener('click',()=>{
+ clearDraft();
+ let payload;try{if($('payload').value.length>500000)throw Error();payload=JSON.parse($('payload').value);}catch{$('status').textContent='JSON 格式错误或草稿过大。';return;}
+ const options={minimumVariants:Number($('min').value)},v=lintImport(payload,options);
+ const table=el('table'),thead=el('thead'),hdr=el('tr'),body=el('tbody');
+ for(const head of ['合成单元','送审题数','独立可答','最多不重组数']){const th=el('th',head);th.scope='col';hdr.append(th);}
+ thead.append(hdr);table.append(thead);
+ for(const row of v.unitCounts){const tr=el('tr');for(const val of [row.grade+'/'+row.unit,row.rows,row.answerableDistinct,row.wholeDisjointGroups])tr.append(el('td',val));body.append(tr);}
+ table.append(body);if(v.unitCounts.length)$('summary').replaceChildren(table);
+ $('issues').replaceChildren(...v.issues.map(x=>{const li=el('li',(descriptions[x.code]??'发现校验问题')+' ');li.append(el('code',x.path));return li;}));
+ $('status').textContent=v.draftReady?'校验通过，仍为草稿。':'发现 '+v.issues.length+' 项问题，草稿不可模拟批准。';
+ if(v.draftReady){checkedPayload={payload,options};$('approval').disabled=false;}
+});
+$('confirm').addEventListener('click',()=>{
+ if(!checkedPayload||!$('approval').checked)return;
+ const out=previewApproval(checkedPayload.payload,checkedPayload.options,true);
+ if(out.stage==='simulated-approved'&&out.published===false&&out.grants===false)$('stage').textContent='模拟审核通过 · 未发布 · 未发放';
+});
+injectSample('five');
+</script></main></body></html>

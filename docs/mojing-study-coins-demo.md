@@ -19,3 +19,9 @@ node scripts/qa/study-coins/study-coins-demo.mjs
 用 Windows Edge 直接打开 `scripts/qa/study-coins/teacher-study-preview.html`。只用 Demo 标识，可切换月份和周。当前月未冻结时不计算待发月奖；上月真实模拟包含第十名并列，并提示教师确认预算。课堂授予、学习满分与学习月榜分开显示，所有操作禁用，无联网、无实际发放。
 
 可用 `node --test scripts/qa/study-coins/teacher-preview-model.check.cjs` 核对规则、再用 `node scripts/qa/study-coins/teacher-preview.edge.mjs` 在 Edge 验宽窄屏。若工具独立安装，设置 `MOJING_PLAYWRIGHT_ROOT`。这是数据和界面预览，不是接通了教师账号或定时奖励。
+
+### 教师题库导入校验预览（仅虚构题）
+
+在 Windows Edge 直接打开 `scripts/qa/study-coins/study-bank-preview.html`。校验草稿会报告重复题号、规范化后重复题干、错误答案、未配置年级/单元或版本，以及可用的不重复组数。5 道不同题只能出 1 组；要保证全天 10 组都不重复，需要 50 道合格变式。题量不足显示容量，不降低达标门槛来凑组。勾选通过仍只是模拟批准，不发布、不发奖励。
+
+模型用 `node --test scripts/qa/study-coins/study-bank-lint.check.cjs`，宽窄屏用 `node scripts/qa/study-coins/study-bank.edge.mjs`（Edge、playwright-core；独立工具目录可设 `MOJING_PLAYWRIGHT_ROOT`）。预览和真实教师题库权限接口尚未连接。不要粘贴学校真实题库或学生资料。
