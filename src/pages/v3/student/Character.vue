@@ -110,7 +110,7 @@
                     <span class="skin-theme">{{ skin.theme || '通用' }}</span>
                     <span v-if="character.current_skin_id === skin.id" class="skin-badge equipped">穿戴中</span>
                     <span v-else-if="isOwned(skin.id)" class="skin-badge owned">已拥有</span>
-                    <span v-else class="skin-price">{{ getDisplayPrice(skin) }}💰</span>
+                    <span v-else class="skin-badge">前往集市</span>
                   </div>
                 </div>
               </div>
@@ -123,22 +123,6 @@
       </div>
     </div>
 
-    <!-- 购买确认弹窗 -->
-    <div v-if="confirmSkin" class="modal-overlay" @click="confirmSkin = null">
-      <div class="modal-content" @click.stop>
-        <div class="modal-title">确认购买</div>
-        <div class="modal-body">
-          <p>确定花费 <strong class="price-highlight">{{ getDisplayPrice(confirmSkin) }}</strong> 积分
-            购买「{{ confirmSkin.name }}」？
-          </p>
-        </div>
-        <div class="modal-actions">
-          <button class="modal-cancel" @click="confirmSkin = null">取消</button>
-          <button class="modal-confirm" @click="doBuySkin">确认购买</button>
-        </div>
-      </div>
-    </div>
-
     <!-- 提示弹窗 -->
     <div v-if="toast" class="toast" :class="toast.type">{{ toast.message }}</div>
   </div>
@@ -146,10 +130,10 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useGameStore } from '@/stores/game'
-import { useAuthStore } from '@/stores/auth'
 import { v3Character } from '@/api/v3'
-import { ECONOMY, priceFor } from '@/config/gameConfig'
+import { ECONOMY } from '@/config/gameConfig'
 
 interface Skin {
   id: string
@@ -162,18 +146,16 @@ interface Skin {
 }
 
 const gameStore = useGameStore()
-const authStore = useAuthStore()
+const router = useRouter()
 
 const character = computed(() => gameStore.character)
 const skins = ref<Skin[]>([])
 const ownedSkinIds = ref<Set<string>>(new Set())
 const newNickname = ref('')
 const loadingSkins = ref(false)
-const confirmSkin = ref<Skin | null>(null)
 const toast = ref<{ message: string; type: 'success' | 'error' } | null>(null)
 
 const renameCost = computed(() => ECONOMY.character?.nicknameChange || 15)
-const grade = computed(() => authStore.user?.grade || 6)
 const genderIcon = computed(() => character.value?.gender === 'female' ? '♀' : '♂')
 const currentSkin = computed(() => character.value?.currentSkin)
 const currentSkinName = computed(() => character.value?.currentSkin?.name || '默认')
@@ -185,24 +167,6 @@ const portraitBg = computed(() => {
 const canSaveNickname = computed(() => {
   return newNickname.value.trim() && newNickname.value.trim() !== character.value?.nickname
 })
-
-// 皮肤分类基础价格
-const skinCategoryBase: Record<string, number> = {
-  school: ECONOMY.skin.school,
-  hanfu: ECONOMY.skin.hanfu,
-  season: ECONOMY.skin.season,
-  graduate: ECONOMY.skin.graduate
-}
-
-function getBasePrice(skin: Skin): number {
-  if (skin.base_price) return skin.base_price
-  const cat = skin.category || 'school'
-  return skinCategoryBase[cat] || ECONOMY.skin.school
-}
-
-function getDisplayPrice(skin: Skin): number {
-  return priceFor(getBasePrice(skin), grade.value)
-}
 
 function isOwned(skinId: string) {
   return ownedSkinIds.value.has(skinId)
@@ -250,27 +214,7 @@ async function handleSkinClick(skin: Skin) {
       showToast(e.message || '穿戴失败', 'error')
     }
   } else {
-    // 购买确认
-    const price = getDisplayPrice(skin)
-    const points = authStore.user?.gamePoints || 0
-    if (points < price) {
-      showToast(`积分不足，需要 ${price} 积分`, 'error')
-      return
-    }
-    confirmSkin.value = skin
-  }
-}
-
-async function doBuySkin() {
-  if (!confirmSkin.value) return
-  try {
-    await v3Character.buySkin(confirmSkin.value.id)
-    ownedSkinIds.value.add(confirmSkin.value.id)
-    showToast('购买成功！')
-    confirmSkin.value = null
-    await authStore.refreshUser()
-  } catch (e: any) {
-    showToast(e.message || '购买失败', 'error')
+    router.push({ name: 'student-shop' })
   }
 }
 
