@@ -37,6 +37,13 @@ export function createMonthlyStudyPreview({database:db,clock}){
      PRIMARY KEY(month,account), UNIQUE(month,label)) STRICT;
    CREATE TABLE IF NOT EXISTS qa_monthly_previews (
      month TEXT PRIMARY KEY, digest TEXT NOT NULL, public_plan TEXT NOT NULL) STRICT;
+   CREATE TABLE IF NOT EXISTS qa_monthly_review_receipts (
+     month TEXT NOT NULL, grade TEXT NOT NULL, digest TEXT NOT NULL, id TEXT NOT NULL UNIQUE, actor TEXT NOT NULL,
+     PRIMARY KEY(month,grade,digest)) STRICT;
+   CREATE TRIGGER IF NOT EXISTS qa_monthly_review_no_edit BEFORE UPDATE ON qa_monthly_review_receipts
+     BEGIN SELECT RAISE(ABORT,'monthly review is immutable'); END;
+   CREATE TRIGGER IF NOT EXISTS qa_monthly_review_no_delete BEFORE DELETE ON qa_monthly_review_receipts
+     BEGIN SELECT RAISE(ABORT,'monthly review is immutable'); END;
    CREATE TRIGGER IF NOT EXISTS monthly_preview_no_edit BEFORE UPDATE ON qa_monthly_previews
      BEGIN SELECT RAISE(ABORT,'monthly preview is immutable'); END;
    CREATE TRIGGER IF NOT EXISTS monthly_preview_no_delete BEFORE DELETE ON qa_monthly_previews
@@ -101,5 +108,21 @@ export function createMonthlyStudyPreview({database:db,clock}){
   if(args.length)throw Error('Monthly preview accepts no input')
   return read(exactMonth(clock()).previousMonth)
  }
- return {freezePrevious,viewPrevious}
+ // Records only an acknowledgment of the immutable synthetic plan, never approval or payout.
+ const findReview=db.prepare('SELECT id FROM qa_monthly_review_receipts WHERE month=? AND grade=? AND digest=?');
+ const addReview=db.prepare('INSERT INTO qa_monthly_review_receipts VALUES (?,?,?,?,?)');
+ function recordGradeReview({actor,grade,digest}={}){
+  if(typeof actor!=='string'||!actor.length||!['G6','G7'].includes(grade)||!hex.test(digest??''))return null;
+  db.exec('BEGIN IMMEDIATE');
+  try{
+   const plan=read(exactMonth(clock()).previousMonth);
+   if(!plan||plan.digest!==digest||!plan.grades.some(g=>g.grade===grade)){db.exec('ROLLBACK');return null;}
+   const previous=findReview.get(plan.month,grade,digest);
+   const id=previous?.id??sha(JSON.stringify(['synthetic-monthly-review',plan.month,grade,digest]));
+   if(!previous)addReview.run(plan.month,grade,digest,id,actor);
+   db.exec('COMMIT');return {id,replayed:!!previous};
+  }catch(error){db.exec('ROLLBACK');throw error;}
+ }
+
+ return {freezePrevious,viewPrevious,recordGradeReview}
 }
