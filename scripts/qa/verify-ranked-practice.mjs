@@ -60,7 +60,7 @@ const qaRequire=process.env.MOJING_PLAYWRIGHT_ROOT?createRequire(pathToFileURL(j
 let pw;try{pw=qaRequire("playwright-core");}catch(err){throw Error("Install playwright-core in the RC project or set MOJING_PLAYWRIGHT_ROOT to an existing tooling directory containing it.",{cause:err});}
 const {chromium}=pw;
 browser=await chromium.launch({headless:true,...(process.env.MOJING_EDGE_EXE?{executablePath:process.env.MOJING_EDGE_EXE}:{channel:"msedge"})});
-for(const [width,height] of [[1280,800],[390,844]]){
+for(const [width,height] of [[1280,800],[390,844],[320,520]]){
 const context=await browser.newContext({viewport:{width,height},reducedMotion:"reduce",serviceWorkers:"block"});
 await context.addInitScript(({token})=>{if(window===window.top){localStorage.setItem("token",token);localStorage.setItem("user",JSON.stringify({id:"qa-rank-silver",role:"student",grade:7}));}},{token:generateToken("qa-rank-silver")});
 const page=await context.newPage(),requests=[],failures=[];
@@ -74,6 +74,11 @@ const [browserMatch]=await Promise.all([watchMatch(),page.getByRole("button",{na
 assert.equal(browserMatch.status(),200);assert.equal(browserMatch.headers()[instanceHeader],runId);
 assert.deepEqual(await browserMatch.json(),result);
 const frame=page.frameLocator("iframe");await frame.locator("#round").waitFor({state:"visible"});
+const stage=await page.locator("iframe").boundingBox();
+assert(stage && stage.y+stage.height<=height+1 && stage.x+stage.width<=width+1,"Battle frame must fit within the viewport");
+assert(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),"Matching shell must not require scrolling during rounds");
+const lock=await frame.locator("#rest").boundingBox();
+assert(lock && lock.y+lock.height<=height+1,"Round control must stay visible on short screens");
 assert.match(await frame.locator("#round").innerText(),/白银 1120 vs 1100/);
 assert.equal(await frame.locator(".pet").count(),6);
 assert.equal(await frame.locator(".pet img:visible").count(),6);assert.equal(await frame.locator("[data-rank]:visible").count(),0);

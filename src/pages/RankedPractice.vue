@@ -51,8 +51,8 @@ async function findMatch() {
   </main>
 </template>
 <style scoped>
-.practice{min-height:100dvh;padding:8px;background:#152924;color:#f5ecdc}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:4px 6px}
+.practice{box-sizing:border-box;display:flex;flex-direction:column;height:100dvh;padding:8px;background:#152924;color:#f5ecdc}
+header{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:4px 6px}
 header a{color:#ffe3ae}button{padding:6px 12px;background:#345e48;border:1px solid #799e83;color:#fff;border-radius:6px}
-iframe{display:block;width:100%;height:calc(100dvh - 66px);min-height:490px;border:0}
+iframe{display:block;flex:1;min-height:0;width:100%;border:0}
 </style>
