@@ -131,6 +131,16 @@ try {
     return got
    }
    const [left,right]=pages
+   await actor(left,0).press('Enter')
+   assert.match(await skill(left,'cleave').innerText(),/群攻 13/)
+   assert.match(await skill(left,'cleave').getAttribute('title'),/每名存活敌方/)
+   await actor(left,1).press('Enter')
+   assert.match(await skill(left,'heal').innerText(),/单体治疗 34/)
+   assert.match(await skill(left,'heal').getAttribute('aria-description'),/目标先倒则落空，不复活/)
+   await actor(left,2).press('Enter')
+   assert.match(await skill(left,'ward').innerText(),/单体护盾 \+28/)
+   assert.match(await skill(left,'ward').getAttribute('title'),/优先吸收伤害/)
+   assert.deepEqual((await request(0,'/pvp/snapshot')).own.actions,[])
    await choose(left,['hit','heal','ward'],true)
    await choose(right,['hit','hit','ward'])
    assert.match(await left.locator('#energy').innerText(),/共享灵力 100\/100 · 已用 40 · 还可用 60/)

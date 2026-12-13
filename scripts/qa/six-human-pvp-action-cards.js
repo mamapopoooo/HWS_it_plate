@@ -33,6 +33,14 @@ function humanOwnOrder(alive,chosen,pending,rules){
  panel.append(element('small','不猜对手行动，也不保证我方先手；同速、倒下和落空，以服务器结算为准。'))
  return panel
 }
+function humanSkillCopy(move,rule){
+ const timing=rule.offset===0?'按基础速度':rule.offset>0?'出手速度 +'+rule.offset:'出手速度 −'+Math.abs(rule.offset)
+ if(move==='heal')return ['heal','单体治疗 '+rule.value+' · '+timing,'治疗一名存活友方，最多回复 '+rule.value+' 生命，目标先倒则落空，不复活。']
+ if(move==='ward')return ['shield','单体护盾 +'+rule.value+' · '+timing,'给一名存活友方增加 '+rule.value+' 护盾，优先吸收伤害。']
+ const all=rule.mode==='all'
+ return [all?'group':'damage',(all?'群攻 ':'单体伤害 ')+rule.value+' · '+timing,
+  (all?'对每名存活敌方':'对一名敌方')+'造成 '+rule.value+' 基础伤害，护盾先吸收。']
+}
 function renderHumanPvpActionCards(){
  const host=el('controls'), party=view.state.pets.filter(p=>p.side===view.side)
  const alive=party.filter(p=>p.hp>0)
@@ -84,6 +92,11 @@ function renderHumanPvpActionCards(){
      targetsFromDom()?.focus()
     }
    })
+   const [kind,summary,detail]=humanSkillCopy(move,rule)
+   skill.dataset.skillKind=kind
+   skill.title=detail+' '+summary.split(' · ')[1]+'，消耗 '+rule.cost+' 共享灵力。'
+   skill.setAttribute('aria-description',skill.title)
+   skill.append(element('small',summary))
    skill.setAttribute('aria-label',name)
    skill.setAttribute('aria-pressed',String((actionTarget??current?.move)===move))
    skill.disabled=locked||rule.cost>available
