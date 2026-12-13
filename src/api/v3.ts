@@ -35,13 +35,16 @@ export const v3Pets = {
   },
 
   /** 我的宠物（含 form/power） */
-  getMyPets() {
-    return request('/pets/my')
+  getMyPets(includeAwakenQuote = false) {
+    return request(includeAwakenQuote ? '/pets/my?awakenQuote=1' : '/pets/my')
   },
 
   /** 觉醒（返回 form/formChanged） */
-  awakenPet(petId: string) {
-    return request(`/pets/${petId}/awaken`, { method: 'POST' })
+  awakenPet(petId: string, expectedQuote?: { pointsCost:number; fragmentCost:number; fromAwakening:number; form:number }) {
+    return request(`/pets/${petId}/awaken`, {
+      method: 'POST',
+      ...(expectedQuote ? { body:JSON.stringify({ expectedQuote }) } : {}),
+    })
   },
 
   /** 检查隐藏位解锁（阴鱼+阳鱼） */

@@ -39,6 +39,7 @@
         <!-- 宠物图片区 -->
         <div class="pet-image-wrap" :style="{ background: getTrigramBg(pet.element) }">
           <img
+            :key="getPetImage(pet)"
             v-if="getPetImage(pet)"
             :src="getPetImage(pet)"
             :alt="pet.template_name"
@@ -47,7 +48,9 @@
           />
           <span v-else class="pet-image pet-image--glyph">{{ getTrigramGlyph(pet.element) }}</span>
           <!-- 形态光效 -->
-          <div v-if="pet.form > 1" class="form-aura" :class="'form-' + pet.form"></div>
+          <span v-if="imgState[imgKey(pet)] === 'form1'" class="art-note">当前形态暂无立绘，显示初相预览</span>
+          <span v-else-if="imgState[imgKey(pet)] === 'failed'" class="art-note">立绘暂缺</span>
+          <div v-if="pet.form > 1 && !imgState[imgKey(pet)]" class="form-aura" :class="'form-' + pet.form"></div>
         </div>
 
         <!-- 信息区 -->
@@ -66,19 +69,19 @@
           <div class="pet-stats">
             <span class="stat-power">⚡ {{ pet.power }}</span>
             <span class="stat-awaken">
-              觉醒 {{ pet.awakening_level }}/{{ getMaxAwaken(pet.tier) }}
+              旧版觉醒 {{ pet.awakening_level }}<template v-if="pet.awakenCap != null">/{{ pet.awakenCap }}</template>
             </span>
           </div>
         </div>
 
         <!-- 觉醒按钮 -->
         <button
-          v-if="pet.awakening_level < getMaxAwaken(pet.tier)"
+          v-if="pet.awakenCap == null || pet.awakening_level < pet.awakenCap"
           class="awaken-btn"
           :style="{ background: getTrigramColor(pet.element) }"
-          @click.stop="handleAwaken(pet)"
+          @click.stop="reviewAwaken(pet)"
         >
-          觉醒 ({{ getAwakenCost(pet.tier) }}💰)
+          {{ pet.awakenQuote ? `查看旧版觉醒（${pet.awakenQuote.pointsCost} 旧积分 + ${pet.awakenQuote.fragmentCost} 碎片）` : '旧版觉醒 · 报价待确认' }}
         </button>
         <div v-else class="max-awaken-label">已满觉</div>
 
@@ -104,6 +107,24 @@
       </template>
     </div>
 
+    <div v-if="awakenReview" class="modal-overlay" @click="closeReview">
+      <div class="modal-content" role="dialog" aria-label="旧版觉醒费用" @click.stop>
+        <div class="modal-title">旧版觉醒费用</div>
+        <div class="modal-body">
+          <p>使用旧积分和该品阶碎片，不使用学币或 Rank 分，不是 PvE 进阶。</p>
+          <template v-if="awakenReview.quote">
+            <p>{{ getFormName(awakenReview.quote.form) }} → {{ getFormName(awakenReview.quote.nextForm) }}（宠物 Lv. 不变）</p>
+            <p>{{ awakenReview.quote.pointsCost }} 旧积分 + {{ awakenReview.quote.fragmentCost }} 同品阶碎片</p>
+            <p>确认前会再次核对，若费用或觉醒阶段已变，不扣款，需重新确认。</p>
+          </template>
+          <p v-if="awakenNotice" role="status">{{ awakenNotice }}</p>
+        </div>
+        <button v-if="awakenReview.quote" class="modal-close" :disabled="awakenBusy" @click="confirmAwaken">确认旧版觉醒</button>
+        <button v-else class="filter-btn" :disabled="awakenBusy" @click="refreshQuote">重查报价</button>
+        <button class="filter-btn" :disabled="awakenBusy" @click="closeReview">返回</button>
+      </div>
+    </div>
+
     <!-- 觉醒结果弹窗 -->
     <div v-if="awakenResult" class="modal-overlay" @click="awakenResult = null">
       <div class="modal-content" @click.stop>
@@ -111,7 +132,7 @@
         <div class="modal-body">
           <p>形态变为：<strong>{{ awakenResult.formName }}</strong></p>
           <p v-if="awakenResult.formChanged" class="form-change">🎉 形态进化！</p>
-          <p>消耗：{{ awakenResult.cost }} 积分</p>
+          <p>消耗：{{ awakenResult.cost }} 旧积分 + {{ awakenResult.fragmentCost }} 同品阶碎片</p>
         </div>
         <button class="modal-close" @click="awakenResult = null">确认</button>
       </div>
@@ -121,8 +142,8 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, reactive, watch } from 'vue'
-import { useGameStore, type V3PlayerPet } from '@/stores/game'
-import { getTier, getTrigram, tierName, formName, FORM_NAMES, ECONOMY } from '@/config/gameConfig'
+import { useGameStore, type V3PlayerPet, type V3AwakenQuote } from '@/stores/game'
+import { getTier, getTrigram, tierName, formName, FORM_NAMES } from '@/config/gameConfig'
 import { getPetImageUrl, v3Pets } from '@/api/v3'
 import { formForState, nextImgState, type ImgState } from '@/utils/petImageFallback'
 
@@ -131,7 +152,10 @@ const gameStore = useGameStore()
 const currentFilter = ref<number | null>(null)
 const inventoryState = ref<'loading' | 'ready' | 'error'>('loading')
 const selectedTeam = ref<string[]>([])
-const awakenResult = ref<any>(null)
+const awakenResult = ref<{ formName:string; formChanged:boolean; cost:number; fragmentCost:number } | null>(null)
+const awakenReview = ref<{ id:string; quote:V3AwakenQuote | null } | null>(null)
+const awakenNotice = ref('')
+const awakenBusy = ref(false)
 
 const tierFilters = computed(() => {
   const filters: { value: number | null; label: string; color: string }[] = [{ value: null, label: '全部', color: '#8A8577' }]
@@ -164,11 +188,6 @@ function getTrigramBg(code: string) {
   return `radial-gradient(circle at 50% 60%, ${c}22, ${c}08)`
 }
 function getFormName(form: number) { return FORM_NAMES[form - 1] || `第${form}相` }
-function getMaxAwaken(tier: number) { return getTier(tier)?.awakenCap || 1 }
-function getAwakenCost(tier: number) {
-  const costs = ECONOMY.awaken as Record<string, number>
-  return costs[`tier${tier}`] || tier * 30
-}
 function getPinyin(templateId: string) {
   // 从 gameConfig 的 PETS 中查找
   const pet = (window as any).__PETS__?.find?.((p: any) => p.id === templateId)
@@ -210,24 +229,55 @@ function toggleTeamSelect(petId: string) {
   }
 }
 
-async function handleAwaken(pet: V3PlayerPet) {
-  try {
-    const data = await gameStore.awakenPet(pet.id)
-    awakenResult.value = {
-      form: data.form,
-      formName: formName(data.form),
-      formChanged: data.formChanged,
-      cost: data.cost
-    }
-  } catch (e: any) {
-    alert(e.message || '觉醒失败')
-  }
+function reviewAwaken(pet: V3PlayerPet) {
+  awakenReview.value = { id:pet.id, quote:pet.awakenQuote ?? null }
+  awakenNotice.value = pet.awakenQuote ? '' : '暂时无法确认费用，未提交觉醒。'
 }
+function closeReview() {
+  if (!awakenBusy.value) awakenReview.value = null
+}
+function sameQuote(a: V3AwakenQuote | null, b: V3AwakenQuote) {
+  return a && a.price===b.price && a.pointsCost===b.pointsCost && a.fragmentCost===b.fragmentCost &&
+    a.fromAwakening===b.fromAwakening && a.form===b.form && a.nextForm===b.nextForm
+}
+async function checkAwaken(submit: boolean) {
+  if (!awakenReview.value || awakenBusy.value) return
+  const { id, quote } = awakenReview.value
+  awakenBusy.value = true
+  awakenNotice.value = ''
+  try {
+    const { pets } = await v3Pets.getMyPets(true)
+    const latest = Array.isArray(pets) ? pets.find((pet: V3PlayerPet) => pet.id===id)?.awakenQuote ?? null : null
+    if (Array.isArray(pets)) gameStore.myPets = pets
+    if (!latest) {
+      awakenReview.value = { id, quote:null }
+      awakenNotice.value = '暂时无法确认费用，未提交觉醒。'
+      return
+    }
+    awakenReview.value = { id, quote:latest }
+    if (!submit || !sameQuote(quote, latest)) {
+      awakenNotice.value = '请核对当前费用，尚未提交觉醒。'
+      return
+    }
+    const { pointsCost, fragmentCost, fromAwakening, form } = latest
+    const data = await v3Pets.awakenPet(id, { pointsCost, fragmentCost, fromAwakening, form })
+    awakenReview.value = null
+    awakenResult.value = {
+      formName:formName(data.form), formChanged:data.formChanged, cost:data.cost, fragmentCost:data.fragmentCost,
+    }
+    await loadInventory()
+  } catch (error) {
+    awakenNotice.value = error instanceof Error ? error.message : '暂时无法确认费用或结果。'
+    if (awakenReview.value) awakenReview.value.quote = null
+  } finally { awakenBusy.value = false }
+}
+function refreshQuote() { void checkAwaken(false) }
+function confirmAwaken() { void checkAwaken(true) }
 
 async function loadInventory() {
   inventoryState.value = 'loading'
   try {
-    const { pets } = await v3Pets.getMyPets()
+    const { pets } = await v3Pets.getMyPets(true)
     if (!Array.isArray(pets) || !pets.every(pet => typeof pet?.id === 'string' && typeof pet.template_id === 'string')) {
       throw new Error('Unable to confirm inventory')
     }
@@ -332,6 +382,7 @@ onMounted(() => {
   position: relative;
   overflow: hidden;
 }
+.art-note { position:absolute; bottom:3px; z-index:2; font-size:11px; background:var(--surface); padding:2px 5px; }
 .pet-image--glyph {
   display: grid;
   place-items: center;

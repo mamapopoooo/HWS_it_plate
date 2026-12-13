@@ -64,7 +64,18 @@ export interface V3PetTemplate {
   formCount: number
 }
 
+export interface V3AwakenQuote {
+  price: number
+  fragmentCost: number
+  pointsCost: number
+  fromAwakening: number
+  form: number
+  nextForm: number
+}
+
 export interface V3PlayerPet {
+  awakenCap?: number | null
+  awakenQuote?: V3AwakenQuote | null
   id: string
   user_id: string
   template_id: string

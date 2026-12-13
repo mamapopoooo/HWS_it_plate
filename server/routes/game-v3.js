@@ -11,6 +11,7 @@ import { authMiddleware } from '../middleware/auth.js'
 import { routePrice, readEconomy, debit } from '../utils/economy.js'
 import { createGachaRoute } from '../utils/gachaRoute.js'
 
+import { awakeningPayment } from '../game/gacha.js'
 import { createAwakenRoute } from '../utils/awakenRoute.js'
 
 const router = Router()
@@ -61,18 +62,41 @@ router.get('/pets/templates', (req, res) => {
 })
 
 // GET /pets/my — 加 form/power
-router.get('/pets/my', authMiddleware, (req, res) => {
+router.get('/pets/my', (req, res, next) => {
+  if (req.query.awakenQuote === '1') res.set('Cache-Control', 'private, no-store')
+  next()
+}, authMiddleware, (req, res) => {
+  const includeQuote = req.query.awakenQuote === '1'
   const pets = db.prepare(`
     SELECT pp.*, pt.name as template_name, pt.element, pt.role, pt.description,
            pt.skills_json, pt.image_prefix, pt.tier, pt.trigram, pt.source,
            pt.form_images, pt.base_hp, pt.base_attack, pt.base_defense, pt.base_speed,
-           tc.name as tier_name, tc.power_coef, tc.form_count as tier_form_count
+           tc.name as tier_name, tc.power_coef, tc.form_count as tier_form_count ${includeQuote ? ', tc.awaken_cap AS quote_cap' : ''}
     FROM player_pets pp
     JOIN pets_template pt ON pp.template_id = pt.id
     LEFT JOIN tier_config tc ON pt.tier = tc.tier
     WHERE pp.user_id = ?
     ORDER BY pp.obtained_at DESC
   `).all(req.userId)
+
+  let quoteFor = () => null
+  if (includeQuote && pets.length) {
+    try {
+      const user = db.prepare('SELECT grade FROM users WHERE id=?').get(req.userId)
+      const fragments = new Map(db.prepare('SELECT tier,count FROM player_fragments WHERE user_id=?').all(req.userId).map(row => [row.tier, row.count]))
+      const economy = readEconomy(db)
+      quoteFor = (pet, form) => {
+        if (!user || !Number.isSafeInteger(pet.quote_cap) || !Number.isSafeInteger(pet.tier_form_count) ||
+            !Number.isSafeInteger(pet.awakening_level) || pet.awakening_level >= pet.quote_cap ||
+            form >= pet.tier_form_count) return null
+        try {
+          const payment = awakeningPayment(pet.tier, user.grade, fragments.get(pet.tier) || 0, economy)
+          if (!Object.values(payment).every(value => Number.isSafeInteger(value) && value >= 0)) return null
+          return { ...payment, fromAwakening:pet.awakening_level, form, nextForm:form + 1 }
+        } catch { return null }
+      }
+    } catch { /* Inventory is still readable when pricing is unavailable. */ }
+  }
 
   // 计算战力
   const levelCoef = 0.05
@@ -87,8 +111,10 @@ router.get('/pets/my', authMiddleware, (req, res) => {
       const awakenCoeff = 1 + (awakenBonus[p.awakening_level] || 0)
       const power = Math.round(powerBase * (p.power_coef || 1) * levelCoeff * awakenCoeff)
 
+      const { quote_cap, ...owned } = p
       return {
-        ...p,
+        ...owned,
+        ...(includeQuote ? { awakenCap: Number.isSafeInteger(quote_cap) ? quote_cap : null, awakenQuote: quoteFor(p, Math.min(form, maxForm)) } : {}),
         form: Math.min(form, maxForm),
         power,
         formImages: safeJsonParse(p.form_images, {})
