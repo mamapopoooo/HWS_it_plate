@@ -59,7 +59,7 @@
                 ></div>
               </div>
               <div class="progress-text">
-                <span>{{ quest.current_progress || 0 }} / {{ quest.target }}</span>
+                <span>{{ quest.current_progress }} / {{ quest.target ?? "未设目标" }}</span>
                 <span class="progress-percent">{{ getProgressPercent(quest) }}%</span>
               </div>
             </div>
@@ -71,12 +71,12 @@
                 <span class="reward-item reward-exp">+{{ quest.reward_exp || 0 }} 经验</span>
               </div>
               <button
-                v-if="isCompletable(quest) && !quest.claimed"
+                v-if="quest.completed && !quest.claimed"
                 class="claim-btn"
-                :disabled="claimingId === quest.id"
-                @click="handleClaim(quest.id)"
+                type="button"
+                disabled
               >
-                {{ claimingId === quest.id ? '领取中...' : '领取' }}
+                已完成 · 奖励暂未开放
               </button>
               <div v-else-if="quest.claimed" class="claimed-hint">已完成</div>
               <div v-else class="incomplete-hint">未完成</div>
@@ -103,8 +103,9 @@ interface Quest {
   id: string
   name: string
   description: string
-  target: number
-  current_progress?: number
+  target: number | null
+  current_progress: number
+  completed: boolean
   reward_points: number
   reward_exp: number
   claimed: boolean
@@ -115,18 +116,17 @@ const activeTab = ref<'daily' | 'weekly'>('daily')
 const dailyQuests = ref<Quest[]>([])
 const weeklyQuests = ref<Quest[]>([])
 const loading = ref(false)
-const claimingId = ref<string | null>(null)
 
 const currentQuests = computed(() => {
   return activeTab.value === 'daily' ? dailyQuests.value : weeklyQuests.value
 })
 
 const unclaimedDaily = computed(() => {
-  return dailyQuests.value.filter(q => isCompletable(q) && !q.claimed).length
+  return dailyQuests.value.filter(q => q.completed && !q.claimed).length
 })
 
 const unclaimedWeekly = computed(() => {
-  return weeklyQuests.value.filter(q => isCompletable(q) && !q.claimed).length
+  return weeklyQuests.value.filter(q => q.completed && !q.claimed).length
 })
 
 function getProgressPercent(quest: Quest): number {
@@ -135,14 +135,39 @@ function getProgressPercent(quest: Quest): number {
   return Math.min(100, Math.round((current / quest.target) * 100))
 }
 
-function isCompletable(quest: Quest): boolean {
-  return (quest.current_progress || 0) >= quest.target
+type QuestTemplate = Omit<Quest, 'target' | 'current_progress' | 'completed' | 'claimed'> & { condition_json?: string }
+type QuestProgress = { quest_id: string; progress: number; completed: number; claimed: number }
+
+function readTarget(template: QuestTemplate): number | null {
+  try {
+    const condition = JSON.parse(template.condition_json || '{}')
+    const value = condition.count ?? condition.value
+    if (Number.isSafeInteger(value) && value > 0) return value
+    if (value == null && ['login', 'view_ranking'].includes(condition.type)) return 1
+  } catch {
+    // Unknown legacy condition: show the server progress, but do not invent a threshold.
+  }
+  return null
+}
+
+function mergeQuests(data: { quests?: QuestTemplate[]; progress?: QuestProgress[] }): Quest[] {
+  const progress = new Map((data.progress || []).map(row => [row.quest_id, row]))
+  return (data.quests || []).map(template => {
+    const row = progress.get(template.id)
+    return {
+      ...template,
+      target: readTarget(template),
+      current_progress: row && Number.isSafeInteger(row.progress) && row.progress >= 0 ? row.progress : 0,
+      completed: row?.completed === 1,
+      claimed: row?.claimed === 1,
+    }
+  })
 }
 
 async function loadDailyQuests() {
   try {
     const data = await api.getDailyQuests()
-    dailyQuests.value = data.quests || []
+    dailyQuests.value = mergeQuests(data)
   } catch (e) {
     console.error('加载每日任务失败:', e)
   }
@@ -151,23 +176,9 @@ async function loadDailyQuests() {
 async function loadWeeklyQuests() {
   try {
     const data = await api.getWeeklyQuests()
-    weeklyQuests.value = data.quests || []
+    weeklyQuests.value = mergeQuests(data)
   } catch (e) {
     console.error('加载每周任务失败:', e)
-  }
-}
-
-async function handleClaim(questId: string) {
-  claimingId.value = questId
-  try {
-    await api.claimQuest(questId)
-    // 刷新任务列表
-    await loadDailyQuests()
-    await loadWeeklyQuests()
-  } catch (e: any) {
-    alert(e.message || '领取失败')
-  } finally {
-    claimingId.value = null
   }
 }
 
