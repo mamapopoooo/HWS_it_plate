@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import {createServer} from 'node:http'
 import {once} from 'node:events'
+import {spawnSync} from 'node:child_process'
 import {mkdtempSync,realpathSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
@@ -76,6 +77,15 @@ assert(g7.cutoffTieBudgetReview)
 assert.deepEqual(g7.rows.slice(-3).map(x=>[x.rank,x.amount]),[[10,1],[10,1],[10,1]])
 assert.equal(g7.rows.length,12)
 assert.doesNotMatch(JSON.stringify(december),/qa-private|questions|reward_id|answer|correct|Demo-19/)
+// The only read model contains public demo labels and ranks, not any roster/class or attempt metadata.
+for(const g of december.grades){
+ assert.deepEqual(Object.keys(g).sort(),['budget','cutoffTieBudgetReview','grade','rows']);
+ for(const row of g.rows){
+  assert.deepEqual(Object.keys(row).sort(),['amount','label','rank']);
+  assert.match(row.label,/^Demo-\d{2}$/);
+ }
+}
+
 assert.throws(()=>preview.freezePrevious({month:'2026-11',rows:[]}),/no input/)
 assert.throws(()=>preview.viewPrevious({rank:1,points:999}),/no input/)
 assert.throws(()=>db.exec("UPDATE qa_monthly_previews SET digest='modified' WHERE month='2026-12'"),/immutable/)
@@ -88,6 +98,20 @@ const afterLate=total()
 assert.deepEqual(preview.freezePrevious(),december)
 assert.equal(total(),afterLate)
 db.close()
+// A new Windows process must recover exactly the frozen record without rebuilding it.
+const child=spawnSync(process.execPath,['--input-type=module','--eval',`
+ import {DatabaseSync} from 'node:sqlite';
+ import {createMonthlyStudyPreview} from ${JSON.stringify(new URL('./study-monthly-freeze.mjs',import.meta.url).href)};
+ const db=new DatabaseSync(process.argv[1]);
+ const preview=createMonthlyStudyPreview({database:db,clock:()=>Date.parse('2027-01-02T04:00:00Z')});
+ const frozen=preview.freezePrevious();
+ const writes=db.prepare('SELECT total_changes() n').get().n;
+ process.stdout.write(JSON.stringify({frozen,writes}));
+ db.close();
+`,path],{encoding:'utf8',timeout:10000,windowsHide:true});
+assert.equal(child.status,0,child.error?.message||'monthly restart failed');
+assert.deepEqual(JSON.parse(child.stdout),{frozen:december,writes:0});
+
 db=new DatabaseSync(path)
 preview=createMonthlyStudyPreview({database:db,clock})
 assert.deepEqual(preview.freezePrevious(),december)
