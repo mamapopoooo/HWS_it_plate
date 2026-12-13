@@ -11,10 +11,12 @@
     <div class="page-header">
       <h1 class="page-title">集市</h1>
       <div class="points-display">
-        <span class="points-label">余额</span>
-        <span class="points-value">{{ myPoints }}</span>
+        <span class="points-label">积分余额</span>
+        <span class="points-value">{{ loading ? "读取中…" : loadFailed ? "暂不可用" : myPoints }}</span>
       </div>
     </div>
+
+    <p class="points-note">商店使用现有积分，不使用学币或 Rank 分。</p>
 
     <!-- 标签切换 -->
     <div class="tab-bar">
@@ -81,9 +83,9 @@
                 <div class="skin-name">{{ skin.name }}</div>
                 <div class="skin-theme">{{ skin.theme || '通用' }}</div>
                 <div class="skin-price-row">
-                  <span class="skin-price">{{ getDisplayPrice(skin) }}</span>
-                  <span v-if="skin.price < skin.basePrice" class="skin-original-price">{{ skin.basePrice }}</span>
-                  <span v-if="skin.price < skin.basePrice" class="discount-tag">G7优惠</span>
+                  <span class="skin-price">{{ loading || loadFailed ? "报价待确认" : getDisplayPrice(skin) + " 积分" }}</span>
+                  <span v-if="!loading && !loadFailed && skin.price < skin.basePrice" class="skin-original-price">{{ skin.basePrice }}</span>
+                  <span v-if="!loading && !loadFailed && skin.price < skin.basePrice" class="discount-tag">G7优惠</span>
                 </div>
               </div>
 
@@ -103,14 +105,14 @@
                 <button
                   v-else
                   class="action-btn buy-btn"
-                  :disabled="busy || !hasCharacter || myPoints < skin.price"
+                  :disabled="loading || loadFailed || busy || !hasCharacter || myPoints < skin.price"
                   @click="handleBuy(skin)"
-                >{{ myPoints < skin.price ? "积分不足" : "购买" }}</button>
+                >{{ loading || loadFailed ? "暂不可购买" : myPoints < skin.price ? "积分余额不足" : "购买" }}</button>
               </div>
             </div>
           </div>
 
-          <div v-if="skins.length === 0 && !loading" class="empty-hint">
+          <div v-if="skins.length === 0 && !loading && !loadFailed" class="empty-hint">
             暂无皮肤上架
           </div>
           <div v-if="loading" class="loading-hint">
@@ -133,7 +135,7 @@
             <span v-if="confirmSkin.price < confirmSkin.basePrice" class="discount-note">（G7优惠价）</span>
             购买「{{ confirmSkin.name }}」？
           </p>
-          <p class="balance-note">当前余额：{{ myPoints }} 积分</p>
+          <p class="balance-note">当前积分余额：{{ myPoints }} 积分</p>
         </div>
         <div class="modal-actions">
           <button class="modal-cancel" :disabled="busy" @click="confirmSkin = null">取消</button>
@@ -154,7 +156,7 @@ const gameStore = useGameStore()
 const authStore = useAuthStore()
 const activeTab = ref<'props' | 'skins'>('skins')
 const skins = ref<Skin[]>([])
-const loading = ref(false)
+const loading = ref(true)
 const busy = ref(false)
 const feedback = ref('')
 const loadFailed = ref(false)
@@ -171,6 +173,7 @@ const isEquipped = (id: string) => equippedSkinId.value === id
 const messageOf = (e: unknown) => e instanceof Error ? e.message : '暂时无法连接服务器'
 
 async function loadSkins() {
+  if (loadFailed.value) feedback.value = ''
   loading.value = true
   loadFailed.value = false
   try {
@@ -191,7 +194,7 @@ async function loadSkins() {
 }
 
 function handleBuy(skin: Skin) {
-  if (busy.value || !hasCharacter.value || myPoints.value < skin.price) return
+  if (loading.value || loadFailed.value || busy.value || !hasCharacter.value || myPoints.value < skin.price) return
   confirmSkin.value = skin
 }
 
@@ -294,6 +297,13 @@ onMounted(loadSkins)
   font-size: 24px;
   letter-spacing: 0.06em;
 }
+.points-note {
+  position: relative;
+  margin: 0 0 14px;
+  color: #514e47;
+  font-size: .875rem;
+}
+
 .points-display {
   display: flex;
   align-items: center;
