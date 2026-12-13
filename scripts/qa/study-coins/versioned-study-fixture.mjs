@@ -103,5 +103,5 @@ export function createVersionedStudyFixture({clock,minimumVariants=5,database}={
    revisions:db.prepare('SELECT count(*) AS n FROM revisions').get().n, approvals:db.prepare('SELECT count(*) AS n FROM approvals').get().n,
    active:db.prepare('SELECT count(*) AS n FROM active').get().n
  };}
- return {stageDraft,simulateApproval,hasApproval,startApproved,start,submit,settlement,revision,diagnostics,close:()=>{quiz.close();if(!database)db.close();}};
+ return {stageDraft,simulateApproval,hasApproval,startApproved,start,submit,abandon:quiz.abandon,abandonment:quiz.abandonment,settlement,revision,diagnostics,close:()=>{quiz.close();if(!database)db.close();}};
 }

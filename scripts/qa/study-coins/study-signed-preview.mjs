@@ -48,11 +48,37 @@ export function mountStudyPreview(app, { env, quiz, approvedByClass }) {
     const r = quiz.startApproved(req.studyProfile, req.studyGrant);
     if (!r.ok) return fail(res, 400, r.code);
     const previous = attemptGrants.get(r.id);
-    if (previous && !sameGrant(previous.grant, req.studyGrant)) return fail(res, 403, 'ATTEMPT_GRANT_CHANGED');
+    // A QA remount may retain quiz rows without their in-memory binding. Never rebind a resumed row.
+    if (r.resumed && !previous) return fail(res, 403, 'ATTEMPT_BINDING_REQUIRED');
+    if (previous && (previous.account !== req.studyProfile.account || !sameGrant(previous.grant, req.studyGrant)))
+      return fail(res, 403, 'ATTEMPT_GRANT_CHANGED');
     if (!previous) attemptGrants.set(r.id, { account: req.studyProfile.account, grant: req.studyGrant });
-    return res.json({ ok: true, attemptId: r.id, questions: r.questions.map(q => ({
+    return res.json({ ok: true, attemptId: r.id, attemptNumber: r.ordinal, questions: r.questions.map(q => ({
       id: q.id, prompt: q.prompt, ...(Array.isArray(q.choices) ? { choices: q.choices } : {})
     })) });
+  });
+  router.post('/abandon', (req, res) => {
+    if (!fields(req.body, ['attemptId']) || typeof req.body.attemptId !== 'string')
+      return fail(res, 400, 'INVALID_INPUT');
+    const binding = attemptGrants.get(req.body.attemptId);
+    if (!binding || binding.account !== req.studyProfile.account) return fail(res, 404, 'ATTEMPT_NOT_FOUND');
+    const old = binding.grant, current = req.studyGrant;
+    if (old.classId !== current.classId || !quiz.hasApproval(current))
+      return fail(res, 403, 'CLASS_VERSION_NOT_OPEN');
+    if (!Number.isSafeInteger(old.openingId) || !Number.isSafeInteger(current.openingId) ||
+        current.openingId <= old.openingId)
+      return fail(res, 409, 'ATTEMPT_STILL_CURRENT');
+    const r = quiz.abandon(req.studyProfile, req.body.attemptId);
+    if (!r.ok) return fail(res, r.code === 'ATTEMPT_NOT_FOUND' ? 404 : 409, r.code);
+    return res.json(r);
+  });
+  router.get('/attempts/:attemptId/abandonment', (req, res) => {
+    const id = req.params.attemptId;
+    const binding = attemptGrants.get(id);
+    if (!binding || binding.account !== req.studyProfile.account ||
+        binding.grant.classId !== req.studyGrant.classId) return fail(res, 404, 'ATTEMPT_NOT_FOUND');
+    const status = quiz.abandonment(req.studyProfile.account, id);
+    return status ? res.json(status) : fail(res, 404, 'ATTEMPT_NOT_FOUND');
   });
   router.post('/submit', (req, res) => {
     if (!fields(req.body, ['attemptId', 'answers']) || typeof req.body.attemptId !== 'string'

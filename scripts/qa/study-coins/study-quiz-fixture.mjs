@@ -13,16 +13,23 @@ export function createStudyQuizFixture({ bank, clock, ids = randomUUID, database
   db.exec(`
     CREATE TABLE IF NOT EXISTS attempts (
       id TEXT PRIMARY KEY, account TEXT NOT NULL, day TEXT NOT NULL, ordinal INTEGER NOT NULL,
-      unit TEXT NOT NULL, questions TEXT NOT NULL, answer_digest TEXT, result TEXT,
+      unit TEXT NOT NULL, questions TEXT NOT NULL, answer_digest TEXT, result TEXT, abandoned_at INTEGER,
       UNIQUE(account, day, ordinal)
     );
-    CREATE UNIQUE INDEX IF NOT EXISTS one_open_group ON attempts(account, day) WHERE result IS NULL;
   `)
   function transaction(fn) {
     db.exec('BEGIN IMMEDIATE')
     try { const out = fn(); db.exec('COMMIT'); return out }
     catch (err) { db.exec('ROLLBACK'); throw err }
   }
+  // Existing synthetic fixtures may reopen a DB created before explicit abandonment.
+  transaction(() => {
+    if (!db.prepare('PRAGMA table_info(attempts)').all().some(c => c.name === 'abandoned_at'))
+      db.exec('ALTER TABLE attempts ADD COLUMN abandoned_at INTEGER');
+    const index = db.prepare("SELECT sql FROM sqlite_master WHERE name='one_open_group'").get();
+    if (index && !index.sql?.includes('abandoned_at')) db.exec('DROP INDEX one_open_group');
+    db.exec('CREATE UNIQUE INDEX IF NOT EXISTS one_open_group ON attempts(account, day) WHERE result IS NULL AND abandoned_at IS NULL');
+  });
   function view(row, resumed) {
     return {
       ok: true, id: row.id, day: row.day, unit: row.unit, ordinal: row.ordinal, resumed,
@@ -34,7 +41,7 @@ export function createStudyQuizFixture({ bank, clock, ids = randomUUID, database
     const day = dayOf(clock())
     return transaction(() => {
       const rows = db.prepare('SELECT * FROM attempts WHERE account=? AND day=? ORDER BY ordinal').all(account, day)
-      const open = rows.find(row => row.result === null)
+      const open = rows.find(row => row.result === null && row.abandoned_at === null)
       if (open) return allowedUnits.includes(open.unit) ? view(open, true) : problem('UNIT_NOT_AVAILABLE')
       if (rows.length >= 10) return problem('DAILY_ATTEMPT_LIMIT')
       const used = new Set(rows.flatMap(row => JSON.parse(row.questions).map(q => q.id)))
@@ -56,6 +63,7 @@ export function createStudyQuizFixture({ bank, clock, ids = randomUUID, database
     return transaction(() => {
       const row = db.prepare('SELECT * FROM attempts WHERE id=? AND account=?').get(id, account)
       if (!row) return problem('ATTEMPT_NOT_FOUND')
+      if (row.abandoned_at !== null) return problem('ATTEMPT_ABANDONED')
       const questions = JSON.parse(row.questions)
       if (!answers || Object.keys(answers).length !== questions.length ||
           questions.some(q => !Object.hasOwn(answers, q.id) || typeof answers[q.id] !== 'string' || answers[q.id].length > 256)) {
@@ -76,10 +84,26 @@ export function createStudyQuizFixture({ bank, clock, ids = randomUUID, database
       return result
     })
   }
+  function abandon({ account }, id) {
+    const at = clock()
+    const day = dayOf(at)
+    return transaction(() => {
+      const row = db.prepare('SELECT day, result, abandoned_at FROM attempts WHERE id=? AND account=?').get(id, account)
+      if (!row) return problem('ATTEMPT_NOT_FOUND')
+      if (row.day !== day || row.result !== null) return problem('ATTEMPT_NOT_ABANDONABLE')
+      if (row.abandoned_at !== null) return { ok: true, replayed: true }
+      db.prepare('UPDATE attempts SET abandoned_at=? WHERE id=? AND account=?').run(at, id, account)
+      return { ok: true, replayed: false }
+    })
+  }
+  function abandonment(account, id) {
+    const row = db.prepare('SELECT abandoned_at FROM attempts WHERE id=? AND account=?').get(id, account)
+    return row ? { abandoned: row.abandoned_at !== null } : null
+  }
   // Immutable scoring record only. Wallet owns one-award-per-day and must independently check current Beijing day.
   function settlement(account, id) {
     const row = db.prepare('SELECT result FROM attempts WHERE id=? AND account=?').get(id, account)
     return row?.result ? JSON.parse(row.result) : null
   }
-  return { start, submit, settlement, close: () => { if (!database) db.close() } }
+  return { start, submit, abandon, abandonment, settlement, close: () => { if (!database) db.close() } }
 }
