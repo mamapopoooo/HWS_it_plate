@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 
 const api = vi.hoisted(() => ({
-  loadConfig: vi.fn(), loadCharacter: vi.fn(), getSkins: vi.fn(),
+  loadConfig: vi.fn(), loadCharacter: vi.fn(), getSkins: vi.fn(), getShop: vi.fn(),
   equipSkin: vi.fn(), buySkin: vi.fn(), push: vi.fn(),
 }))
 vi.mock('vue-router', () => ({ useRouter: () => ({ push: api.push }) }))
@@ -19,6 +19,8 @@ import Character from './Character.vue'
 beforeEach(() => {
   api.getSkins.mockResolvedValue({
     skins: ['equipped', 'owned', 'unowned'].map(id => ({ id, name: id, category: 'school', base_price: 999 })),
+  })
+  api.getShop.mockResolvedValue({
     owned: ['equipped', 'owned'],
   })
   api.equipSkin.mockResolvedValue(undefined)
@@ -63,4 +65,19 @@ it('equip rejection keeps the character page and shows the reason', async () => 
     expect(w.get('.toast.error').text()).toBe('合成错误')
     expect(api.push).not.toHaveBeenCalled()
   } finally { w.unmount() }
+})
+
+it('unknown authenticated ownership does not route to the shop or equip', async () => {
+  api.getShop.mockRejectedValue(new Error('合成不可用'))
+  const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+  const w = mount(Character)
+  try {
+    await flushPromises()
+    expect(w.findAll('.skin-card.unknown')).toHaveLength(2)
+    expect(w.text()).not.toContain('前往集市')
+    await w.get('.skin-card.unknown').trigger('click')
+    expect(api.push).not.toHaveBeenCalled()
+    expect(api.equipSkin).not.toHaveBeenCalled()
+    expect(api.buySkin).not.toHaveBeenCalled()
+  } finally { w.unmount(); consoleError.mockRestore() }
 })

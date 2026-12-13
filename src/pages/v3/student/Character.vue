@@ -99,7 +99,7 @@
                 <div
                   v-for="skin in skins"
                   :key="skin.id"
-                  :class="['skin-card', { owned: isOwned(skin.id), equipped: character.current_skin_id === skin.id }]"
+                  :class="['skin-card', { owned: isOwned(skin.id), equipped: character.current_skin_id === skin.id, unknown: !ownershipKnown && character.current_skin_id !== skin.id }]"
                   @click="handleSkinClick(skin)"
                 >
                   <div class="skin-preview-small">
@@ -109,6 +109,7 @@
                     <span class="skin-name">{{ skin.name }}</span>
                     <span class="skin-theme">{{ skin.theme || '通用' }}</span>
                     <span v-if="character.current_skin_id === skin.id" class="skin-badge equipped">穿戴中</span>
+                    <span v-else-if="!ownershipKnown" class="skin-badge unknown">状态未知</span>
                     <span v-else-if="isOwned(skin.id)" class="skin-badge owned">已拥有</span>
                     <span v-else class="skin-badge">前往集市</span>
                   </div>
@@ -151,6 +152,8 @@ const router = useRouter()
 const character = computed(() => gameStore.character)
 const skins = ref<Skin[]>([])
 const ownedSkinIds = ref<Set<string>>(new Set())
+// 拥有关系只能来自鉴权 getShop()；公开 getSkins() 仅作目录，不提供 owned
+const ownershipKnown = ref(false)
 const newNickname = ref('')
 const loadingSkins = ref(false)
 const toast = ref<{ message: string; type: 'success' | 'error' } | null>(null)
@@ -169,7 +172,7 @@ const canSaveNickname = computed(() => {
 })
 
 function isOwned(skinId: string) {
-  return ownedSkinIds.value.has(skinId)
+  return ownershipKnown.value && ownedSkinIds.value.has(skinId)
 }
 
 function showToast(message: string, type: 'success' | 'error' = 'success') {
@@ -203,6 +206,11 @@ async function changeGender(gender: string) {
 
 async function handleSkinClick(skin: Skin) {
   if (character.value?.current_skin_id === skin.id) return
+  // 鉴权拥有关系未校验成功前，禁止穿戴或跳转购买，避免把可见皮肤误判为未拥有
+  if (!ownershipKnown.value) {
+    showToast('拥有状态未知，暂不可操作', 'error')
+    return
+  }
 
   if (isOwned(skin.id)) {
     // 穿戴
@@ -220,13 +228,27 @@ async function handleSkinClick(skin: Skin) {
 
 async function loadSkins() {
   loadingSkins.value = true
+  ownershipKnown.value = false
+  ownedSkinIds.value = new Set()
   try {
+    // 公开目录：含上架及 active 的非卖品皮肤；已知限制是其省略 inactive 元数据，接口不改
     const data = await v3Character.getSkins()
     skins.value = data.skins || []
-    const owned = data.owned || []
-    ownedSkinIds.value = new Set(owned)
   } catch (e: any) {
     console.error('加载皮肤失败:', e)
+  }
+  try {
+    // 拥有关系必须来自鉴权商店；shape 不合法时保持未知，绝不能退化成“无拥有”
+    const shop: any = await v3Character.getShop()
+    const rawOwned = shop?.owned
+    if (!Array.isArray(rawOwned)) throw new Error('getShop() 未返回 owned 数组')
+    const ids = rawOwned.map((s: any) => typeof s === 'string' ? s : s?.id).filter(Boolean)
+    if (ids.length !== rawOwned.length) throw new Error('getShop().owned 数据格式异常')
+    ownedSkinIds.value = new Set(ids)
+    ownershipKnown.value = true
+  } catch (e: any) {
+    ownershipKnown.value = false
+    console.error('校验皮肤拥有状态失败:', e)
   } finally {
     loadingSkins.value = false
   }
