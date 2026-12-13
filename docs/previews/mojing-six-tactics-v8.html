@@ -347,6 +347,28 @@ function resolveRound(state, choices) {
   if (sides.some(side => costs[side] > state.energy[side])) return reject('ENERGY_INSUFFICIENT')
 
   queue.sort((a,b) => b.initiative - a.initiative || a.actor - b.actor)
+  // Optional DEV caller context; the classic two-argument order remains unchanged.
+  const tieFirst = arguments[2]?.tieFirst
+  if (sides.includes(tieFirst)) {
+    let lead = tieFirst
+    for (let start = 0; start < queue.length;) {
+      let end = start + 1
+      while (end < queue.length && queue[end].initiative === queue[start].initiative) end++
+      const group = queue.slice(start, end)
+      const a = group.filter(step => pets[step.actor].side === lead)
+      const b = group.filter(step => pets[step.actor].side !== lead)
+      if (a.length && b.length) {
+        const interleaved = []
+        for (let i = 0; i < Math.max(a.length, b.length); i++) {
+          if (i < a.length) interleaved.push(a[i])
+          if (i < b.length) interleaved.push(b[i])
+        }
+        queue.splice(start, group.length, ...interleaved)
+        lead = sides.find(side => side !== lead)
+      }
+      start = end
+    }
+  }
   const next = structuredClone(state)
   for (const side of sides) next.energy[side] -= costs[side]
   const events = []
