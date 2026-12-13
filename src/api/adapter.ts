@@ -169,6 +169,13 @@ function pickOwned(data: unknown): OwnedMap | null {
   return map
 }
 
+export async function fetchConfirmedOwned(): Promise<OwnedMap> {
+  const data = await api.get('/v2/pets/my', { timeout: TIMEOUT })
+  const owned = pickOwned(data.data)
+  if (!owned) throw new Error('图鉴持有状态未确认')
+  return owned
+}
+
 export async function fetchOwned(): Promise<OwnedMap> {
   return tryGet('/v2/pets/my', pickOwned, DEMO_OWNED)
 }

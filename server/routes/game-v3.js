@@ -383,29 +383,9 @@ router.get('/events/active', (req, res) => {
 })
 
 // POST /events/:eventId/claim — 领取活动奖励
-router.post('/events/:eventId/claim', authMiddleware, (req, res) => {
-  const event = db.prepare('SELECT * FROM events WHERE id = ? AND is_active = 1').get(req.params.eventId)
-  if (!event) return res.status(404).json({ error: '活动不存在' })
-
-  const now = Date.now()
-  if (now < event.start_date || now > event.end_date) {
-    return res.status(400).json({ error: '活动不在有效期内' })
-  }
-
-  const progress = db.prepare('SELECT * FROM player_event_progress WHERE user_id = ? AND event_id = ?').get(req.userId, req.params.eventId)
-  if (!progress || !progress.completed) return res.status(400).json({ error: '活动未完成' })
-  if (progress.claimed) return res.status(400).json({ error: '奖励已领取' })
-
-  const reward = safeJsonParse(event.reward_json, {})
-  const rewardPoints = reward.points || 0
-
-  if (rewardPoints > 0) {
-    db.prepare('UPDATE users SET game_points = game_points + ? WHERE id = ?').run(rewardPoints, req.userId)
-  }
-
-  db.prepare('UPDATE player_event_progress SET claimed = 1 WHERE user_id = ? AND event_id = ?').run(req.userId, req.params.eventId)
-
-  res.json({ success: true, reward: rewardPoints })
+router.post('/events/:eventId/claim', authMiddleware, (_req, res) => {
+  res.set('Cache-Control', 'no-store')
+  res.status(403).json({ code: 'EVENT_REWARDS_PAUSED', error: '活动奖励暂未开放，原活动进度保留' })
 })
 
 // ========== 排行榜接口（改造：三榜） ==========

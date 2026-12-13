@@ -21,6 +21,7 @@ const props = withDefaults(
 const emit = defineEmits<{ (e: 'select', pet: PetTemplate): void }>()
 
 const failed = ref(false)
+const pendingPortraits = new Set(['pet_huan', 'pet_tiangou', 'pet_qitu'])
 watch(
   () => props.pet.id,
   () => (failed.value = false),
@@ -42,7 +43,7 @@ function onClick() {
 
     <div class="card__pic">
       <img
-        v-if="!failed && owned"
+        v-if="!failed && owned && !pendingPortraits.has(pet.id)"
         :src="image"
         :alt="`${pet.name} ${pet.pinyin}`"
         loading="lazy"

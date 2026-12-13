@@ -3,28 +3,30 @@
  * 灵宠图鉴 · 五阶分卷（P2）
  *
  * 分卷数量由配置决定（TIERS.map），加第六阶不需要改本文件 —— 这是 00-总纲 §10 的验收点。
- * 数据：宠物库 PETS（含名称/注音/风格/卦属/出处）；持有情况走 api/adapter（接口未就绪自动回落占位）。
+ * 数据：宠物库 PETS（含名称/注音/风格/卦属/出处）；持有情况走 api/adapter（仅使用当前账号真实持有数据）。
  */
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import PetCard from '@/components/pet/PetCard.vue'
 import { PETS, TIERS, getTier, styleName } from '@/config/gameConfig'
 import type { PetTemplate } from '@/config/gameConfig'
-import { fetchOwned } from '@/api/adapter'
-import { DEMO_OWNED } from '@/api/demo'
+import { fetchConfirmedOwned } from '@/api/adapter'
 import type { OwnedMap } from '@/api/types'
 
 const router = useRouter()
 
-/** 持有情况：先用占位垫一帧避免闪烁，随后由 adapter 覆盖（真接口优先） */
-const owned = ref<OwnedMap>({ ...DEMO_OWNED })
+/** 读取未完成时不代入演示持有状态。 */
+const owned = ref<OwnedMap>({})
+const ownership = ref<'loading' | 'ready' | 'error'>('loading')
 
 onMounted(async () => {
-  owned.value = await fetchOwned()
+  try {
+    owned.value = await fetchConfirmedOwned()
+    ownership.value = 'ready'
+  } catch {
+    ownership.value = 'error'
+  }
 })
-
-/** 是否已解锁造物（阴阳鱼齐）——占位 */
-const canCreate = ref(false)
 
 const activeTier = ref(1)
 
@@ -93,9 +95,10 @@ function onSelect(pet: PetTemplate) {
       <button class="col__back" @click="back">← 大厅</button>
       <div class="col__title">
         <h1>灵宠图鉴</h1>
-        <p>共 {{ totalAll }} 只 · 已收集 <b class="num">{{ totalOwned }}</b> 只（{{ percent }}%）</p>
+        <p v-if="ownership === 'ready'">共 {{ totalAll }} 只 · 已收集 <b class="num">{{ totalOwned }}</b> 只（{{ percent }}%）</p>
+        <p v-else role="status">{{ ownership === 'loading' ? '正在读取持有状态…' : '持有状态暂不可用。' }}</p>
       </div>
-      <div class="col__bar">
+      <div v-if="ownership === 'ready'" class="col__bar">
         <i :style="{ width: percent + '%' }" />
       </div>
     </header>
@@ -110,7 +113,7 @@ function onSelect(pet: PetTemplate) {
         @click="activeTier = tier.tier"
       >
         <span class="col__tab-name">卷{{ ['一', '二', '三', '四', '五', '六'][index] ?? index + 1 }} · {{ tier.name }}</span>
-        <span class="col__tab-sub num">
+        <span v-if="ownership === 'ready' || tier.tier === 5" class="col__tab-sub num">
           {{ tier.tier === 5 ? '本命' : `${tierOwned(tier.tier)}/${tierTotal(tier.tier)}` }}
         </span>
       </button>
@@ -129,7 +132,7 @@ function onSelect(pet: PetTemplate) {
           {{ f.name }}
         </button>
         <label class="col__owned">
-          <input v-model="onlyOwned" type="checkbox" />
+          <input v-model="onlyOwned" type="checkbox" :disabled="ownership !== 'ready'" />
           只看已获得
         </label>
         <span class="col__count num">{{ list.length }} 只</span>
@@ -148,15 +151,11 @@ function onSelect(pet: PetTemplate) {
 
       <!-- 五阶：本命位（学生自造） -->
       <div v-else class="col__custom">
-        <div class="col__custom-glyph" :class="{ 'is-on': canCreate }">☯</div>
-        <h2>{{ canCreate ? '你的本命' : '本命位 · 尚未开启' }}</h2>
-        <p v-if="!canCreate">
-          集齐<b>阴鱼</b>与<b>阳鱼</b>后开启「造物」，你可以自己捏一只、画一只，或让 AI 生成一只，<br />
-          技能也从效果池里自己配 —— 审核通过后，全班只有你有这一只。
-        </p>
-        <p v-else>前往造物，给自己的神兽命名、配技能。</p>
+        <div class="col__custom-glyph">☯</div>
+        <h2>本命位 · 造物预览</h2>
+        <p>可以查看当前可查记录；造物投稿暂未开放。</p>
         <button class="gw-seal gw-seal--primary" @click="goCreate">
-          {{ canCreate ? '前往造物' : '预览造物界面' }}
+          预览造物界面
         </button>
       </div>
 

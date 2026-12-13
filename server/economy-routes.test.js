@@ -492,3 +492,24 @@ it('adds the review timestamp to a legacy custom-pet table even after v3-005 was
     db.exec("DELETE FROM custom_pets WHERE id='qa-legacy'")
   }
 })
+
+it('active event remains visible but its legacy reward request cannot change points or progress', async () => {
+  const now = Date.now()
+  db.prepare("INSERT INTO events(id,name,start_date,end_date,reward_json) VALUES('qa-event','fixture',?,?,?)")
+    .run(now - 30000, now + 30000, '{"points":50}')
+  db.exec("INSERT INTO player_event_progress(user_id,event_id,progress,completed,claimed) VALUES('demo-user','qa-event',1,1,0)")
+  try {
+    const r = await call('/api/v3/events/active')
+    expect(r.data.events.some(e => e.id === 'qa-event')).toBe(true)
+    const baseline = db.prepare('SELECT total_changes()').pluck().get()
+    for (let i = 0; i < 2; i++) {
+      expect(await call('/api/v3/events/qa-event/claim', {})).toMatchObject({
+        status: 403, data: { code: 'EVENT_REWARDS_PAUSED' },
+      })
+    }
+    expect(await call('/api/v3/events/active')).toEqual(r)
+    expect(db.prepare('SELECT total_changes()').pluck().get()).toBe(baseline)
+  } finally {
+    db.exec("DELETE FROM player_event_progress WHERE event_id='qa-event'; DELETE FROM events WHERE id='qa-event'")
+  }
+})
