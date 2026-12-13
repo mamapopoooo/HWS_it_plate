@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { once } from 'node:events'
 import { createRequire } from 'node:module'
 import { mkdtempSync, readdirSync, unlinkSync, rmdirSync } from 'node:fs'
@@ -17,17 +19,30 @@ const {chromium}=require('playwright-core')
 const interactive=process.argv.includes('--open-edge')
 const browser=await chromium.launch({channel:'msedge',headless:!interactive,
  args:['--disable-background-networking','--disable-component-update','--disable-sync','--disable-extensions']})
-const accounts=['qa-lobby-left','qa-lobby-right']
+const supportProof=process.argv.includes('--support-loadout')?JSON.parse(execFileSync(process.execPath,
+ [fileURLToPath(new URL('./verify-pve-terminal-growth.mjs',import.meta.url)),'--loadout-proof-json'],{encoding:'utf8'})):null
+if(supportProof){
+ assert.equal(supportProof.receipt.account,supportProof.support.account)
+ assert.equal(supportProof.support.role,'support')
+ assert.ok(supportProof.receipt.participants.includes(supportProof.support.id))
+}
+const accounts=[supportProof?.support.account??'qa-lobby-left','qa-lobby-right']
+const readMove=actor=>({move:slots.get(actor)??'heal',unlocked:actor===supportProof?.support.account})
+const slots=new Map()
+const supportLoadout=supportProof?{read:readMove,equip(actor,move){
+ if(move==='ward'&&!readMove(actor).unlocked)return null
+ slots.set(actor,move);return readMove(actor)
+}}:undefined
 const jar=['qa_lobby=test-left','qa_lobby=test-right']
 const codes=['QA-LEFT-08913541','QA-RIGHT-1905AD2']
-const IDs=account=>[0,1,2].map(index=>account+'-pet-'+index)
+const IDs=account=>[0,1,2].map(index=>index===1&&account===supportProof?.support.account?supportProof.support.id:account+'-pet-'+index)
 const lookupAccount=cookie=>accounts[jar.indexOf(cookie)]??null
 const lookupTarget=(account,code)=>account===accounts[0]&&code===codes[1]?accounts[1]:
  account===accounts[1]&&code===codes[0]?accounts[0]:null
 const scope={season:'QA-season',ruleVersion:'QA-rule'}
 const lookup=(account,team)=>accounts.includes(account)&&team.length===3&&team.every(id=>IDs(account).includes(id))?{
  ...scope,band:'DIAMOND',rank:2200,
- pets:team.map((id,i)=>({id,template:'qa-template-'+i,profileVersion:'v1',hp:37,speed:60-i,skills:['hit',['cleave','heal','ward'][i]]})),
+ pets:team.map((id,i)=>({id,template:'qa-template-'+i,profileVersion:'v1',hp:37,speed:60-i,skills:['hit',i===1?readMove(account).move:['cleave','heal','ward'][i]]})),
 }:null
 const fallback=afterMs=>buildRankedAiFallback({afterMs,readPolicy:()=>({
  enabled:true,approved:true,...scope,minimumRank:2100,highRankBands:['DIAMOND'],scoreWindow:40,
@@ -39,7 +54,7 @@ async function scenario(test,delay){
  const contexts=[]
  let service
  try{
-  service=await startPvpQaLobby({enabled:true,accounts,lookupAccount,ownTeam:IDs,lookup,lookupTarget,readOwnContactCode:actor=>codes[accounts.indexOf(actor)],directory:folder,fallback:fallback(delay)})
+  service=await startPvpQaLobby({enabled:true,accounts,lookupAccount,ownTeam:IDs,lookup,lookupTarget,readOwnContactCode:actor=>codes[accounts.indexOf(actor)],directory:folder,fallback:fallback(delay),supportLoadout})
   const pages=[],outbound=[],errors=[]
   for(let side=0;side<2;side++){
    const context=await browser.newContext({viewport:side?{width:390,height:844}:{width:1280,height:800},reducedMotion:'reduce',serviceWorkers:'block'})
@@ -129,6 +144,31 @@ try{
   },12000)
  }else{
  await scenario(async({pages:[a,b],get,enter,back,same,denied,evidence})=>{
+  const equip=async move=>{
+   await a.getByRole('button',{name:move==='heal'?'装配慢疗':'装配急护'}).click()
+   await a.getByText('已装配：'+(move==='heal'?'慢疗':'急护'),{exact:true}).waitFor()
+  }
+  const supportButtons=async(page,current,absent)=>{
+   await page.getByRole('button',{name:'我方乙灵宠卡',exact:true}).click()
+   const group=page.getByRole('group',{name:'技能按钮',exact:true})
+   await group.getByRole('button',{name:'普攻',exact:true}).waitFor()
+   const equipped=group.getByRole('button',{name:current,exact:true})
+   if(!await equipped.count())throw Error('Expected skill '+current+'; got '+await group.innerText())
+   await equipped.waitFor()
+   assert.equal(await group.getByRole('button',{name:absent,exact:true}).count(),0)
+  }
+  if(supportProof){
+   await a.getByText('已装配：慢疗',{exact:true}).waitFor()
+   await b.getByText(/首通后可换急护/).waitFor()
+   assert.equal(await b.getByRole('button',{name:'装配急护'}).isDisabled(),true)
+   assert.equal((await get(1,'/lobby/support',{move:'ward'})).status,403)
+   assert.equal((await get(1,'/lobby/support',{move:'ward',receipt:supportProof.receipt.eventId})).status,400)
+   await equip('ward')
+  }else{
+   assert.equal(await a.locator('#support').isVisible(),false)
+   assert.equal((await get(0,'/lobby/status')).body.support,undefined)
+   assert.notEqual((await get(0,'/lobby/support',{move:'ward'})).status,200)
+  }
   await enter(b,'friendly')
   await b.getByLabel('朋友私下分享的接收码').fill(codes[0])
   await b.getByRole('button',{name:'发送友谊邀请'}).click()
@@ -150,6 +190,19 @@ try{
   await Promise.all([a,b].map(p=>p.getByText('第 1 回合',{exact:true}).waitFor()))
   const ranked=await same()
   assert.notEqual(ranked.opponentKind,'ranked-ai')
+  let firstEntry
+  if(supportProof){
+   await supportButtons(a,'急护','慢疗')
+   firstEntry=JSON.parse(evidence(ranked.battleId).admission)
+   const observer=(await get(1,'/pvp/snapshot')).body
+   assert.deepEqual(observer.state.pets.filter(p=>p.side===observer.side)[1].skills,['hit','heal'])
+   await back(a);await equip('heal')
+   await a.getByRole('button',{name:'继续对局',exact:true}).click()
+   await a.getByText('第 1 回合',{exact:true}).waitFor()
+   await supportButtons(a,'急护','慢疗')
+   assert.equal((await same()).battleId,ranked.battleId)
+   assert.deepEqual(JSON.parse(evidence(ranked.battleId).admission),firstEntry)
+  }
   await denied(a,'friendly');await enter(a,'ranked')
   assert.equal((await same()).battleId,ranked.battleId)
   assert.equal(await a.getByRole('button',{name:'离开本局'}).count(),0)
@@ -216,6 +269,19 @@ try{
   assert.ok(fresh.deadline-fresh.serverNow>24000)
   assert.deepEqual(evidence(ended.battleId),oldProof)
   await Promise.all([a,b].map(p=>p.frameLocator('iframe').locator('#arena[data-committed-seq="0"]').waitFor()))
+  if(supportProof){
+   await supportButtons(a,'慢疗','急护')
+   const observer=(await get(1,'/pvp/snapshot')).body
+   assert.deepEqual(observer.state.pets.filter(p=>p.side===observer.side)[1].skills,['hit','heal'])
+   const freshEntry=JSON.parse(evidence(fresh.battleId).admission)
+   const owned=entry=>['player','enemy'].flatMap(side=>entry[side].pets).find(p=>p.id===supportProof.support.id)
+   const oldPet=owned(firstEntry),newPet=owned(freshEntry)
+   assert.deepEqual(oldPet.skills,['hit','ward'])
+   assert.deepEqual(newPet.skills,['hit','heal'])
+   assert.deepEqual(newPet,{...oldPet,skills:['hit','heal']})
+   assert.equal(newPet.hp,37);assert.equal(newPet.speed,59)
+   console.log('Support loadout: trusted QA receipt; locked user 403; real Edge pre-queue choice, frozen mid-room, next game alone sees replacement; all other normalized pet fields unchanged.')
+  }
   const finished=await playRanked()
   assert.equal(finished.battleId,fresh.battleId)
   assert.equal((await get(0,'/pvp/leave',{battleId:ended.battleId})).body.code,'ROOM_BINDING_CHANGED')
@@ -223,7 +289,10 @@ try{
   await leave(a);await leave(b)
   assert.deepEqual(evidence(ended.battleId),oldProof)
   await Promise.all([enter(a,'friendly'),enter(b,'friendly')])
-  const inbox=(await get(0,'/friendly/inbox')).body
+  await Promise.all([a,b].map(p=>p.waitForURL('**/friendly',{waitUntil:'domcontentloaded'})))
+  const inboxResponse=await get(0,'/friendly/inbox')
+  assert.equal(inboxResponse.status,200)
+  const inbox=inboxResponse.body
   if(inbox.invites.some(invite=>invite.direction==='received'&&invite.status==='pending')){
    const response=a.waitForResponse(r=>new URL(r.url()).pathname==='/friendly/reject')
    await a.getByRole('button',{name:'拒绝邀请',exact:true}).click()

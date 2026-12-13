@@ -11,7 +11,9 @@ button:focus-visible{outline:3px solid #ffda85;outline-offset:2px}@media(max-wid
 <button type="button" data-mode="ranked">进入排位匹配</button></section>
 <section><h2>友谊邀战</h2><p>通过朋友私下分享的接收码邀请；不上分，不发任务、经验、物品或货币奖励。</p>
 <button type="button" data-mode="friendly">进入友谊邀战</button></section>
-</div><p id="own-code" hidden></p><p id="current"></p><button type="button" id="resume" hidden>继续对局</button><p id="notice" role="status"></p></main>
+</div><section id="support" hidden><h2>虚构支援宠 · 附加技能</h2><p>首通后可二选一，改动仅在下次排队入场时生效。不增加战斗数值。</p>
+<button type="button" data-move="heal">装配慢疗</button>
+<button type="button" data-move="ward">装配急护</button><p id="support-status" role="status"></p></section><p id="own-code" hidden></p><p id="current"></p><button type="button" id="resume" hidden>继续对局</button><p id="notice" role="status"></p></main>
 <script>
  let pending=false
  const current=document.getElementById('current'),notice=document.getElementById('notice'),resume=document.getElementById('resume')
@@ -21,13 +23,25 @@ button:focus-visible{outline:3px solid #ffda85;outline-offset:2px}@media(max-wid
   resume.hidden=!active
   resume.textContent=active?.phase==='waiting'?'继续排队':'继续对局'
  }
+ const support=document.getElementById('support'),supportStatus=document.getElementById('support-status')
+ const supportButtons=[...support.querySelectorAll('button')]
+ let changing=false
+ const showSupport=value=>{
+  if(!value)return
+  support.hidden=false
+  for(const button of supportButtons){
+   button.disabled=changing||(button.dataset.move==='ward'&&!value.unlocked)
+   button.setAttribute('aria-pressed',String(button.dataset.move===value.move))
+  }
+  supportStatus.textContent='已装配：'+(value.move==='ward'?'急护':'慢疗')+(value.unlocked?'':'；首通后可换急护')
+ }
  fetch('/lobby/status').then(async r=>{
   if(!r.ok)return
-  const status=await r.json();show(status.active)
+  const status=await r.json();show(status.active);showSupport(status.support)
   if(status.ownCode){const code=document.getElementById('own-code');code.textContent='自己的本机接收码：'+status.ownCode;code.hidden=false}
  }).catch(()=>{notice.textContent='暂未连上本机房间。'})
  async function go(route,body){
-  if(pending)return
+  if(pending||changing)return
   pending=true
   try{
    const res=await fetch(route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
@@ -39,5 +53,17 @@ button:focus-visible{outline:3px solid #ffda85;outline-offset:2px}@media(max-wid
   }catch{notice.textContent='暂未连上本机房间。'}finally{pending=false}
  }
  for(const button of document.querySelectorAll('[data-mode]'))button.addEventListener('click',()=>void go('/lobby/enter',{mode:button.dataset.mode}))
+ for(const button of supportButtons)button.addEventListener('click',async()=>{
+  if(changing)return
+  changing=true
+  for(const b of supportButtons)b.disabled=true
+  try{
+   const res=await fetch('/lobby/support',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({move:button.dataset.move})})
+   if(!res.ok)throw Error('loadout not saved')
+   changing=false;showSupport(await res.json())
+  }catch{
+   supportStatus.textContent='未能确定是否保存，请刷新确认。'
+  }
+ })
  resume.addEventListener('click',()=>void go('/lobby/resume',{}))
 </script>

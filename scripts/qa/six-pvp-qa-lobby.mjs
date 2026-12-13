@@ -18,7 +18,7 @@ const entry=mode=>mode==='ranked'?'/pvp':'/friendly'
 const flag=code=>({code})
 
 export async function startPvpQaLobby({enabled=false,accounts,lookupAccount,lookup,ownTeam,lookupTarget,readOwnContactCode,
- directory,turnMs,maxWaitMs,fallback}={}){
+ directory,turnMs,maxWaitMs,fallback,supportLoadout}={}){
  if(!enabled||process.env.NODE_ENV!=='development'||!Array.isArray(accounts)||
     new Set(accounts).size!==accounts.length||typeof lookupAccount!=='function')throw Error('QA lobby disabled')
  const rankRoot=join(directory,'ranked'), friendRoot=join(directory,'friendly')
@@ -89,7 +89,12 @@ export async function startPvpQaLobby({enabled=false,accounts,lookupAccount,look
    const op=async()=>{
     if(method==='GET'&&path==='/lobby/status'){
      const ownCode=readOwnContactCode?.(actor)
-     return send(200,{active:await activity(actor),...(typeof ownCode==='string'&&/^[A-Z0-9-]{12,24}$/.test(ownCode)?{ownCode}:{})})
+     return send(200,{active:await activity(actor),...(supportLoadout?{support:supportLoadout.read(actor)}:{}),...(typeof ownCode==='string'&&/^[A-Z0-9-]{12,24}$/.test(ownCode)?{ownCode}:{})})
+    }
+    if(method==='POST'&&path==='/lobby/support'&&supportLoadout){
+     if(!body||Array.isArray(body)||Object.keys(body).join()!=='move'||!['heal','ward'].includes(body.move))return send(400,flag('INVALID_LOADOUT'))
+     const support=supportLoadout.equip(actor,body.move)
+     return support?send(200,support):send(403,flag('NOT_UNLOCKED'))
     }
     if(method==='POST'&&path==='/lobby/resume'){
      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length)return send(400,flag('INVALID_RESUME'))
