@@ -634,25 +634,10 @@ router.get('/quests/weekly', authMiddleware, (req, res) => {
 })
 
 // 领取任务奖励
-router.post('/quests/:questId/claim', authMiddleware, (req, res) => {
-  const quest = db.prepare('SELECT * FROM quests WHERE id = ?').get(req.params.questId)
-  if (!quest) {
-    return res.status(404).json({ error: '任务不存在' })
-  }
-
-  const progress = db.prepare('SELECT * FROM player_quests WHERE user_id = ? AND quest_id = ?').get(req.userId, req.params.questId)
-  if (!progress || !progress.completed) {
-    return res.status(400).json({ error: '任务未完成' })
-  }
-  if (progress.claimed) {
-    return res.status(400).json({ error: '奖励已领取' })
-  }
-
-  db.prepare('UPDATE users SET game_points = game_points + ? WHERE id = ?').run(quest.reward_points, req.userId)
-  db.prepare('UPDATE trainers SET exp = exp + ? WHERE user_id = ?').run(quest.reward_exp, req.userId)
-  db.prepare('UPDATE player_quests SET claimed = 1 WHERE user_id = ? AND quest_id = ?').run(req.userId, req.params.questId)
-
-  res.json({ success: true, reward: quest.reward_points, expReward: quest.reward_exp })
+router.post('/quests/:questId/claim', authMiddleware, (_req, res) => {
+  // Show historical progress without running the old non-atomic reward path.
+  res.set('Cache-Control', 'no-store')
+  res.status(403).json({ code: 'QUEST_REWARDS_PAUSED', error: '任务奖励暂未开放，原进度和领取记录保留' })
 })
 
 // ========== 成就接口 ==========

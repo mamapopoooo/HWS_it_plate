@@ -363,3 +363,33 @@ it('候选整站闭环：登录、老师入账、扣费、称号、装扮及匿�
   expect((await call('/api/v3/rankings/points')).data.rankings).toEqual([{rank:1,value:1261,isMe:true}])
   expect(db.prepare('SELECT COUNT(*) n FROM game_points_records WHERE category=?').get('teacher_sync').n).toBe(1)
 })
+
+it('legacy task claim refuses without changing wallet, XP, or existing claim history', async () => {
+  const save = db.prepare("INSERT INTO quests(id,name,type,reward_points,reward_exp) VALUES (?,?,'daily',30,20)")
+  const progress = db.prepare("INSERT INTO player_quests(user_id,quest_id,progress,completed,claimed,last_reset) VALUES ('demo-user',?,3,1,?,?)")
+  const today = new Date().setHours(0, 0, 0, 0)
+  const ids = ['qa-pending-quest', 'qa-claimed-quest']
+  for (const [i, id] of ids.entries()) {
+    save.run(id, id)
+    progress.run(id, i, today)
+  }
+  try {
+    const before = (await call('/api/v2/quests/daily')).data.progress.filter(row => ids.includes(row.quest_id))
+    expect(before).toHaveLength(2)
+    const xp = () => db.prepare("SELECT exp FROM trainers WHERE user_id='demo-user'").pluck().get()
+    const wallet = points(), experience = xp()
+    for (const id of [ids[0], ids[0], ids[1]]) {
+      expect(await call('/api/v2/quests/' + id + '/claim', {})).toMatchObject({
+        status: 403, data: { code: 'QUEST_REWARDS_PAUSED' },
+      })
+    }
+    expect(points()).toBe(wallet)
+    expect(xp()).toBe(experience)
+    expect((await call('/api/v2/quests/daily')).data.progress.filter(row => ids.includes(row.quest_id))).toEqual(before)
+  } finally {
+    for (const id of ids) {
+      db.prepare('DELETE FROM player_quests WHERE quest_id=?').run(id)
+      db.prepare('DELETE FROM quests WHERE id=?').run(id)
+    }
+  }
+})

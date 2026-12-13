@@ -19,7 +19,7 @@ const router = createRouter({
     { path: '/gacha', name: 'gacha', component: () => import('@/pages/Gacha.vue'), meta: STUDENT },
     { path: '/ranking', name: 'ranking', redirect: { name: 'student-ranking' }, meta: STUDENT },
     { path: '/shop', name: 'shop', component: () => import('@/pages/Shop.vue'), meta: STUDENT },
-    { path: '/quests', name: 'quests', component: () => import('@/pages/Quests.vue'), meta: STUDENT },
+    { path: '/quests', name: 'quests', redirect: { name: 'student-quests' }, meta: STUDENT },
     { path: '/achievements', name: 'achievements', component: () => import('@/pages/Achievements.vue'), meta: STUDENT },
     { path: '/character', name: 'character', component: () => import('@/pages/Character.vue'), meta: STUDENT },
     { path: '/custom', name: 'custom', component: () => import('@/pages/CustomPet.vue'), meta: STUDENT },
