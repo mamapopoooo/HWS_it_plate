@@ -43,7 +43,7 @@ const adminName='synthetic-only-teacher', adminPass=randomBytes(18).toString('he
 const pupil={studentNo:'990013579',name:'演练学生',nameEn:'Synthetic Learner'}
 const oldSkin='skin_school_m',newSkin='skin_hanfu_m'
 let running=null
-let studentId, userId, schoolValue
+let studentId, userId, schoolValue, petId, petTemplateId, petTemplateName, petSkinId, petOwnershipId
 const phases=[]
 function insideDb(file) {
  assert.equal(path.dirname(file).toLowerCase(),tmp.toLowerCase())
@@ -108,10 +108,12 @@ async function snapshotState(db){
   const ledger=conn.prepare('SELECT SUM(amount) FROM game_points_records WHERE user_id=?').pluck().get(userId)
   const own=conn.prepare('SELECT skin_id FROM player_character_skins WHERE user_id=? ORDER BY skin_id').pluck().all(userId)
   const equipped=conn.prepare('SELECT current_skin_id FROM characters WHERE user_id=?').pluck().get(userId)
+  const pets=conn.prepare('SELECT id,template_id,equipped_skin_id FROM player_pets WHERE user_id=? ORDER BY id').all(userId)
+  const petSkins=conn.prepare('SELECT id,skin_id,equipped_pet_id FROM player_skins WHERE user_id=? ORDER BY id').all(userId)
   const hasFixture=conn.prepare("SELECT 1 FROM sqlite_schema WHERE name='qa_migration_events'").pluck().get()
   const proof=hasFixture?conn.prepare('SELECT tag,user_ref FROM qa_migration_events ORDER BY tag').all():[]
   const tags=hasFixture?conn.prepare("SELECT skin_id,qa_fixture_v1 FROM player_character_skins WHERE user_id=? ORDER BY skin_id").all(userId):[]
-  return {user,earned,ledger,own,equipped,proof,tags}
+  return {user,earned,ledger,own,equipped,pets,petSkins,proof,tags}
  }finally{conn.close()}
 }
 async function actOffline(db,fn) {
@@ -146,6 +148,41 @@ async function selectSkin(skinId,token){
  return {quote,balance:purchase.newPoints}
 }
 
+function addPetOwnershipFixture(db){
+ const tablesBefore=db.prepare("SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name").pluck().all()
+ for(const table of ['pets_template','skins_template','player_pets','player_skins']) assert(db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name=?").get(table),'existing table required: '+table)
+ petTemplateId='qa-pet-template-'+randomBytes(6).toString('hex')
+ petTemplateName='QA Synthetic Pet'
+ petSkinId='qa-pet-skin-'+randomBytes(6).toString('hex')
+ petId='qa-pet-'+randomBytes(8).toString('hex')
+ petOwnershipId='qa-pet-ownership-'+randomBytes(8).toString('hex')
+ assert.equal(db.prepare('INSERT INTO pets_template (id,name,element,role,description,skills_json,image_prefix,sort_order,is_active,rarity) VALUES (?,?,?,?,?,?,?,?,?,?)').run(petTemplateId,petTemplateName,'neutral','support','Synthetic QA pet template','[]','qa-synthetic-pet',0,1,1).changes,1,'pet fixture must add exactly one active template')
+ assert.equal(db.prepare('INSERT INTO skins_template (id,name,pet_template_id,type,price,css_class,description,is_limited,is_active) VALUES (?,?,?,?,?,?,?,?,?)').run(petSkinId,'QA Synthetic Pet Skin',petTemplateId,'normal',0,'qa-synthetic-pet-skin','Synthetic QA pet skin',0,1).changes,1,'pet fixture must add exactly one active skin template')
+ assert.equal(db.prepare('INSERT INTO player_pets (id,user_id,template_id,level,exp,equipped_skills,awakening_level,equipped_skin_id,obtained_at) VALUES (?,?,?,?,?,?,?,?,?)').run(petId,userId,petTemplateId,1,0,'[]',0,'',Date.now()).changes,1,'pet fixture must add exactly one pet row')
+ assert.equal(db.prepare('INSERT INTO player_skins (id,user_id,skin_id,obtained_at) VALUES (?,?,?,?)').run(petOwnershipId,userId,petSkinId,Date.now()).changes,1,'pet fixture must add exactly one owned skin row')
+ // Actual v2 writer: UPDATE player_pets SET equipped_skin_id = <player_skins.id>.
+ // It never sets player_skins.equipped_pet_id; leave that column at its default empty string.
+ assert.equal(db.prepare('UPDATE player_pets SET equipped_skin_id=? WHERE id=? AND user_id=?').run(petOwnershipId,petId,userId).changes,1,'pet fixture must equip exactly one pet')
+ const tablesAfter=db.prepare("SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name").pluck().all()
+ assert.deepEqual(tablesAfter,tablesBefore,'pet fixture must not create any table, including a wallet table')
+}
+
+function assertPetFixture(state,label){
+ assert(petId&&petTemplateId&&petTemplateName&&petSkinId&&petOwnershipId,label+': fixture ids must be set')
+ const pet=state.pets.find(p=>p.id===petId)
+ assert(pet,label+': pet id must be retained')
+ assert.equal(pet.template_id,petTemplateId,label+': pet template_id must be retained')
+ assert.equal(pet.equipped_skin_id,petOwnershipId,label+': player_pets.equipped_skin_id must equal player_skins.id')
+ const owned=state.petSkins.filter(s=>s.id===petOwnershipId)
+ assert.equal(owned.length,1,label+': exactly one ownership row for the fixture id')
+ assert.equal(owned[0].skin_id,petSkinId,label+': owned skin template must be retained')
+ assert.equal(owned[0].equipped_pet_id,'',label+': player_skins.equipped_pet_id must stay empty')
+ assert.equal(state.petSkins.filter(s=>s.skin_id===petSkinId).length,1,label+': owned skin must be unique')
+ const linked=state.petSkins.find(s=>s.id===pet.equipped_skin_id)
+ assert(linked,label+': equipped_skin_id must resolve to an ownership row')
+ assert.equal(linked.skin_id,petSkinId,label+': equipped_skin_id must resolve to the owned skin')
+}
+
 try {
  await start('A-source',A,inputDb)
  const teacher=await api('/api/auth/admin/login',{username:adminName,password:adminPass})
@@ -160,7 +197,9 @@ try {
  const first=await selectSkin(oldSkin,studentToken);schoolValue=first.balance
  assert.equal(first.quote,36);assert.equal(schoolValue,264)
  await stop()
+ await actOffline(inputDb,db=>{addPetOwnershipFixture(db)})
  const original=await snapshotState(inputDb)
+ assertPetFixture(original,'A frozen copy before source hash and backup')
  assert.equal(original.user.game_points,264);assert.equal(original.earned,300);assert.equal(original.ledger,300)
  assert.deepEqual(original.own,[oldSkin]);assert.equal(original.equipped,oldSkin)
  const originalHash=await digest(inputDb)
@@ -176,6 +215,13 @@ try {
  assert.notEqual(await digest(shared),snapHash)
  await start('B-target',B,shared)
  const bToken=await loginPupil()
+ const bPets=await api('/api/v2/pets/my',undefined,bToken)
+ const bPet=bPets.pets.find(p=>p.id===petId)
+ assert(bPet,'B /api/v2/pets/my must return the fixture pet')
+ assert.equal(bPet.user_id,userId,'B DTO must retain user_id')
+ assert.equal(bPet.template_id,petTemplateId,'B DTO must retain template_id')
+ assert.equal(bPet.template_name,petTemplateName,'B DTO must retain joined template_name')
+ assert.equal(bPet.equipped_skin_id,petOwnershipId,'B DTO must retain equipped_skin_id=player_skins.id')
  const bBefore=await api('/api/v3/character/shop',undefined,bToken)
  assert.equal(bBefore.balance,264);assert.deepEqual(bBefore.owned,[oldSkin])
  const second=await selectSkin(newSkin,bToken)
@@ -186,18 +232,28 @@ try {
   db.prepare('INSERT INTO qa_migration_events VALUES(?,?)').run('B-recorded-write',userId)
  })
  const bState=await snapshotState(shared)
+ assertPetFixture(bState,'B startup')
  assert.equal(bState.earned,300);assert.equal(bState.ledger,300);assert.equal(bState.user.game_points,192)
  assert.equal(bState.equipped,newSkin);assert(bState.own.includes(oldSkin)&&bState.own.includes(newSkin))
  assert(bState.tags.some(x=>x.skin_id===newSkin&&x.qa_fixture_v1==='B additive canary'))
  phases.push('B boots same migrated clone and purchases/equips second skin; clean stop')
  await start('A-retake',A,shared)
  // Use previously issued synthetic A token: GETs do not refresh login or post writes in this phase.
+ const aPets=await api('/api/v2/pets/my',undefined,studentToken)
+ const aPet=aPets.pets.find(p=>p.id===petId)
+ assert(aPet,'A rollback /api/v2/pets/my must return the fixture pet')
+ assert.equal(aPet.user_id,userId,'A rollback DTO must retain user_id')
+ assert.equal(aPet.template_id,petTemplateId,'A rollback DTO must retain template_id')
+ assert.equal(aPet.template_name,petTemplateName,'A rollback DTO must retain joined template_name')
+ assert.equal(aPet.equipped_skin_id,petOwnershipId,'A rollback DTO must retain equipped_skin_id=player_skins.id')
  const aAfter=await api('/api/v3/character/shop',undefined,studentToken)
  const wallet=await api('/api/v2/wallet',undefined,studentToken)
  assert.equal(aAfter.balance,192);assert.equal(wallet.points,192);assert.equal(aAfter.equippedSkinId,newSkin)
  assert.deepEqual([...aAfter.owned].sort(),[oldSkin,newSkin].sort())
  await stop()
- assert.deepEqual(await snapshotState(shared),bState)
+ const aState=await snapshotState(shared)
+ assert.deepEqual(aState,bState)
+ assertPetFixture(aState,'A rollback')
  assert.equal(await digest(inputDb),originalHash);assert.equal(await digest(snapshot),snapHash)
  phases.push('A actual startup and GETs retain both assets, earned-ledger and B canary on same migrated clone')
  // Separate deliberately incompatible synthetic clone (never use original, snapshot or positive migrated clone).
