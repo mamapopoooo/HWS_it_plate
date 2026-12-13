@@ -19,14 +19,15 @@ migrateV2();migrateV3();migrateRoster();
 db.exec("INSERT INTO classes(id,name) VALUES('qa-open','Synthetic open'),('qa-closed','Synthetic closed'),('qa-transfer','Synthetic transfer')");
 const add = db.prepare('INSERT INTO students(id,class_id,name,student_no,grade) VALUES(?,?,?,?,7)');
 const candidates = [['qa-a','qa-open','Synthetic Alpha','990858201'],['qa-b','qa-closed','Synthetic Beta','990858202'],
- ['qa-c','qa-open','Synthetic Gamma','990858203'],['qa-d','qa-open','Synthetic Delta','990858204']];
+ ['qa-c','qa-open','Synthetic Gamma','990858203'],['qa-d','qa-open','Synthetic Delta','990858204'],['qa-e','qa-open','Synthetic Epsilon','990858205'],['qa-z','qa-open','Synthetic Zeta','990858206']];
 for(const row of candidates) add.run(...row);
 
 const privateQuizDb = new DatabaseSync(':memory:');
-const quiz = createVersionedStudyFixture({ clock:Date.now, database:privateQuizDb });
+let now=Date.parse('2026-12-13T10:00:00Z');
+const quiz = createVersionedStudyFixture({ clock:()=>now, database:privateQuizDb });
 const grade='G7', unit='demo-multiply';
 function revision(version, factor) {
- return {synthetic:true,groups:[{grade,unit,unitVersion:version,questions:Array.from({length:5},(_,i)=>({
+ return {synthetic:true,groups:[{grade,unit,unitVersion:version,questions:Array.from({length:25},(_,i)=>({
   questionId:'qa-q'+(i+1),version,type:'short',stem:(i+4)+' × '+factor+' = ?',answers:[String((i+4)*factor)]
  }))}]};
 }
@@ -43,7 +44,7 @@ for (const unit of ['demo-history', 'demo-global-only']) {
  for(const q of history.groups[0].questions) q.questionId=unit+'-'+q.questionId;
  const staged=quiz.stageDraft(history); assert(staged.ok,JSON.stringify(staged.issues));
  assert(quiz.simulateApproval({grade,unit,version:'v1',digest:staged.digest,expectedCurrent:null,checked:true}).ok);
- if(unit==='demo-history') reviewByClass.set('qa-open',{grade,unit,version:'v1',digest:staged.digest,openingId:1});
+ if(unit==='demo-history') reviewByClass.set('qa-open',{grade,unit,version:'v1',digest:staged.digest,openingId:1,reviewGrantId:1});
 }
 
 const env={...process.env};
@@ -85,7 +86,7 @@ await withApp({},true,async call=>{
   const r=await call('/api/auth/student/login',{studentNo:row[3],realName:row[2]});
   assert.equal(r.status,200);assert.equal(r.json.user.role,'student');return r.json;
  };
- const [alpha,beta,gamma,delta]=await Promise.all(candidates.map(row=>login(row)));
+ const [alpha,beta,gamma,delta,epsilon,zeta]=await Promise.all(candidates.map(row=>login(row)));
 
  const before=counters(), appWrites=dbWrites(), noQuizYet=quizWrites();
  for(const token of [undefined,'guest']) assert.equal((await start({},token)).status,401);
@@ -109,6 +110,16 @@ await withApp({},true,async call=>{
  approvedByClass.delete('qa-open');assert.equal((await list(alpha.token)).status,403);approvedByClass.set('qa-open',grant);
  assert.equal((await start({},beta.token)).status,403);
  assert.equal(dbWrites(),appWrites);assert.equal(quizWrites(),noQuizYet);
+
+ const settledCurrent = await start({},alpha.token);
+ assert.equal(settledCurrent.status,200);assert.equal(settledCurrent.json.attemptNumber,1);
+
+ const beforeSwitch=quizWrites();
+ assert.equal((await start({unit:history.unit},alpha.token)).status,409);
+ assert.equal((await start({unit:'demo-global-only'},alpha.token)).status,403);
+ for(const key of ['grade','version','digest','answers','classId'])assert.equal((await start({unit:history.unit,[key]:'forged'},alpha.token)).status,400);
+ assert.deepEqual(await start({},alpha.token),settledCurrent);
+ assert.equal(quizWrites(),beforeSwitch);
 
  const group=await start({},alpha.token);
  assert.equal(group.status,200);assert.equal(group.json.questions.length,5);
@@ -146,6 +157,76 @@ await withApp({},true,async call=>{
  const score=await submit(command,alpha.token);
  assert.deepEqual(score,{status:200,json:{ok:true,correct:3,total:5,pass:true,version:'v1'}});
  assert.equal(quizWrites(),writesAfterPublish+1);
+ const review = await start({unit:history.unit},alpha.token);
+ assert.equal(review.status,200);assert.equal(review.json.attemptNumber,2);assert(review.json.questions.every(q=>q.prompt.includes('11')));
+ const reviewAnswers=Object.fromEntries(review.json.questions.map((q,i)=>[q.id,i<3?String(Number.parseInt(q.prompt,10)*11):'wrong']));
+ const reviewCommand={attemptId:review.json.attemptId,answers:reviewAnswers};
+ const beforeReview=quizWrites();
+ reviewByClass.delete('qa-open');
+ assert.equal((await start({unit:history.unit},alpha.token)).status,403);
+ assert.equal((await submit(reviewCommand,alpha.token)).status,403);
+ assert.equal(quizWrites(),beforeReview);
+ reviewByClass.set('qa-open',history);
+ assert.deepEqual(await start({unit:history.unit},alpha.token),review);
+ assert.deepEqual(await submit(reviewCommand,alpha.token),{status:200,json:{ok:true,correct:3,total:5,pass:true,version:'v1'}});
+
+ const grantProof=await start({unit:history.unit},zeta.token);
+ assert.equal(grantProof.status,200);
+ const abandon=(attemptId,token)=>call(previewPath+'/abandon',{attemptId},token);
+ assert.equal((await abandon(grantProof.json.attemptId,zeta.token)).status,409);
+ assert.equal((await abandon(grantProof.json.attemptId,alpha.token)).status,404);
+ assert.equal((await abandon('synthetic-missing-binding',zeta.token)).status,404);
+
+ const beforeOld=quizWrites();
+ reviewByClass.set('qa-open',{...history,reviewGrantId:2});
+ assert.equal((await start({unit:history.unit},zeta.token)).status,403);
+ assert.equal((await submit({attemptId:grantProof.json.attemptId,answers:{}},zeta.token)).status,403);
+ assert.equal(quizWrites(),beforeOld);
+ const beforeAbandon=quizWrites();
+ const abandoned=await abandon(grantProof.json.attemptId,zeta.token);
+ assert.equal(abandoned.status,200);
+ assert(quizWrites()>beforeAbandon);
+ const afterAbandon=quizWrites();
+ assert.equal((await abandon(grantProof.json.attemptId,zeta.token)).status,200);
+ assert.equal(quizWrites(),afterAbandon);
+ const reOpened=await start({unit:history.unit},zeta.token);
+ assert.equal(reOpened.status,200);assert.equal(reOpened.json.attemptNumber,2);
+ assert.notEqual(reOpened.json.attemptId,grantProof.json.attemptId);
+
+ const keeper = epsilon;
+ const writeCheck=()=>quizWrites();
+ for(let i=0;i<10;i++){
+   const chosen=i%2===0?unit:history.unit;
+   const attempt=await start({unit:chosen},keeper.token);
+   assert.equal(attempt.status,200);assert.equal(attempt.json.attemptNumber,i+1);
+   const answers=Object.fromEntries(attempt.json.questions.map(q=>[q.id,'wrong']));
+   if(i===9){
+     const currentHistory=reviewByClass.get('qa-open');
+     reviewByClass.delete('qa-open');
+     assert.equal((await abandon(attempt.json.attemptId,keeper.token)).status,200);
+     reviewByClass.set('qa-open',{...currentHistory,reviewGrantId:3});
+   }else{
+     assert.equal((await submit({attemptId:attempt.json.attemptId,answers},keeper.token)).status,200);
+   }
+ }
+ const afterTen=writeCheck();
+ for(const selected of [unit,history.unit])assert.deepEqual(await start({unit:selected},keeper.token),{status:400,json:{ok:false,code:'DAILY_ATTEMPT_LIMIT'}});
+ assert.equal(writeCheck(),afterTen);
+
+ const beforeProtected=quizWrites();
+ assert.equal((await abandon(review.json.attemptId,alpha.token)).status,409);
+ db.prepare('UPDATE students SET class_id=? WHERE id=?').run('qa-transfer',candidates[5][0]);
+ db.prepare('UPDATE users SET class_id_ref=? WHERE id=?').run('qa-transfer',zeta.user.id);
+ assert.equal((await abandon(reOpened.json.attemptId,zeta.token)).status,403);
+ db.prepare('UPDATE students SET class_id=? WHERE id=?').run('qa-open',candidates[5][0]);
+ db.prepare('UPDATE users SET class_id_ref=? WHERE id=?').run('qa-open',zeta.user.id);
+ assert.equal(quizWrites(),beforeProtected);
+ now+=24*60*60*1000;
+ assert.equal((await abandon(reOpened.json.attemptId,zeta.token)).status,409);
+ assert.equal(quizWrites(),beforeProtected);
+ const tomorrow=await start({unit:history.unit},zeta.token);
+ assert.equal(tomorrow.status,200);assert.equal(tomorrow.json.attemptNumber,1);
+ now-=24*60*60*1000;
  assert.equal((await call(previewPath+'/claim',{},alpha.token)).status,404);
  const stillV1=await start({},gamma.token);
  assert.equal(stillV1.status,200);
@@ -172,7 +253,7 @@ await withApp({},true,async call=>{
    {status:403,json:{ok:false,code:'STUDENT_ROSTER_REQUIRED'}});
  assert.equal(dbWrites(),beforeRoleDenial);assert.equal(quizWrites(),quizBeforeRoleDenial);
  db.prepare("UPDATE users SET role='student' WHERE id=?").run(delta.user.id);
- assert.equal(counters(),before);assert.equal(dbWrites(),appWrites+6); // the six fixture-only role/roster edits, not HTTP writes
+ assert.equal(counters(),before);assert.equal(dbWrites(),appWrites+10); // the ten fixture-only role/roster edits, not HTTP writes
  assert.deepEqual(privateQuizDb.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all().map(r=>r.name),['active','approvals','attempts','revisions']);
 });
 console.log('PASS signed Windows DEV preview: flag or non-DEV absent; own registered session, global v2 leaves old/new v1 until explicit class switch; v1 scorer; denial/transfer/revocation zero writes; classroom/Rank unchanged; no reward mount');

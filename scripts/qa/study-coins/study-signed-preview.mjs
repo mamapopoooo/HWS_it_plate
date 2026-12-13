@@ -41,34 +41,42 @@ export function mountStudyPreview(app, { env, quiz, approvedByClass, reviewByCla
     req.studyProfile = { account: id, grade: gate.grade, allowedUnits: [gate.unit] };
     next();
   });
-  const sameGrant = (a, b) => ['classId','grade','unit','version','digest','openingId'].every(k => a[k] === b[k]);
-  // Read-model only: history grants belong to the live class opening, not the global bank.
-  router.get('/units', (req, res) => {
-    if (Object.keys(req.query).length || Number(req.get('Content-Length') || 0) > 0 || req.get('Transfer-Encoding'))
-      return fail(res, 400, 'INVALID_INPUT');
-    const current = req.studyGrant;
-    if (!quiz.hasApproval(current)) return fail(res, 403, 'CLASS_VERSION_NOT_OPEN');
-    const units = [{ unit: current.unit, kind: 'current' }];
+  const sameGrant = (a, b) => ['classId','grade','unit','version','digest','openingId','reviewGrantId'].every(k => a[k] === b[k]);
+  const approvedGrants = (current) => {
+    if (!quiz.hasApproval(current)) return [];
+    const grants = [current];
     const history = reviewByClass.get(current.classId);
     if (history && history.grade === current.grade && history.unit !== current.unit &&
         Number.isSafeInteger(current.openingId) && current.openingId > 0 &&
-        history.openingId === current.openingId && quiz.hasApproval(history)) {
-      units.push({ unit: history.unit, kind: 'review' });
-    }
-    return res.json({ ok: true, units });
+        history.openingId === current.openingId && Number.isSafeInteger(history.reviewGrantId) && history.reviewGrantId > 0 && quiz.hasApproval(history)) grants.push({ ...history, classId: current.classId });
+    return grants;
+  };
+  router.get('/units', (req, res) => {
+    if (Object.keys(req.query).length || Number(req.get('Content-Length') || 0) > 0 || req.get('Transfer-Encoding'))
+      return fail(res, 400, 'INVALID_INPUT');
+    const grants = approvedGrants(req.studyGrant);
+    if (!grants.length) return fail(res, 403, 'CLASS_VERSION_NOT_OPEN');
+    return res.json({ ok: true, units: grants.map(({ unit }, i) => ({ unit, kind: i === 0 ? 'current' : 'review' })) });
   });
 
   router.post('/start', (req, res) => {
-    if (!fields(req.body, [])) return fail(res, 400, 'INVALID_INPUT');
-    if (!quiz.hasApproval(req.studyGrant)) return fail(res, 403, 'CLASS_VERSION_NOT_OPEN');
-    const r = quiz.startApproved(req.studyProfile, req.studyGrant);
-    if (!r.ok) return fail(res, 400, r.code);
+    if (Object.keys(req.query).length ||
+        (!fields(req.body, []) && !(fields(req.body, ['unit']) && typeof req.body.unit === 'string')))
+      return fail(res, 400, 'INVALID_INPUT');
+    const grants = approvedGrants(req.studyGrant);
+    if (!grants.length) return fail(res, 403, 'CLASS_VERSION_NOT_OPEN');
+    const selected = Object.hasOwn(req.body, 'unit') ? grants.find(g => g.unit === req.body.unit) : grants[0];
+    if (!selected) return fail(res, 403, 'UNIT_NOT_AVAILABLE');
+    const profile = { ...req.studyProfile, allowedUnits: [selected.unit] };
+    const r = quiz.startApproved(profile, selected);
+    if (!r.ok) return fail(res, r.code === 'UNIT_NOT_AVAILABLE' ? 409 : 400, r.code);
+
     const previous = attemptGrants.get(r.id);
     // A QA remount may retain quiz rows without their in-memory binding. Never rebind a resumed row.
     if (r.resumed && !previous) return fail(res, 403, 'ATTEMPT_BINDING_REQUIRED');
-    if (previous && (previous.account !== req.studyProfile.account || !sameGrant(previous.grant, req.studyGrant)))
+    if (previous && (previous.account !== req.studyProfile.account || !sameGrant(previous.grant, selected)))
       return fail(res, 403, 'ATTEMPT_GRANT_CHANGED');
-    if (!previous) attemptGrants.set(r.id, { account: req.studyProfile.account, grant: req.studyGrant });
+    if (!previous) attemptGrants.set(r.id, { account: req.studyProfile.account, grant: selected });
     return res.json({ ok: true, attemptId: r.id, attemptNumber: r.ordinal, questions: r.questions.map(q => ({
       id: q.id, prompt: q.prompt, ...(Array.isArray(q.choices) ? { choices: q.choices } : {})
     })) });
@@ -81,8 +89,12 @@ export function mountStudyPreview(app, { env, quiz, approvedByClass, reviewByCla
     const old = binding.grant, current = req.studyGrant;
     if (old.classId !== current.classId || !quiz.hasApproval(current))
       return fail(res, 403, 'CLASS_VERSION_NOT_OPEN');
-    if (!Number.isSafeInteger(old.openingId) || !Number.isSafeInteger(current.openingId) ||
-        current.openingId <= old.openingId)
+    const sameOpeningReviewInvalidated = Number.isSafeInteger(old.reviewGrantId) && old.reviewGrantId > 0 &&
+      Number.isSafeInteger(old.openingId) && old.openingId > 0 && old.openingId === current.openingId &&
+      !approvedGrants(current).some(grant => sameGrant(old, grant));
+    if (!sameOpeningReviewInvalidated &&
+        (!Number.isSafeInteger(old.openingId) || !Number.isSafeInteger(current.openingId) ||
+         current.openingId <= old.openingId))
       return fail(res, 409, 'ATTEMPT_STILL_CURRENT');
     const r = quiz.abandon(req.studyProfile, req.body.attemptId);
     if (!r.ok) return fail(res, r.code === 'ATTEMPT_NOT_FOUND' ? 404 : 409, r.code);
@@ -102,9 +114,10 @@ export function mountStudyPreview(app, { env, quiz, approvedByClass, reviewByCla
       return fail(res, 400, 'INVALID_INPUT');
     const binding = attemptGrants.get(req.body.attemptId);
     if (!binding || binding.account !== req.studyProfile.account) return fail(res, 404, 'ATTEMPT_NOT_FOUND');
-    if (!sameGrant(binding.grant, req.studyGrant) || !quiz.hasApproval(req.studyGrant))
+    const selected = approvedGrants(req.studyGrant).find(g => sameGrant(binding.grant, g));
+    if (!selected)
       return fail(res, 403, 'ATTEMPT_GRANT_CHANGED');
-    const r = quiz.submit(req.studyProfile, req.body.attemptId, req.body.answers);
+    const r = quiz.submit({ ...req.studyProfile, allowedUnits: [selected.unit] }, req.body.attemptId, req.body.answers);
     if (!r.ok) return fail(res, r.code === 'ATTEMPT_NOT_FOUND' ? 404 : 400, r.code);
     return res.json({ ok: true, correct: r.correct, total: r.total, pass: r.pass,
       version: r.results[0]?.version });
