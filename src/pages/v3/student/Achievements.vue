@@ -24,11 +24,6 @@
         <span class="stat-value">{{ totalCount }}</span>
         <span class="stat-label">全部成就</span>
       </div>
-      <div class="stat-divider"></div>
-      <div class="stat-item">
-        <span class="stat-value">{{ claimedCount }}</span>
-        <span class="stat-label">已领取</span>
-      </div>
     </div>
 
     <!-- 分类筛选 -->
@@ -50,8 +45,7 @@
           'achievement-card',
           {
             locked: !ach.unlocked,
-            unlocked: ach.unlocked && !ach.claimed,
-            claimed: ach.claimed
+            unlocked: ach.unlocked
           }
         ]"
       >
@@ -95,19 +89,10 @@
           </div>
 
           <!-- 已领取印章 -->
-          <div v-if="ach.claimed" class="claimed-stamp">已领</div>
-
-          <!-- 领取按钮 -->
-          <button
-            v-else-if="ach.unlocked && !ach.claimed"
-            class="claim-btn"
-            :disabled="claimingId === ach.id"
-            @click="handleClaim(ach.id)"
-          >
-            {{ claimingId === ach.id ? '...' : '领取' }}
+          <button v-if="ach.unlocked" type="button" class="claim-btn" disabled>
+            奖励暂未开放
           </button>
 
-          <!-- 未解锁 -->
           <div v-else-if="!ach.unlocked" class="locked-hint">未解锁</div>
         </div>
       </div>
@@ -116,7 +101,7 @@
     <!-- 空状态 -->
     <div v-else class="empty-state">
       <div class="empty-icon">🏅</div>
-      <div class="empty-text">{{ loading ? '加载中...' : '暂无成就' }}</div>
+      <div class="empty-text">{{ loading ? '加载中...' : unavailable ? '成就暂不可用' : '暂无成就' }}</div>
     </div>
   </div>
 </template>
@@ -135,24 +120,20 @@ interface Achievement {
   target: number
   current_progress?: number
   unlocked: boolean
-  claimed: boolean
+  completed_at?: number | null
 }
 
 const allAchievements = ref<Achievement[]>([])
 const myAchievementIds = ref<Set<string>>(new Set())
-const myClaimedIds = ref<Set<string>>(new Set())
-const myProgressMap = ref<Record<string, number>>({})
+const unavailable = ref(false)
 const loading = ref(false)
-const claimingId = ref<string | null>(null)
 const activeCategory = ref('all')
 
 // 合并成就数据
 const achievements = computed(() => {
   return allAchievements.value.map(ach => {
     const unlocked = myAchievementIds.value.has(ach.id)
-    const claimed = myClaimedIds.value.has(ach.id)
-    const progress = myProgressMap.value[ach.id] || ach.current_progress || 0
-    return { ...ach, unlocked, claimed, current_progress: progress }
+    return { ...ach, unlocked }
   })
 })
 
@@ -178,7 +159,6 @@ const filteredAchievements = computed(() => {
 // 统计
 const totalCount = computed(() => allAchievements.value.length)
 const unlockedCount = computed(() => achievements.value.filter(a => a.unlocked).length)
-const claimedCount = computed(() => achievements.value.filter(a => a.claimed).length)
 
 // 分类图标
 const categoryIcons: Record<string, string> = {
@@ -214,52 +194,22 @@ function getAchProgress(ach: Achievement): number {
   return Math.min(100, Math.round(((ach.current_progress || 0) / ach.target) * 100))
 }
 
-async function loadAchievements() {
-  try {
-    const data = await api.getAchievements()
-    allAchievements.value = data.achievements || []
-  } catch (e) {
-    console.error('加载成就列表失败:', e)
-  }
-}
-
 async function loadMyAchievements() {
   try {
-    const data = await api.getMyAchievements()
-    const list = data.achievements || []
-    const ids = new Set<string>()
-    const claimedIds = new Set<string>()
-    const progressMap: Record<string, number> = {}
-    for (const item of list) {
-      ids.add(item.achievement_id || item.id)
-      if (item.claimed) claimedIds.add(item.achievement_id || item.id)
-      if (item.current_progress != null) {
-        progressMap[item.achievement_id || item.id] = item.current_progress
-      }
-    }
-    myAchievementIds.value = ids
-    myClaimedIds.value = claimedIds
-    myProgressMap.value = progressMap
-  } catch (e) {
-    console.error('加载我的成就失败:', e)
-  }
-}
-
-async function handleClaim(achievementId: string) {
-  claimingId.value = achievementId
-  try {
-    await api.claimAchievement(achievementId)
-    myClaimedIds.value.add(achievementId)
-  } catch (e: any) {
-    alert(e.message || '领取失败')
-  } finally {
-    claimingId.value = null
+    const { achievements: rows } = await api.getMyAchievements()
+    if (!Array.isArray(rows)) throw new Error('成就数据不可用')
+    allAchievements.value = rows
+    myAchievementIds.value = new Set(rows
+      .filter((row: Achievement) => typeof row.completed_at === 'number' && Number.isFinite(row.completed_at))
+      .map((row: Achievement) => row.id))
+  } catch {
+    unavailable.value = true
   }
 }
 
 onMounted(async () => {
   loading.value = true
-  await Promise.all([loadAchievements(), loadMyAchievements()])
+  await loadMyAchievements()
   loading.value = false
 })
 </script>
