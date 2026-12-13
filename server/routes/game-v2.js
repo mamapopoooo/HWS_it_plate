@@ -15,7 +15,7 @@ import { createGachaRoute } from '../utils/gachaRoute.js'
 
 import { createAwakenRoute } from '../utils/awakenRoute.js'
 
-import { createRankedAiMatchRoute } from '../utils/rankedAiMatch.js'
+import { createRankedAiMatchRoute, createRankedPracticeRosterCheck } from '../utils/rankedAiMatch.js'
 
 const router = Router()
 // DEV-only: fixed roster, never writes official scores, rewards or results.
@@ -27,6 +27,11 @@ if (process.env.NODE_ENV !== 'production' && process.env.PET_GARDEN_RANKED_PRACT
     { id:'practice-gold', tier:'gold', score:1300, teams:practiceTeam, enabled:true }
   ]
   router.get('/battle/practice/match', authMiddleware, createRankedAiMatchRoute(db, practiceCatalog))
+  if (process.env.NODE_ENV === 'development') {
+    router.post('/battle/practice/roster/check',
+      (_req, res, next) => { res.set('Cache-Control', 'private, no-store'); next() },
+      authMiddleware, createRankedPracticeRosterCheck(db))
+  }
 }
 const officialGacha = createGachaRoute(db)
 
