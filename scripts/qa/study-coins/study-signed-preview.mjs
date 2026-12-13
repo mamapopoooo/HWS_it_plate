@@ -5,7 +5,7 @@ import { db } from '../../../server/db.js';
 export const previewPath = '/api/dev/study-preview';
 
 // QA-only: never imported by the normal server or bound to a real roster.
-export function mountStudyPreview(app, { env, quiz, approvedByClass }) {
+export function mountStudyPreview(app, { env, quiz, approvedByClass, reviewByClass = new Map() }) {
   if (process.platform !== 'win32' || env.NODE_ENV !== 'development' ||
       env.MOJING_STUDY_SESSION_QA !== '1' || env.PET_GARDEN_DB !== ':memory:' ||
       db.prepare('PRAGMA database_list').all().some(entry => entry.file)) return false;
@@ -42,6 +42,22 @@ export function mountStudyPreview(app, { env, quiz, approvedByClass }) {
     next();
   });
   const sameGrant = (a, b) => ['classId','grade','unit','version','digest','openingId'].every(k => a[k] === b[k]);
+  // Read-model only: history grants belong to the live class opening, not the global bank.
+  router.get('/units', (req, res) => {
+    if (Object.keys(req.query).length || Number(req.get('Content-Length') || 0) > 0 || req.get('Transfer-Encoding'))
+      return fail(res, 400, 'INVALID_INPUT');
+    const current = req.studyGrant;
+    if (!quiz.hasApproval(current)) return fail(res, 403, 'CLASS_VERSION_NOT_OPEN');
+    const units = [{ unit: current.unit, kind: 'current' }];
+    const history = reviewByClass.get(current.classId);
+    if (history && history.grade === current.grade && history.unit !== current.unit &&
+        Number.isSafeInteger(current.openingId) && current.openingId > 0 &&
+        history.openingId === current.openingId && quiz.hasApproval(history)) {
+      units.push({ unit: history.unit, kind: 'review' });
+    }
+    return res.json({ ok: true, units });
+  });
+
   router.post('/start', (req, res) => {
     if (!fields(req.body, [])) return fail(res, 400, 'INVALID_INPUT');
     if (!quiz.hasApproval(req.studyGrant)) return fail(res, 403, 'CLASS_VERSION_NOT_OPEN');

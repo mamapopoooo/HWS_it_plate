@@ -1,6 +1,7 @@
 "use strict";
 
 const fixturePolicy = Object.freeze([
+  ...["demo-history", "demo-global-only"].map(unit => Object.freeze({grade:"G7",unit,title:unit,unitVersions:Object.freeze(["v1"]),questionVersions:Object.freeze(["v1"])})),
   Object.freeze({ grade:"G7",unit:"demo-multiply",title:"虚构七年级 · 乘法 QA",unitVersions:Object.freeze(["v1","v2"]),questionVersions:Object.freeze(["v1","v2"]) }),
   Object.freeze({ grade:"G6",unit:"demo-subtract",title:"虚构六年级 · 减法 QA",unitVersions:Object.freeze(["v1"]),questionVersions:Object.freeze(["v1","v2"]) })
 ]);

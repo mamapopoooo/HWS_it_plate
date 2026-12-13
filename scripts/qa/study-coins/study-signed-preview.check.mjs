@@ -34,21 +34,31 @@ const draft=quiz.stageDraft(revision('v1',7));
 assert.equal(draft.ok,true, JSON.stringify(draft.issues));
 const v2=quiz.stageDraft(revision('v2',9));assert.equal(v2.ok,true);
 assert.equal(quiz.simulateApproval({grade,unit,version:'v1',digest:draft.digest,expectedCurrent:null,checked:true}).ok,true);
-const grant={grade,unit,version:'v1',digest:draft.digest};
+const grant={grade,unit,version:'v1',digest:draft.digest,openingId:1};
 const approvedByClass = new Map([['qa-open',grant],['qa-transfer',grant]]);
+const reviewByClass=new Map();
+for (const unit of ['demo-history', 'demo-global-only']) {
+ const history = revision('v1', unit.endsWith('only') ? 13 : 11);
+ history.groups[0].unit = unit;
+ for(const q of history.groups[0].questions) q.questionId=unit+'-'+q.questionId;
+ const staged=quiz.stageDraft(history); assert(staged.ok,JSON.stringify(staged.issues));
+ assert(quiz.simulateApproval({grade,unit,version:'v1',digest:staged.digest,expectedCurrent:null,checked:true}).ok);
+ if(unit==='demo-history') reviewByClass.set('qa-open',{grade,unit,version:'v1',digest:staged.digest,openingId:1});
+}
+
 const env={...process.env};
 const quizWrites=()=>privateQuizDb.prepare('SELECT total_changes()').get()['total_changes()'];
 const dbWrites=()=>db.prepare('SELECT total_changes()').pluck().get();
 async function withApp(override, wantMounted, callback) {
  const app=express();
  app.use('/api/auth',express.json(),authRoutes);
- assert.equal(mountStudyPreview(app,{env:{...env,...override},quiz,approvedByClass}),wantMounted);
+ assert.equal(mountStudyPreview(app,{env:{...env,...override},quiz,approvedByClass,reviewByClass}),wantMounted);
  const srv=app.listen(0,'127.0.0.1');
  try{
   await once(srv,'listening');
   const origin='http://127.0.0.1:'+srv.address().port;
-  return await callback(async(path,body,token)=>{
-    const r=await fetch(origin+path,{method:'POST',headers:{'Content-Type':'application/json',
+  return await callback(async(path,body,token,method='POST')=>{
+    const r=await fetch(origin+path,{method,headers:{'Content-Type':'application/json',
      ...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});
     return { status:r.status, json:r.headers.get('content-type')?.includes('json')?await r.json():null };
   });
@@ -57,6 +67,7 @@ async function withApp(override, wantMounted, callback) {
 
 for(const cfg of [{MOJING_STUDY_SESSION_QA:'0'},{NODE_ENV:'production'},{NODE_ENV:'test'},{PET_GARDEN_DB:'not-memory'}]){
  await withApp(cfg,false,async call=>{
+  assert.equal((await call(previewPath+'/units',undefined,undefined,'GET')).status,404);
   for(const path of ['/start','/submit'])assert.equal((await call(previewPath+path,{})).status,404);
  });
 }
@@ -75,13 +86,30 @@ await withApp({},true,async call=>{
   assert.equal(r.status,200);assert.equal(r.json.user.role,'student');return r.json;
  };
  const [alpha,beta,gamma,delta]=await Promise.all(candidates.map(row=>login(row)));
+
  const before=counters(), appWrites=dbWrites(), noQuizYet=quizWrites();
  for(const token of [undefined,'guest']) assert.equal((await start({},token)).status,401);
- assert.equal((await start({},beta.token)).status,403);
+
  for(const key of ['userId','classId','grade','version','digest','correct','amount','reward']){
    assert.equal((await start({[key]:'forged'},alpha.token)).status,400);
  }
  assert.equal(quizWrites(),noQuizYet);
+ const list=(token,path='')=>call(previewPath+'/units'+path,undefined,token,'GET');
+ const currentOnly={ok:true,units:[{unit,kind:'current'}]};
+ const history=reviewByClass.get('qa-open');
+ assert.deepEqual(await list(alpha.token),{status:200,json:{ok:true,units:[{unit,kind:'current'},{unit:'demo-history',kind:'review'}]}});
+ approvedByClass.set('qa-closed',grant); assert.deepEqual(await list(beta.token),{status:200,json:currentOnly}); approvedByClass.delete('qa-closed');
+ assert.equal((await list()).status,401);
+ for(const key of ['classId','userId','grade','version','unit'])assert.equal((await list(alpha.token,'?'+key+'=forged')).status,400);
+ reviewByClass.set('qa-open',{...history,openingId:2});
+ assert.deepEqual(await list(alpha.token),{status:200,json:currentOnly});
+ reviewByClass.delete('qa-open');
+ assert.deepEqual(await list(alpha.token),{status:200,json:currentOnly});
+ reviewByClass.set('qa-open',history);
+ approvedByClass.delete('qa-open');assert.equal((await list(alpha.token)).status,403);approvedByClass.set('qa-open',grant);
+ assert.equal((await start({},beta.token)).status,403);
+ assert.equal(dbWrites(),appWrites);assert.equal(quizWrites(),noQuizYet);
+
  const group=await start({},alpha.token);
  assert.equal(group.status,200);assert.equal(group.json.questions.length,5);
  assert.doesNotMatch(JSON.stringify(group.json),/accepted|answerKey|digest|explanation|serverOnly|version/i);
