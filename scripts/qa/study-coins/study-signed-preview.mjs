@@ -1,4 +1,5 @@
 import express from 'express';
+import { fileURLToPath } from 'node:url';
 import { authMiddleware } from '../../../server/middleware/auth.js';
 import { db } from '../../../server/db.js';
 
@@ -11,6 +12,11 @@ export function mountStudyPreview(app, { env, quiz, approvedByClass, reviewByCla
       db.prepare('PRAGMA database_list').all().some(entry => entry.file)) return false;
 
   const router = express.Router();
+  router.get('/ui', (_req, res) => {
+    res.set('Cache-Control', 'private, no-store');
+    res.sendFile(fileURLToPath(new URL('./study-signed-student.html', import.meta.url)));
+  });
+
   // The bridge is in-memory only; bind the existing scorer's attempt to its class opening.
   const attemptGrants = new Map();
   const select = db.prepare(`
@@ -57,6 +63,15 @@ export function mountStudyPreview(app, { env, quiz, approvedByClass, reviewByCla
     const grants = approvedGrants(req.studyGrant);
     if (!grants.length) return fail(res, 403, 'CLASS_VERSION_NOT_OPEN');
     return res.json({ ok: true, units: grants.map(({ unit }, i) => ({ unit, kind: i === 0 ? 'current' : 'review' })) });
+  });
+
+  router.get('/attempts/:attemptId/availability', (req, res) => {
+    const binding = attemptGrants.get(req.params.attemptId);
+    if (!binding || binding.account !== req.studyProfile.account ||
+        binding.grant.classId !== req.studyGrant.classId) return fail(res, 404, 'ATTEMPT_NOT_FOUND');
+    if (!approvedGrants(req.studyGrant).some(g => sameGrant(binding.grant, g)))
+      return fail(res, 403, 'ATTEMPT_GRANT_CHANGED');
+    return res.json({ ok: true });
   });
 
   router.post('/start', (req, res) => {

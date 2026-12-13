@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>练习 QA</title><style>body{font:1rem system-ui;margin:1rem;line-height:1.5}main{max-width:42rem;margin:auto}label,article{display:block;margin:.7rem 0}button,input,select{font:inherit;max-width:100%;box-sizing:border-box}button{padding:.35rem}.controls{display:flex;gap:.55rem;flex-wrap:wrap}[hidden]{display:none!important}</style>
+<main><h1>课堂练习 · 合成 QA</h1><p>仅练习评分，不发放学币、积分或 Rank 分。</p>
+<form id="login"><label>合成学号 <input id="student" required></label><label>合成姓名 <input id="name" required></label><button>登录</button></form>
+<section id="desk" hidden><label>选单元 <select id="units"></select></label><div class="controls"><button id="start" type="button">开始或继续</button><button id="refresh" type="button">重新检查授权</button><button id="abandon" type="button" hidden>放弃失效题组</button></div></section>
+<p id="status" role="status"></p><form id="quiz" hidden><div id="questions"></div><button>提交答案</button></form></main>
+<script type="module">
+const get=id=>document.getElementById(id), base=location.pathname.replace(/\/ui$/, '');
+let token, active, invalid=false, busy=false;
+const status=text=>get('status').textContent=text;
+const setBusy=value=>{busy=value;for(const el of document.querySelectorAll('button,input,select'))el.disabled=value;get('start').disabled=value||!get('units').options.length;};
+const guarded=fn=>async event=>{event.preventDefault();if(busy)return;setBusy(true);try{await fn();}catch{status('暂时无法连接，请重试。');}finally{setBusy(false);}};
+async function api(path,body){
+ const res=await fetch(path,{cache:'no-store',...(body!==undefined?{method:'POST',body:JSON.stringify(body)}:{}),
+ headers:{...(body!==undefined?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})}});
+ return [res.status,await res.json()];
+}
+function clearQuestions(){get('quiz').hidden=true;get('questions').replaceChildren();}
+function markInvalid(){
+ invalid=true;clearQuestions();get('abandon').hidden=false;
+ status('当前题组无法继续。可尝试放弃失效题组，或重新检查授权。');
+}
+async function refresh(){
+ const [code,data]=await api(base+'/units'), select=get('units'), previous=select.value;
+ select.replaceChildren();
+ if(code!==200){
+  clearQuestions();
+  get('abandon').hidden=true;
+  status('当前没有可查看的练习授权。');
+  return;
+ }
+ data.units.forEach(row=>{
+  const option=new Option((row.kind==='review'?'旧单元复习':'本单元')+' · '+row.unit,row.unit);
+  select.append(option);
+ });
+ if(data.units.some(row=>row.unit===previous))select.value=previous;
+ if(active&&!data.units.some(row=>row.unit===active.unit)){markInvalid();return;}
+ if(active){
+   const [still]=await api(base+'/attempts/'+encodeURIComponent(active.id)+'/availability');
+   if(still!==200){markInvalid();return;}
+   if(invalid){invalid=false;get('abandon').hidden=true;status('授权已确认。请点击开始或继续。');return;}
+ }
+ if(!invalid){
+   if (active) status('可继续题组 '+active.number+'，提交时会再次检查授权。');
+   else status('请选择要练习的单元。');
+ }
+}
+function render(questions){
+ const box=get('questions');box.replaceChildren();
+ for(const q of questions){
+  const label=document.createElement('label');label.append(document.createTextNode(q.prompt+' '));
+  const field=document.createElement(Array.isArray(q.choices)?'select':'input');
+  field.name=q.id;field.required=true;
+  if(Array.isArray(q.choices)){field.append(new Option('请选择',''));for(const value of q.choices)field.append(new Option(value,value));}
+  label.append(field);box.append(label);
+ }
+ get('quiz').hidden=false;
+}
+get('login').addEventListener('submit',guarded(async()=>{
+ const [code,data]=await api('/api/auth/student/login',{studentNo:get('student').value,realName:get('name').value});
+ if(code!==200||data.user?.role!=='student'||!data.token){status('合成学生登录失败。');return;}
+ token=data.token;get('login').hidden=true;get('desk').hidden=false;await refresh();
+}));
+get('refresh').addEventListener('click',guarded(refresh));
+get('start').addEventListener('click',guarded(async()=>{
+ const unit=get('units').value;if(!unit)return;
+ if(invalid){status('请先处理失效的未交题组。');return;}
+ const [code,data]=await api(base+'/start',{unit});
+ if(code===200){
+  if(active?.id===data.attemptId&&!get('quiz').hidden){status('已续答题组 '+active.number+'，未增加次数。');return;}
+  active={id:data.attemptId,unit,number:data.attemptNumber};render(data.questions);status('题组 '+active.number+' · '+unit);return;
+ }
+ if(code===409){status('已有未交题组，请继续原单元。');return;}
+ if(code===403){if(!active)clearQuestions();await refresh();return;}
+ status(data.code==='DAILY_ATTEMPT_LIMIT'?'今天已达到练习次数上限。':'无法开始题组。');
+}));
+get('quiz').addEventListener('submit',guarded(async()=>{
+ if(!active||invalid)return;
+ const answers=Object.fromEntries([...get('questions').querySelectorAll('input,select')].map(el=>[el.name,el.value]));
+ const [code,data]=await api(base+'/submit',{attemptId:active.id,answers});
+ if(code===403){markInvalid();return;}
+ if(code!==200){status('无法提交，请重试。');return;}
+ active=null;clearQuestions();status('答对 '+data.correct+' / '+data.total+'，未发放任何奖励。');
+}));
+get('abandon').addEventListener('click',guarded(async()=>{
+ if(!active||!invalid)return;
+ const [code]=await api(base+'/abandon',{attemptId:active.id});
+ if(code!==200){status('此题组暂不能放弃。可重新检查授权。');return;}
+ active=null;invalid=false;get('abandon').hidden=true;await refresh();
+ status('已放弃失效题组。原次数保留，请选择可用单元。');
+}));
+</script></html>

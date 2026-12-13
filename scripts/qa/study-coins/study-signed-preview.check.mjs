@@ -47,6 +47,7 @@ for (const unit of ['demo-history', 'demo-global-only']) {
  if(unit==='demo-history') reviewByClass.set('qa-open',{grade,unit,version:'v1',digest:staged.digest,openingId:1,reviewGrantId:1});
 }
 
+const originalReview=reviewByClass.get('qa-open');
 const env={...process.env};
 const quizWrites=()=>privateQuizDb.prepare('SELECT total_changes()').get()['total_changes()'];
 const dbWrites=()=>db.prepare('SELECT total_changes()').pluck().get();
@@ -62,13 +63,14 @@ async function withApp(override, wantMounted, callback) {
     const r=await fetch(origin+path,{method,headers:{'Content-Type':'application/json',
      ...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});
     return { status:r.status, json:r.headers.get('content-type')?.includes('json')?await r.json():null };
-  });
+  }, origin);
  }finally{await new Promise(done=>srv.close(done));}
 }
 
 for(const cfg of [{MOJING_STUDY_SESSION_QA:'0'},{NODE_ENV:'production'},{NODE_ENV:'test'},{PET_GARDEN_DB:'not-memory'}]){
  await withApp(cfg,false,async call=>{
   assert.equal((await call(previewPath+'/units',undefined,undefined,'GET')).status,404);
+  assert.equal((await call(previewPath+'/ui',undefined,undefined,'GET')).status,404);
   for(const path of ['/start','/submit'])assert.equal((await call(previewPath+path,{})).status,404);
  });
 }
@@ -257,4 +259,53 @@ await withApp({},true,async call=>{
  assert.deepEqual(privateQuizDb.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all().map(r=>r.name),['active','approvals','attempts','revisions']);
 });
 console.log('PASS signed Windows DEV preview: flag or non-DEV absent; own registered session, global v2 leaves old/new v1 until explicit class switch; v1 scorer; denial/transfer/revocation zero writes; classroom/Rank unchanged; no reward mount');
+if(process.env.MOJING_QA_EDGE_ROOT) {
+ const {createRequire}=await import('node:module');
+ const {chromium}=createRequire(process.env.MOJING_QA_EDGE_ROOT+'/package.json')('playwright-core');
+ const browser=await chromium.launch({channel:'msedge',args:['--disable-background-networking','--disable-component-update','--disable-sync','--disable-extensions']});
+ try {for(const width of [390,1280]){
+  const name='Synthetic Edge '+width, studentNo='990871'+width;
+  add.run('qa-edge-'+width,'qa-open',name,studentNo);
+  approvedByClass.set('qa-open',grant);
+  reviewByClass.set('qa-open',{...originalReview,reviewGrantId:7});
+  await withApp({},true,async (_call,origin)=>{
+   const context=await browser.newContext({viewport:{width,height:850},serviceWorkers:'block'});
+   const page=await context.newPage(), foreign=[], errors=[];
+   page.on('pageerror',e=>errors.push(String(e)));
+   await page.route('**/*',r=>{if(new URL(r.request().url()).origin!==origin){foreign.push('foreign');return r.abort();}return r.continue();});
+   const request=async (path,fn)=>{
+    const reply=page.waitForResponse(r=>r.url().endsWith(path));await fn();return await reply;
+   };
+   await page.goto(origin+previewPath+'/ui');
+   await page.locator('#student').fill(studentNo);await page.locator('#name').fill(name);
+   assert.equal((await request('/student/login',()=>page.getByText('登录',{exact:true}).click())).status(),200);
+   await page.getByRole('option',{name:/旧单元复习/}).waitFor({state:'attached'});
+   await page.locator('#units').selectOption('demo-history');
+   let result=await request('/start',()=>page.locator('#start').click());
+   const original=await result.json();assert.equal(original.attemptNumber,1);
+   await page.locator('#questions input').first().fill('仍在答题');
+   result=await request('/start',()=>page.locator('#start').click());
+   assert.equal((await result.json()).attemptId,original.attemptId);
+   assert.equal(await page.locator('#questions input').first().inputValue(),'仍在答题');
+   reviewByClass.set('qa-open',{...originalReview,reviewGrantId:8});
+   result=await request('/availability',()=>page.locator('#refresh').click());
+   assert.equal(result.status(),403);await page.locator('#abandon').waitFor();
+   assert.equal(await page.locator('#questions input').count(),0);
+   assert.equal((await request('/abandon',()=>page.locator('#abandon').click())).status(),200);
+   await page.locator('#abandon').waitFor({state:'hidden'});
+   await page.locator('#units').selectOption(unit);
+   result=await request('/start',()=>page.locator('#start').click());
+   assert.equal((await result.json()).attemptNumber,2);
+   for(const input of await page.locator('#questions input').all())await input.fill('wrong');
+   assert.equal((await request('/submit',()=>page.locator('#quiz button').click())).status(),200);
+   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('未发放任何奖励'));
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   assert.deepEqual(foreign,[]);assert.deepEqual(errors,[]);
+   await context.close();
+  });
+ }
+ console.log('PASS signed student QA Edge 390/1280: authenticated unit options, same-id resume, grant replacement and abandon, current group and scoring, loopback only');
+ }finally{await browser.close();}
+}
+
 quiz.close();privateQuizDb.close();db.close();
