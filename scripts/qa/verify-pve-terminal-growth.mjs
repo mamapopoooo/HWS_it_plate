@@ -137,7 +137,8 @@ if(process.argv[2]==='--resume-fixture'){
   const child=spawnSync(process.execPath,[fileURLToPath(import.meta.url),'--resume-fixture'],{cwd:temporary,encoding:'utf8'})
   assert.equal(child.status,0,child.stderr)
   assert.deepEqual(JSON.parse(child.stdout),paid)
-  assert.deepEqual(awards(),posted)
+  const replayRows=awards()
+  assert.deepEqual(replayRows,posted)
   assert.equal(consume(db,paid.eventId),null,'a terminal event ID is not an admission handle')
   assert.equal(consume(db,'qa-client-invented-same-trial'),null)
   for(const [battle,trial,outcome,roster] of [
@@ -157,7 +158,18 @@ if(process.argv[2]==='--resume-fixture'){
   assert.equal(read('xp_ledger').length,9)
   assert.deepEqual(read('first_clears').map(x=>[x.account,x.trial]),[['qa-a','first-guard'],['qa-a','second-guard'],['qa-b','first-guard']])
   assert.deepEqual(read('balances'),balances)
-  console.log('PASS resolver-owned terminal → durable XP, per account+trial, different process replay with zero writes, atomic interruption, all negatives unchanged.')
+  if(process.argv[2]==='--view-json'){
+   const receipt=JSON.parse(child.stdout)
+   assert.equal(receipt.eventId,paid.eventId)
+   const rows=read('xp_ledger')
+   const lossEvent=db.prepare("SELECT event FROM terminal WHERE battle='loss'").pluck().get()
+   const deltas=replayRows[1].filter(row=>!posted[1].some(old=>old.event===row.event&&old.pet===row.pet))
+   const cards=(ledger,event)=>read('pets').filter(pet=>pet.account==='qa-a').map(pet=>({
+    participated:paid.participants.includes(pet.id),
+    xp:ledger.filter(row=>row.event===event&&row.pet===pet.id).reduce((sum,row)=>sum+row.amount,0),
+   }))
+   console.log(JSON.stringify({first:cards(rows,paid.eventId),replay:cards(deltas,receipt.eventId),loss:cards(rows,lossEvent)}))
+  }else console.log('PASS resolver-owned terminal → durable XP, per account+trial, different process replay with zero writes, atomic interruption, all negatives unchanged.')
  }finally{
   db.close()
   for(const x of [file,file+'-wal',file+'-shm',file+'-journal'])if(existsSync(x))unlinkSync(x)
