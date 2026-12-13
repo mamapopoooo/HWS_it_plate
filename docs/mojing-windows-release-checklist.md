@@ -19,6 +19,7 @@
 - 六宠 Edge：`node scripts/qa/verify-ranked-practice.mjs`。覆盖宽屏、窄屏及矮屏完整对局，确认只读匹配不计分。
 - 战场结算：`node --test scripts/test-aoe-bridge.mjs scripts/test-six-loopback-reconnect.mjs scripts/test-six-memory-replay.mjs scripts/test-six-offline-round.mjs`。覆盖群攻、重放、唯一终局和迟到治疗。
 - 用户离线试玩：`node scripts/build-duel-six-offline.mjs <未占用的输出文件>`，在 Edge 打开生成的 HTML。确认同场六只灵宠、近战位移与爪痕、金蜂窝护盾与灰盾条、治疗绿光、静音和整局结算。离线版不验证联网排位与正式余额。
+- 离线音效：`node scripts/qa/verify-six-sound.cjs <离线 HTML 路径>`。检查浏览器实际调度普攻、盾、治疗、范围法术以及单次约 540ms 横扫撕裂音，并验证刷新后仍静音；不替代人工听感。
 - 已制备两套独立 Windows 测试包时，再运行 `node scripts/qa/verify-windows-unified-gate.mjs <A> <A manifest SHA-256> <B> <B manifest SHA-256> <标签>`；不把合成回退当成生产备份或真实迁移验收。
 
 ## 放行结论
