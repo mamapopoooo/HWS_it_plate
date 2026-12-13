@@ -4,7 +4,7 @@ import { db } from '../../../server/db.js';
 import { previewPath } from './study-signed-preview.mjs';
 
 // Reuses the reviewed explicit teacher/class/revocation predicate, not the awards capability.
-export function mountStudyTeacherOpening(app, { env, quiz, readOnly = false }) {
+export function mountStudyTeacherOpening(app, { env, quiz, readOnly = false, pilot = null }) {
   if (process.platform !== 'win32' || env.NODE_ENV !== 'development' ||
       env.MOJING_STUDY_SESSION_QA !== '1' || env.MOJING_STUDY_TEACHER_QA !== '1' ||
       env.PET_GARDEN_DB !== ':memory:' ||
@@ -38,13 +38,51 @@ export function mountStudyTeacherOpening(app, { env, quiz, readOnly = false }) {
       return res.status(401).json({ok:false,code:'SESSION_REQUIRED'});
     return authMiddleware(req,res,next);
   };
+  if (pilot && !readOnly) return null;
   if (readOnly) {
     const list = db.prepare(`SELECT g.class_id AS classId,g.grade,c.name AS label ${delegatedClasses} ORDER BY c.name,g.class_id`);
+    let pilotGrant;
+    if (pilot) {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS qa_study_pilot_generations (
+          teacher_id TEXT NOT NULL, class_id TEXT NOT NULL, generation INTEGER NOT NULL
+            CHECK (generation > 0 AND generation <= 9007199254740991),
+          active INTEGER NOT NULL CHECK(active IN (0,1)), PRIMARY KEY(teacher_id,class_id)
+        ) STRICT;
+      `);
+      // Only the synthetic service calls this; there is no HTTP grant or issuance path.
+      const transition = db.prepare(`
+        INSERT INTO qa_study_pilot_generations VALUES (?,?,1,?)
+        ON CONFLICT(teacher_id,class_id) DO UPDATE SET generation=generation+1,active=excluded.active
+        RETURNING generation
+      `);
+      pilotGrant = db.transaction((teacherId,classId,active) => {
+        const exists=db.prepare(`SELECT 1 FROM qa_study_teacher_grants WHERE teacher_id=? AND class_id=?`).get(teacherId,classId);
+        if (!exists) throw Error('QA assignment required');
+        const {generation}=transition.get(teacherId,classId,active?1:0);
+        return active ? pilot.issue(teacherId,classId,generation) : undefined;
+      });
+
+    }
+    // Pilot is a local QA-only single-class capability; live roster/class is checked at every read.
+    const limited = pilot && db.prepare(`SELECT g.class_id AS classId,g.grade,c.name AS label ${delegatedClasses}
+      AND g.class_id=? AND u.class_id_ref=g.class_id AND EXISTS (
+        SELECT 1 FROM qa_study_pilot_generations p WHERE p.teacher_id=g.teacher_id AND p.class_id=g.class_id
+         AND p.active=1 AND p.generation=?)`);
+    const requireReader = pilot ? (req,res,next)=>{
+      res.set('Cache-Control','private, no-store');
+      const credential=pilot.parse(req.get('authorization'));
+      if (!credential) return res.status(401).json({ok:false,code:'SESSION_REQUIRED'});
+      if (!Number.isSafeInteger(credential.generation)||credential.generation<1)
+        return res.status(401).json({ok:false,code:'SESSION_REQUIRED'});
+      req.studyPilot=credential;
+      next();
+    } : requireSigned;
     const reader = express.Router();
-    reader.get('/',requireSigned,(req,res)=>{
+    reader.get('/',requireReader,(req,res)=>{
       if (Object.keys(req.query).length || req.get('content-length') || req.get('transfer-encoding'))
         return res.status(400).json({ok:false,code:'INVALID_INPUT'});
-      const allowed=list.all(req.userId);
+      const allowed=pilot ? limited.all(req.studyPilot.sub,req.studyPilot.grant,req.studyPilot.generation) : list.all(req.userId);
       if (!allowed.length) return res.status(403).json({ok:false,code:'CLASS_STATUS_UNAVAILABLE'});
       const classes=allowed.map(({classId,grade,label})=>{
         const current=get.get(classId);
@@ -55,7 +93,8 @@ export function mountStudyTeacherOpening(app, { env, quiz, readOnly = false }) {
       return res.json({ok:true,classes});
     });
     app.use(previewPath+'/teacher-class-status',reader);
-    return true; // no teacher-opening write route is mounted in this mode
+    return pilot ? { renew:(teacherId,classId)=>pilotGrant(teacherId,classId,true),
+      revoke:(teacherId,classId)=>pilotGrant(teacherId,classId,false) } : true; // no write routes are mounted
   }
   const latestRevision = db.prepare('SELECT id FROM qa_study_opening_audit WHERE class_id=? ORDER BY id DESC LIMIT 1');
   const add = db.prepare('INSERT INTO qa_study_openings VALUES (?,?,?,?,?,?)');

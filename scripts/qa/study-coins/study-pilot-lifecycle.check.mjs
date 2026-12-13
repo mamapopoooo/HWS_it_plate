@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import express from 'express'
-import {createHmac,randomBytes,timingSafeEqual} from 'node:crypto'
+import {randomBytes} from 'node:crypto'
+import {createStudyPilotFixture} from './study-pilot-credential.mjs'
 import {once} from 'node:events'
 
 assert.equal(process.platform,'win32')
@@ -17,7 +18,8 @@ db.exec(`CREATE TABLE qa_pilot_read_delegations(
  id TEXT PRIMARY KEY, teacher_id TEXT NOT NULL, class_id TEXT NOT NULL,
  scope TEXT NOT NULL, expires_at INTEGER NOT NULL, revoked_at INTEGER)`)
 let now=1800000000
-const ttl=120, audience='qa-study-pilot-v1', scope='study.class-status.read'
+const ttl=120;
+const {issue:tokenForFixture,parse:parsePilot,scope}=createStudyPilotFixture(()=>now);
 const add=db.prepare('INSERT INTO users(id,username,password_hash,role,is_guest) VALUES (?,?,?,?,0)')
 const password='Synthetic-'+randomBytes(24).toString('hex')
 for(const [name,role] of [['qa-lifecycle-teacher','teacher'],['qa-lifecycle-admin','admin']])
@@ -25,23 +27,6 @@ for(const [name,role] of [['qa-lifecycle-teacher','teacher'],['qa-lifecycle-admi
 db.prepare('INSERT INTO classes(id,name) VALUES(?,?)').run('class-qa-lifecycle','Synthetic Class')
 db.prepare('INSERT INTO qa_pilot_read_delegations VALUES (?,?,?,?,?,NULL)')
  .run('grant-qa','qa-lifecycle-teacher','class-qa-lifecycle',scope,now+200)
-// Shape proof only. The pilot key/audience are never reused for school bearer sessions.
-const dedicatedKey=randomBytes(32), mac=data=>createHmac('sha256',dedicatedKey).update(data).digest()
-const tokenForFixture=(sub,grant)=> {
- const raw=Buffer.from(JSON.stringify({sub,grant,aud:audience,scope,iat:now,exp:now+ttl})).toString('base64url')
- return ['pilot-qa',raw,mac(raw).toString('base64url')].join('.')
-}
-function parsePilot(header){
- const bits=/^StudyPilot pilot-qa\.([A-Za-z0-9_-]{1,600})\.([A-Za-z0-9_-]{43})$/.exec(header??'')
- if(!bits)return null
- const got=Buffer.from(bits[2],'base64url'),expected=mac(bits[1])
- if(got.length!==expected.length||!timingSafeEqual(got,expected))return null
- try{
-  const c=JSON.parse(Buffer.from(bits[1],'base64url').toString('utf8'))
-  return c.aud===audience&&c.scope===scope&&typeof c.sub==='string'&&typeof c.grant==='string'&&
-   Number.isSafeInteger(c.iat)&&Number.isSafeInteger(c.exp)&&c.iat<=now&&c.exp>now&&c.exp-c.iat===ttl ? c : null
- }catch{return null}
-}
 const current=db.prepare(`
  SELECT g.id FROM qa_pilot_read_delegations g
  JOIN users u ON g.teacher_id=u.id JOIN classes c ON g.class_id=c.id
