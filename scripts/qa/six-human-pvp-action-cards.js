@@ -48,7 +48,9 @@ function renderHumanPvpActionCards(){
  const button=(name,id,callback)=>{
   const b=element('button',name);b.type='button';b.dataset.actionKey=id;b.onclick=callback;return b
  }
- const focusId=document.activeElement?.dataset.actionKey
+ const active=document.activeElement
+ const focusId=host.contains(active)?active?.dataset.actionKey:null
+ host.tabIndex=-1
  const tabs=element('div');tabs.className='pvp-pet-cards';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','我方灵宠卡')
  for(const p of party){
   const current=saved(p.id), card=button(label(p), 'slot-'+p.id,()=>{
@@ -114,6 +116,7 @@ function renderHumanPvpActionCards(){
  const confirm=el('confirm')
  confirm.disabled=locked||view.own.actions.length!==alive.length||humanActionHasPending()
  host.replaceChildren(tabs,element('h3',chosen?label(chosen)+' · 选择行动':'没有可行动灵宠'),hint,group,targets,humanOwnOrder(alive,chosen,actionTarget,rules))
- const restore=focusId&&[...host.querySelectorAll('button')].find(b=>b.dataset.actionKey===focusId&&!b.disabled)
- restore?.focus({preventScroll:true})
+ const restore=id=>[...host.querySelectorAll('button')].find(b=>b.dataset.actionKey===id&&!b.disabled)
+ if(focusId&&busy)host.focus({preventScroll:true})
+ else if(active===host||focusId)(restore(focusId)||restore('slot-'+actionSlot))?.focus({preventScroll:true})
 }
