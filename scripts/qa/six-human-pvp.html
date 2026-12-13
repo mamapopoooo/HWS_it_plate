@@ -22,6 +22,7 @@ small{display:block;color:#d1d8c9}.tag{color:#ffdf9b}#notice{min-height:1.4em}
  <p>双方各操控三只灵宠。确认后不能改；双方确认立即执行。时间到，未选的存活灵宠待命，不会交给 AI。</p>
  <section id="queue" class="panel" aria-label="真人匹配" hidden>
   <p id="queue-status" role="status">尚未排队</p>
+  <p id="queue-clock" aria-label="排位等待倒计时" hidden></p>
   <button type="button" id="join">开始真人匹配</button>
   <button type="button" id="cancel" hidden>取消排队</button>
  </section>
@@ -50,8 +51,16 @@ const errors={INCOMPLETE_PLAN:'还有存活灵宠没选行动。',TURN_CLOSED:'�
 let queuedTeam=[],queueBusy=false,view,synced=0,stamp=0,ticket=0,accepted=0,busy=false,polling=false,key=''
 function label(p){const roster=view.state.pets.filter(x=>x.side===p.side);return (p.side===view.side?'我方':'对方')+labels[roster.indexOf(p)]}
 function remaining(){return view?.deadline==null?0:Math.max(0,view.deadline-synced-(Date.now()-stamp))}
+let queueEnd=null, queueClockExpiresAt=null
+function renderQueueClock(){
+ const elClock=el('queue-clock')
+ elClock.hidden=queueEnd===null
+ const text=queueEnd===null?'':'剩余匹配时间 '+Math.ceil(Math.max(0,queueEnd-performance.now())/1000)+' 秒'
+ if(elClock.textContent!==text)elClock.textContent=text
+}
 function timer(){
- el('timer').textContent=view?.outcome?'已结束':Math.ceil(remaining()/1000)+' 秒'
+ renderQueueClock()
+ el('timer').textContent=!view?'':view.outcome?'已结束':Math.ceil(remaining()/1000)+' 秒'
  if(!remaining())el('confirm').disabled=true
 }
 function element(tag,text){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node}
@@ -108,7 +117,7 @@ function render(){
 }
 function apply(next,n){
  if(n<accepted)return
- el('queue').hidden=true
+ el('queue').hidden=true;queueEnd=null;queueClockExpiresAt=null;renderQueueClock()
  accepted=n;view=next;synced=next.serverNow;stamp=Date.now();render()
 }
 async function read(){
@@ -127,17 +136,29 @@ async function read(){
 async function readQueue(){
  const response=await fetch('/pvp/queue');if(!response.ok)return
  const data=await response.json();queuedTeam=data.teamPetIds??[]
- const waiting=data.status==='waiting';el('queue').hidden=false
+ const validClock=Number.isSafeInteger(data.expiresAt)&&Number.isSafeInteger(data.serverNow)
+ const noBot=data.reason==='NO_EQUIVALENT_AI'
+ const waiting=data.status==='waiting'||(noBot&&validClock&&data.expiresAt>data.serverNow)
+ el('queue').hidden=false
+ if(waiting&&validClock){
+  const end=performance.now()+Math.max(0,data.expiresAt-data.serverNow)
+  queueEnd=queueClockExpiresAt===data.expiresAt&&queueEnd!==null?Math.min(queueEnd,end):end
+  queueClockExpiresAt=data.expiresAt
+ }else{queueEnd=null;queueClockExpiresAt=null}
+ renderQueueClock()
  el('join').disabled=queueBusy||waiting||data.status==='matched'||queuedTeam.length!==3
  el('cancel').hidden=!waiting;el('cancel').disabled=queueBusy
- el('queue-status').textContent=waiting?(data.fallbackEnabled?'正在等待同段真人。高 Rank 等不到真人时，可匹配对等 AI。':'正在等待同段真人，不会补 AI。'):data.status==='matched'?'匹配成功，正在进入房间。':data.reason==='NO_EQUIVALENT_AI'?'暂时没有对等的真人或 AI。':data.reason==='QUEUE_EXPIRED'?'匹配已超时，可重新排队。':'尚未排队'
+ const statusText=waiting?(noBot?'正在等待同段真人，目前没有对等 AI。':data.fallbackEnabled?'正在等待同段真人。仅高 Rank 且有对等 AI 时才可能补位。':'正在等待同段真人，不会补 AI。'):
+  data.status==='matched'?'匹配成功，正在进入房间。':
+  data.reason==='QUEUE_EXPIRED'||noBot?'匹配已超时，未找到同段对手。可重新排队。':'尚未排队'
+ if(el('queue-status').textContent!==statusText)el('queue-status').textContent=statusText
 }
 async function queueChange(cancel){
  if(queueBusy)return
  queueBusy=true;el('join').disabled=true;el('cancel').disabled=true
  try {
   const response=await fetch(cancel?'/pvp/queue/cancel':'/pvp/queue',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cancel?{}:{teamPetIds:queuedTeam})})
-  el('notice').textContent=response.ok?'':'暂时不能匹配，请核对可用阵容。'
+  el('notice').textContent=response.ok?(cancel?'已取消排队。':''):'暂时不能匹配，请核对可用阵容。'
  }catch{el('notice').textContent='连接中断，正在重连。'}
  finally {queueBusy=false;await read()}
 }

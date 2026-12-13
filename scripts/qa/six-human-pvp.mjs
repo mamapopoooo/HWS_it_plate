@@ -230,7 +230,7 @@ export async function startHumanPvp({lookupAccount,matchService,ownTeam,arena=nu
   const queueRoute=matchService&&req.url==='/pvp/queue'
   if(queueRoute&&req.method==='GET'){
    const status=room.status(account)
-   return send(status.ok?200:401,status.ok?{...status,teamPetIds:ownTeam(account)}:status)
+   return send(status.ok?200:401,status.ok?{...status,serverNow:Date.now(),teamPetIds:ownTeam(account)}:status)
   }
   const cancel=matchService&&req.url==='/pvp/queue/cancel'
   const leave=typeof matchService?.leave==='function'&&req.url==='/pvp/leave'

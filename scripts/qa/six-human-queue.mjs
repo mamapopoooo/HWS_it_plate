@@ -129,7 +129,8 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
     status(account) {
       if (!id(account)) return error('LOGIN_REQUIRED')
       const row = get.get(account)
-      return row && (row.battle || row.expires > safeNow()) ? view(row) : { ok:true, status:'idle' }
+      if (!row) return { ok:true, status:'idle' }
+      return row.battle || row.expires > safeNow() ? view(row) : { ok:true, status:'idle', reason:'QUEUE_EXPIRED' }
     },
     cancel(account) {
       if (!id(account)) return error('LOGIN_REQUIRED')

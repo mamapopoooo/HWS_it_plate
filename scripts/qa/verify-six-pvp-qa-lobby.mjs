@@ -44,7 +44,7 @@ const fallback=afterMs=>buildRankedAiFallback({afterMs,readPolicy:()=>({
  catalog:[{id:'qa-equivalent',enabled:true,approved:true,...scope,tier:'DIAMOND',score:2220,teams:['0','1','2']}],
  profiles:new Map(['cleave','heal','ward'].map((move,i)=>[String(i),{approved:true,version:'v1',hp:37,speed:60-i,skills:['hit',move]}])),
 })})
-async function scenario(test,delay){
+async function scenario(test,delay,maxWaitMs){
  const folder=mkdtempSync(join(tmpdir(),'mojing-pvp-lobby-'))
  const expectedRevision=readQaLaunchCommit()
  if(expectedRevision)assert.equal(expectedRevision,execFileSync('git',['rev-parse','--verify','HEAD'],{cwd:new URL('../../',import.meta.url),encoding:'utf8'}).trim().slice(0,7))
@@ -63,7 +63,7 @@ async function scenario(test,delay){
  const reopenSupport=()=>{if(store){store.close();store=openStore()}}
  try{
   if(supportFolder)store=openStore()
-  service=await startPvpQaLobby({enabled:true,accounts,lookupAccount,ownTeam:IDs,lookup,lookupTarget,readOwnContactCode:actor=>codes[accounts.indexOf(actor)],directory:folder,fallback:fallback(delay),supportLoadout})
+  service=await startPvpQaLobby({enabled:true,accounts,lookupAccount,ownTeam:IDs,lookup,lookupTarget,readOwnContactCode:actor=>codes[accounts.indexOf(actor)],directory:folder,fallback:delay===null?null:fallback(delay),supportLoadout,maxWaitMs})
   const pages=[],outbound=[],errors=[]
   for(let side=0;side<2;side++){
    const context=await browser.newContext({viewport:side?{width:390,height:844}:{width:1280,height:800},reducedMotion:'reduce',serviceWorkers:'block'})
@@ -175,6 +175,43 @@ try{
    const interrupted=new Promise(resolve=>{process.once('SIGINT',resolve);process.once('SIGTERM',resolve)})
    await Promise.race([interrupted,...pages.map(page=>once(page,'close'))])
   },12000)
+ }else if(process.argv.includes('--queue-wait')){
+  const start=p=>p.getByRole('button',{name:'开始真人匹配',exact:true}).click()
+  const clock=p=>p.locator('#queue-clock')
+  await scenario(async({pages:[a,b],get,enter})=>{
+   await enter(a,'ranked');await start(a)
+   await a.getByText('正在等待同段真人，不会补 AI。',{exact:true}).waitFor()
+   await clock(a).waitFor()
+   assert.equal(await a.locator('#timer').innerText(),'')
+   const first=await get(0,'/pvp/queue')
+   assert.equal(first.body.status,'waiting')
+   assert.ok(first.body.expiresAt-first.body.serverNow>0)
+   const initial=Number((await clock(a).innerText()).match(/\d+/)[0])
+   await a.reload();await clock(a).waitFor()
+   const after=await get(0,'/pvp/queue')
+   assert.equal(after.body.expiresAt,first.body.expiresAt)
+   assert.ok(after.body.serverNow>=first.body.serverNow)
+   await a.waitForFunction(initial=>Number(document.getElementById('queue-clock').textContent.match(/\d+/)?.[0])<initial,initial)
+   await a.getByRole('button',{name:'取消排队',exact:true}).click()
+   await a.getByText('已取消排队。',{exact:true}).waitFor()
+   await clock(a).waitFor({state:'hidden'})
+   assert.equal((await get(0,'/pvp/queue')).body.status,'idle')
+   await enter(b,'ranked');await start(b)
+   await clock(b).waitFor()
+   await b.getByText('匹配已超时，未找到同段对手。可重新排队。',{exact:true}).waitFor()
+   assert.equal((await get(1,'/pvp/queue')).body.reason,'QUEUE_EXPIRED')
+   await clock(b).waitFor({state:'hidden'})
+   await b.getByRole('button',{name:'开始真人匹配',exact:true}).waitFor()
+  },null,7800)
+  await scenario(async({pages:[a],get,enter})=>{
+   await enter(a,'ranked');await start(a)
+   await a.getByText('正在等待同段真人。仅高 Rank 且有对等 AI 时才可能补位。',{exact:true}).waitFor()
+   await clock(a).waitFor()
+   await a.getByText('本机排位测试 · 对等 AI · 暂不计 Rank 或奖励',{exact:true}).waitFor()
+   await clock(a).waitFor({state:'hidden'})
+   assert.equal((await get(0,'/pvp/snapshot')).body.opponentKind,'ranked-ai')
+  },2700)
+  console.log('Windows Edge desktop/mobile: server waiting countdown survives refresh, cancel is explicit, expiry reports no same-band opponent, eligible AI transitions to a separate room timer.')
  }else{
  await scenario(async({pages:[a,b],get,enter,back,same,denied,evidence,reopenSupport})=>{
   const equip=async move=>{
