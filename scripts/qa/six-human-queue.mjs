@@ -1,0 +1,104 @@
+import { randomUUID } from 'node:crypto'
+
+const id = v => typeof v === 'string' && v.length > 0 && v.length <= 128 && v.trim() === v
+const roster = a => Array.isArray(a) && a.length === 3 && new Set(a).size === 3 && a.every(id)
+const error = code => ({ ok: false, code })
+const bands = new Set(['BRONZE','SILVER','GOLD','PLATINUM','DIAMOND','MASTER'])
+
+// The host supplies an authenticated account and a current server-owned admission lookup.
+// Nothing from this internal queue is an HTTP route or an award.
+export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow = 80, maxWaitMs = 120000 } = {}) {
+  if (typeof lookup !== 'function' || !Number.isSafeInteger(scoreWindow) || scoreWindow < 0 || scoreWindow > 200 ||
+      !Number.isSafeInteger(maxWaitMs) || maxWaitMs < 1000 || maxWaitMs > 600000) throw Error('Invalid queue settings')
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS six_human_queue (
+      sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+      account TEXT NOT NULL UNIQUE, team TEXT NOT NULL, expires INTEGER NOT NULL,
+      battle TEXT, side TEXT
+    );
+    CREATE TABLE IF NOT EXISTS six_human_admission (
+      battle TEXT PRIMARY KEY, started INTEGER NOT NULL, room TEXT NOT NULL
+    );
+  `)
+  const get = db.prepare('SELECT * FROM six_human_queue WHERE account=?')
+  const put = db.prepare('INSERT INTO six_human_queue(account,team,expires) VALUES(?,?,?)')
+  const remove = db.prepare('DELETE FROM six_human_queue WHERE account=? AND battle IS NULL')
+  const update = db.prepare('UPDATE six_human_queue SET battle=?,side=? WHERE account=? AND battle IS NULL')
+  const candidates = db.prepare('SELECT * FROM six_human_queue WHERE battle IS NULL AND account<>? ORDER BY sequence')
+  const prune = db.prepare('DELETE FROM six_human_queue WHERE battle IS NULL AND expires<=?')
+  const putAdmission = db.prepare('INSERT INTO six_human_admission VALUES(?,?,?)')
+  const find = db.prepare('SELECT room FROM six_human_admission WHERE battle=?')
+  const finish = db.prepare('DELETE FROM six_human_queue WHERE battle=?')
+  const safeNow = () => {
+    const now = clock()
+    if (!Number.isSafeInteger(now) || now < 0 || !Number.isSafeInteger(now + maxWaitMs)) throw Error('Invalid queue clock')
+    return now
+  }
+  const live = (account, team) => {
+    const p = lookup(account, team)
+    if (!p || !id(p.season) || !id(p.ruleVersion) || !bands.has(p.band) || !Number.isSafeInteger(p.rank) || p.rank < 0 ||
+        !Array.isArray(p.pets) || p.pets.length !== 3 ||
+        !p.pets.every((pet,i) => pet?.id === team[i] && id(pet.template) && id(pet.profileVersion))) return null
+    // Copy at intake; one player's later configuration cannot mutate a recorded match.
+    return { season:p.season, ruleVersion:p.ruleVersion, band:p.band, rank:p.rank, pets:JSON.parse(JSON.stringify(p.pets)) }
+  }
+  const view = row => row.battle
+    ? { ok:true, status:'matched', battleId:row.battle, side:row.side }
+    : { ok:true, status:'waiting', expiresAt:row.expires }
+  const enqueue = db.transaction((account, team, now) => {
+    prune.run(now)
+    let current = get.get(account)
+    if (current?.battle) return view(current)
+    const profile = live(account, team)
+    if (!profile) { remove.run(account); return error('ADMISSION_UNAVAILABLE') }
+    const serialized = JSON.stringify(team)
+    if (current && current.team !== serialized) return error('CANCEL_BEFORE_CHANGING_TEAM')
+    if (!current) {
+      put.run(account, serialized, now + maxWaitMs)
+      current = get.get(account)
+    }
+    for (const other of candidates.all(account)) {
+      const opponent = live(other.account, JSON.parse(other.team))
+      if (!opponent) { remove.run(other.account); continue }
+      if (profile.season !== opponent.season || profile.ruleVersion !== opponent.ruleVersion ||
+          profile.band !== opponent.band || Math.abs(profile.rank - opponent.rank) > scoreWindow ||
+          new Set([...profile.pets,...opponent.pets].map(p=>p.id)).size !== 6) continue
+      const battleId = randomUUID()
+      const pick = (account, p) => ({ account, pets:p.pets, role:'human' })
+      const room = { battleId, season:profile.season, band:profile.band, ruleVersion:profile.ruleVersion,
+        player:pick(other.account, opponent), enemy:pick(account, profile) }
+      putAdmission.run(battleId, now, JSON.stringify(room))
+      update.run(battleId,'player',other.account)
+      update.run(battleId,'enemy',account)
+      return view(get.get(account))
+    }
+    return view(current)
+  })
+  const cancel = db.transaction(account => {
+    if (get.get(account)?.battle) return error('MATCH_ALREADY_STARTED')
+    remove.run(account)
+    return { ok:true, status:'idle' }
+  })
+  return {
+    join(account, message) {
+      if (!id(account)) return error('LOGIN_REQUIRED')
+      if (!message || typeof message !== 'object' || Array.isArray(message) ||
+          Object.keys(message).length !== 1 || !Object.hasOwn(message,'teamPetIds') || !roster(message.teamPetIds))
+        return error('INVALID_TEAM')
+      return enqueue.immediate(account, message.teamPetIds, safeNow())
+    },
+    status(account) {
+      if (!id(account)) return error('LOGIN_REQUIRED')
+      const row = get.get(account)
+      return row && (row.battle || row.expires > safeNow()) ? view(row) : { ok:true, status:'idle' }
+    },
+    cancel(account) {
+      if (!id(account)) return error('LOGIN_REQUIRED')
+      return cancel.immediate(account)
+    },
+    // Only trusted round hosting may load admissions; never return this through a client route.
+    loadAdmission(battleId) { const row = find.get(battleId); return row ? JSON.parse(row.room) : null },
+    // Trusted terminal callback only, releases both queues without deleting the admission evidence.
+    release(battleId) { return finish.run(battleId).changes },
+  }
+}
