@@ -55,3 +55,7 @@
 ## 六宠离线页的事件呈现
 
 `node scripts/qa/verify-six-replay-ui.cjs` 需要 Edge 和 Playwright（可指定 `MOJING_PLAYWRIGHT_ROOT`）。测试在离线页注入仅 QA 的接收器，直接使用原页面的行动呈现：六只灵宠同时可见，快照 40 接护盾 41、治疗 42、终局 43。重叠重投不重复改血盾、战报、动效和终局节点；重新打开以 42 的快照恢复时持久盾仍显示，治疗动画不会重播。并没有给上线界面挂真实服务，不能和之前回环 HTTP 演练合并宣称真实端到端战斗已上线。
+
+## 受控事件字段桥（同源回环）
+
+`node scripts/qa/verify-six-wire-ui.cjs` 在本机 Edge 读合成 HTTP JSON 并调用原页面 action/render。仅接受已知角色、合法目标侧、固定事件字段和胜负枚举，拒绝附带计划、文本/HTML 或缺字段的输入。现阶段 HTTP 回环夹具的公开 damage 投影尚缺 move / absorbed / loss / ko；缺字段应拒绝且不推进游标。单目标合成载荷补齐后才能播放实际吸收与掉血。本测试不接真实战斗端点，也未验证群攻分组或跨回合恢复。
