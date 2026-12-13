@@ -62,7 +62,7 @@
           </button>
         </div>
         <div v-if="availablePets.length === 0" class="pool-empty">
-          暂无宠物，先去求签获取吧
+          暂无可选灵宠
         </div>
       </div>
     </div>

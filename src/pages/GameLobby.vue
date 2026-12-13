@@ -11,7 +11,8 @@ import { fetchCharacter, fetchProfile, fetchTitleStatus, type TitleStatus } from
 import { DEMO_PROFILE } from '@/api/demo'
 import type { CharacterState, Profile } from '@/api/types'
 import { SKINS } from '@/config/contentConfig'
-import { v3Events } from '@/api/v3'
+import { v3Events, v3Pets } from '@/api/v3'
+import type { V3PlayerPet } from '@/stores/game'
 import GameHud from '@/components/layout/GameHud.vue'
 import GameDock, { type DockItem } from '@/components/layout/GameDock.vue'
 import TaijiAltar from '@/components/pet/TaijiAltar.vue'
@@ -95,32 +96,14 @@ onMounted(async () => {
   })
 
   void loadActiveEventNotices()
+  void loadLobbyPets()
   const [nextProfile, nextCharacter] = await Promise.all([fetchProfile(), fetchCharacter()])
   profile.value = nextProfile
   character.value = nextCharacter
   portraitFailed.value = false
 })
 
-/* ---------------- 占位数据（M2 换接口） ---------------- */
-
-/**
- * 占位数据：只写「玩家侧」的个体差异（等级/觉醒/立绘）。
- * 名称、注音、风格、卦属一律从宠物库（docs/seeds/pets.json → PETS）读取，
- * 不在组件里另存一份，避免与数据库不一致。
- */
-interface DemoSlot {
-  petId: string
-  level: number
-  awaken: number
-}
-
-const DEMO_SLOTS: DemoSlot[] = [
-  { petId: 'pet_jiuweihu', level: 3, awaken: 0 },
-  { petId: 'pet_baize', level: 4, awaken: 1 },
-  { petId: 'pet_baihu', level: 7, awaken: 3 },
-  { petId: 'pet_yinyu', level: 7, awaken: 4 },
-]
-
+// 大厅品阶槽只展示已确认的本人灵宠。
 interface PetView {
   id: string
   name: string
@@ -134,11 +117,25 @@ interface PetView {
 }
 
 /** 宠物库 + 玩家实例合并；库中缺 id 时自动跳过，不产生半成品数据 */
-const demoPets = computed<Record<number, PetView>>(() => {
+// Only request released assets for the owned pet and exact form. Missing art uses the altar glyph.
+const releasedLobbyArt = new Set([
+  'baihu/form1.png','baihu/form4.png','luwu/form1.webp','qinglong/form1.png',
+  'xuanwu/form1.png','yangyu/form1.png','yingzhao/form1.webp','yinyu/form1.png',
+  'zheng/form1.webp','zhuque/form1.png',
+])
+function ownedPortrait(pet: NonNullable<ReturnType<typeof getPet>>, form: number): string {
+  const src = formImage(pet, form)
+  const base = '/pet-garden/pets/'
+  const relative = src.startsWith(base) ? src.slice(base.length) : ''
+  const exact = pet.id.replace(/^pet_/, '') + '/form' + form + '.'
+  return relative.startsWith(exact) && releasedLobbyArt.has(relative) ? src : ''
+}
+
+const ownedByTier = computed<Record<number, PetView>>(() => {
   const map: Record<number, PetView> = {}
-  for (const slot of DEMO_SLOTS) {
-    const tpl = getPet(slot.petId)
-    if (!tpl) continue
+  for (const slot of ownedPets.value) {
+    const tpl = getPet(slot.template_id)
+    if (!tpl || map[tpl.tier]) continue
     map[tpl.tier] = {
       id: tpl.id,
       name: tpl.name,
@@ -147,27 +144,46 @@ const demoPets = computed<Record<number, PetView>>(() => {
       tier: tpl.tier,
       trigram: tpl.trigram,
       level: slot.level,
-      awaken: slot.awaken,
+      awaken: slot.awakening_level || 0,
       // 形态 = 觉醒 + 1，不超过品阶上限；阴鱼首形态不会冒充高阶形态
-      image: formImage(tpl, Math.min(slot.awaken + 1, getTier(tpl.tier)?.formCount ?? 2)),
+      image: ownedPortrait(tpl, slot.form || 1),
     }
   }
   return map
 })
 
-const dockItems: DockItem[] = [
-  { key: 'battle', label: '斗法', glyph: '战' },
+const ownedPets = ref<V3PlayerPet[]>([])
+const petState = ref<'loading' | 'ready' | 'error'>('loading')
+const activeTier = ref(1)
+let tierSelected = false
+const hasPets = computed(() => petState.value === 'ready' && ownedPets.value.length > 0)
+const emptyRoster = computed(() => petState.value === 'ready' && ownedPets.value.length === 0)
+
+async function loadLobbyPets() {
+  try {
+    const { pets } = await v3Pets.getMyPets()
+    if (!Array.isArray(pets) || !pets.every(pet => typeof pet?.template_id === 'string')) throw Error('Unable to confirm inventory')
+    ownedPets.value = pets
+    petState.value = 'ready'
+    const first = ownedPets.value.map(pet => getPet(pet.template_id)).find(Boolean)
+    if (first && !tierSelected) activeTier.value = first.tier
+  } catch {
+    petState.value = 'error'
+  }
+}
+
+const dockItems = computed<DockItem[]>(() => [
+  { key: 'battle', label: hasPets.value ? '练习' : '阵容', glyph: '战', disabled: petState.value !== 'ready' },
   { key: 'collection', label: '图鉴', glyph: '册' },
   { key: 'ranking', label: '封神榜', glyph: '榜' },
   { key: 'shop', label: '集市', glyph: '市' },
   { key: 'quests', label: '课业', glyph: '课' },
   { key: 'achievements', label: '功名册', glyph: '印' },
   { key: 'pets', label: '灵宠', glyph: '宠' },
-]
+])
 
 /** 只给已建好的页面跳转，未建的按钮保持禁用（不留死链） */
 const DOCK_ROUTES: Record<string, string> = {
-  battle: '/duel',
   collection: '/collection',
   ranking: '/ranking',
   shop: '/shop',
@@ -177,6 +193,7 @@ const DOCK_ROUTES: Record<string, string> = {
 }
 
 function onDock(key: string) {
+  if (key === 'battle') return goBattle()
   const path = DOCK_ROUTES[key]
   if (path) void router.push(path)
 }
@@ -190,11 +207,10 @@ const quests = [
 
 /* ---------------- 交互状态 ---------------- */
 
-const activeTier = ref(3)
 const happy = ref(false)
 let happyTimer: ReturnType<typeof setTimeout> | undefined
 
-const current = computed<PetView | null>(() => demoPets.value[activeTier.value] ?? null)
+const current = computed<PetView | null>(() => ownedByTier.value[activeTier.value] ?? null)
 const currentTier = computed(() => getTier(activeTier.value))
 const accent = computed(() => currentTier.value?.bezelColor ?? '#a0a0a0')
 const aura = computed(() => Math.min(1, 0.2 + activeTier.value * 0.16))
@@ -203,6 +219,7 @@ const power = computed(() =>
 )
 
 function selectTier(tier: number) {
+  tierSelected = true
   activeTier.value = tier
 }
 
@@ -216,7 +233,7 @@ function onTouch() {
 }
 
 function goBattle() {
-  void router.push('/duel')
+  if (petState.value === 'ready') void router.push(hasPets.value ? '/duel' : '/student/battle')
 }
 
 function goGacha() {
@@ -296,7 +313,7 @@ onUnmounted(() => {
         </div>
 
         <!-- 以主角为主体；宠物在右前脚边，共用地面透视，不扭曲平面立绘。 -->
-        <div class="stage__scene" aria-label="修行者与灵宠并肩站立">
+        <div class="stage__scene" :aria-label="current ? '修行者与灵宠并肩站立' : '修行者'">
           <div class="stage__ground" aria-hidden="true" />
           <div class="stage__contact-shadow stage__contact-shadow--character" aria-hidden="true" />
           <div v-if="current" class="stage__contact-shadow stage__contact-shadow--pet" aria-hidden="true" />
@@ -336,13 +353,16 @@ onUnmounted(() => {
 
         <!-- 无极：尚未造物 -->
         <template v-else>
-          <div class="stage__empty">
-            <div class="stage__empty-glyph">☯</div>
-            <p class="stage__empty-title">无极 · 尚待造物</p>
-            <p class="stage__empty-desc">
-              集齐阴鱼与阳鱼后，可开启「造物」，创作只属于你的一只神兽。
-            </p>
-            <button class="gw-seal gw-seal--primary" disabled>前往造物（待开放）</button>
+          <div class="stage__empty" role="status">
+            <p v-if="petState === 'loading'" class="stage__empty-title">正在读取我的灵宠…</p>
+            <p v-else-if="petState === 'error'" class="stage__empty-title">暂时无法确认灵宠持有情况。</p>
+            <template v-else-if="emptyRoster">
+              <p class="stage__empty-title">还没有自己的灵宠</p>
+              <p class="stage__empty-desc">可以先看图鉴和阵容准备。正式对战尚未开放，这两处不扣积分。</p>
+              <RouterLink to="/collection" class="gw-seal">先看图鉴</RouterLink>
+              <RouterLink to="/student/battle" class="gw-seal">查看阵容准备</RouterLink>
+            </template>
+            <p v-else class="stage__empty-title">这一阶暂无已持有灵宠。</p>
           </div>
         </template>
       </main>
@@ -393,10 +413,11 @@ onUnmounted(() => {
     </div>
 
     <footer class="cta">
-      <button class="gw-seal gw-seal--primary" @click="goBattle">
-        斗法<span class="gw-seal__hint">耗 1 卦力</span>
-      </button>
-      <button class="gw-seal" @click="goGacha">求签<span class="gw-seal__hint">十连 45 灵石</span></button>
+      <button class="gw-seal gw-seal--primary" :disabled="petState !== 'ready'" @click="goBattle">
+          <template v-if="hasPets">旧版练习</template>
+          <template v-else>阵容准备</template>
+        </button>
+      <button class="gw-seal" @click="goGacha">求签<span class="gw-seal__hint">查看报价</span></button>
       <button class="gw-seal" @click="() => router.push('/ranking')">封神榜</button>
     </footer>
 

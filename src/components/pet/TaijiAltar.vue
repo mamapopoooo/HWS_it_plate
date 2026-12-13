@@ -78,7 +78,7 @@ const styleVars = computed(() => ({
     <!-- 立绘 -->
     <div class="altar__holder">
       <img
-        v-if="!failed"
+        v-if="image && !failed"
         :src="image"
         :alt="alt"
         class="altar__img"
