@@ -367,16 +367,10 @@ router.get('/battle/:id/state', (req, res) => {
   })
 })
 
-// GET /api/game/rankings - 获取排行榜
-router.get('/rankings', (req, res) => {
-  const rankings = db.prepare(`
-    SELECT r.*, u.username
-    FROM rankings r
-    JOIN users u ON r.user_id = u.id
-    ORDER BY r.mmr DESC
-    LIMIT 50
-  `).all()
-  res.json({ rankings })
+// Retired v1 leaderboard; clients must use an authenticated, anonymized current rank API.
+router.get('/rankings', (_req, res) => {
+  res.set('Cache-Control', 'no-store')
+  res.status(410).json({ code: 'LEGACY_RANKING_RETIRED', error: '旧榜单已停用，请打开新版排行榜' })
 })
 
 export default router
