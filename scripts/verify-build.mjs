@@ -5,7 +5,7 @@
  * 用法：node scripts/verify-build.mjs
  * 检查项：
  *   1. dist 存在且 index.html 引用的是 /pet-garden/ 基路径（部署在子路径下，写错就整站白屏）
- *   2. index.html 的资源及 CSS 引用的站内静态文件都存在且非空
+ *   2. 入口、CSS 和首发角色皮肤引用的站内静态文件都存在且非空
  *   3. 已列入验收的 v3 页面各自产出独立分包
  *   4. v1 页面（Home / PetPreview / 旧 Battle）不再出现在产物里
  *   5. 打印产物体积，超阈值告警
@@ -34,7 +34,7 @@ if (!html.includes('/pet-garden/')) {
 const refs = [...html.matchAll(/(?:src|href)="(\/pet-garden\/[^"]+)"/g)].map((m) => m[1])
 function checkRef(ref, owner) {
   const rel = ref.slice(BASE.length).split(/[?#]/, 1)[0]
-  if (rel.includes('\\') || rel.split('/').some((part) => !part || part === '.' || part === '..')) {
+  if (!ref.startsWith(BASE) || rel.includes('\\') || rel.split('/').some((part) => !part || part === '.' || part === '..')) {
     problems.push(owner + " 引用了无效的站内资源路径: " + ref)
     return
   }
@@ -42,6 +42,14 @@ function checkRef(ref, owner) {
   if (!file?.isFile() || file.size === 0) problems.push(owner + " 引用了不存在或为空的资源: " + ref)
 }
 for (const ref of refs) checkRef(ref, 'index.html')
+
+// Starter outfits and unlocked seed catalog are release inputs; timed/earned skins are not on sale.
+const { skins } = JSON.parse(readFileSync(new URL('../docs/seeds/skins.json', import.meta.url), 'utf8'))
+const launchSkins = skins.filter(skin => skin.unlock === null)
+for (const skin of launchSkins) {
+  if (typeof skin.image !== 'string') problems.push('首发皮肤缺少图片路径: ' + skin.id)
+  else checkRef(skin.image, '首发皮肤 ' + skin.id)
+}
 
 const files = readdirSync(ASSETS)
 for (const file of files.filter((name) => name.endsWith('.css'))) {
@@ -110,7 +118,7 @@ if (warnings.length > 0) {
 
 console.log('\n=== 结果 ===')
 if (problems.length === 0) {
-  console.log('通过：构建产物可用于部署')
+  console.log('通过：构建产物自检通过，未执行部署')
   process.exit(0)
 }
 problems.forEach((p) => console.log('问题: ' + p))

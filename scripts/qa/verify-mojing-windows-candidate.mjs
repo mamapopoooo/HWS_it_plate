@@ -29,6 +29,7 @@ const extra=[
  ['full project unit regression','node_modules/vitest/vitest.mjs','run'],
  ['type check','node_modules/vue-tsc/bin/vue-tsc.js','--noEmit'],
  ['production frontend build','node_modules/vite/bin/vite.js','build'],
+ ['production static assets and launcher outfits','scripts/verify-build.mjs'],
 ]
 const checks=[...quick,...(full?extra:[])]
 if(flags.has('--list')){
