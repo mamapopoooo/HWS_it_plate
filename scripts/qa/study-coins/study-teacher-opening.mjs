@@ -4,6 +4,8 @@ import { db } from '../../../server/db.js';
 import { previewPath } from './study-signed-preview.mjs';
 
 // Reuses the reviewed explicit teacher/class/revocation predicate, not the awards capability.
+export const signedTeacherClassStatusPath=previewPath+'/teacher-my-class-status';
+
 export function mountStudyTeacherOpening(app, { env, quiz, readOnly = false, pilot = null, perfectTotals = null }) {
   if (process.platform !== 'win32' || env.NODE_ENV !== 'development' ||
       env.MOJING_STUDY_SESSION_QA !== '1' || env.MOJING_STUDY_TEACHER_QA !== '1' ||
@@ -83,10 +85,12 @@ export function mountStudyTeacherOpening(app, { env, quiz, readOnly = false, pil
       next();
     } : requireSigned;
     const reader = express.Router();
-    reader.get('/',requireReader,(req,res)=>{
+    const signedOwn=env.MOJING_STUDY_SIGNED_TEACHER_QA==='1' && !perfect && db.prepare(`
+      SELECT g.class_id AS classId,g.grade,c.name AS label ${delegatedClasses} AND u.class_id_ref=g.class_id`);
+    const readClasses=(req,res)=>{
       if (Object.keys(req.query).length || req.get('content-length') || req.get('transfer-encoding'))
         return res.status(400).json({ok:false,code:'INVALID_INPUT'});
-      const allowed=pilot ? limited.all(req.studyPilot.sub,req.studyPilot.grant,req.studyPilot.generation) : list.all(req.userId);
+      const allowed=req.signedOwnTeacher ? signedOwn.all(req.userId) : pilot ? limited.all(req.studyPilot.sub,req.studyPilot.grant,req.studyPilot.generation) : list.all(req.userId);
       if (!allowed.length) return res.status(403).json({ok:false,code:'CLASS_STATUS_UNAVAILABLE'});
       if(perfect){
         const {label,classId}=allowed[0], {week,pendingCount,proposedPoints}=perfectTotals(classId);
@@ -99,6 +103,11 @@ export function mountStudyTeacherOpening(app, { env, quiz, readOnly = false, pil
           : {label,grade,state:'closed'};
       });
       return res.json({ok:true,classes});
+    };
+    reader.get('/',requireReader,readClasses);
+    if(signedOwn)app.get(signedTeacherClassStatusPath,requireSigned,(req,res)=>{
+      req.signedOwnTeacher=true;
+      return readClasses(req,res);
     });
     app.use(previewPath+(perfect?'/teacher-perfect-review':'/teacher-class-status'),reader);
     return pilot ? { renew:(teacherId,classId)=>pilotGrant(teacherId,classId,true),
