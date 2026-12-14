@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import { join } from 'node:path'
+import { startStorySlice } from './pve-story-slice.mjs'
+
+const require=process.env.MOJING_PLAYWRIGHT_ROOT?createRequire(join(process.env.MOJING_PLAYWRIGHT_ROOT,'package.json')):createRequire(import.meta.url)
+const {chromium}=require('playwright-core')
+process.env.NODE_ENV='development'
+const browser=await chromium.launch({channel:'msedge',headless:true,args:['--mute-audio','--disable-background-networking','--disable-sync','--disable-extensions']})
+try{
+ for(const width of [320,1280]){
+  const app=await startStorySlice({enabled:true})
+  const ctx=await browser.newContext({viewport:{width,height:820},serviceWorkers:'block'})
+  const p=await ctx.newPage(), errors=[], outside=[]
+  if(width===320)await (await ctx.newCDPSession(p)).send('Emulation.setCPUThrottlingRate',{rate:4})
+  p.on('pageerror',e=>errors.push(e.message))
+  await p.route('**/*',r=>{if(!r.request().url().startsWith(app.url+'/')){outside.push(r.request().url());return r.abort()}return r.continue()})
+  const get=()=>ctx.request.get(app.url+'/state').then(r=>r.json())
+  const button=id=>p.locator('[data-stage="'+id+'"]')
+  const round=number=>p.waitForFunction(n=>document.querySelector('#turn')?.textContent.includes('第 '+n+' 回合'),number)
+  const start=async id=>{await button(id).click();await round(1)}
+  const choose=async(pet,move,target)=>{
+   await p.locator('#move-'+pet).selectOption(move)
+   await p.locator('#target-'+pet).selectOption(target)
+  }
+  async function play(){
+   const before=(await get()).room
+   await round(before.round)
+   const response=p.waitForResponse(r=>r.url()===app.url+'/turn')
+   await p.locator('#commit').click()
+   const r=await response
+   assert.equal(r.status(),200,await r.text())
+   const {room}=await r.json()
+   for(const mark of before.warnings){
+    const e=room.events.find(x=>x.actor===mark.actor&&x.kind==='damage')
+    if(e)assert.equal(e.target,mark.target,'executed target must match advertised target')
+   }
+   return room
+  }
+  async function finish(reward){
+   let room=(await get()).room
+   for(let i=0;i<12&&!room.result;i++)room=await play()
+   assert.equal(room.result,'win')
+   assert.deepEqual(room.reward,reward)
+  }
+  const small={coin:10,xp:15}, boss={coin:20,xp:30}
+  try{
+   await p.goto(app.url);await button('story-1').waitFor()
+   assert(await button('zhange-listen').isDisabled());assert(await button('tower-1').isDisabled())
+   for(const id of ['story-1','story-focus','story-ward','story-heal','story-boss']){
+    await start(id);await finish(id==='story-boss'?boss:small)
+   }
+   await p.locator('[data-stage="zhange-listen"]:enabled').waitFor();assert(await button('tower-1').isEnabled())
+   assert(await button('zhange-boss').isDisabled())
+   await start('zhange-listen')
+   await p.getByText(/攻击预告：听石影（击石鸣 · 重击） → 狰/).waitFor()
+   await choose('p3','ward','p1')
+   const listen=await play()
+   assert(listen.events.some(x=>x.actor==='e1'&&x.target==='p1'&&x.absorbed===28&&x.loss===4))
+   await finish(small)
+
+   await start('zhange-swap')
+   await choose('p1','hit','e2');await choose('p2','hit','e3');await choose('p3','ward','p1')
+   const swap1=await play()
+   assert(swap1.events.some(x=>x.actor==='e1'&&x.target==='p1'&&x.absorbed===28))
+   await round(2);await p.getByText(/轮痕影（换向重击） → 陆吾/).waitFor()
+   await choose('p3','ward','p3')
+   const swap2=await play()
+   assert(swap2.events.some(x=>x.actor==='e1'&&x.target==='p3'&&x.absorbed===28))
+   await finish(small)
+
+   await start('zhange-echo')
+   await p.getByText(/应声慢攻手（应声重击） → 陆吾/).waitFor()
+   await choose('p1','hit','e2');await choose('p3','hit','e2')
+   const echo=await play()
+   assert(echo.events.some(x=>x.target==='e2'&&x.ko))
+   assert(echo.events.some(x=>x.actor==='e2'&&x.kind==='cancelled'))
+   assert(!echo.events.some(x=>x.actor==='e2'&&x.kind==='damage'))
+   await finish(small)
+
+   await start('zhange-offbeat')
+   await p.getByText(/重拍影（重击） → 狰.*轻拍影（轻击） → 陆吾/).waitFor()
+   await choose('p2','heal','p3');await choose('p3','ward','p1')
+   const off=await play(), index=(actor,target,kind)=>off.events.findIndex(x=>x.actor===actor&&x.target===target&&x.kind===kind)
+   const ward=index('p3','p1','shield'), heavy=index('e1','p1','damage'), light=index('e2','p3','damage'), heal=index('p2','p3','heal')
+   assert(ward>=0&&heavy>ward&&light>=0&&heal>light)
+   assert.equal(off.events[heavy].absorbed,28);assert.equal(off.events[heal].amount,34)
+   await finish(small)
+
+   await start('zhange-boss')
+   await p.getByText(/五尾狰影（击石鸣 · 重击） → 陆吾/).waitFor()
+   await choose('p1','hit','e2');await choose('p2','hit','e2');await choose('p3','ward','p3')
+   const first=await play()
+   assert(first.events.some(x=>x.actor==='e1'&&x.target==='p3'&&x.absorbed===28))
+   assert(first.events.some(x=>x.actor==='e2'&&x.kind==='cancelled'))
+   await finish(boss)
+   const complete=await get()
+   assert.equal(complete.coin,120);assert.deepEqual(complete.roster.map(x=>x.xp),[180,180,180])
+   assert(complete.map.filter(x=>x.id.startsWith('zhange-')).every(x=>x.cleared))
+   assert(!complete.map.find(x=>x.id==='tower-1').cleared)
+   await p.locator('#lore summary').click()
+   await p.locator('#chapter-interlude').waitFor(); assert.match(await p.locator('#chapter-interlude').innerText(),/风物驿站/)
+   await start('zhange-boss');await finish(null)
+   assert.equal((await get()).coin,120)
+   await start('tower-1');await finish({coin:5,xp:15})
+   await p.reload();await p.getByText('测试灵币：125',{exact:true}).waitFor()
+   const archive=p.locator('#chapter-archive details[data-entry="zhange-boss"]')
+   await archive.locator('summary').click()
+   await archive.getByText(/五条尾巴、一只角/).waitFor()
+   await archive.getByText(/这段驿站故事不出自原典/).waitFor()
+   assert.deepEqual((await get()).roster.map(x=>x.xp),[195,195,195])
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+   assert.deepEqual(errors,[]);assert.deepEqual(outside,[])
+  }finally{await ctx.close();await app.close()}
+  console.log('PASS Windows Edge muted '+width+': five Zhange battles, exact marked targets, alternating guard, interrupt, shield/heal, archive, independent tower and no double award')
+ }
+}finally{await browser.close()}

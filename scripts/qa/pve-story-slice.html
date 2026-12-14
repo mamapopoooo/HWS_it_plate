@@ -21,11 +21,12 @@ meter{width:100%;height:18px}.foe meter{accent-color:#eda499}#battle:not([hidden
 #stage-art .silhouette{display:block;width:56%;height:58%;position:relative;background:linear-gradient(135deg,#767373,#474857);clip-path:polygon(50% 7%,62% 22%,70% 29%,83% 22%,94% 52%,83% 75%,94% 82%,74% 94%,40% 91%,13% 97%,6% 84%,15% 60%,9% 47%,22% 28%,37% 31%);filter:drop-shadow(0 4px 2px #352b35)}
 @media(max-width:480px){#stage-art{aspect-ratio:1.55 / 1}#stage-art .figure{width:27%;height:40%}}
 </style>
-<main><h1>山海行记</h1><p>仅本机试玩 · 昆仑首章五关与观山塔第 1 层。借用三宠，无需账号。测试灵币不能购买真实物品。 <span id="save-mode"></span></p>
+<main><h1>山海行记</h1><p>仅本机试玩 · 昆仑守卷、章莪听石与观山塔第 1 层。借用三宠，无需账号。测试灵币不能购买真实物品。 <span id="save-mode"></span></p>
 <section aria-label="关卡"><h2>剧情与爬塔</h2><div id="stages"></div><p id="wallet"></p><p id="roster"></p></section>
+<section id="chapter-archive" hidden><h2>章莪图鉴与风物驿站</h2><div id="chapter-entries"></div></section>
 <p id="notice" role="alert"></p>
 <section id="battle" hidden><h2 id="stage"></h2><p id="lead"></p><p id="turn"></p><div id="stage-art" aria-label="战场美术预览"><img class="terrain" src="/art/kunlun-gate.webp" alt="昆仑山门与石坪"><div id="figures"></div></div><div id="cards"></div><p id="message" role="status"></p>
-<button id="commit">执行本轮</button><details id="lore" hidden><summary>展开图鉴</summary><p id="loreText"></p></details><ol id="events" aria-label="行动记录"></ol></section>
+<button id="commit">执行本轮</button><details id="lore" hidden><summary>展开图鉴</summary><p id="loreText"></p><p id="chapter-interlude" hidden></p></details><ol id="events" aria-label="行动记录"></ol></section>
 </main>
 <script>
 const $=id=>document.getElementById(id)
@@ -51,21 +52,33 @@ function render(){
   const b=make('button',s.label+(s.cleared?'（已通关）':s.unlocked?'':'（未解锁）'));b.dataset.stage=s.id
   b.disabled=!s.unlocked||!!inProgress;b.onclick=()=>command('/start',{stage:s.id});return b
  }))
+ const lessons=current.map.filter(x=>x.id.startsWith('zhange-')&&x.cleared)
+ const archive=$('chapter-entries')
+ const expanded=new Set([...archive.querySelectorAll('details[open]')].map(x=>x.dataset.entry))
+ $('chapter-archive').hidden=!lessons.length
+ archive.replaceChildren(...lessons.map(x=>{
+  const d=make('details');d.dataset.entry=x.id;d.open=expanded.has(x.id)
+  d.append(make('summary',x.label),make('p',x.lore))
+  if(x.interlude)d.append(make('p',x.interlude))
+  return d
+ }))
  $('battle').hidden=!room
  if(!room)return
  const s=current.map.find(s=>s.id===room.stage)
  $('stage').textContent=s.label;$('lead').textContent=s.lead
  $('turn').textContent=room.result?'对战结束':'第 '+room.round+' 回合 · 灵力 '+room.state.energy.player+' / 100（下一轮 +20）'
  $('lore').hidden=room.result!=='win';$('loreText').textContent=s.lore
+ $('chapter-interlude').hidden=room.result!=='win'||!s.interlude;$('chapter-interlude').textContent=s.interlude??''
  $('message').textContent=room.result==='win'?(room.reward?'首通：+'+room.reward.coin+' 灵币，每只参战宠 +'+room.reward.xp+' 经验':'重复通关，已领过首通奖励'):room.result==='loss'?'挑战未通过，可免费重试':room.result==='draw'?'到达回合上限，可免费重试':'敌方将集中攻击血量最低的己方灵宠。'
  $('commit').hidden=!!room.result;$('commit').disabled=!!room.result
  const names=Object.fromEntries(room.state.pets.map(p=>[p.id,p.name]))
- if(room.warnings.length)$('message').textContent='攻击预告：'+room.warnings.map(x=>names[x.actor]+' → '+names[x.target]).join('；')
+ if(room.warnings.length)$('message').textContent='攻击预告：'+room.warnings.map(x=>names[x.actor]+(x.signal?'（'+x.signal+'）':'')+' → '+names[x.target]).join('；')
  $('events').replaceChildren(...room.events.map(e=>make('li',names[e.actor]+' → '+(names[e.target]??'全体')+'：'+({heal:'治疗 +'+e.amount,shield:'护盾 +'+e.amount,damage:'伤害 '+e.loss+(e.absorbed?'，护盾挡 '+e.absorbed:'')+(e.ko?'，倒下':''),cancelled:'未出手',target_down:'目标已倒下'})[e.kind])))
  const tower=s.id.startsWith('tower-'), terrain=$('stage-art').querySelector('.terrain')
  $('stage-art').dataset.tower=String(tower)
- const terrainPath=tower?'/art/tower-battle.webp':'/art/kunlun-gate.webp'
- if(terrain.getAttribute('src')!==terrainPath){terrain.src=terrainPath;terrain.alt=tower?'观山塔夜景与石台':'昆仑山门与石坪'}
+ $('stage-art').dataset.chapter=s.id.startsWith('zhange-')?'zhange':tower?'tower':'kunlun'
+ const zhange=s.id.startsWith('zhange-');const terrainPath=tower?'/art/tower-battle.webp':zhange?'/art/zhange-battle.webp':'/art/kunlun-gate.webp'
+ if(terrain.getAttribute('src')!==terrainPath){terrain.src=terrainPath;terrain.alt=tower?'观山塔夜景与石台':zhange?'章莪山岩与试炼石场':'昆仑山门与石坪'}
  const sprites={p1:['pet-zheng-form1.webp','狰'],p2:['pet-chiru-form1.webp','赤鱬'],p3:['pet-luwu-form1.webp','陆吾']}
  $('figures').replaceChildren(...room.state.pets.map(p=>{
   const figure=make('figure');figure.className='figure';figure.dataset.id=p.id;figure.dataset.down=String(p.hp===0)
