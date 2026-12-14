@@ -1,3 +1,4 @@
+import { zhangeBossPractice } from "./pve-story-zhange-practice.fixture.mjs"
 import { kunlunBossPractice } from './pve-story-kunlun-practice.fixture.mjs'
 import { pvePick,pveFillOpen,expectUnaffordable } from './pve-surface-actions-test.mjs'
 import assert from 'node:assert/strict'
@@ -29,7 +30,7 @@ try{
   }
   async function play(){
    const before=(await get()).room
-   for(const {actor,move,target} of kunlunBossPractice(before)??[])await pvePick(p,actor,move,target)
+   for(const {actor,move,target} of kunlunBossPractice(before)??zhangeBossPractice(before)??[])await pvePick(p,actor,move,target)
    await pveFillOpen(p)
    await round(before.round)
    const response=p.waitForResponse(r=>r.url()===app.url+'/turn')
@@ -95,12 +96,13 @@ try{
    await finish(small)
 
    await start('zhange-boss')
+   assert.match(await p.locator('#lead').innerText(),/48\/56/)
+   assert.equal((await get()).room.state.pets.find(p=>p.id==='p3').hp,48)
    await p.waitForFunction(()=>{const x=document.querySelector('#figures [data-foe-art=zheng-shadow] img');return x?.complete&&x.naturalWidth>0&&x.getAttribute('src')==='/art/pet-zheng-form1.webp'})
    await p.getByText(/五尾狰影（击石鸣 · 重击） → 陆吾/).waitFor()
-   await choose('p1','hit','e2');await choose('p2','hit','e2');await choose('p3','ward','p3')
    const first=await play()
-   assert(first.events.some(x=>x.actor==='e1'&&x.target==='p3'&&x.absorbed===28))
-   assert(first.events.some(x=>x.actor==='e2'&&x.kind==='cancelled'))
+   assert(first.events.some(x=>x.actor==='e1'&&x.target==='p3'&&x.kind==='damage'))
+   assert(first.events.some(x=>x.actor==='e2'&&x.target==='p2'&&x.absorbed===28))
    await finish(boss)
    const complete=await get()
    assert.equal(complete.coin,120);assert.deepEqual(complete.roster.map(x=>x.xp),[180,180,180])

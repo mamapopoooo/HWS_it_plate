@@ -22,11 +22,11 @@ export const zhangeStages=[
     {name:'轻拍影',speed:42,target:'p3',warn:true,signal:'轻击'},
     {name:'余音影',speed:33,target:'p2'}] },
  { id:'zhange-boss', label:'章莪听石 · 五尾石庭',
-   lead:'五尾石庭里，一声击石鸣带动两道回响。看清主影轮换点名，再决定先拆应声手，还是用盾留住队伍。',
+   lead:"过错拍台时，陆吾被落石擦伤。本关固定以 48/56 生命入场，不继承上场伤势。狰影先手交替点名陆吾和狰，应声影同时重击赤鱬。可以先给赤鱬上盾、用群攻压低三影；也可以先合击应声影，下一轮让赤鱬给撑过重击的陆吾慢疗。",
    lore:'原典：《山海经·西山经》中的狰，形似赤豹，有五条尾巴、一只角，声音像击石。首领、回响和石庭均为游戏改编。',
    interlude:'风物驿站（游戏过场）：旅人在石阶边放下一壶热茶，请队伍歇脚，把刚刚听见的山声记进《山海行记》。这段驿站故事不出自原典。',
-   coin:20,xp:30,enemies:[57,36,34],enemyRules:[
-    {name:'五尾狰影',move:'bite',speed:43,targets:['p3','p1'],warn:true,signal:'击石鸣 · 重击'},
-    {name:'应声护影',move:'bite',speed:28,target:'p2',warn:true,signal:'回响重击'},
+   coin:20,xp:30,enemies:[75,48,42],wounds:{p3:48},enemyRules:[
+    {name:'五尾狰影',move:'bite',speed:68,targets:['p3','p1'],warn:true,signal:'击石鸣 · 重击'},
+    {name:'应声护影',move:'bite',speed:54,target:'p2',warn:true,signal:'回响重击'},
     {name:'石纹护影',speed:35,target:'p1',warn:true,signal:'石纹轻击'}] },
 ]

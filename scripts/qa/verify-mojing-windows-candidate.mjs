@@ -18,6 +18,7 @@ const quick=[
  ['unranked student: free starter roster to a friendly match',qa+'verify-six-pvp-starter-friendly.mjs'],
  ['Shared battle clicks and chapter scroll',qa+'verify-mojing-battle-scroll.edge.mjs'],
  ['Kunlun boss difficulty and unchanged receipts',qa+'pve-story-difficulty.edge.mjs'],
+ ['Zhange boss tactics and no default-roster basic-only win',qa+'verify-pve-late-tactics.mjs'],
  ['Server-owned PvP stage rotation',qa+'six-human-pvp-map.check.mjs'],
  ['Ranked mirror deadline and durable single admission',qa+'six-human-ranked-mirror.check.mjs'],
  ['Actual ranked mirror and test Rank in Windows Edge',qa+'verify-six-human-ranked-mirror.edge.mjs'],

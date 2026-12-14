@@ -1,3 +1,4 @@
+import { zhangeBossPractice } from "./pve-story-zhange-practice.fixture.mjs"
 import assert from 'node:assert/strict'
 import { kunlunBossPractice } from './pve-story-kunlun-practice.fixture.mjs'
 import { existsSync, realpathSync, unlinkSync } from 'node:fs'
@@ -41,7 +42,7 @@ function actions({room}){
 // same resolver, but only app.turn decides the real outcome and writes receipts.
 function tactics(view){
  const {room}=view, hit=(actor,target)=>({actor,move:'hit',target}), ward=target=>({actor:'p3',move:'ward',target})
- const kunlun=kunlunBossPractice(room)
+ const kunlun=kunlunBossPractice(room)??zhangeBossPractice(room)
  if(kunlun)return kunlun
  if(room.round===1){
   if(['tower-2','tower-4','tower-10'].includes(room.stage))return [hit('p1','e3'),hit('p2','e3'),ward(room.stage==='tower-4'?'p3':'p1')]

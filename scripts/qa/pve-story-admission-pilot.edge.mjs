@@ -1,3 +1,4 @@
+import { zhangeBossPractice } from "./pve-story-zhange-practice.fixture.mjs"
 import assert from 'node:assert/strict'
 import { kunlunBossPractice } from './pve-story-kunlun-practice.fixture.mjs'
 import { randomUUID } from 'node:crypto'
@@ -14,7 +15,7 @@ import { resolveSixRound } from '../../shared/six/round.mjs'
 
 // Predicts legal player choices for automation only. HTTP turn() is authoritative.
 function tactics(room){
- const kunlun=kunlunBossPractice(room)
+ const kunlun=kunlunBossPractice(room)??zhangeBossPractice(room)
  if(kunlun)return kunlun
  const state=room.state, team=state.pets.filter(x=>x.side==='player'&&x.hp), foes=state.pets.filter(x=>x.side==='enemy'&&x.hp)
  const level=towerStages.find(x=>x.id===room.stage)
