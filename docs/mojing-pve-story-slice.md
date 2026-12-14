@@ -7,3 +7,5 @@ $env:NODE_ENV = 'development'
 node scripts/qa/pve-story-slice.mjs --play
 ```
 把打印的本机链接打开；Ctrl+C 结束。不要用此入口对外开放。可选存档：用 `node scripts/qa/pve-story-slice.mjs --play --new-save` 创建，重开时把输出的 `--save-slot=...` 加在同一命令的 `--play` 后面。此版本存档只支持当前三关与固定测试奖励，换关卡表前须迁移成按关卡 ID 记录的格式。自动化验证：`node scripts/qa/pve-story-slice.edge.mjs`（Edge 与 playwright-core）及 `node scripts/qa/pve-story-save.check.mjs`（独立 Windows 进程）。
+
+本机战场预览已接昆仑山门、赤鱬候选立绘，并复用狰和陆吾。敌方仍用剪影，观山塔当前用暗色预览，未替代正式塔背景。赤鱬的鱼身人面来自《南山经》，治疗为游戏设定；未更改养成或战斗数据。

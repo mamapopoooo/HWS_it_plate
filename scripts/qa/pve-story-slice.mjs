@@ -69,6 +69,12 @@ export function createStorySlice(save=null) {
 export async function startStorySlice({enabled=false,saveSlot}={}) {
  if(process.platform!=='win32'||process.env.NODE_ENV!=='development'||!enabled)throw Error('Windows 本机 PvE QA 未开启')
  const html=await readFile(new URL('./pve-story-slice.html',import.meta.url),'utf8')
+ const assets=new Map(await Promise.all(Object.entries({
+  '/art/kunlun-gate.webp':'./pve-art/kunlun-gate.webp',
+  '/art/pet-chiru-form1.webp':'./pve-art/pet-chiru-form1.webp',
+  '/art/pet-zheng-form1.webp':'../../public/pets/zheng/form1.webp',
+  '/art/pet-luwu-form1.webp':'../../public/pets/luwu/form1.webp',
+ }).map(async ([route,file])=>[route,await readFile(new URL(file,import.meta.url))])))
  const save=saveSlot===undefined?null:openStorySave(saveSlot,map.length)
  const game=createStorySlice(save)
  const server=createServer(async(req,res)=>{
@@ -79,6 +85,10 @@ export async function startStorySlice({enabled=false,saveSlot}={}) {
   try {
    if(req.method==='GET'&&req.url==='/')return send(200,html,false)
    if(req.method==='GET'&&req.url==='/state')return send(200,game.view())
+   if(req.method==='GET'&&assets.has(req.url)){
+    res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
+    return res.end(assets.get(req.url))
+   }
    if(req.method!=='POST'||!['/start','/turn'].includes(req.url))return send(404,{error:'没有该入口'})
    if(req.headers.origin&&req.headers.origin!=='http://127.0.0.1:'+server.address().port)return send(403,{error:'仅本机试玩页面'})
    if(req.headers['content-type']!=='application/json')return send(400,{error:'无效请求'})
