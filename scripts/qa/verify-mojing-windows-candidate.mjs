@@ -18,6 +18,8 @@ const quick=[
  ['unranked student: free starter roster to a friendly match',qa+'verify-six-pvp-starter-friendly.mjs'],
  ['authoritative rank review with no awards',qa+'six-human-ranked-review.check.mjs'],
  ['signed study coin balance across processes',lesson+'study-signed-wallet-cold.check.mjs'],
+ ['weekly perfect-score review rules',lesson+'study-perfect-review.check.mjs'],
+ ['signed perfect-score review and separate wallet in Edge',lesson+'study-signed-wallet.edge.mjs'],
  ['teacher monthly permissions and review',lesson+'study-teacher-monthly.edge.mjs'],
  ['production artifact guard canaries',qa+'verify-six-human-release-isolation.mjs','--self-test'],
 ]
