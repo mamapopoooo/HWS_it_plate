@@ -21,23 +21,26 @@ const fight = level => ({ energy:{player:45,enemy:0}, pets:[
  ...level.enemies.map((hp,i)=>({id:'e'+(i+1),name:['守卷影','山石影','松风影'][i],hp,max:hp,speed:35-i,shield:0,side:'enemy',skills:['thorn']}))
 ] })
 
-export function createStorySlice(save=null) {
- let memoryCleared=0,room=null
- const progress=()=>save?save.read():memoryCleared
+export function createStorySlice(save=null, catalog=map) {
+ if(new Set(catalog.map(x=>x.id)).size!==catalog.length)throw Error('Duplicate QA stage ID')
+ const memory=new Map()
+ let room=null
+ const progress=()=>save?save.read():[...memory.values()]
+ const unlocked=(i,cleared)=>i===0||cleared.has(catalog[i].id)||cleared.has(catalog[i-1].id)
  const view = () => {
-  const cleared=progress(), levels=map.slice(0,cleared)
-  const coin=levels.reduce((total,x)=>total+x.coin,0), xp=levels.reduce((total,x)=>total+x.xp,0)
+  const receipts=progress(), cleared=new Set(receipts.map(x=>x.stage))
+  const coin=receipts.reduce((total,x)=>total+x.coin,0), xp=receipts.reduce((total,x)=>total+x.xp,0)
   return {
-   map:map.map(({enemies,...stage},i)=>({...stage,unlocked:i<=cleared,cleared:i<cleared})),
+   map:catalog.map(({enemies,...stage},i)=>({...stage,unlocked:unlocked(i,cleared),cleared:cleared.has(stage.id)})),
    roster:starters.map(({id,name})=>({id,name,xp})), coin, saved:!!save,
    room:structuredClone(room), names,
   }
  }
  function start(stage) {
-  const i=map.findIndex(x=>x.id===stage)
-  if(i<0||i>progress())throw Error('关卡尚未解锁')
+  const i=catalog.findIndex(x=>x.id===stage)
+  if(i<0||!unlocked(i,new Set(progress().map(x=>x.stage))))throw Error('关卡尚未解锁')
   if(room&&!room.result)throw Error('请先完成当前对战')
-  room={id:randomUUID(),stage,round:1,state:fight(map[i]),result:null,reward:null,events:[]}
+  room={id:randomUUID(),stage,round:1,state:fight(catalog[i]),result:null,reward:null,events:[]}
   return view()
  }
  function turn({id,round,choices}) {
@@ -50,11 +53,12 @@ export function createStorySlice(save=null) {
   const living=side=>out.state.pets.some(p=>p.side===side&&p.hp)
   const allies=living('player'), foes=living('enemy')
   const result=!allies&&!foes?'draw':!foes?'win':!allies?'loss':round>=12?'draw':null
-  const index=map.findIndex(x=>x.id===room.stage)
   let reward=null
-  if(result==='win'&&index===progress()){
-   const advanced=save?save.advance(index+1):(memoryCleared=index+1,true)
-   if(advanced)reward={coin:map[index].coin,xp:map[index].xp}
+  if(result==='win'){
+   const {id:stage,coin,xp}=catalog.find(x=>x.id===room.stage)
+   const receipt={stage,coin,xp}
+   const added=save?save.claim(receipt):!memory.has(stage)&&(memory.set(stage,receipt),true)
+   if(added)reward={coin,xp}
   }
   Object.assign(room,{state:out.state,events:out.events,result,reward})
   if(!room.result){
@@ -75,7 +79,7 @@ export async function startStorySlice({enabled=false,saveSlot}={}) {
   '/art/pet-zheng-form1.webp':'../../public/pets/zheng/form1.webp',
   '/art/pet-luwu-form1.webp':'../../public/pets/luwu/form1.webp',
  }).map(async ([route,file])=>[route,await readFile(new URL(file,import.meta.url))])))
- const save=saveSlot===undefined?null:openStorySave(saveSlot,map.length)
+ const save=saveSlot===undefined?null:openStorySave(saveSlot)
  const game=createStorySlice(save)
  const server=createServer(async(req,res)=>{
   const send=(status,value,json=true)=>{
