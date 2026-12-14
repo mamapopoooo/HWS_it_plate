@@ -154,12 +154,16 @@ try{await withApp({},async origin=>{
   assert.equal((await requestClaim(outside.token,{attemptId:failed})).status,403)
   const first=(await action('demo-multiply',3)).attemptId
   assert.notEqual(first,failed)
+  await p.locator('#wallet-daily-rule').filter({hasText:'当天有效题组答对至少 60%，每天最多领取一次学币。'}).waitFor({state:'visible'})
+  assert(await p.locator('#wallet-claim').isVisible())
   const granted=await react('/claim',()=>p.locator('#wallet-claim').click())
   assert.equal(granted.credited,10);assert.equal(granted.replayed,false);assert.match(granted.receipt,/^[a-f\d-]{36}$/)
   await expect('wallet-balance','25');await expect('wallet-message',granted.receipt)
   await action('demo-history',4)
   const duplicate=await react('/claim',()=>p.locator('#wallet-claim').click())
   assert.equal(duplicate.replayed,true);assert.equal(duplicate.credited,0);assert.equal(duplicate.receipt,granted.receipt);await expect('wallet-balance','25')
+  await expect('wallet-message','本日已领取，同一收据：'+granted.receipt)
+  await p.locator('#wallet-daily-rule').waitFor({state:'visible'})
   if(!cold){
    const perfect=await action('demo-history',5);assert.equal(perfect.attemptNumber,4)
    await p.getByText(/满分额外积分已列为待审，本次未发分/).waitFor()
