@@ -6,8 +6,10 @@ import {join,resolve} from 'node:path'
 const sha256=b=>createHash('sha256').update(b).digest('hex')
 const qaName=/(?:^|\/)scripts\/qa\/|six[-_. ]?human|six[-_. ]?friendly|human[-_. ]?pvp[-_. ]?qa|\/qa\/|(?:DuelTraining|RankedPractice)-/i
 const qaBody=/six[-_/ ]human|six[-_/ ]friendly|human[-_ ]pvp[-_ ]qa|friendly_admissions|\/friendly\/invite|createHumanPvpQueue|createHumanAdmissionLookup|\/api\/dev\/(?:pvp|six|duel)|\/qa\/(?:pvp|six|duel)/i
-const checkName=p=>assert(!qaName.test(p),'QA path in release: '+p)
-const checkBody=(text,p)=>assert(!qaBody.test(text),'QA marker in compiled/runtime release: '+p)
+const localTrialName=/(?:^|\/)pve-art\/|(?:^|\/)(?:pve-story-|pve-packaged-launcher|PveLocalTrial-)|(?:stonefoe|windfoe|bossfoe|zhange-battle|zhujiajiao-huitangzong)\.webp$/i
+const localTrialBody=/PVE_PILOT_DISABLED|MOJING_PVE_ADMISSION_PILOT|mojing-pve-first-clear-synthetic|qa_pve_receipts|pve-story-slice|\/pilot\/(?:state|start|turn)|\/api\/dev\/study-preview|teacher-perfect-review|qa_perfect_review|剧情与观山塔试玩|进入本机试玩/i
+const checkName=p=>assert(!qaName.test(p)&&!localTrialName.test(p),'QA path in release: '+p)
+const checkBody=(text,p)=>assert(!qaBody.test(text)&&!localTrialBody.test(text),'QA marker in compiled/runtime release: '+p)
 const serverExt=/\.(?:[mc]?js|[mc]?ts|json|html)$/i
 const webExt=/\.(?:[mc]?js|json|html|css|map)$/i
 const expectedRoutes=['/duel','/teacher','student-shop','student-ranking']
@@ -15,9 +17,10 @@ const expectedChunks=['Duel','TeacherDesk','Shop','Ranking']
 
 // These are regression canaries, not a claim that scanning can prove an arbitrary renamed port is unreachable.
 function selfcheck(){
- for(const marker of ['six-human-room.html','scripts/qa/pvp.html','six-friendly-lobby.html','dist/assets/RankedPractice-HASH.js'])assert.throws(()=>checkName(marker))
- for(const marker of ['six_human_admission','const tag="HUMAN_PVP_QA_ONLY"','/api/dev/six-human/action','createHumanPvpQueue','friendly_admissions'])assert.throws(()=>checkBody(marker,'selfcheck'))
+ for(const marker of ['six-human-room.html','scripts/qa/pvp.html','six-friendly-lobby.html','dist/assets/RankedPractice-HASH.js','dist/assets/PveLocalTrial-stub.js','dist/pve-art/stonefoe.webp','server/pve-story-admission-pilot.mjs'])assert.throws(()=>checkName(marker))
+ for(const marker of ['six_human_admission','const tag="HUMAN_PVP_QA_ONLY"','/api/dev/six-human/action','createHumanPvpQueue','friendly_admissions','PVE_PILOT_DISABLED','/pilot/turn','qa_pve_receipts','teacher-perfect-review','剧情与观山塔试玩'])assert.throws(()=>checkBody(marker,'selfcheck'))
  for(const marker of ['dist/assets/Duel-Legacy123.js','server/routes/game-v2.js'])checkName(marker)
+ checkBody('router.get("/pve/campaign"); // reserved formal name, not local QA','selfcheck')
  checkBody('router.get("/duel"); res.status(501).json({code:"AUTHORITATIVE_BATTLE_REQUIRED"})','selfcheck')
 }
 
@@ -66,7 +69,7 @@ async function check(root,expectedHash){
  }
  assert.equal(routes.size,0,'missing core production route markers: '+[...routes].join(', '))
  assert.match(entry.get('server/routes/game-v2.js')??'',/status\(\s*501\s*\)[\s\S]{0,210}AUTHORITATIVE_BATTLE_REQUIRED/,'legacy settlement must remain blocked separately from duel UI')
- console.log(JSON.stringify({ok:true,manifest:manifest.toUpperCase(),physicalCompared:actual.size-1,coreRoutes:[...expectedRoutes],legacySettlement501:true,humanPvPQAAbsent:true,readOnly:true}))
+ console.log(JSON.stringify({ok:true,manifest:manifest.toUpperCase(),physicalCompared:actual.size-1,coreRoutes:[...expectedRoutes],legacySettlement501:true,humanPvPQAAbsent:true,localPveAndStudyQAAbsent:true,readOnly:true}))
 }
 selfcheck()
 if(process.argv[2]==='--self-test'){console.log('PASS release gate canaries')}

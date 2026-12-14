@@ -11,3 +11,5 @@ The index and manifests differ. Both passed independent loopback checks for heal
 The exact B source also passed the Windows candidate suite (25/25, plus 710/710 unit tests). Its default production frontend does not expose the local roster preview or package the PvE demo. The separately distributed Windows PvE ZIP is a local playtest, not build B.
 
 This verifies isolated packaging and rollback mechanics only. It does not validate production credentials, authorize real student access or rewards, or deploy either candidate.
+
+Expanded isolation canaries cover the local PvE pilot/chunks/assets and local study review, while leaving ordinary production route names alone. Read-only audits passed on the public slot B above and the separately reviewed private synthetic-signing copy (manifest 617EB89664AC877749725B5FE9110970CE4939E49D73B15C94538538BB951817), comparing 408 served or runtime files each. The signer is not opened by this audit. These known markers are a regression boundary, not proof against arbitrary renamed code or evidence of live authorization.
