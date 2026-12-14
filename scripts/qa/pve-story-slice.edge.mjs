@@ -51,8 +51,10 @@ try{
    await startId('story-1');await roundText(1)
    await p.waitForFunction(()=>{
     const a=[...document.querySelectorAll('#stage-art img')],f=document.querySelectorAll('#figures .figure')
-    return a.length===4&&f.length===6&&a.every(x=>x.complete&&x.naturalWidth>0)
+    return a.length===7&&f.length===6&&a.every(x=>x.complete&&x.naturalWidth>0)
    })
+   assert.equal(await p.locator('#stage-art .figure[data-foe-art=stone] img').count(),2)
+   assert.equal(await p.locator('#stage-art .figure[data-foe-art=wind] img').count(),1)
    const petImage=await context.request.get(app.url+'/art/pet-chiru-form1.webp')
    assert.equal(petImage.status(),200);assert.equal(petImage.headers()['content-type'],'image/webp')
    assert.deepEqual((await petImage.body()).subarray(8,12),Buffer.from('WEBP'))

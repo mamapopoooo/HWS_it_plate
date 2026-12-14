@@ -113,7 +113,8 @@ try{
  assert.equal(before10.coin,115);assert.deepEqual(before10.roster.map(x=>x.xp),[240,240,240])
  assert.deepEqual(before10.towerKeepsakes,['护印塔徽'])
  // Bad strategy deliberately uses guarding/healing on the wrong allies and attacks into the guard.
- let loss=await begin('tower-10');fullHealth(loss)
+ let loss=await begin('tower-10');fullHealth(loss);await p.reload()
+ await p.waitForFunction(()=>{const x=document.querySelector('#figures [data-foe-art=boss] img');return x?.complete&&x.naturalWidth===576&&x.getAttribute('src')==='/art/bossfoe.webp'})
  for(let i=0;i<12&&!loss.room.result;i++){
   let energy=loss.room.state.energy.player
   const target=loss.room.state.pets.find(x=>x.side==='enemy'&&x.hp).id

@@ -13,7 +13,7 @@ const qa='scripts/qa/'
 const files=[
  ...['pve-story-slice.mjs','pve-story-slice.html','pve-story-save.mjs','pve-story-enemy.mjs',
   'pve-story-chapter-zhange.mjs','pve-story-tower.mjs','pve-packaged-launcher.mjs'].map(f=>qa+f),
- ...['kunlun-gate','tower-battle','zhange-battle','pet-chiru-form1','zhujiajiao-huitangzong'].map(f=>qa+'pve-art/'+f+'.webp'),
+ ...['kunlun-gate','tower-battle','zhange-battle','pet-chiru-form1','zhujiajiao-huitangzong','stonefoe','windfoe','bossfoe'].map(f=>qa+'pve-art/'+f+'.webp'),
  'shared/six/round.mjs','public/pets/zheng/form1.webp','public/pets/luwu/form1.webp','docs/mojing-pve-story-slice.md',
 ]
 function git(args){

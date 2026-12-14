@@ -89,6 +89,7 @@ try{
    await finish(small)
 
    await start('zhange-boss')
+   await p.waitForFunction(()=>{const x=document.querySelector('#figures [data-foe-art=zheng-shadow] img');return x?.complete&&x.naturalWidth>0&&x.getAttribute('src')==='/art/pet-zheng-form1.webp'})
    await p.getByText(/五尾狰影（击石鸣 · 重击） → 陆吾/).waitFor()
    await choose('p1','hit','e2');await choose('p2','hit','e2');await choose('p3','ward','p3')
    const first=await play()
