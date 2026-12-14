@@ -302,18 +302,41 @@ it('separates admin roster, personal class owner, and ordinary assigned teacher'
   expect((await ownStudents.json()).students.map(x=>x.id).sort()).toEqual(['s-1','s-2']);
 });
 it('keeps signed personal export and evaluations, and the separate public setting summary', async () => {
-  db.prepare('INSERT OR REPLACE INTO settings VALUES (?,?)').run('levelConfig','[40,40]');
+  db.prepare('INSERT OR REPLACE INTO settings VALUES (?,?)').run('levelConfig','[40,40,40,40,40,40]');
+  db.prepare('INSERT OR REPLACE INTO settings VALUES (?,?)').run('fixtureInternalSetting','not-public');
   const headers={Authorization:'Bearer '+teacherToken};
   const backup=await fetch(base+'/api/backup',{headers});
   expect(backup.status).toBe(200);
   expect(backup.headers.get('cache-control')).toBe('private, no-store');
-  expect((await backup.json()).classes.map(x=>x.id).sort()).toEqual(['class-a','class-b','class-empty']);
+  const exported=await backup.json();
+  expect(exported.classes.map(x=>x.id).sort()).toEqual(['class-a','class-b','class-empty']);
+  expect(exported.settings).toEqual([{key:'levelConfig',value:'[40,40,40,40,40,40]'}]);
   const history=await fetch(base+'/api/evaluations',{headers});
   expect(history.status).toBe(200);
   expect((await history.json()).records.map(x=>x.id).sort()).toEqual(['e-1','e-2','e-4']);
+  db.prepare("INSERT INTO users(id,username,password_hash,role) VALUES('qa-personal-owner','qa-personal-owner','','teacher')").run();
+  db.prepare("UPDATE classes SET user_id='qa-personal-owner' WHERE id='class-a'").run();
+  const personal=await fetch(base+'/api/backup',{headers:{Authorization:'Bearer '+generateToken('qa-personal-owner')}});
+  expect(personal.status).toBe(200);
+  const saved=await personal.json();
+  expect(saved.classes.map(x=>x.id)).toEqual(['class-a']);
+  expect(saved.settings).toEqual(exported.settings);
   const summary=await fetch(base+'/api/settings');
   expect(summary.status).toBe(200);
-  expect((await summary.json()).levelConfig).toEqual([40,40]);
+  expect(await summary.json()).toEqual({levelConfig:[40,40,40,40,40,40]});
+  const write=value=>fetch(base+'/api/settings/levelConfig',{
+    method:'PUT',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({value})
+  });
+  const next=[12,24,36,48,60,72];
+  expect((await write(next)).status).toBe(200);
+  const unknown=await fetch(base+'/api/settings/fixtureUnsupported',{method:'PUT',
+    headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({value:next})});
+  expect(unknown.status).toBe(400);
+  expect((await unknown.json()).code).toBe('SETTING_NOT_WRITABLE');
+  expect((await write([0,24,36,48,60,72])).status).toBe(400);
+  expect(await (await fetch(base+'/api/settings')).json()).toEqual({levelConfig:next});
+  db.prepare('UPDATE settings SET value=? WHERE key=?').run('not-json','levelConfig');
+  expect(await (await fetch(base+'/api/settings')).json()).toEqual({});
 });
 
 it('keeps legacy login fallback separate from school-data guards and no startup owner reassignment', () => {

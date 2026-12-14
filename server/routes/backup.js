@@ -2,6 +2,8 @@ import { Router } from 'express'
 import { db } from '../db.js'
 import { privateSchoolMiddleware } from '../middleware/auth.js'
 
+import { publicSettings } from '../utils/public-settings.js'
+
 const router = Router()
 
 // 导出备份
@@ -27,7 +29,7 @@ router.get('/', privateSchoolMiddleware, (req, res) => {
       JOIN classes c ON s.class_id = c.id
       WHERE c.user_id = ?
     `).all(req.userId),
-    settings: db.prepare('SELECT * FROM settings').all()
+    settings: publicSettings(db)
   }
   res.setHeader('Content-Disposition', `attachment; filename="pet-garden-backup-${Date.now()}.json"`)
   res.json(backup)
