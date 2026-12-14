@@ -1,0 +1,118 @@
+import { closeSync,lstatSync,mkdirSync,openSync,realpathSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import { createStorySlice } from './pve-story-slice.mjs'
+
+// Private Windows QA boundary, not an HTTP controller or a production-data adapter.
+const appId=0x4d4f5041, version=1, marker='mojing-pve-first-clear-synthetic-v1'
+const markerSchema='CREATE TABLE qa_pve_marker(marker TEXT PRIMARY KEY) STRICT'
+const receiptSchema='CREATE TABLE qa_pve_receipts(account TEXT NOT NULL, stage TEXT NOT NULL, battle TEXT UNIQUE NOT NULL, p1 TEXT NOT NULL, p2 TEXT NOT NULL, p3 TEXT NOT NULL, coins INTEGER NOT NULL CHECK(coins>=0), xp INTEGER NOT NULL CHECK(xp>=0), PRIMARY KEY(account,stage)) STRICT'
+const roles=['offense','support','guard']
+const stages=new Set(['story-1','story-focus'])
+const qaId=x=>typeof x==='string'&&/^qa-[a-z0-9-]{1,60}$/.test(x)
+const validSlot=x=>typeof x==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(x)
+const reject=code=>{throw Error('PVE_QA_'+code)}
+
+function openFixture(slot){
+ const folder=join(realpathSync(tmpdir()),'mojing-pve-first-clear-synthetic-v1')
+ mkdirSync(folder,{recursive:true})
+ if(realpathSync(folder)!==folder||lstatSync(folder).isSymbolicLink())return reject('STORE_UNAVAILABLE')
+ const file=join(folder,slot+'.sqlite')
+ let fresh=false
+ try{const fd=openSync(file,'wx');closeSync(fd);fresh=true}catch(e){if(e.code!=='EEXIST')return reject('STORE_UNAVAILABLE')}
+ const fileState=lstatSync(file)
+ if(!fileState.isFile()||fileState.isSymbolicLink()||fileState.nlink!==1)return reject('STORE_UNAVAILABLE')
+ const inspect=db=>{
+  const schema=db.prepare("SELECT sql FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*' ORDER BY name").all()
+  if(db.prepare('PRAGMA application_id').get().application_id!==appId||
+     db.prepare('PRAGMA user_version').get().user_version!==version||
+     schema.length!==2||schema[0].sql!==markerSchema||schema[1].sql!==receiptSchema)return reject('STORE_UNAVAILABLE')
+  const marks=db.prepare('SELECT marker FROM qa_pve_marker').all()
+  if(marks.length!==1||marks[0].marker!==marker)return reject('STORE_UNAVAILABLE')
+ }
+ let db
+ try{
+  if(!fresh){
+   const reader=new DatabaseSync(file,{readOnly:true})
+   try{reader.exec('PRAGMA busy_timeout=5000; BEGIN');inspect(reader)}finally{reader.close()}
+  }
+  db=new DatabaseSync(file)
+  db.exec('PRAGMA busy_timeout=5000')
+  if(fresh){
+   db.exec('BEGIN IMMEDIATE; PRAGMA application_id='+appId+'; PRAGMA user_version='+version+'; '+markerSchema+'; '+receiptSchema)
+   db.prepare('INSERT INTO qa_pve_marker VALUES(?)').run(marker)
+   db.exec('COMMIT')
+  }
+  inspect(db)
+  return db
+ }catch{db?.close();return reject('STORE_UNAVAILABLE')}
+}
+
+export function openPveCandidate({enabled=false,slot,readMember,readPet}={}){
+ if(process.platform!=='win32'||process.env.NODE_ENV!=='development'||process.env.MOJING_PVE_FIRST_CLEAR_QA!=='1'||
+    enabled!==true||!validSlot(slot)||typeof readMember!=='function'||typeof readPet!=='function')return reject('DISABLED')
+ const db=openFixture(slot)
+ const rooms=new Map()
+ const list=db.prepare('SELECT stage,battle,p1,p2,p3,coins,xp FROM qa_pve_receipts WHERE account=? ORDER BY stage')
+ const add=db.prepare('INSERT INTO qa_pve_receipts VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(account,stage) DO NOTHING')
+ const rows=account=>list.all(account)
+ function grant(principal){
+  if(!qaId(principal))return null
+  const m=readMember(principal)
+  if(m?.subject!==principal||m.role!=='student'||m.allowed!==true||!qaId(m.account)||!qaId(m.cohort)||
+     !Number.isSafeInteger(m.generation)||m.generation<1)return null
+  return {principal,account:m.account,cohort:m.cohort,generation:m.generation}
+ }
+ const active=principal=>grant(principal)??reject('ACCESS_DENIED')
+ const owns=(account,id,role)=>{
+  if(!qaId(id))return false
+  const pet=readPet(id)
+  return pet?.id===id&&pet.account===account&&pet.role===role&&pet.allowed===true
+ }
+ const eligible=bound=>{
+  const current=grant(bound.principal)
+  return current?.account===bound.account&&current.cohort===bound.cohort&&current.generation===bound.generation&&
+   bound.party.every((id,i)=>owns(bound.account,id,roles[i]))
+ }
+ const receipt=(stage,battle,coins,xp,party)=>({id:'qa-pve:'+battle,stage,coins,xpPerPet:xp,participants:[...party]})
+ function admit(principal,stage,party){
+  const m=active(principal)
+  if(!stages.has(stage)||!Array.isArray(party)||party.length!==3||new Set(party).size!==3||
+     !party.every((id,i)=>owns(m.account,id,roles[i])))return reject('ADMISSION_DENIED')
+  const prior=rooms.get(m.account)
+  if(prior&&!prior.closed&&eligible(prior)&&!prior.game.view().room.result)return reject('ROOM_ACTIVE')
+  const bound={...m,stage,party:[...party],battle:null,receipt:null,game:null,closed:false}
+  // Only createStorySlice's internal win branch can call claim. No method accepts a result, participants or currency.
+  bound.game=createStorySlice({
+   read:()=>rows(bound.account).map(r=>({stage:r.stage,coin:r.coins,xp:r.xp})),
+   claim:award=>{
+    if(!eligible(bound)||rooms.get(bound.account)!==bound||award.stage!==bound.stage){bound.closed=true;return false}
+    const added=add.run(bound.account,bound.stage,bound.battle,...bound.party,award.coin,award.xp).changes===1
+    if(added)bound.receipt=receipt(bound.stage,bound.battle,award.coin,award.xp,bound.party)
+    return added
+   },
+  })
+  const view=bound.game.start(stage)
+  bound.battle=view.room.id
+  rooms.set(m.account,bound)
+  return view
+ }
+ function turn(principal,request){
+  const m=active(principal), bound=rooms.get(m.account)
+  if(!bound||bound.closed||bound.principal!==principal||!eligible(bound)||request?.id!==bound.battle)return reject('ROOM_UNAVAILABLE')
+  if(!request||Object.keys(request).length!==3||!['id','round','choices'].every(k=>Object.hasOwn(request,k)))return reject('TURN_DENIED')
+  bound.receipt=null
+  const view=bound.game.turn(request)
+  if(bound.closed)return reject('ROOM_UNAVAILABLE')
+  return {...view,receipt:bound.receipt}
+ }
+ function summary(principal){
+  const m=active(principal)
+  const receipts=rows(m.account).map(r=>receipt(r.stage,r.battle,r.coins,r.xp,[r.p1,r.p2,r.p3]))
+  const petXp={}
+  for(const r of receipts)for(const pet of r.participants)petXp[pet]=(petXp[pet]??0)+r.xpPerPet
+  return {spiritCoins:receipts.reduce((sum,r)=>sum+r.coins,0),petXp,receipts}
+ }
+ return {admit,turn,summary,close:()=>db.close()}
+}
