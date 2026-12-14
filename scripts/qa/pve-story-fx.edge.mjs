@@ -1,3 +1,4 @@
+import { pvePick,pveFillOpen,expectUnaffordable } from './pve-surface-actions-test.mjs'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
@@ -36,10 +37,10 @@ try{
    e.kind==='shield'&&e.amount>0?[[e.target,'ward']]:
    e.kind==='damage'&&['hit','bite','thorn','swoop'].includes(e.move)&&(e.loss||e.absorbed)?[[e.target,'claw']]:[])
   async function choose(id,move,target){
-   await p.locator('#move-'+id).selectOption(move)
-   if(target)await p.locator('#target-'+id).selectOption(target)
+   await pvePick(p,id,move,target)
   }
   async function turn(status=200){
+   await pveFillOpen(p)
    const response=p.waitForResponse(r=>r.url()===app.url+'/turn')
    await p.locator('#commit').click()
    const r=await response;assert.equal(r.status(),status,await r.text())
@@ -67,8 +68,7 @@ try{
   try{
    await p.goto(app.url);await round(1)
 
-   await choose('p1','cleave');await choose('p2','heal','p1');await choose('p3','ward','p3')
-   await turn(400);await p.getByText('灵力不足',{exact:true}).waitFor()
+   await choose('p1','cleave');await choose('p2','heal','p1');assert(await expectUnaffordable(p,'p3','ward'))
    assert.deepEqual(await motion(),{nodes:[],starts:[]})
 
    await choose('p1','hit','e1');await choose('p2','hit','e1');await choose('p3','ward','p3')

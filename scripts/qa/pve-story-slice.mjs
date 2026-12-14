@@ -8,12 +8,24 @@ import { enemyChoices, enemySkills } from './pve-story-enemy.mjs'
 import { towerStages } from './pve-story-tower.mjs'
 import { zhangeStages } from './pve-story-chapter-zhange.mjs'
 
+export const kunlunGuardLevel = {
+ id:'story-boss', label:'昆仑守卷 · 守卷试炼',
+ lead:'守卷将会群攻，风锋影点名高速重击狰，护卷卫会先给守卷将补盾。先让陆吾护住被点名的狰，再集火护卷卫；慢疗要留给能撑到出手的队友。',
+ lore:'原典：《山海经·西山经》记载陆吾守昆仑。试炼与战斗是游戏改编。',
+ coin:20, xp:30, enemies:[82,30,50], enemyEnergy:55,
+ enemyRules:[
+  {name:'守卷将',move:'cleave',speed:70,warn:true,signal:'群攻'},
+  {name:'护卷卫',move:'ward',speed:36,target:'e1',warn:true,signal:'先手护盾'},
+  {name:'风锋影',move:'bite',speed:66,target:'p1',warn:true,signal:'高速重击'},
+ ],
+}
+
 const map = [
  { id:'story-1', label:'昆仑守卷 · 山门', lead:'卷页被山风卷走。三只借来的灵宠要先打开山门。', lore:'游戏改编：守卷和山门是虚构情节。原典中的陆吾守昆仑，形貌有虎身、九尾和人面。', coin:10, xp:15, enemies:[15,15,15] },
  { id:'story-focus', label:'昆仑守卷 · 合击石阶', lead:'石甲影行动慢但打得重。把三只灵宠的普攻都指向它，能在它出手前击倒。', lore:'合击石阶是游戏改编。初识昆仑可回看山门的陆吾图鉴。', coin:10, xp:15, enemies:[45,18,18], enemyRules:[{name:'石甲影',move:'bite',speed:34}] },
  { id:'story-ward', label:'昆仑守卷 · 护印风口', lead:'风口的冲击会预先点名。让陆吾先替被点名的灵宠上盾，护盾会先吸收伤害。', lore:'护印风口是游戏改编；陆吾守昆仑取自《山海经·西山经》。', coin:10, xp:15, enemies:[38,18,18], enemyRules:[{name:'风压影',move:'bite',speed:44,target:'p1',warn:true}] },
  { id:'story-heal', label:'昆仑守卷 · 回春书廊', lead:'狰带伤入场，两个敌影准备围攻。支援宠的治疗在它们之后；可以先拆掉一击，也可以给能撑过攻击的队友治疗。倒下不能靠慢疗复活。', lore:'回春书廊、慢疗和对战均为游戏改编。', coin:10, xp:15, enemies:[38,20,38], wounds:{p1:20,p3:45}, enemyRules:[{name:'书页影',target:'p1',warn:true},{name:'回声影',target:'p1',warn:true},{name:'墨迹影',target:'p3',warn:true}] },
- { id:'story-boss', label:'昆仑守卷 · 守卷试炼', lead:'陆吾试探来客。三只敌宠会盯住同一个目标，试着先给它补盾。', lore:'原典：《山海经·西山经》记载陆吾守昆仑。试炼与战斗是游戏改编。', coin:20, xp:30, enemies:[30,22,20] },
+ kunlunGuardLevel,
  ...zhangeStages,
  { id:'tower-1', requires:['story-boss'], label:'观山塔 · 第 1 层', lead:'石阶旁三影齐动。先集中火力，再决定是否要群攻。', lore:'观山塔是架空场景，这一层不把游戏设定当作原典。', coin:5, xp:15, enemies:[23,20,20] },
  ...towerStages,
@@ -84,7 +96,10 @@ export function createStorySlice(save=null, catalog=map) {
 
 export async function startStorySlice({enabled=false,saveSlot}={}) {
  if(process.platform!=='win32'||process.env.NODE_ENV!=='development'||!enabled)throw Error('Windows 本机 PvE QA 未开启')
- const html=await readFile(new URL('./pve-story-slice.html',import.meta.url),'utf8')
+ const [template,picker,pickerCss]=await Promise.all(['pve-story-slice.html','mojing-battle-picker.js','mojing-battle-picker.css'].map(f=>readFile(new URL('./'+f,import.meta.url),'utf8')))
+ const rules=Object.fromEntries(['hit','cleave','wave','heal','ward'].map(move=>[move,resolveSixRound.moveRule(move)]))
+ const html=template.replace('/* SHARED_BATTLE_PICKER_CSS */',()=>pickerCss)
+  .replace('// SHARED_BATTLE_PICKER_JS',()=>picker+'\nconst battleRules='+JSON.stringify(rules)+';')
  const assets=new Map(await Promise.all(Object.entries({
   '/art/kunlun-gate.webp':'./pve-art/kunlun-gate.webp',
   '/art/tower-battle.webp':'./pve-art/tower-battle.webp',

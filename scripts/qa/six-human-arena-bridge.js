@@ -10,14 +10,79 @@
  muted=true
  updateSound()
  byId('sound').setAttribute('aria-label','开启或关闭原版战斗音效')
- arena.addEventListener('click',event=>event.stopImmediatePropagation(),true)
+
+ const aliases=/^(left|right)-[123]$/
+ const picks=document.createElement('section');picks.id='arena-picker';picks.hidden=true
+ picks.setAttribute('aria-label','战场技能选择');document.body.append(picks)
+ let pickerView=null,paintedKey=''
+ let waitingFocus=false
+ const sendChoice=(op,value)=>parent.postMessage({type:'human-pvp-picker-input',op,value},'*')
+ arena.addEventListener('click',event=>{
+  event.preventDefault();event.stopImmediatePropagation()
+  const button=event.target.closest('.standee'),alias=button?.closest('.pet')?.dataset.publicId
+  if(!alias||button.disabled||!pickerView?.enabled||!aliases.test(alias))return
+  waitingFocus=true;sendChoice('pet',alias)
+ },true)
+ function pin(){
+  if(picks.hidden||!pickerView?.actor)return
+  const pet=[...arena.querySelectorAll('figure')].find(f=>f.dataset.publicId===pickerView.actor)
+  if(!pet)return
+  const r=pet.getBoundingClientRect(), w=picks.offsetWidth,h=picks.offsetHeight
+  picks.style.left=Math.max(4,Math.min(innerWidth-w-4,r.left+r.width/2-w/2))+'px'
+  picks.style.top=Math.max(4,Math.min(innerHeight-h-4,r.bottom+5))+'px'
+ }
+ addEventListener('resize',pin)
+ function skinPicker(){
+  if(!pickerView)return
+  const v=pickerView
+  for(const f of arena.querySelectorAll('figure.pet')){
+   const alias=f.dataset.publicId,btn=f.querySelector('.standee')
+   if(!btn||!alias)continue
+   f.classList.toggle('arena-pick-ready',v.enabled&&v.valid.includes(alias))
+   f.classList.toggle('arena-pick-locked',v.enabled&&v.picked.includes(alias))
+   f.classList.toggle('arena-pick-actor',v.enabled&&v.actor===alias)
+   btn.disabled=!v.enabled||!(v.pending?v.valid.includes(alias):v.own.includes(alias))
+   btn.tabIndex=btn.disabled?-1:0
+  }
+  const key=JSON.stringify(v)
+  if(key!==paintedKey){
+   paintedKey=key;picks.hidden=!v.enabled||!v.actor
+   if(!picks.hidden){
+    const title=document.createElement('strong')
+    title.textContent=v.pending?'点蓝色目标确认':'选择灵宠技能'
+    const close=document.createElement('button');close.type='button';close.textContent='取消';close.onclick=()=>sendChoice('cancel',null)
+    picks.replaceChildren(title)
+    if(!v.pending)for(const s of v.skills)picks.append(MojingBattlePicker.card(s.id,s.rule,s.name,()=>{waitingFocus=true;sendChoice('skill',s.id)},!s.allowed,v.saved===s.id))
+    if(v.saved&&!v.pending){
+     const clear=document.createElement('button');clear.type='button';clear.textContent='清除此宠行动';clear.onclick=()=>sendChoice('clear',null);picks.append(clear)
+    }
+    picks.append(close)
+   }
+   if(waitingFocus){
+    waitingFocus=false
+    if(v.pending)arena.querySelector('.arena-pick-ready .standee:not(:disabled)')?.focus({preventScroll:true})
+    else picks.querySelector('.mojing-skill:not(:disabled)')?.focus({preventScroll:true})
+   }
+  }
+  pin()
+ }
+ function acceptPicker(v){
+  const good=a=>Array.isArray(a)&&a.length<=6&&a.every(id=>typeof id==='string'&&aliases.test(id))
+  if(typeof v.enabled!=='boolean'||!good(v.own)||!good(v.valid)||!good(v.picked)||
+     !(v.actor===null||aliases.test(v.actor)&&v.own.includes(v.actor))||
+     !(v.pending===null||moveIds.has(v.pending))||!(v.saved===null||moveIds.has(v.saved))||
+     !Array.isArray(v.skills)||v.skills.length>8||!v.skills.every(s=>s&&moveIds.has(s.id)&&typeof s.name==='string'&&s.name.length<=20&&
+      typeof s.allowed==='boolean'&&s.rule&&['foe','ally','all'].includes(s.rule.mode)&&uint(s.rule.cost)&&uint(s.rule.value)&&Number.isSafeInteger(s.rule.offset)))return
+  pickerView=v;skinPicker()
+ }
+
  const orient=document.createElement('span')
  orient.id='authoritative-side'
  byId('round').after(orient)
  function validate(packet){
-  if(!keys(packet,'energy,last,outcome,pets,seq,turn,type,viewer')||packet.type!=='human-pvp-public-frame'||
+  if(!keys(packet,'energy,last,outcome,pets,scene,seq,turn,type,viewer')||packet.type!=='human-pvp-public-frame'||
      !uint(packet.seq)||!uint(packet.turn)||!packet.turn||
-     !split.includes(packet.viewer)||!outcome(packet.outcome)||!uint(packet.energy)||
+     !Object.hasOwn(humanArenaMaps,packet.scene)||!split.includes(packet.viewer)||!outcome(packet.outcome)||!uint(packet.energy)||
      !Array.isArray(packet.pets)||packet.pets.length!==6)return false
   const ids=new Map()
   for(const p of packet.pets){
@@ -67,6 +132,9 @@
   left.setAttribute('aria-label',packet.viewer==='player'?'左侧我方':'左侧对方')
   right.setAttribute('aria-label',packet.viewer==='enemy'?'右侧我方':'右侧对方')
   orient.textContent=packet.viewer==='player'?'左侧我方 · 右侧对方':'左侧对方 · 右侧我方'
+  arena.dataset.scene=packet.scene
+  orient.textContent+=' · '+humanArenaMaps[packet.scene]
+  skinPicker()
  }
  function settle(packet){
   const ids=mapFor(packet)
@@ -139,7 +207,9 @@
   }finally{painting=false}
  }
  window.addEventListener('message',event=>{
-  if(event.source!==parent||!validate(event.data))return
+  if(event.source!==parent)return
+  if(event.data?.type==='human-pvp-picker-view'){acceptPicker(event.data);return}
+  if(!validate(event.data))return
   const packet=event.data
   if(current&&packet.seq<=current.seq||latest&&packet.seq<latest.seq)return
   latest=packet

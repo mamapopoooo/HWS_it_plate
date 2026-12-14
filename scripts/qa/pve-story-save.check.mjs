@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { kunlunBossPractice } from './pve-story-kunlun-practice.fixture.mjs'
 import { spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
 import { randomUUID } from 'node:crypto'
@@ -64,7 +65,7 @@ const post=async(app,route,data,status=200)=>{
 }
 const choose=room=>{
  const target=room.state.pets.find(x=>x.side==='enemy'&&x.hp).id
- return {id:room.id,round:room.round,choices:room.state.pets.filter(x=>x.side==='player'&&x.hp).map(x=>({actor:x.id,move:'hit',target}))}
+ return {id:room.id,round:room.round,choices:kunlunBossPractice(room)??room.state.pets.filter(x=>x.side==='player'&&x.hp).map(x=>({actor:x.id,move:'hit',target}))}
 }
 async function win(app,id){
  let {room}=await post(app,'start',{stage:id})

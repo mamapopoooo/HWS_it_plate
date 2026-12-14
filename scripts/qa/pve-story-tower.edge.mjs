@@ -1,3 +1,5 @@
+import { kunlunBossPractice } from './pve-story-kunlun-practice.fixture.mjs'
+import { pvePick,pveFillOpen,expectUnaffordable } from './pve-surface-actions-test.mjs'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
@@ -8,6 +10,7 @@ import { resolveSixRound } from '../../shared/six/round.mjs'
 
 // Exercises browser/HTTP entry points; the test driver enumerates only legal player actions.
 function bestActions(room){
+ const kunlun=kunlunBossPractice(room);if(kunlun)return kunlun
  const state=room.state, level=towerStages.find(x=>x.id===room.stage), foes=state.pets.filter(p=>p.side==='enemy'&&p.hp)
  const team=state.pets.filter(p=>p.side==='player'&&p.hp)
  if(!level)return team.map(p=>({actor:p.id,move:'hit',target:foes[0].id}))
@@ -77,8 +80,7 @@ try{
  }
  async function clickPlay(choices){
   for(const ch of choices){
-   await p.locator('#move-'+ch.actor).selectOption(ch.move)
-   if(ch.target!==null)await p.locator('#target-'+ch.actor).selectOption(ch.target)
+   await pvePick(p,ch.actor,ch.move,ch.target)
   }
   const response=p.waitForResponse(r=>r.url()===app.url+'/turn')
   await p.locator('#commit').click()

@@ -1,3 +1,5 @@
+import { kunlunBossPractice } from './pve-story-kunlun-practice.fixture.mjs'
+import { pvePick,pveFillOpen,expectUnaffordable } from './pve-surface-actions-test.mjs'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
@@ -21,6 +23,7 @@ try{
   const get=()=>context.request.get(app.url+'/state').then(r=>r.json())
   const startId=id=>p.locator('[data-stage="'+id+'"]').click()
   const next=async()=>{
+   await pveFillOpen(p)
    const promise=p.waitForResponse(r=>r.url()===app.url+'/turn')
    await p.locator('#commit').click()
    return promise
@@ -32,6 +35,7 @@ try{
     const pre=(await get()).room
     if(pre.result)break
     await roundText(pre.round)
+    for(const {actor,move,target} of kunlunBossPractice(pre)??[])await pvePick(p,actor,move,target)
     const r=await next();assert.equal(r.status(),200)
     last={body:r.request().postDataJSON(),view:await r.json()}
     if(last.view.room.result)break
@@ -67,9 +71,12 @@ try{
    assert.deepEqual((await petImage.body()).subarray(8,12),Buffer.from('WEBP'))
    assert.equal(await p.getByRole('img',{name:'赤鱬',exact:true}).count(),1)
    assert(await p.locator('#stage-art').evaluate(x=>x.scrollWidth<=x.clientWidth))
-   for(const [pet,move] of [['p1','cleave'],['p2','heal'],['p3','ward']])await p.locator('#move-'+pet).selectOption(move)
-   assert.equal((await next()).status(),400)
-   await p.getByText('灵力不足',{exact:true}).waitFor()
+   await pvePick(p,'p1','cleave')
+   await pvePick(p,'p2','heal','p1')
+   assert(await expectUnaffordable(p,'p3','ward'))
+   const opening=(await get()).room
+   const tooMuch=[{actor:'p1',move:'cleave',target:null},{actor:'p2',move:'heal',target:'p1'},{actor:'p3',move:'ward',target:'p3'}]
+   assert.equal((await context.request.post(app.url+'/turn',{data:{id:opening.id,round:1,choices:tooMuch}})).status(),400)
    assert.equal((await get()).room.round,1)
    await p.reload();await roundText(1)
    let r=await next();assert.equal(r.status(),200)
@@ -79,8 +86,8 @@ try{
    assert.equal((await context.request.post(app.url+'/turn',{data:old})).status(),400)
    await p.getByText(/首通：/).waitFor()
    assert.equal(await p.locator('[data-stage="tower-1"]').count(),0)
-   await p.locator('#story-drawer > summary').click()
-   await p.getByText('展开图鉴').click()
+   await p.locator('#story-copy').waitFor()
+   assert(await p.locator('#story-drawer').evaluate(d=>d.open))
    await p.getByText(/原典中的陆吾守昆仑/).waitFor()
    assert.equal(await p.locator('[data-stage]').count(),1)
    assert.equal(await p.getByRole('button',{name:'下一关'}).getAttribute('data-stage'),'story-focus')
@@ -100,8 +107,7 @@ try{
    await startId('story-ward');await roundText(1)
    await p.getByText(/攻击预告：风压影 → 狰/).waitFor()
    await p.locator('[data-id=p1] .battle-name[data-marked=true]').waitFor()
-   await p.locator('#move-p3').selectOption('ward')
-   await p.locator('#target-p3').selectOption('p1')
+   await pvePick(p,'p3','ward','p1')
    r=await next();assert.equal(r.status(),200)
    const ward=(await r.json()).room
    const shieldAt=ward.events.findIndex(x=>x.kind==='shield'&&x.target==='p1')
@@ -114,8 +120,7 @@ try{
 
    await startId('story-heal');await roundText(1)
    await p.getByText(/倒下不能靠慢疗复活/).waitFor()
-   await p.locator('#move-p2').selectOption('heal')
-   await p.locator('#target-p2').selectOption('p1')
+   await pvePick(p,'p2','heal','p1')
    r=await next();assert.equal(r.status(),200)
    const failedHeal=(await r.json()).room
    assert.equal(failedHeal.state.pets.find(x=>x.id==='p1').hp,0)
@@ -126,8 +131,7 @@ try{
 
    assert.equal((await context.request.post(app.url+'/start',{data:{stage:'story-heal'}})).status(),200)
    await p.reload();await roundText(1)
-   await p.locator('#move-p2').selectOption('heal')
-   await p.locator('#target-p2').selectOption('p3')
+   await pvePick(p,'p2','heal','p3')
    r=await next();assert.equal(r.status(),200)
    const safeHeal=(await r.json()).room
    assert.equal(safeHeal.state.pets.find(x=>x.id==='p3').hp,56)

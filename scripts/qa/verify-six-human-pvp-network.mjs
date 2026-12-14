@@ -69,6 +69,7 @@ try{
    }catch(e){errors.push(e.message)}
   })
   const page=await context.newPage();pages.push(page)
+  await page.addInitScript(()=>addEventListener('DOMContentLoaded',()=>{const options=document.getElementById('pvp-action-fallback');if(options)options.open=true}))
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto(service.origin+'/pvp')
   await page.frameLocator('iframe').locator('#arena[data-committed-seq="0"]').waitFor()

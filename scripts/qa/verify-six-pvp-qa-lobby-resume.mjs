@@ -45,6 +45,7 @@ try{
     outside.push(route.request().url());return route.abort()
    })
    const page=await ctx.newPage()
+   await page.addInitScript(()=>addEventListener('DOMContentLoaded',()=>{const options=document.getElementById('pvp-action-fallback');if(options)options.open=true}))
    page.on('pageerror',e=>errors.push(e.message))
    await page.goto(origin+path)
    return page

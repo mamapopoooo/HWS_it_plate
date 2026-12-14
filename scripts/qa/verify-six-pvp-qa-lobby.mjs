@@ -75,6 +75,7 @@ async function scenario(test,delay,maxWaitMs){
     outbound.push(url.origin);return route.abort()
    })
    const page=await context.newPage();pages.push(page)
+   await page.addInitScript(()=>addEventListener('DOMContentLoaded',()=>{const options=document.getElementById('pvp-action-fallback');if(options)options.open=true}))
    page.on('pageerror',e=>errors.push(e.message))
    await page.goto(service.origin+'/lobby')
    await page.getByRole('heading',{name:'六宠游戏大厅'}).waitFor()

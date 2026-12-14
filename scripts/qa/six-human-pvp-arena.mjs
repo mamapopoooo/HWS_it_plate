@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { startHumanPvp } from './six-human-pvp.mjs'
 import { resolveSixRound } from '../../shared/six/round.mjs'
+import { chooseHumanPvpMap,humanPvpMapCatalog,HUMAN_PVP_FRIENDLY_SEASON } from './six-human-pvp-map.mjs'
 
 const raw=(name)=>readFileSync(new URL(name,import.meta.url),'utf8')
 const original=()=>raw('../../docs/previews/mojing-six-tactics-v8.html')
@@ -13,7 +14,10 @@ function onceReplace(page,from,to){
 }
 
 export function renderHumanPvpBoard(){
- const inject=raw('./six-human-arena-bridge.js')
+ const mapNames=Object.fromEntries(humanPvpMapCatalog().map(({id,label})=>[id,label]))
+ const textureCss=humanPvpMapCatalog().map(({id,asset})=>'.arena[data-scene="'+id+'"] .arena-bg{background-image:linear-gradient(180deg,#11242133,transparent 45%,#17252338),url("data:image/webp;base64,'+
+  readFileSync(new URL('./pve-art/'+asset,import.meta.url)).toString('base64')+'")}').join('\n')
+ const inject='const humanArenaMaps='+JSON.stringify(mapNames)+';\n'+raw('./mojing-battle-picker.js')+'\n'+raw('./six-human-arena-bridge.js')
  if(inject.toLowerCase().includes(scriptEnd))throw Error('Invalid bridge script boundary')
  let board=original()
  board=onceReplace(board,marker,marker+' hidden inert aria-hidden="true"')
@@ -30,10 +34,23 @@ export function renderHumanPvpBoard(){
  .game #arena .pet .pvp-nameplate-stack .vital-bars{width:100%;height:8px;margin:0}
  .game #arena .pet .pvp-nameplate-stack .vital-bars progress{height:4px}
  .game #arena .pet .pvp-nameplate .hp{font-size:clamp(8px,2.5vw,11px)!important;line-height:11px}
- @media(max-width:355px){
+
+ #arena-picker{position:fixed;z-index:200;width:min(212px,calc(100% - 8px));background:#162c28f5;color:#f4fff7;border:1px solid #c6a96c;border-radius:7px;padding:5px;box-shadow:0 4px 16px #0009}
+ #arena-picker strong{display:block;font-size:.8rem}
+ #arena-picker button{font-size:.76rem;margin:3px;padding:3px}
+ #arena-picker .mojing-skill{display:inline-grid}
+ #arena-picker .mojing-skill-icon{width:1rem;height:1rem;color:#2b5748}
+ #arena-picker .mojing-skill small{color:#213d34}
+ #arena .pet.arena-pick-ready .standee{outline:2px solid #76e9ff;outline-offset:-2px}
+ #arena .pet.arena-pick-locked .standee{outline:2px solid #ff665b;outline-offset:-2px}
+ #arena .pet.arena-pick-actor .standee{box-shadow:inset 0 -2px 0 #ffd26f}
+
+@media(max-width:355px){
   .game #arena .side:not(.enemy) .pet:nth-child(2) .identity.pvp-nameplate{left:6px}
   .game #arena .side.enemy .pet:nth-child(2) .identity.pvp-nameplate{left:-6px}
  }
+${textureCss}
+${raw('./mojing-battle-picker.css')}
  </style><title>`)
  board=onceReplace(board,'墨境 · 六宠演练</h1>','墨境 · 真人战场回放</h1>')
  return onceReplace(board,scriptEnd,scriptEnd+'<script>\n'+inject+'\n'+scriptEnd)
@@ -51,7 +68,7 @@ const relay=`<script>
   }finally{busy=false;}
  }
  const poll=()=>send().catch(()=>{});
- arena.addEventListener('load',poll);
+ arena.addEventListener('load',()=>{poll();if(typeof publishHumanPicker==='function')publishHumanPicker()});
  setInterval(poll,450);
 })();
 </script>`
@@ -61,7 +78,7 @@ const actionCardRules=Object.fromEntries(['hit','cleave','wave','heal','ward','b
 }))
 export function renderHumanPvpArenaShell(){
  let shell=raw('./six-human-pvp.html')
- const component=raw('./six-human-pvp-action-cards.js')
+ const component=raw('./mojing-battle-picker.js')+'\n'+raw('./six-human-pvp-action-cards.js')
  if(component.toLowerCase().includes(scriptEnd))throw Error('Invalid action card boundary')
  const begin=shell.indexOf(" el('controls').replaceChildren(...owned.map")
  const end=shell.indexOf('\n if(view.last){',begin)
@@ -69,11 +86,12 @@ export function renderHumanPvpArenaShell(){
  shell=shell.slice(0,begin)+' renderHumanPvpActionCards()'+shell.slice(end)
  shell=onceReplace(shell,'view.own.actions.length!==owned.length','view.own.actions.length!==owned.length||humanActionHasPending()')
  shell=onceReplace(shell,'<script>','<script>const humanActionRules='+JSON.stringify(actionCardRules)+';\n'+component+'\n')
+ shell=onceReplace(shell,'<form id="controls"></form>','<details id="pvp-action-fallback"><summary>键盘操作列表与出手顺序</summary><form id="controls"></form></details>')
  const board='<section id="arena-panel" class="panel" aria-label="权威战场">' +
   '<iframe id="authoritative-arena" title="六宠权威战场" sandbox="allow-scripts" allow="autoplay" src="/pvp/arena"></iframe>' +
-  '<small>战场播放已确认结果；下方或右侧提交我方行动。需要声音时点战场内的音效开关。</small></section>'
+  '<small>点我方灵宠选技能，再点蓝色目标确认；红标是已确认目标。战场内音效可切换。</small></section>'
  shell=onceReplace(shell,'<section class="panel" aria-label="阵容和行动">',board+'<section class="panel" aria-label="阵容和行动">')
- shell=onceReplace(shell,'</style>',`main{max-width:1160px}.teams{display:none}
+ shell=onceReplace(shell,'</style>',raw('./mojing-battle-picker.css')+`main{max-width:1160px}.teams{display:none}
  #authoritative-arena{display:block;border:0;width:100%;height:clamp(325px,54vh,515px)}
  .pvp-pet-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
  .pvp-pet-card{min-height:62px;text-align:left;padding:6px;font-size:.88rem;overflow-wrap:anywhere}
@@ -87,13 +105,14 @@ export function renderHumanPvpArenaShell(){
  #controls h3{font-size:1rem;margin:8px 0 3px}#controls p{font-size:.92rem;margin:3px 0}
  @media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0 10px}
  main>h1,main>p,#queue,main>section[aria-label="回合与倒计时"]{grid-column:1/-1}
- #arena-panel{grid-row:span 2}main>section[aria-label="上轮结果"]{grid-column:2}}
+ #arena-panel,main>section[aria-label="阵容和行动"],main>section[aria-label="上轮结果"]{grid-column:1/-1}}
  @media(max-width:899px){main{padding-bottom:70px}#confirm{position:fixed;z-index:5;right:12px;bottom:max(12px,env(safe-area-inset-bottom));min-width:104px}}
  </style>`)
  return onceReplace(shell,scriptEnd,scriptEnd+relay)
 }
 
-export function projectHumanArenaFrame(snapshot){
+export function projectHumanArenaFrame(snapshot,selection){
+ const scene=chooseHumanPvpMap({battleId:snapshot.battleId,season:selection?.season??HUMAN_PVP_FRIENDLY_SEASON}).id
  const known={
   damage:['actor','target','move','absorbed','loss','ko'],heal:['actor','target','move','amount'],shield:['actor','target','move','amount'],
   cancelled:['actor','move'],target_down:['actor','target','move'],
@@ -105,7 +124,7 @@ export function projectHumanArenaFrame(snapshot){
   if(!fields||!aliases.has(e.actor)||(fields.includes('target')&&!aliases.has(e.target)))return []
   return [{kind:e.kind,...Object.fromEntries(fields.map(k=>[k,k==='actor'||k==='target'?aliases.get(e[k]):e[k]]))}]
  })
- return {type:'human-pvp-public-frame',viewer:snapshot.side,seq:snapshot.seq,turn:snapshot.turn,outcome:snapshot.outcome,
+ return {type:'human-pvp-public-frame',scene,viewer:snapshot.side,seq:snapshot.seq,turn:snapshot.turn,outcome:snapshot.outcome,
   energy:snapshot.state.energy[snapshot.side],
   pets:snapshot.state.pets.map(({id,side,hp,max,shield})=>({id:aliases.get(id),side,hp,max,shield})),
   last:snapshot.last?{seq:snapshot.last.seq,turn:snapshot.last.turn,events}:null}

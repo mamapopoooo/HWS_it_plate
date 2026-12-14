@@ -224,7 +224,7 @@ export async function startHumanPvp({lookupAccount,matchService,ownTeam,arena=nu
   if(req.method==='GET'&&req.url==='/pvp')return html(false)
   if(arena&&req.method==='GET'&&req.url==='/pvp/arena')return html(true)
   if(arena&&req.method==='GET'&&req.url==='/pvp/arena-state'){
-   try{const {status,value}=room.snapshot(account);return send(status,status===200?arena.project(value):value)}
+   try{const {status,value}=room.snapshot(account);return send(status,status===200?arena.project(value,room.arenaSelection?.(account)):value)}
    catch{return send(503,{code:'ARENA_UNAVAILABLE'})}
   }
   const queueRoute=matchService&&req.url==='/pvp/queue'

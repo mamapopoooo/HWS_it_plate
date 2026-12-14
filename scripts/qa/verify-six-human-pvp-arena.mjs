@@ -58,7 +58,7 @@ try {
   let service
   const contexts=[]
   try{
-   service=await startHumanPvpArena({enabled:true,lookupAccount,accounts,filename:file,state:makeState()})
+   service=await startHumanPvpArena({enabled:true,lookupAccount,accounts,filename:file,state:makeState(),turnMs:60000})
    const request=async(side,route)=>{
     const res=await fetch(service.origin+route,{headers:{Cookie:cookies[side]}})
     assert.equal(res.status,200);assert.equal(res.headers.get('cache-control'),'private, no-store')
@@ -76,6 +76,7 @@ try {
      outside.push(url);return route.abort()
     })
     const page=await context.newPage();pages.push(page)
+    await page.addInitScript(()=>addEventListener('DOMContentLoaded',()=>{const options=document.getElementById('pvp-action-fallback');if(options)options.open=true}))
     page.on('pageerror',e=>errors.push(e.message))
     await page.goto(service.origin+'/pvp')
     await page.frameLocator('iframe').locator('#arena[data-committed-seq="0"]').waitFor()
@@ -135,6 +136,7 @@ try {
      }else{
       await activate(skill(page,move))
       const options=targets(page).getByRole('button')
+      await options.first().waitFor({timeout:2500}).catch(async error=>{console.log('Picker diagnostic',i,move,await page.evaluate(()=>({actionSlot,actionTarget,humanArenaOpen,busy,remaining:remaining(),turn:view.turn,locked:view.own.locked,open:el('pvp-action-fallback').open})));throw error})
       assert.ok(await options.count())
       for(const name of await options.allTextContents())assert.match(name,move==='hit'?/^对方/:/^我方/)
       const saved=page.waitForResponse(r=>new URL(r.url()).pathname==='/pvp/draft')
@@ -159,11 +161,34 @@ try {
     const frame=page.frameLocator('iframe')
     await frame.locator('#arena[data-committed-seq="'+packet.seq+'"]').waitFor()
     await assertNameplates(page)
+    assert.equal(await frame.locator('#arena').getAttribute('data-scene'),packet.scene)
     const got=await frame.locator('#arena .pet').evaluateAll(items=>items.map(p=>[p.dataset.publicId,Number(p.dataset.hp),Number(p.dataset.shield),p.querySelector('img')?.src]).sort())
     assert.deepEqual(got.map(x=>x.slice(0,3)),packet.pets.map(p=>[p.id,p.hp,p.shield]).sort())
     return got
    }
    const [left,right]=pages
+   for(const [idx,page] of pages.entries()){
+    const frame=page.frameLocator('iframe'), own=idx?'right':'left'
+    const standee=id=>frame.locator('[data-public-id="'+id+'"] .standee')
+    await standee(own+'-3').click()
+    const ward=frame.locator('#arena-picker [data-skill=ward]')
+    await ward.waitFor()
+    assert.equal(await ward.locator('svg.mojing-skill-icon').count(),1)
+    await ward.click()
+    const ink=frame.locator('#arena .arena-pick-ready')
+    await frame.locator('[data-public-id="'+own+'-1"].arena-pick-ready').waitFor()
+    assert.equal(await ink.count(),3)
+    const saving=page.waitForResponse(r=>new URL(r.url()).pathname==='/pvp/draft')
+    await standee(own+'-1').click()
+    assert.equal((await saving).status(),200)
+    await frame.locator('[data-public-id="'+own+'-1"].arena-pick-locked').waitFor()
+    await standee(own+'-3').click()
+    await frame.locator('#arena-picker').getByRole('button',{name:'清除此宠行动',exact:true}).click()
+    await page.waitForFunction(()=>!busy&&view.own.actions.length===0)
+    await frame.locator('#arena-picker').getByRole('button',{name:'取消',exact:true}).click()
+    await frame.locator('#arena-picker').waitFor({state:'hidden'})
+    await page.waitForFunction(()=>!humanArenaOpen&&actionTarget===null)
+   }
    await actor(left,0).press('Enter')
    assert.match(await skill(left,'cleave').innerText(),/群攻 13/)
    assert.match(await skill(left,'cleave').getAttribute('title'),/每名存活敌方/)
@@ -175,7 +200,7 @@ try {
    assert.match(await skill(left,'ward').getAttribute('title'),/优先吸收伤害/)
    assert.deepEqual((await request(0,'/pvp/snapshot')).own.actions,[])
    await choose(left,['hit','heal','ward'],true)
-   await choose(right,['hit','hit','ward'])
+   await choose(right,['hit','hit','ward'],true)
    assert.match(await left.locator('#energy').innerText(),/共享灵力 100\/100 · 已用 40 · 还可用 60/)
    const savedOrder=page=>page.getByRole('list',{name:'已保存的我方预计动作'})
    const order=page=>savedOrder(page).getByRole('listitem').allTextContents()
@@ -233,6 +258,8 @@ try {
    await Promise.all(pages.map(p=>p.getByText(/第 1 回合 · 双方确认 · 已结算一次/).waitFor()))
    const [frameA,frameB]=await Promise.all([request(0,'/pvp/arena-state'),request(1,'/pvp/arena-state')])
    assert.deepEqual(frameA.last,frameB.last)
+   assert.equal(frameA.scene,frameB.scene)
+   assert.match(frameA.scene,/^(kunlun-court|zhange-stonefield|guanshan-terrace)$/)
    assert.ok(frameA.last.events.some(e=>e.kind==='shield'&&e.amount===28))
    assert.ok(frameA.last.events.some(e=>e.kind==='heal'&&e.amount>0))
    assert.ok(frameA.last.events.some(e=>e.kind==='damage'&&e.absorbed>0))

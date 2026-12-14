@@ -1,3 +1,5 @@
+import { kunlunBossPractice } from './pve-story-kunlun-practice.fixture.mjs'
+import { pvePick,pveFillOpen,expectUnaffordable } from './pve-surface-actions-test.mjs'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
@@ -23,11 +25,12 @@ try{
    await button(id).click();await round(1)
   }
   const choose=async(pet,move,target)=>{
-   await p.locator('#move-'+pet).selectOption(move)
-   await p.locator('#target-'+pet).selectOption(target)
+   await pvePick(p,pet,move,target)
   }
   async function play(){
    const before=(await get()).room
+   for(const {actor,move,target} of kunlunBossPractice(before)??[])await pvePick(p,actor,move,target)
+   await pveFillOpen(p)
    await round(before.round)
    const response=p.waitForResponse(r=>r.url()===app.url+'/turn')
    await p.locator('#commit').click()
@@ -36,7 +39,7 @@ try{
    const {room}=await r.json()
    for(const mark of before.warnings){
     const e=room.events.find(x=>x.actor===mark.actor&&x.kind==='damage')
-    if(e)assert.equal(e.target,mark.target,'executed target must match advertised target')
+    if(e&&mark.target!==null)assert.equal(e.target,mark.target,'executed target must match advertised target')
    }
    return room
   }
@@ -102,20 +105,19 @@ try{
    const complete=await get()
    assert.equal(complete.coin,120);assert.deepEqual(complete.roster.map(x=>x.xp),[180,180,180])
    assert(complete.map.filter(x=>x.id.startsWith('zhange-')).every(x=>x.cleared))
-   await p.locator('#story-drawer > summary').click();await p.locator('#heritage').waitFor();await p.waitForFunction(()=>document.querySelector('#heritage-food-art').naturalWidth===736)
+   await p.locator('#story-library > summary').click();await p.locator('#heritage').waitFor();await p.waitForFunction(()=>document.querySelector('#heritage-food-art').naturalWidth===736)
    assert.equal(await p.locator('#heritage-food h3').innerText(),'朱家角镇 · 灰汤粽制作技艺')
    assert.equal(await p.locator('#heritage-boat h3').innerText(),'盈浦街道 · 端午划龙舟习俗')
    assert.equal(await p.locator('#heritage a[href^="https://www.shqp.gov.cn/"]').count(),2)
    assert.match(await p.locator('#heritage').innerText(),/不是《山海经》里的故事/)
    assert(!complete.map.find(x=>x.id==='tower-1').cleared)
-   await p.locator('#lore summary').click()
    await p.locator('#chapter-interlude').waitFor(); assert.match(await p.locator('#chapter-interlude').innerText(),/风物驿站/)
    assert.equal((await ctx.request.post(app.url+'/start',{data:{stage:'zhange-boss'}})).status(),200)
    await p.reload();await round(1);await finish(null)
    assert.equal((await get()).coin,120)
    await start('tower-1');await finish({coin:5,xp:15})
    await p.reload();await p.getByText('测试灵币：125',{exact:true}).waitFor()
-   await p.locator('#story-drawer > summary').click();await p.locator('#heritage').waitFor()
+   await p.locator('#story-library > summary').click();await p.locator('#heritage').waitFor()
    const archive=p.locator('#chapter-archive details[data-entry="zhange-boss"]')
    await archive.locator('summary').click()
    await archive.getByText(/五条尾巴、一只角/).waitFor()

@@ -78,6 +78,12 @@ export function openMatchedHumanPvp({ enabled=false, db, lookup, directory, turn
     return {...snap,value:{...v,qaRank:true,rankReceipt}}
   }
   return {
+    arenaSelection(account){
+      const paired=queue.status(account)
+      if(!paired?.battleId)return null
+      const admission=queue.loadAdmission(paired.battleId)
+      return admission?{season:admission.season}:null
+    },
     join(account,request){
       notices.delete(account)
       const queued=queue.join(account,request)

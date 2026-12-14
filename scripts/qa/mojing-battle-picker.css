@@ -1,0 +1,8 @@
+
+.mojing-skill-icon{width:1.45rem;height:1.45rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#ffd596}
+.mojing-skill-icon[data-skill-kind=heal]{color:#9dffb3}
+.mojing-skill-icon[data-skill-kind=shield]{color:#9be7ff}
+.mojing-skill-icon[data-skill-kind=group]{color:#e6abff}
+.mojing-skill{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 5px;text-align:left}
+.mojing-skill small{grid-column:1/-1;display:block;color:#edf6ed;font-size:.76rem}
+.mojing-skill[aria-pressed=true]{outline:2px solid #ffd26f;outline-offset:1px}

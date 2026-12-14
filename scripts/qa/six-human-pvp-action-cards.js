@@ -1,5 +1,61 @@
 // Only attached to the local authoritative arena shell; reuse the host's authenticated save().
 let actionSlot=null, actionTarget=null, actionTurn=null
+
+let humanArenaOpen=false
+const arenaAlias=/^(left|right)-[123]$/
+function aliasesForHumanPicker(){
+ return new Map(['player','enemy'].flatMap((side,i)=>view.state.pets.filter(p=>p.side===side).map((p,j)=>[(i?'right-':'left-')+(j+1),p])))
+}
+function publishHumanPicker(){
+ const frame=el('authoritative-arena')
+ if(!frame?.contentWindow||!view?.state)return
+ const aliases=aliasesForHumanPicker(), toAlias=id=>[...aliases].find(([,p])=>p.id===id)?.[0]??null
+ const active=humanArenaOpen&&view.outcome===null&&!busy&&!view.own.locked&&!!remaining()
+ const actor=active?view.state.pets.find(p=>p.id===actionSlot&&p.side===view.side&&p.hp):null
+ const rules=humanActionRules
+ const saved=actor?view.own.actions.find(x=>x.actor===actor.id):null
+ const spent=view.own.actions.reduce((n,x)=>n+(rules[x.move]?.cost??0),0)
+ const available=view.state.energy[view.side]-spent+(rules[saved?.move]?.cost??0)
+ const pending=actor?actionTarget:null
+ const m=MojingBattlePicker.marks(view.state.pets,actor?.id,pending,view.own.actions,rules)
+ frame.contentWindow.postMessage({type:'human-pvp-picker-view',actor:toAlias(actor?.id),pending,
+  enabled:view.outcome===null&&!busy&&!view.own.locked&&!!remaining(),
+  own:[...aliases].filter(([,p])=>p.side===view.side&&p.hp).map(([id])=>id),
+  valid:[...m.eligible].map(toAlias),picked:[...m.chosen].map(toAlias),saved:saved?.move??null,
+  skills:actor?actor.skills.filter(move=>rules[move]&&moves[move]).map(move=>({id:move,name:moves[move][0],rule:rules[move],allowed:rules[move].cost<=available})):[],
+ },'*')
+}
+window.addEventListener('message',event=>{
+ const frame=el('authoritative-arena'), cmd=event.data
+ if(event.source!==frame?.contentWindow||event.origin!=='null'||cmd?.type!=='human-pvp-picker-input'||
+    Object.keys(cmd).sort().join()!=='op,type,value'||!view?.state||view.outcome||busy||view.own.locked||!remaining())return
+ const aliases=aliasesForHumanPicker(), rules=humanActionRules
+ if(cmd.op==='cancel'&&cmd.value===null){actionTarget=null;humanArenaOpen=false;renderHumanPvpActionCards();return}
+ if(cmd.op==='clear'&&cmd.value===null&&humanArenaOpen&&actionSlot&&!actionTarget){
+  el('controls').querySelector('[data-action-key="clear-action"]')?.click();return
+ }
+ if(cmd.op==='skill'&&typeof cmd.value==='string'&&Object.hasOwn(rules,cmd.value)&&humanArenaOpen){
+  const button=[...el('controls').querySelectorAll('[data-action-key]')].find(b=>b.dataset.actionKey==='skill-'+cmd.value)
+  if(!button||button.disabled)return
+  if(rules[cmd.value].mode==='all'){
+   actionTarget=cmd.value;renderHumanPvpActionCards()
+  }else button.click()
+  return
+ }
+ if(cmd.op!=='pet'||typeof cmd.value!=='string'||!arenaAlias.test(cmd.value))return
+ const target=aliases.get(cmd.value)
+ if(!target?.hp)return
+ if(humanArenaOpen&&actionTarget){
+  const actor=view.state.pets.find(x=>x.id===actionSlot&&x.side===view.side&&x.hp)
+  const rule=rules[actionTarget]
+  if(!actor||!actor.skills.includes(actionTarget)||!MojingBattlePicker.targets(view.state.pets,actor,rule).some(x=>x.id===target.id))return
+  const move=actionTarget;actionTarget=null;humanArenaOpen=false
+  save(actor.id,move,rule.mode==='all'?null:target.id);return
+ }
+ if(target.side!==view.side)return
+ humanArenaOpen=true;actionSlot=target.id;actionTarget=null;renderHumanPvpActionCards()
+})
+
 function humanActionHasPending(){return actionTurn===view?.turn&&actionTarget!==null&&!view.own.locked}
 function humanOwnOrder(alive,chosen,pending,rules){
  const panel=element('section');panel.className='pvp-own-order'
@@ -45,12 +101,16 @@ function renderHumanPvpActionCards(){
  const host=el('controls'), party=view.state.pets.filter(p=>p.side===view.side)
  const alive=party.filter(p=>p.hp>0)
  if(actionTurn!==view.turn||!alive.some(p=>p.id===actionSlot)){
-  actionTurn=view.turn; actionSlot=alive[0]?.id??null;actionTarget=null
+  actionTurn=view.turn; actionSlot=alive[0]?.id??null;actionTarget=null;humanArenaOpen=false
  }
- if(view.own.locked||view.outcome)actionTarget=null
+ if(view.own.locked||view.outcome){actionTarget=null;humanArenaOpen=false}
  const rules=humanActionRules, cost=move=>rules[move]?.cost??0
  const saved=id=>view.own.actions.find(action=>action.actor===id)
  const locked=busy||!!view.outcome||view.own.locked||!remaining()
+ const identity=JSON.stringify([view.turn,view.side,view.own.revision,view.own.locked,view.outcome,busy,locked,
+  view.state.energy[view.side],view.state.pets.map(p=>[p.id,p.hp,p.max,p.speed,p.skills]),actionSlot,actionTarget,humanArenaOpen])
+ if(host.dataset.actionDigest===identity)return
+ host.dataset.actionDigest=identity
  const spent=view.own.actions.reduce((total,a)=>total+cost(a.move),0)
  const energy=view.state.energy[view.side]
  const button=(name,id,callback)=>{
@@ -94,6 +154,7 @@ function renderHumanPvpActionCards(){
    })
    const [kind,summary,detail]=humanSkillCopy(move,rule)
    skill.dataset.skillKind=kind
+   skill.prepend(MojingBattlePicker.icon(move,rule))
    skill.title=detail+' '+summary.split(' · ')[1]+'，消耗 '+rule.cost+' 共享灵力。'
    skill.setAttribute('aria-description',skill.title)
    skill.append(element('small',summary))
@@ -129,6 +190,7 @@ function renderHumanPvpActionCards(){
  const confirm=el('confirm')
  confirm.disabled=locked||view.own.actions.length!==alive.length||humanActionHasPending()
  host.replaceChildren(tabs,element('h3',chosen?label(chosen)+' · 选择行动':'没有可行动灵宠'),hint,group,targets,humanOwnOrder(alive,chosen,actionTarget,rules))
+ publishHumanPicker()
  const restore=id=>[...host.querySelectorAll('button')].find(b=>b.dataset.actionKey===id&&!b.disabled)
  if(focusId&&busy)host.focus({preventScroll:true})
  else if(active===host||focusId)(restore(focusId)||restore('slot-'+actionSlot))?.focus({preventScroll:true})

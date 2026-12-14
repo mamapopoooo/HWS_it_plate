@@ -78,6 +78,7 @@ try{
    },{once:true})
   },{label:labels[i],origin:app.origin})
   const page=await ctx.newPage()
+  await page.addInitScript(()=>addEventListener('DOMContentLoaded',()=>{const options=document.getElementById('pvp-action-fallback');if(options)options.open=true}))
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto(app.origin+'/lobby')
   return page

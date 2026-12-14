@@ -101,12 +101,70 @@ main{width:100%;min-height:100dvh}
 @media(max-height:525px) and (min-width:581px){#figures{inset-block:25% 31%}#scene-top,#scene-bottom{padding-block:5px}#cards select{padding-block:3px;margin-block:1px}}
 
 #battle{border:0;margin:0;padding:0}
+
+/* SHARED_BATTLE_PICKER_CSS */
+#stage-art .pet-hit{position:absolute;inset:0;margin:0;padding:0;width:100%;background:transparent;border:0;z-index:5}
+#stage-art .pet-hit:focus-visible{outline:2px solid #70e8ff;outline-offset:1px}
+#stage-art .figure[data-pick=actor] .sprite{filter:drop-shadow(0 0 7px #f4d58c)}
+#stage-art .figure[data-valid=true] .sprite{filter:drop-shadow(0 0 5px #77eeff)}
+#stage-art .figure[data-picked=true] .sprite{filter:drop-shadow(0 0 5px #ff665b) drop-shadow(0 0 7px #ff4939)}
+#stage-art .figure[data-valid=true] .pet-hit{border-bottom:2px solid #76ecff}
+#stage-art .figure[data-picked=true] .pet-hit{border-bottom:2px solid #ff665b}
+#stage-art .figure[data-pick=actor] .pet-hit{border-bottom:2px solid #ffd26f}
+#stage-art .figure[data-valid=true] .pet-hit:disabled{border:0}
+#pet-picker{position:absolute;z-index:12;width:min(290px,calc(100% - 12px));padding:6px;border-radius:8px;border:1px solid #b39f68;background:#14241ff2;color:#fff;box-shadow:0 3px 8px #121d1b}
+#pet-picker h2{font-size:.9rem;margin:0 0 3px}
+#pet-picker p{font-size:.77rem;margin:2px 0}
+#pet-picker[data-targeting=true]{width:max-content;max-width:50%}#pet-picker .skills[hidden]{display:none}#pet-picker .skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#pet-picker button{margin:0;padding:4px 5px;font-size:.78rem;min-height:28px}
+#pet-picker .picker-ops{display:flex;gap:5px;margin-top:4px}
+#pick-help{font-size:.84rem;margin:2px 0}
+
+
+#story-drawer{left:50%;top:50%;right:auto;transform:translate(-50%,-50%);width:min(630px,calc(100% - 26px));max-height:78%;overflow:visible;z-index:14;background:#132825f7;border:1px solid #bdad79;box-shadow:0 16px 55px #06110edc;padding:clamp(8px,2vw,18px)}
+#story-drawer:not([open]){top:auto;bottom:clamp(96px,17%,144px);width:max-content;max-width:calc(100% - 16px);transform:translateX(-50%)}
+#story-drawer>summary{color:#ffdfa0;font-weight:700;cursor:pointer}
+#story-copy{margin-top:6px;padding-right:8px;max-height:min(49dvh,400px);overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#c0a56e #1c302d}
+#story-copy p{font-size:clamp(14px,1.75vw,19px);line-height:1.7}
+#story-copy #loreText{border-left:2px solid #baaa78;padding-inline-start:10px}
+#story-options{display:flex;flex-wrap:wrap;gap:5px;padding-block:6px}
+#story-options button,#story-next button{margin:0;padding:4px 7px;font-size:.85rem}
+#story-next{margin-top:3px}
+
+
+/* The stage remains behind the opened hanging scroll. */
+#story-drawer[open]{color:#3f2c19;border:0;border-radius:3px;background:
+ repeating-linear-gradient(0deg,#88663109 0 1px,transparent 1px 4px),
+ radial-gradient(ellipse at 49% 43%,#fff5d9,#e9cf98 77%,#d1a66c 100%);
+ box-shadow:0 0 0 2px #513122aa,0 15px 80px #190e0dcc;
+ padding:12px clamp(12px,3vw,30px);isolation:isolate;
+ animation:ink-scroll-open .65s cubic-bezier(.18,.7,.18,1) both}
+#story-drawer[open]::before,#story-drawer[open]::after{content:'';position:absolute;inset-inline:-8px;height:9px;border-radius:5px;pointer-events:none;
+ background:linear-gradient(#e2b477,#53331e 47%,#352018 72%,#97673e)}
+#story-drawer[open]::before{top:-3px}#story-drawer[open]::after{bottom:-3px}
+#story-drawer[open]>summary{color:#624325;border-bottom:1px solid #94704b88;padding-bottom:3px;font-size:.86rem}
+#story-heading{font-family:Georgia,'Songti SC','SimSun',serif;color:#62321c;margin:.3em 0;font-size:clamp(17px,2.7vw,31px);letter-spacing:.05em}
+#story-copy{scrollbar-color:#a17a4c #ead4a6}
+#story-copy section,#story-copy article{color:#3f2c19;background:#f4e3b8;border-color:#b89964}
+#story-copy figcaption{color:#634c35}
+#story-copy a{color:#6d3022;text-decoration:underline}
+#story-next button{color:#fbefcc;background:#613b26;border-color:#48301d;font-weight:700}
+#story-options button{color:#442d1c;background:#f8e7bb;border-color:#9c7b52}
+#story-options button[aria-pressed=true]{outline:2px solid #883f26;outline-offset:1px}
+@keyframes ink-scroll-open{from{clip-path:inset(0 -10px 95%);opacity:.62}to{clip-path:inset(-8px -10px -8px);opacity:1}}
+@media(prefers-reduced-motion:reduce){#story-drawer[open]{animation:none}}
+
+#chapter-ribbon{margin:0 0 3px;font-size:clamp(10px,1.3vw,14px);letter-spacing:.1em;color:#ffe2a4}
+#chapter-hook{margin:2px 0;max-width:65ch;color:#fff0ca;text-shadow:0 1px 3px #000;font-size:clamp(10px,1.35vw,16px)}
+#story-note{color:#5f381f;border-top:1px solid #ad8a54;padding-top:6px}
+@media(max-width:575px){#chapter-hook:not([hidden]){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}}
 </style>
 
-<main><section id="battle" aria-label="山海行记战场"><div id="stage-art" aria-label="全屏战场"><img class="terrain" src="/art/kunlun-gate.webp" alt="昆仑山门与石坪"><div id="figures"></div>
-<header id="scene-top"><h1 id="stage">山海行记</h1><p id="lead"></p><p id="turn"></p><p id="wallet"></p><p id="roster"></p><span id="save-mode" hidden></span><p id="tower-keepsakes" hidden></p></header>
-<details id="story-drawer" hidden><summary>剧情与图鉴</summary><details id="lore" hidden><summary>展开图鉴</summary><p id="loreText"></p><p id="chapter-interlude" hidden></p></details>
-<section id="chapter-archive" hidden><h2>章莪图鉴与风物驿站</h2><div id="chapter-entries"></div></section>
+<main><section id="battle" aria-label="山海行记战场"><div id="stage-art" aria-label="全屏战场"><img class="terrain" src="/art/kunlun-gate.webp" alt="昆仑山门与石坪"><div id="figures"></div><section id="pet-picker" hidden aria-label="灵宠技能与目标"></section>
+<header id="scene-top"><p id="chapter-ribbon"></p><h1 id="stage">山海行记</h1><p id="chapter-hook" hidden></p><p id="lead"></p><p id="turn"></p><p id="wallet"></p><p id="roster"></p><span id="save-mode" hidden></span><p id="tower-keepsakes" hidden></p></header>
+<details id="story-drawer" hidden><summary>战后行记 · 收起／展开</summary>
+<div id="story-copy" tabindex="0" aria-label="可滚动的战后行记"><h2 id="story-heading"></h2><p id="story-intro"></p><p id="story-note" hidden></p><p id="story-source" hidden><a id="story-source-link" target="_blank" rel="noopener noreferrer">查阅古籍原文</a></p><details id="lore" hidden><summary>展开图鉴</summary><p id="loreText"></p><p id="chapter-interlude" hidden></p></details>
+<details id="story-library"><summary>本章图鉴与风物驿站</summary><section id="chapter-archive" hidden><h2>章莪图鉴与风物驿站</h2><div id="chapter-entries"></div></section>
 <section id="heritage" aria-labelledby="heritage-title" hidden>
 <h2 id="heritage-title">风物驿站 · 青浦的端午</h2>
 <p>风物驿站是游戏改编；下面两项是现实民俗与技艺，不是《山海经》里的故事。不用答题，也不影响通关和奖励。</p>
@@ -126,18 +184,113 @@ main{width:100%;min-height:100dvh}
 </section>
 
 </details>
-<footer id="scene-bottom"><p id="notice" role="alert"></p><p id="message" role="status"></p><div id="cards"></div>
-<div id="scene-actions"><button id="commit" hidden>执行本轮</button><div id="stages"></div></div>
+</div><div id="story-options" aria-label="行记播放速度"><button id="story-slow" type="button">慢速</button><button id="story-fast" type="button">加速</button><button id="story-pause" type="button">暂停滚动</button></div><div id="story-next"></div></details>
+<footer id="scene-bottom"><p id="notice" role="alert"></p><p id="message" role="status"></p><p id="pick-help" aria-live="polite"></p>
+<div id="scene-actions"><button id="commit" hidden>执行本轮</button><div id="footer-next"><div id="stages"></div></div></div>
 <details id="battle-log" hidden><summary>行动记录</summary><ol id="events" aria-label="行动记录"></ol></details></footer>
 </div></section></main>
 <script>
+// SHARED_BATTLE_PICKER_JS
 const $=id=>document.getElementById(id)
 const make=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el}
 let current,busy=false,lastEffectKey=null
+
+let picks=new Map(), pickedRound=null, selectedActor=null, pendingMove=null
+function resetPicks(key){
+ picks.clear();pickedRound=key;selectedActor=null;pendingMove=null
+}
+function petTap(id){
+ const room=current?.room
+ if(busy||!room||room.result)return
+ const pets=room.state.pets,p=pets.find(x=>x.id===id),actor=pets.find(x=>x.id===selectedActor)
+ if(!p?.hp)return
+ if(pendingMove){
+  if(!MojingBattlePicker.targets(pets,actor,battleRules[pendingMove]).some(x=>x.id===id))return
+  if(battleRules[pendingMove].mode==='all')savePick(null)
+  else savePick(id)
+ }else if(p.side==='player'){
+  selectedActor=p.id;paintPicker();$('pet-picker').querySelector('button:not(:disabled)')?.focus({preventScroll:true})
+ }
+}
+function savePick(target){
+ if(!selectedActor||!pendingMove)return
+ const actor=selectedActor
+ picks.set(actor,{actor,move:pendingMove,target})
+ selectedActor=null;pendingMove=null;paintPicker()
+ $('figures').querySelector('[data-id="'+actor+'"] .pet-hit')?.focus({preventScroll:true})
+}
+const nameFor=p=>p.id==='p2'?'赤鱬':p.name
+function pinPicker(){
+ const panel=$('pet-picker')
+ if(panel.hidden||!selectedActor)return
+ const peg=$('figures').querySelector('[data-id="'+selectedActor+'"] .sprite'),stage=$('stage-art').getBoundingClientRect()
+ if(!peg)return
+ const r=peg.getBoundingClientRect(), w=panel.offsetWidth,h=panel.offsetHeight
+ panel.style.left=Math.max(6,Math.min(stage.width-w-6,r.left+r.width/2-stage.left-w/2))+'px'
+ const laneTop=r.top-stage.top-h-8, laneBottom=r.bottom-stage.top+8
+ // Put the picker below the pet if possible so it doesn't cover the pet's HP.
+ const y=laneBottom+h<$('scene-bottom').getBoundingClientRect().top-stage.top?laneBottom:laneTop
+ panel.style.top=Math.max(6,Math.min(stage.height-h-6,y))+'px'
+}
+function paintPicker(){
+ const room=current?.room
+ if(!room)return
+ const {pets,energy}=room.state, allies=pets.filter(p=>p.side==='player'&&p.hp)
+ const actions=[...picks.values()], active=!room.result&&!busy
+ const {actor,eligible,chosen}=MojingBattlePicker.marks(pets,selectedActor,pendingMove,actions,battleRules)
+ const cost=move=>battleRules[move]?.cost??0
+ const spent=actions.reduce((total,a)=>total+cost(a.move),0)
+ const panel=$('pet-picker')
+ for(const f of $('figures').children){
+  const id=f.dataset.id,p=pets.find(x=>x.id===id), button=f.querySelector('.pet-hit')
+  f.dataset.pick=actor?.id===id?'actor':''
+  f.dataset.valid=String(active&&eligible.has(id))
+  f.dataset.picked=String(active&&chosen.has(id))
+  f.dataset.assigned=String(active&&picks.has(id))
+  button.disabled=!active||!p.hp||(pendingMove?!eligible.has(id):p.side!=='player')
+  button.setAttribute('aria-pressed',String(picks.has(id)||chosen.has(id)))
+ }
+ $('commit').disabled=!active||!!pendingMove||picks.size!==allies.length
+ $('pick-help').textContent=!active?'':pendingMove?'点蓝色目标确认；红色是已确认的目标。':
+  '点击我方灵宠选招 · 已选 '+picks.size+'/'+allies.length+' · 剩余灵力 '+Math.max(0,energy.player-spent)
+ panel.hidden=!active||!actor;panel.dataset.targeting=String(!!pendingMove)
+ if(panel.hidden){panel.replaceChildren();return}
+ const skills=make('div');skills.className='skills';skills.hidden=!!pendingMove
+ const available=energy.player-spent+(picks.has(actor.id)?cost(picks.get(actor.id).move):0)
+ for(const move of actor.skills){
+  const rule=battleRules[move]
+  if(!rule)continue
+  const b=MojingBattlePicker.card(move,rule,current.names[move],()=>{
+   pendingMove=move;paintPicker()
+   const first=$('figures').querySelector('.figure[data-valid=true] .pet-hit')
+   if(first)first.focus({preventScroll:true})
+  },rule.cost>available,move===(pendingMove??picks.get(actor.id)?.move))
+  skills.append(b)
+ }
+ const ops=make('div');ops.className='picker-ops'
+ const close=make('button',pendingMove?'取消选目标':'关闭');close.type='button';close.onclick=()=>{
+  if(pendingMove)pendingMove=null;else selectedActor=null
+  paintPicker()
+ }
+ ops.append(close)
+ if(picks.has(actor.id)&&!pendingMove){
+  const clear=make('button','清除此宠行动');clear.type='button';clear.onclick=()=>{picks.delete(actor.id);paintPicker()};ops.append(clear)
+ }
+ panel.replaceChildren(make('h2',nameFor(actor)+' · '+(pendingMove?'选择目标':'选择技能')),skills,ops)
+ pinPicker()
+}
+addEventListener('resize',pinPicker)
+addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||!selectedActor)return
+ e.preventDefault()
+ if(pendingMove)pendingMove=null;else selectedActor=null
+ paintPicker()
+})
+
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 async function command(path,body){
  if(busy)return
- busy=true;$('notice').textContent='';document.querySelectorAll('button').forEach(x=>x.disabled=true)
+ busy=true;$('notice').textContent='';document.querySelectorAll('#commit,#stages button,.pet-hit,#pet-picker button').forEach(x=>x.disabled=true)
  let effects=[]
  try{
   const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'})
@@ -153,6 +306,81 @@ async function command(path,body){
  }catch(e){$('notice').textContent=e.message}
  finally{busy=false;if(current)render(effects)}
 }
+
+let storyKey=null,storyMode='pause',storyTimer=null
+function storyStatus(){
+ for(const [id,mode] of [['story-slow','slow'],['story-fast','fast'],['story-pause','pause']])$(id).setAttribute('aria-pressed',String(storyMode===mode))
+}
+function stopStory(){clearInterval(storyTimer);storyTimer=null;storyMode='pause';storyStatus()}
+function storySpeed(mode){
+ stopStory()
+ if(mode!=='slow'&&mode!=='fast')return
+ storyMode=mode;storyStatus()
+ const area=$('story-copy')
+ storyTimer=setInterval(()=>{
+  if(!$('story-drawer').open||area.scrollTop+area.clientHeight>=area.scrollHeight-1)return
+  area.scrollTop+=mode==='fast'?5:2
+ },90)
+}
+function placeStoryNext(){
+ const panel=$('story-drawer')
+ const mount=panel.open&&current?.room?.result==='win'?$('story-next'):$('footer-next')
+ if($('stages').parentElement!==mount)mount.append($('stages'))
+}
+$('story-drawer').addEventListener('toggle',()=>{
+ if(!$('story-drawer').open)stopStory()
+ placeStoryNext()
+})
+$('story-copy').addEventListener('wheel',stopStory,{passive:true})
+$('story-copy').addEventListener('touchstart',stopStory,{passive:true})
+$('story-copy').addEventListener('keydown',stopStory)
+$('story-slow').onclick=()=>storySpeed('slow')
+$('story-fast').onclick=()=>storySpeed('fast')
+$('story-pause').onclick=stopStory
+
+const chapterBeats={
+ 'story-1':{enter:'山门外风还没停。你把空卷压在膝头，借来的小灵影先探出身。门内，一道人面的虎影伏着，九尾叠在门槛上。陆吾抬眼：“先看清，再落笔。”',after:'山风停了一息。你把见到的九尾画在卷角，留下空处，准备写下一段石阶。'},
+ 'story-boss':{after:'陆吾把一张折紧的旧页推给你。页背只写“章莪”，边上夹着半张石拓。你先把昆仑记好，没有替下一页填上还没见过的事。',note:'《山海经·西山经》记陆吾掌管昆仑之丘，虎身、人面、九尾、虎爪。守卷和对话是游戏改编。'},
+ 'zhange-listen':{enter:'你循着陆吾给的石拓来到章莪。石谷里响了两下，同行的狰灵收住脚步；岩上那只山狰却没动，五条尾巴在背光里慢慢展开。',after:'石谷还在回声。你先画下声音传来的方向，沿着石上数道浅痕，找下一处能看清的地方。'},
+ 'zhange-boss':{after:'山狰没有跟你走。它回到岩影深处，身后最后一声像两块石头轻叩。你画完独角和五尾，在页脚留了一行：先听见，才看见。',note:'《山海经·西山经》记章莪之山有狰，形似赤豹，一角五尾，声音像击石。追踪卷页与对战是游戏改编。'},
+ 'tower-1':{enter:'你把昆仑的笔记和章莪的声响都带来了。观山塔没有人催你。每登一层，就把一处见闻抄进行记；不确定的，先留着。',after:'塔前有一方水盆。同行的赤鱬凑近水面，水纹慢慢散开。你在卷角画了半圈，把另一半留给回程再画。',note:'《山海经·南山经》记青丘山英水中有赤鱬，鱼身人面，叫声似鸳鸯。它同行、治疗和水纹是游戏改编。'},
+ 'tower-10':{after:'你把两页并排摊开：一页是昆仑门前的九尾，一页是章莪岩间的一声石响。塔窗的亮影正落在卷中央。你合上行记，给下一座山留了一页空白。'},
+}
+const westText='https://www.shidianguji.com/book/HY1457/chapter/1l3wenqvwhr7v'
+const southText='https://www.shidianguji.com/book/SBCK099/chapter/SBCK099_3'
+function chapterCaption(stage){
+ const type=stage.id.startsWith('story-')?'story-':stage.id.startsWith('zhange-')?'zhange-':'tower-'
+ const steps=current.map.filter(s=>s.id.startsWith(type))
+ const part=type==='story-'?'西山行记 · 陆吾篇':type==='zhange-'?'西山行记 · 狰篇':'独立挑战 · 观山塔'
+ return part+' · '+(steps.findIndex(s=>s.id===stage.id)+1)+'/'+steps.length
+}
+function stageBeat(s){
+ const seen=current.map.some(x=>x.id==='zhange-boss'&&x.cleared)
+ if(!seen&&s.id==='tower-1')return {...chapterBeats[s.id],enter:'你带着昆仑的笔记和陆吾给的旧页来到观山塔。先收好已经看过的；章莪那一格，等你亲耳听过再填。'}
+ if(!seen&&s.id==='tower-10')return {after:'你把昆仑一页压平，章莪的位置还空着。塔顶风从窗间穿过。你没替那一页补写什么，只夹了一张纸条：还有一声没听见。'}
+ return chapterBeats[s.id]??{}
+}
+
+function openSceneStory(room,s){
+ const drawer=$('story-drawer'), finished=room.result==='win'
+ drawer.hidden=!finished
+ if(!finished){drawer.open=false;stopStory();placeStoryNext();return}
+ if(storyKey===room.id){placeStoryNext();return}
+ storyKey=room.id
+ $('story-heading').textContent=s.label+' · 战后行记'
+ const beat=stageBeat(s)
+ $('story-heading').textContent=chapterCaption(s)+' · 战后行记'
+ $('story-intro').textContent='游戏剧情｜'+(beat.after??s.lead)
+ $('story-note').hidden=!beat.note;$('story-note').textContent=beat.note?'古籍图鉴｜'+beat.note:''
+ $('story-source').hidden=!beat.note
+ if(beat.note)$('story-source-link').href=s.id==='tower-1'?southText:westText
+ $('story-copy').scrollTop=0
+ $('lore').open=true
+ drawer.open=true
+ placeStoryNext()
+ if(!reduced.matches)storySpeed('slow')
+}
+
 function render(effects){
  $('save-mode').textContent=current.saved?'测试存档只保留首通、经验和灵币；重开不会带回未完成战斗。':'内存试玩，关闭服务即清档。'
  $('wallet').textContent='测试灵币：'+current.coin
@@ -178,15 +406,19 @@ function render(effects){
   if(x.interlude)d.append(make('p',x.interlude))
   return d
  }))
- $('story-drawer').hidden=!room||(!room.result&&!lessons.length)
+
  if(!room)return
- const s=current.map.find(s=>s.id===room.stage)
+ if(pickedRound!==room.id+':'+room.round||room.result)resetPicks(room.id+':'+room.round);const s=current.map.find(s=>s.id===room.stage)
  $('stage').textContent=s.label;$('lead').textContent=s.lead
+ $('chapter-ribbon').textContent=chapterCaption(s)
+ const entry=stageBeat(s).enter
+ $('chapter-hook').hidden=!entry;$('chapter-hook').textContent=entry?'游戏剧情｜'+entry:''
  $('turn').textContent=room.result?'对战结束':'第 '+room.round+' 回合 · 灵力 '+room.state.energy.player+' / 100（下一轮 +20）'
  $('lore').hidden=room.result!=='win';$('loreText').textContent=s.lore
  $('chapter-interlude').hidden=room.result!=='win'||!s.interlude;$('chapter-interlude').textContent=s.interlude??''
  $('message').textContent=room.result==='win'?(room.reward?'首通：+'+room.reward.coin+' 灵币，每只参战宠 +'+room.reward.xp+' 经验':'重复通关，已领过首通奖励'):room.result==='loss'?'挑战未通过，可免费重试':room.result==='draw'?'到达回合上限，可免费重试':'敌方将集中攻击血量最低的己方灵宠。'
  $('commit').hidden=!!room.result;$('commit').disabled=!!room.result
+ openSceneStory(room,s)
  const names=Object.fromEntries(room.state.pets.map(p=>[p.id,p.id==='p2'?'赤鱬':p.name]));$('battle-log').hidden=!room.events.length
  if(room.warnings.length)$('message').textContent='攻击预告：'+room.warnings.map(x=>names[x.actor]+(x.signal?'（'+x.signal+'）':'')+' → '+(x.target===null?'全体己方':names[x.target])).join('；')
  $('events').replaceChildren(...room.events.map(e=>make('li',names[e.actor]+' → '+(names[e.target]??'全体')+'：'+({heal:'治疗 +'+e.amount,shield:'护盾 +'+e.amount,damage:'伤害 '+e.loss+(e.absorbed?'，护盾挡 '+e.absorbed:'')+(e.ko?'，倒下':''),cancelled:'未出手',target_down:'目标已倒下'})[e.kind])))
@@ -208,32 +440,14 @@ function render(effects){
   }
   const sprite=make('div');sprite.className='sprite';sprite.append(art);figure.append(makeVitals(p,room.warnings.some(x=>x.target===p.id)),sprite)
   if(p.hp&&p.shield){const orb=make('span');orb.className='shield-orb';orb.setAttribute('aria-hidden','true');figure.append(orb)}
+  const hit=make('button');hit.type='button';hit.className='pet-hit';hit.setAttribute('aria-label','点选 '+nameFor(p))
+  hit.onclick=()=>petTap(p.id);figure.append(hit)
   figure.classList.toggle('foe',p.side==='enemy');return figure
  }))
  paintNumbers(effects);if(!reduced.matches)paintEffects(effects)
- $('cards').replaceChildren(...room.state.pets.filter(p=>p.side==='player'&&p.hp&&!room.result).map(p=>{
-  const card=make('div');card.className='pet '+(p.side==='enemy'?'foe':'');card.dataset.pet=p.id;card.dataset.marked=String(room.warnings.some(x=>x.target===p.id))
-  if(p.side==='player'&&p.hp&&!room.result){
-   const move=make('select'),target=make('select')
-   move.id='move-'+p.id;target.id='target-'+p.id
-   move.setAttribute('aria-label',names[p.id]+'招式');target.setAttribute('aria-label',names[p.id]+'目标')
-   const cost={hit:0,cleave:20,heal:25,ward:15}
-   for(const m of p.skills){const o=make('option',current.names[m]+' · '+cost[m]);o.value=m;move.append(o)}
-   const targets=()=>{
-    const side=['heal','ward'].includes(move.value)?'player':'enemy'
-    target.disabled=move.value==='cleave'
-    target.replaceChildren(...(target.disabled?[new Option('全体','')]:
-     room.state.pets.filter(t=>t.side===side&&t.hp).map(t=>new Option(names[t.id],t.id))))
-   }
-   move.onchange=targets;targets();card.append(move,target)
-  }
-  return card
- }))
  const commit=$('commit')
- commit.onclick=()=>{
-  const choices=room.state.pets.filter(p=>p.side==='player'&&p.hp).map(p=>({actor:p.id,move:$('move-'+p.id).value,target:$('target-'+p.id).value||null}))
-  command('/turn',{id:room.id,round:room.round,choices})
- }
+ commit.onclick=()=>command('/turn',{id:room.id,round:room.round,choices:[...picks.values()]})
+ paintPicker()
 }
 
 function makeVitals(p,marked){
