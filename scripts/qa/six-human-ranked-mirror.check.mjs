@@ -1,3 +1,4 @@
+import {chooseHumanPvpMap,HUMAN_PVP_MAP_V3} from './six-human-pvp-map.mjs'
 import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'
 import {mkdtempSync,rmSync} from 'node:fs'
@@ -24,6 +25,7 @@ if(process.argv[2]==='resume') {
  assert.deepEqual(q.waitingEntries(),[])
  const admission=q.loadAdmission(result.battleId)
  assert.equal(admission.mirror,true)
+ assert.equal(admission.mapVersion,HUMAN_PVP_MAP_V3)
  assert.equal(admission.enemy.account,undefined)
  assert.doesNotMatch(JSON.stringify(admission),/SOURCE_/)
  assert.equal(admission.settlement,'disabled')
@@ -35,7 +37,7 @@ if(process.argv[2]==='resume') {
   assert.notEqual(room.snapshot(sample.account).status,200)
  }finally{room.close()}
  db.close()
- console.log(result.battleId)
+ console.log(JSON.stringify({battle:result.battleId,map:chooseHumanPvpMap(admission).id}))
 } else {
  const folder=mkdtempSync(join(tmpdir(),'mojing-mirror-check-'))
  try{
@@ -93,7 +95,9 @@ if(process.argv[2]==='resume') {
   assert.equal(child.status,0,child.stderr)
   reopened=new Database(cold)
   const restored=createHumanPvpQueue(reopened,{lookup,clock:()=>1001000,deadlineMirror:{select:()=>null}})
-  assert.equal(restored.settle('A').battleId,child.stdout.trim())
+  const resumed=JSON.parse(child.stdout.trim())
+  assert.equal(restored.settle('A').battleId,resumed.battle)
+  assert.equal(chooseHumanPvpMap(restored.loadAdmission(resumed.battle)).id,resumed.map)
   assert.equal(reopened.prepare('select count(*) as n from six_human_admission').get().n,1)
   reopened.close()
   console.log('PASS: 20/30s, before-deadline human, cancel ordering, revoked, eligibility, one admission, actual ranked room and cross-process recovery')

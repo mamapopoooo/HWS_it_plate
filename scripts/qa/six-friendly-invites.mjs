@@ -2,7 +2,7 @@
 import http from 'node:http'
 import { once } from 'node:events'
 import { randomUUID } from 'node:crypto'
-import { HUMAN_PVP_MAP_V2 } from './six-human-pvp-map.mjs'
+import { HUMAN_PVP_MAP_V3 } from './six-human-pvp-map.mjs'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import Sqlite from 'better-sqlite3'
@@ -68,7 +68,7 @@ export function createFriendlyInvites(db,{enabled=false,lookupTarget,clock=Date.
    if(prepareRoster&&!state)return response(409,{code:'FRIENDLY_ROSTER_REQUIRED'})
    const battle=randomUUID()
    db.prepare('INSERT INTO friendly_admissions VALUES (?,?,?,?,?)').run(battle,invite.id,invite.sender,invite.recipient,now)
-   saveMap.run(battle,HUMAN_PVP_MAP_V2)
+   saveMap.run(battle,HUMAN_PVP_MAP_V3)
    if(saveRoster)saveRoster.run(battle,JSON.stringify(state))
   }
   db.prepare('UPDATE friendly_invites SET status=? WHERE id=?').run(accepted?'accepted':'rejected',invite.id)

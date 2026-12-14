@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createRequire,syncBuiltinESMExports } from 'node:module'
 import crypto from 'node:crypto'
-import { chooseHumanPvpMap,HUMAN_PVP_MAP_V2 } from './six-human-pvp-map.mjs'
+import { chooseHumanPvpMap,HUMAN_PVP_MAP_V3,HUMAN_PVP_FRIENDLY_SEASON } from './six-human-pvp-map.mjs'
 import { mkdtempSync, readdirSync, unlinkSync, rmdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -11,15 +11,14 @@ assert.equal(process.platform,'win32')
 process.env.NODE_ENV='development'
 const require=process.env.MOJING_PLAYWRIGHT_ROOT ? createRequire(join(process.env.MOJING_PLAYWRIGHT_ROOT,'package.json')) : createRequire(import.meta.url)
 const {chromium}=require('playwright-core')
-const windPass=process.argv.includes('--wind-pass')
+const expectScene=process.argv.includes('--cloister')?'guanshan-mid-cloister':process.argv.includes('--wind-pass')?'kunlun-seal-wind-pass':null
 const originalRandomUUID=crypto.randomUUID
-const fixed=Array.from({length:64},(_,i)=>'0be1d202-7fae-46c0-b829-'+i.toString(16).padStart(12,'0'))
- .find(battleId=>chooseHumanPvpMap({battleId,season:'QA-resume-season',mapVersion:HUMAN_PVP_MAP_V2}).id==='kunlun-seal-wind-pass')
-assert(fixed)
-async function verifyWindPass(pages){
+const pickFixed=season=>Array.from({length:64},(_,i)=>'0be1d202-7fae-46c0-b829-'+i.toString(16).padStart(12,'0'))
+ .find(battleId=>chooseHumanPvpMap({battleId,season,mapVersion:HUMAN_PVP_MAP_V3}).id===expectScene)
+async function verifyMap(pages){
  await Promise.all(pages.map(async p=>{
   const frame=p.frameLocator('iframe')
-  await frame.locator('#arena[data-scene="kunlun-seal-wind-pass"]').waitFor()
+  await frame.locator('#arena[data-scene="'+expectScene+'"]').waitFor()
   const dimensions=await frame.locator('#arena .arena-bg').evaluate(async node=>{
    const url=/url\("?(data:image\/webp;base64,[a-z0-9+/=]+)"?\)/i.exec(getComputedStyle(node).backgroundImage)?.[1]
    if(!url)return null
@@ -41,6 +40,8 @@ const lookupTarget=(actor,code)=>actor===accounts[0]&&code===friendCode[1]?accou
 
 try{
  for(const mode of ['ranked','friendly']){
+  const fixed=expectScene&&pickFixed(mode==='ranked'?'QA-resume-season':HUMAN_PVP_FRIENDLY_SEASON)
+  if(expectScene)assert(fixed)
   const directory=mkdtempSync(join(tmpdir(),'mojing-resume-pvp-'))
   const contexts=new Set(), outside=[],errors=[], labels=['left','right','idle']
   const credentials=labels.map(label=>'qa_resume='+mode+'-'+label)
@@ -98,7 +99,7 @@ try{
     await a.getByRole('button',{name:'继续排队',exact:true}).click()
     await a.getByText(/正在等待同段真人/).waitFor()
     assert.equal((await request(credentials[0],'/pvp/queue')).payload.expiresAt,waiting.payload.expiresAt)
-    if(windPass){
+    if(expectScene){
      crypto.randomUUID=(...args)=>new Error().stack.includes('matchHuman')?fixed:originalRandomUUID(...args)
      syncBuiltinESMExports()
     }
@@ -106,8 +107,8 @@ try{
    }else{
     await a.getByLabel('朋友私下分享的接收码').fill(friendCode[1])
     await a.getByRole('button',{name:'发送友谊邀请'}).click()
-    if(windPass){
-     crypto.randomUUID=(...args)=>new Error().stack.includes('matchHuman')?fixed:originalRandomUUID(...args)
+    if(expectScene){
+     crypto.randomUUID=(...args)=>new Error().stack.includes('six-friendly-invites.mjs')?fixed:originalRandomUUID(...args)
      syncBuiltinESMExports()
     }
     await b.getByRole('button',{name:'接受邀请',exact:true}).click()
@@ -115,7 +116,7 @@ try{
    }
    await Promise.all(first.map(p=>p.frameLocator('iframe').locator('#arena[data-committed-seq="0"]').waitFor()))
    crypto.randomUUID=originalRandomUUID;syncBuiltinESMExports()
-   if(windPass&&mode==='ranked')await verifyWindPass(first)
+   if(expectScene)await verifyMap(first)
    for(let i=0;i<2;i++)await draft(first[i],i,i?'横扫':'普攻')
    const saved=await Promise.all(credentials.slice(0,2).map(snapshot))
    assert.equal(saved[0].battleId,saved[1].battleId)
@@ -153,10 +154,10 @@ try{
    await Promise.all(again.map(p=>p.getByRole('button',{name:'继续对局',exact:true}).click()))
    await Promise.all(again.map(p=>p.waitForURL('**/pvp')))
    await Promise.all(again.map(p=>p.frameLocator('iframe').locator('#arena[data-committed-seq="0"]').waitFor()))
-   if(windPass&&mode==='ranked'){
+   if(expectScene){
     assert.equal(saved[0].battleId,fixed)
-    await verifyWindPass(again)
-    console.log('PASS Edge 1280/390: V2 fourth map CSS WebP decoded, same in both windows after cold gateway restart')
+    await verifyMap(again)
+    console.log('PASS Edge 1280/390 V3 '+mode+': '+expectScene+' WebP decoded, same in both windows after cold gateway restart')
    }
    const restored=await Promise.all(credentials.slice(0,2).map(snapshot))
    for(let i=0;i<2;i++){
