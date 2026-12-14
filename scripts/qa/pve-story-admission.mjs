@@ -9,7 +9,8 @@ const appId=0x4d4f5041, version=1, marker='mojing-pve-first-clear-synthetic-v1'
 const markerSchema='CREATE TABLE qa_pve_marker(marker TEXT PRIMARY KEY) STRICT'
 const receiptSchema='CREATE TABLE qa_pve_receipts(account TEXT NOT NULL, stage TEXT NOT NULL, battle TEXT UNIQUE NOT NULL, p1 TEXT NOT NULL, p2 TEXT NOT NULL, p3 TEXT NOT NULL, coins INTEGER NOT NULL CHECK(coins>=0), xp INTEGER NOT NULL CHECK(xp>=0), PRIMARY KEY(account,stage)) STRICT'
 const roles=['offense','support','guard']
-const stages=new Set(['story-1','story-focus'])
+// The story engine is the trusted catalog. Its start() still evaluates prerequisites against this account's receipts.
+const stages=new Set(createStorySlice().view().map.map(stage=>stage.id))
 const qaId=x=>typeof x==='string'&&/^qa-[a-z0-9-]{1,60}$/.test(x)
 const validSlot=x=>typeof x==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(x)
 const reject=code=>{throw Error('PVE_QA_'+code)}

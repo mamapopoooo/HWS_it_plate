@@ -7,6 +7,9 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 import { openPveCandidate } from './pve-story-admission.mjs'
+import { enemyChoices } from './pve-story-enemy.mjs'
+import { towerStages } from './pve-story-tower.mjs'
+import { resolveSixRound } from '../../shared/six/round.mjs'
 
 assert.equal(process.platform,'win32')
 process.env.NODE_ENV='development'
@@ -32,9 +35,55 @@ function actions({room}){
  const choices=room.state.pets.filter(p=>p.side==='player'&&p.hp).map(p=>({actor:p.id,move:'hit',target}))
  return {id:room.id,round:room.round,choices}
 }
-function fight(app,id,view){
- for(let i=0;i<12&&!view.room.result;i++)view=app.turn(id,actions(view))
- assert.equal(view.room.result,'win')
+// Deterministic player-side practice driver. It may preview legal actions with the
+// same resolver, but only app.turn decides the real outcome and writes receipts.
+function tactics(view){
+ const {room}=view, hit=(actor,target)=>({actor,move:'hit',target}), ward=target=>({actor:'p3',move:'ward',target})
+ if(room.round===1){
+  if(['tower-2','tower-4','tower-10'].includes(room.stage))return [hit('p1','e3'),hit('p2','e3'),ward(room.stage==='tower-4'?'p3':'p1')]
+  if(room.stage==='tower-3')return [hit('p1','e1'),hit('p2','e1'),ward('p1')]
+  if(room.stage==='zhange-echo')return [hit('p1','e2'),hit('p2','e1'),hit('p3','e2')]
+ }
+ if(room.stage==='tower-10'&&room.round===2)return [hit('p1','e2'),hit('p2','e2'),ward('p1')]
+ const level=towerStages.find(x=>x.id===room.stage)
+ if(!level)return actions(view).choices
+ const {state}=room, team=state.pets.filter(x=>x.side==='player'&&x.hp), foes=state.pets.filter(x=>x.side==='enemy'&&x.hp)
+ const enemies=enemyChoices(state,level,room.round)
+ let winner=[], top=-Infinity
+ function explore(i,picked,spent){
+  if(i===team.length){
+   const result=resolveSixRound(state,[...picked,...enemies])
+   if(!result.ok)return
+   let score=result.state.energy.player*.25
+   for(const p of result.state.pets){
+    if(p.side==='player')score+=(p.hp?45:0)+p.hp*.75+Math.min(28,p.shield)*.36
+    else score-=(p.hp?70:0)+p.hp*(p.skills.some(x=>x==='ward'||x==='heal')?1.45:1.05)+Math.min(28,p.shield)*.30
+   }
+   if(!result.state.pets.some(x=>x.side==='enemy'&&x.hp))score+=1000
+   if(!result.state.pets.some(x=>x.side==='player'&&x.hp))score-=1000
+   if(score>top){top=score;winner=picked}
+   return
+  }
+  const pet=team[i]
+  for(const move of pet.skills){
+   const rule=resolveSixRound.moveRule(move)
+   if(spent+rule.cost>state.energy.player)continue
+   const targets=rule.mode==='all'?[null]:(rule.mode==='ally'?team:foes).map(x=>x.id)
+   for(const target of targets)explore(i+1,[...picked,{actor:pet.id,move,target}],spent+rule.cost)
+  }
+ }
+ explore(0,[],0)
+ assert.equal(winner.length,team.length)
+ return winner
+}
+function fight(app,id,view,observe=()=>{}){
+ const stage=view.room.stage
+ for(let i=0;i<12&&!view.room.result;i++){
+  const before=view
+  view=app.turn(id,{id:before.room.id,round:before.room.round,choices:tactics(before)})
+  observe(before,view)
+ }
+ assert.equal(view.room.result,'win',stage)
  return view
 }
 const slot=process.argv[3]??randomUUID()
@@ -42,16 +91,17 @@ const opts={enabled:true,slot,...handle}
 const folder=join(realpathSync(tmpdir()),'mojing-pve-first-clear-synthetic-v1')
 const path=join(folder,slot+'.sqlite')
 
-if(process.argv[2]==='--cold-check'){
+if(['--cold-check','--all-cold'].includes(process.argv[2])){
+ const all=process.argv[2]==='--all-cold'
  const app=openPveCandidate(opts)
  try{
   const before=app.summary(A)
-  assert.equal(before.spiritCoins,10)
-  assert.equal(before.receipts.length,1)
-  assert.deepEqual(before.petXp,Object.fromEntries(party(A).map(id=>[id,15])))
+  assert.equal(before.spiritCoins,all?190:10)
+  assert.equal(before.receipts.length,all?20:1)
+  assert.deepEqual(before.petXp,Object.fromEntries(party(A).map(id=>[id,all?360:15])))
   assert.equal(app.summary(B).receipts.length,1)
   assert.deepEqual(app.summary(C),empty)
-  const replay=fight(app,A,start(app,A))
+  const replay=fight(app,A,start(app,A,all?'tower-10':'story-1'))
   assert.equal(replay.receipt,null)
   assert.equal(replay.room.reward,null)
   assert.deepEqual(app.summary(A),before)
@@ -116,12 +166,72 @@ if(process.argv[2]==='--cold-check'){
   app=openPveCandidate(opts)
   assert.deepEqual(app.summary(A),posted)
   assert.deepEqual(app.summary(B),postedB)
+  // Revoke an account which already owns a first-clear receipt, then re-authorize.
+  // Progress remains, while the old in-progress room never comes back.
+  const liveBeforeWithdrawal=start(app,A,'story-focus')
+  members.get(A).allowed=false
+  assert.throws(()=>app.turn(A,actions(liveBeforeWithdrawal)),/ACCESS_DENIED/)
+  assert.throws(()=>app.summary(A),/ACCESS_DENIED/)
+  members.get(A).allowed=true;members.get(A).generation++
+  assert.deepEqual(app.summary(A),posted)
+  assert.throws(()=>app.turn(A,actions(liveBeforeWithdrawal)),/ROOM_UNAVAILABLE/)
+  assert.throws(()=>start(app,A,'qa-unlisted-stage'),/ADMISSION_DENIED/)
+  assert.throws(()=>start(app,A,'tower-1'),/尚未解锁/)
+  assert.throws(()=>start(app,A,'zhange-listen'),/尚未解锁/)
+  assert.throws(()=>start(app,A,'tower-2'),/尚未解锁/)
+
+  const achieved=['story-1'], proof=new Set()
+  function progress(stage,coins,xp){
+   const final=fight(app,A,start(app,A,stage),(before,after)=>{
+    const events=after.room.events
+    if(stage==='zhange-echo'&&before.room.round===1&&events.some(e=>e.actor==='e2'&&e.kind==='cancelled'))proof.add('echo-interrupt')
+    if(stage==='tower-2'&&events.some(e=>e.actor==='e2'&&e.kind==='shield'&&e.target==='e1'&&e.amount===28))proof.add('ward')
+    if(stage==='tower-3'&&events.some(e=>e.actor==='e2'&&e.kind==='heal'&&e.target==='e1'&&e.amount===34))proof.add('heal')
+    if(stage==='tower-4'&&events.filter(e=>e.actor==='e2'&&e.kind==='damage').length===3)proof.add('group')
+    if(stage==='tower-10'&&before.room.round===1&&events.some(e=>e.actor==='e1'&&e.target==='p1'&&e.absorbed===28))proof.add('boss-ward')
+    if(stage==='tower-10'&&before.room.round===2&&events.filter(e=>e.actor==='e1'&&e.kind==='damage').length===3)proof.add('boss-group')
+   })
+   assert.deepEqual(final.room.reward,{coin:coins,xp})
+   assert.deepEqual(final.receipt.participants,party(A))
+   assert.deepEqual([final.receipt.stage,final.receipt.coins,final.receipt.xpPerPet],[stage,coins,xp])
+   achieved.push(stage)
+   return final
+  }
+  for(const stage of ['story-focus','story-ward','story-heal'])progress(stage,10,15)
+  const chapter=progress('story-boss',20,30)
+  const opened=(view,stage)=>view.map.find(x=>x.id===stage).unlocked
+  assert.equal(app.summary(A).spiritCoins,60)
+  assert(opened(chapter,'tower-1')&&opened(chapter,'zhange-listen'))
+  assert(!opened(chapter,'tower-2')&&!opened(chapter,'zhange-swap'))
+  const firstFloor=progress('tower-1',5,15)
+  assert(opened(firstFloor,'zhange-listen')&&opened(firstFloor,'tower-2'))
+  assert(!opened(firstFloor,'zhange-swap')&&!opened(firstFloor,'tower-3'))
+  for(const stage of ['zhange-listen','zhange-swap','zhange-echo','zhange-offbeat'])progress(stage,10,15)
+  const second=progress('zhange-boss',20,30)
+  assert(opened(second,'tower-2')&&!opened(second,'tower-3'))
+  assert.equal(app.summary(A).spiritCoins,125)
+  for(let n=2;n<=10;n++)progress('tower-'+n,[5,10].includes(n)?15:5,[5,10].includes(n)?30:15)
+  assert.deepEqual([...proof].sort(),['boss-group','boss-ward','echo-interrupt','group','heal','ward'])
+  const entire=app.summary(A)
+  assert.equal(achieved.length,20)
+  assert.deepEqual(entire.receipts.map(x=>x.stage).sort(),achieved.sort())
+  assert.equal(entire.spiritCoins,190)
+  assert.deepEqual(entire.petXp,Object.fromEntries(party(A).map(id=>[id,360])))
+  assert.deepEqual(entire.receipts.find(x=>x.stage==='story-1'),posted.receipts[0])
+  assert.deepEqual(app.summary(B),postedB)
+  assert.deepEqual(app.summary(C),empty)
+
+  app.close();app=null
+  const finalCold=spawnSync(process.execPath,[fileURLToPath(import.meta.url),'--all-cold',slot],{encoding:'utf8',windowsHide:true,timeout:20000})
+  assert.equal(finalCold.status,0,finalCold.stderr)
+  assert.deepEqual(JSON.parse(finalCold.stdout),entire)
+
   const verify=new DatabaseSync(path,{readOnly:true})
   try{
    assert.deepEqual(verify.prepare("SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name").all().map(x=>x.name),['qa_pve_marker','qa_pve_receipts'])
-   assert.equal(verify.prepare('SELECT count(*) AS n FROM qa_pve_receipts').get().n,2)
+   assert.equal(verify.prepare('SELECT count(*) AS n FROM qa_pve_receipts').get().n,21)
   }finally{verify.close()}
-  console.log('PASS Windows synthetic roster → actual six-pet win → isolated first-clear coins/XP; unrelated accounts, transfers, revoke at final claim, real cold-process replay no extra rows')
+  console.log('PASS Windows: one approved synthetic account actually cleared both chapters and all ten tower floors (20 receipts, 190 coins, 360 XP per selected pet); branches independent, old wins and revoked rooms verified, cold replay adds no rows')
  }finally{
   app?.close()
   for(const name of [path,path+'-wal',path+'-shm',path+'-journal'])if(existsSync(name))unlinkSync(name)
