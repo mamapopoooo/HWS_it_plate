@@ -75,13 +75,14 @@ function render(){
  el('leave').disabled=view.canLeave!==true||busy
  el('turn').textContent=view.outcome?(view.outcome==='draw'?'对战结束 · 平局':view.outcome===view.side?'对战结束 · 我方获胜':'对战结束 · 对方获胜'):'第 '+view.turn+' 回合'
  const isAI=view.opponentKind==='ranked-ai'
+ const opponentTitle=view.mirror?'同段玩家镜像':'对等 AI'
  const receipt=el('rank-receipt')
  receipt.hidden=!(view.qaRank&&view.outcome)
  const rank=view.rankReceipt
  const summary=rank?'测试 Rank：'+rank.before+' → '+rank.after+'（'+(rank.delta>0?'+':'')+rank.delta+'）':'本局未计测试 Rank'
  if(!receipt.hidden&&receipt.textContent!==summary)receipt.textContent=summary
- if(isAI)el('mode').textContent='本机排位测试 · 对等 AI · 暂不计 Rank 或奖励'
- if(view.qaRank)el('mode').textContent='本机排位候选 · '+(isAI?'对等 AI':'真人对战')+' · 仅计测试 Rank'
+ if(isAI)el('mode').textContent='本机排位测试 · '+opponentTitle+' · 暂不计 Rank 或奖励'
+ if(view.qaRank)el('mode').textContent='本机排位候选 · '+(isAI?opponentTitle:'真人对战')+' · 仅计测试 Rank'
  const locks=(view.own.locked?'我方已确认':'我方未确认')+' · '+(isAI?'AI 已准备':view.opponentLocked?'对方已确认':'对方未确认')
  if(el('locks').textContent!==locks)el('locks').textContent=locks
  const owned=view.state.pets.filter(p=>p.side===view.side&&p.hp>0)
@@ -93,7 +94,7 @@ function render(){
  el('energy').textContent='我方共享灵力 '+view.state.energy[view.side]+'/100'
  const bySide=Object.groupBy(view.state.pets,p=>p.side)
  el('teams').replaceChildren(...[view.side,Object.keys(bySide).find(side=>side!==view.side)].map(side=>{
-  const block=element('div');block.className='team';block.append(element('h2',side===view.side?'我方阵容':view.opponentKind==='ranked-ai'?'对等 AI 阵容':'对方阵容'))
+  const block=element('div');block.className='team';block.append(element('h2',side===view.side?'我方阵容':isAI?opponentTitle+' 阵容':'对方阵容'))
   for(const pet of bySide[side]){
    const row=element('div');row.className='pet';row.append(element('span',label(pet)),element('span',pet.hp+' / '+pet.max+' HP'));block.append(row)
   }
@@ -155,7 +156,7 @@ async function readQueue(){
  renderQueueClock()
  el('join').disabled=queueBusy||waiting||data.status==='matched'||queuedTeam.length!==3
  el('cancel').hidden=!waiting;el('cancel').disabled=queueBusy
- const statusText=waiting?(noBot?'正在等待同段真人，目前没有对等 AI。':data.fallbackEnabled?'正在等待同段真人。仅高 Rank 且有对等 AI 时才可能补位。':'正在等待同段真人，不会补 AI。'):
+ const statusText=waiting?(noBot?'正在等待同段真人，目前没有对等 AI。':data.mirrorEnabled?'正在等待同段真人，到点可由同段玩家镜像补位。':data.fallbackEnabled?'正在等待同段真人。仅高 Rank 且有对等 AI 时才可能补位。':'正在等待同段真人，不会补 AI。'):
   data.status==='matched'?'匹配成功，正在进入房间。':
   data.reason==='QUEUE_EXPIRED'||noBot?'匹配已超时，未找到同段对手。可重新排队。':'尚未排队'
  if(el('queue-status').textContent!==statusText)el('queue-status').textContent=statusText

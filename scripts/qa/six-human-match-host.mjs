@@ -5,7 +5,7 @@ import { openHumanPvpRoom } from './six-human-pvp.mjs'
 import { openRankedAiPvpRoom } from './six-human-ranked-room.mjs'
 
 // HUMAN_PVP_QA_ONLY. This wraps the exact match result; it has no web audience or identity fallback.
-export function openMatchedHumanPvp({ enabled=false, db, lookup, directory, turnMs=30000, fallback=null, maxWaitMs=120000, rankReview=null }={}) {
+export function openMatchedHumanPvp({ enabled=false, db, lookup, directory, turnMs=30000, fallback=null, deadlineMirror=null, maxWaitMs, rankReview=null }={}) {
   if (!enabled || process.env.NODE_ENV!=='development' || typeof directory!=='string')
     throw Error('human PvP QA disabled')
   mkdirSync(directory,{recursive:true})
@@ -16,14 +16,14 @@ export function openMatchedHumanPvp({ enabled=false, db, lookup, directory, turn
     if(!profile||!rankReview)return profile
     return {...profile,rank:rankReview.rankFor(profile.season,account)??profile.rank}
   }
-  const queue=createHumanPvpQueue(db,{lookup:rankedLookup,fallback,maxWaitMs})
+  const queue=createHumanPvpQueue(db,{lookup:rankedLookup,fallback,deadlineMirror,maxWaitMs})
   const rooms=new Map(),timers=new Map(),notices=new Map()
   const load=battleId=>{
     if(!/^[0-9a-f-]{36}$/.test(battleId)) throw Error('Non-server QA room ID')
     if(rooms.has(battleId)) return rooms.get(battleId)
     const entry=queue.loadAdmission(battleId)
     if(entry?.opponentKind==='ranked-ai'){
-      if(!fallback)throw Error('Ranked AI only available with approved host configuration')
+      if(!fallback&&!deadlineMirror)throw Error('Ranked AI only available with approved host configuration')
       const room=openRankedAiPvpRoom({enabled:true,admission:entry,filename:join(root,battleId+'.sqlite'),turnMs})
       rooms.set(battleId,room)
       return room
@@ -41,17 +41,17 @@ export function openMatchedHumanPvp({ enabled=false, db, lookup, directory, turn
   const clear=account=>{clearTimeout(timers.get(account));timers.delete(account)}
   const schedule=(account,expiresAt,atExpiry=false)=>{
     clear(account)
-    if(!fallback)return
-    const at=atExpiry?expiresAt:expiresAt-maxWaitMs+fallback.afterMs+1
+    if(!fallback&&!deadlineMirror)return
+    const at=atExpiry||deadlineMirror?expiresAt:expiresAt-(maxWaitMs??120000)+fallback.afterMs+1
     const timer=setTimeout(()=>{
       timers.delete(account)
       try {
         const result=queue.settle(account)
         if(result.status==='matched'){notices.delete(account);load(result.battleId)}
         else if(result.status==='no-match'){
-          if(result.reason==='QUEUE_EXPIRED')notices.delete(account)
+          if(deadlineMirror||result.reason==='QUEUE_EXPIRED')notices.delete(account)
           else{notices.set(account,result);schedule(account,expiresAt,true)}
-        } else if (result.status==='waiting'&&!atExpiry) schedule(account,expiresAt,true)
+        } else if (result.status==='waiting'&&(!atExpiry||deadlineMirror)) schedule(account,expiresAt,true)
       } catch { /* A later poll or host restart can still recover the durable admission. */ }
     },Math.max(1,at-Date.now()))
     timer.unref();timers.set(account,timer)
@@ -68,8 +68,10 @@ export function openMatchedHumanPvp({ enabled=false, db, lookup, directory, turn
   }
   function viewed(account){
     const snap=choose(account,room=>room.snapshot(account))
-    if(!rankReview||snap.status!==200)return snap
-    const v=snap.value
+    if(snap.status!==200)return snap
+    const mirror=deadlineMirror&&queue.loadAdmission(snap.value.battleId)?.mirror===true
+    const v=mirror?{...snap.value,mirror:true}:snap.value
+    if(!rankReview)return {...snap,value:v}
     let rankReceipt=null
     if(v.outcome!==null){
       const settled=rankReview.inspect(v.battleId)
@@ -91,7 +93,15 @@ export function openMatchedHumanPvp({ enabled=false, db, lookup, directory, turn
       else if(queued.status==='waiting')schedule(account,queued.expiresAt)
       return queued
     },
-    status(account){const live=queue.status(account);return {...(live.status==='waiting'?notices.get(account)??live:live),fallbackEnabled:!!fallback}},
+    status(account){
+      let live=queue.status(account)
+      if(deadlineMirror&&live.status==='waiting'&&live.expiresAt<=Date.now()){
+        live=queue.settle(account)
+        if(live.status==='matched'){clear(account);load(live.battleId)}
+        else if(live.status==='no-match')live={ok:true,status:'idle',reason:live.reason}
+      }
+      return {...(live.status==='waiting'?notices.get(account)??live:live),fallbackEnabled:!!fallback,...(deadlineMirror?{mirrorEnabled:true}:{})}
+    },
     cancel(account){clear(account);notices.delete(account);return queue.cancel(account)},
     leave(account,battleId){
       const current=queue.status(account)
