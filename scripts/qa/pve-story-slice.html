@@ -268,10 +268,7 @@ function paintPicker(){
   skills.append(b)
  }
  const ops=make('div');ops.className='picker-ops'
- const close=make('button',pendingMove?'取消选目标':'关闭');close.type='button';close.onclick=()=>{
-  if(pendingMove)pendingMove=null;else selectedActor=null
-  paintPicker()
- }
+ const close=make('button',pendingMove?'取消选目标':'关闭');close.type='button';close.onclick=cancelPicker
  ops.append(close)
  if(picks.has(actor.id)&&!pendingMove){
   const clear=make('button','清除此宠行动');clear.type='button';clear.onclick=()=>{picks.delete(actor.id);paintPicker()};ops.append(clear)
@@ -279,12 +276,19 @@ function paintPicker(){
  panel.replaceChildren(make('h2',nameFor(actor)+' · '+(pendingMove?'选择目标':'选择技能')),skills,ops)
  pinPicker()
 }
+function cancelPicker(){
+ const actor=selectedActor, skill=pendingMove
+ if(skill)pendingMove=null;else selectedActor=null
+ paintPicker()
+ const restore=skill?$('pet-picker').querySelector('[data-skill="'+skill+'"]'):
+  $('figures').querySelector('[data-id="'+actor+'"] .pet-hit')
+ restore?.focus({preventScroll:true})
+}
 addEventListener('resize',pinPicker)
 addEventListener('keydown',e=>{
  if(e.key!=='Escape'||!selectedActor)return
  e.preventDefault()
- if(pendingMove)pendingMove=null;else selectedActor=null
- paintPicker()
+ cancelPicker()
 })
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -378,6 +382,7 @@ function openSceneStory(room,s){
  $('lore').open=true
  drawer.open=true
  placeStoryNext()
+ $('story-copy').focus({preventScroll:true})
  if(!reduced.matches)storySpeed('slow')
 }
 
