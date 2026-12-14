@@ -16,6 +16,7 @@ const quick=[
  ['ranked queue countdown, cancel, expiry and AI transition',qa+'verify-six-pvp-qa-lobby.mjs','--queue-wait'],
  ['ranked/friendly resume after gateway restart',qa+'verify-six-pvp-qa-lobby-resume.mjs'],
  ['unranked student: free starter roster to a friendly match',qa+'verify-six-pvp-starter-friendly.mjs'],
+ ['PvE story battle, first-clear rewards and tower unlock',qa+'pve-story-slice.edge.mjs'],
  ['authoritative rank review with no awards',qa+'six-human-ranked-review.check.mjs'],
  ['signed study coin balance across processes',lesson+'study-signed-wallet-cold.check.mjs'],
  ['weekly perfect-score review rules',lesson+'study-perfect-review.check.mjs'],
@@ -58,7 +59,7 @@ if(flags.has('--list')){
  }
  if(full){
   const dist=join(root,'dist')
-  const deny=/HUMAN_PVP_QA_ONLY|six[-_]human|six[-_]friendly|six-pvp-qa|round_commits|\/friendly\/invite|\/pvp\/queue|\/api\/dev\/study-preview/
+  const deny=/HUMAN_PVP_QA_ONLY|six[-_]human|six[-_]friendly|six-pvp-qa|pve-story-slice|round_commits|\/friendly\/invite|\/pvp\/queue|\/api\/dev\/study-preview/
   for(const path of readdirSync(dist,{recursive:true})){
    if(/\.(?:js|css|html|map)$/.test(path))assert(!deny.test(readFileSync(join(dist,path),'utf8')),'QA marker in production output: '+path)
   }
