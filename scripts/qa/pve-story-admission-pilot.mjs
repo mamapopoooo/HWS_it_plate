@@ -3,7 +3,6 @@ import { createServer } from 'node:http'
 import { openPveCandidate } from './pve-story-admission.mjs'
 
 const ttlMs=120_000
-const stage='story-1'
 const validTurn=input=>!!input&&Object.keys(input).length===3&&
  typeof input.id==='string'&&/^[a-f0-9-]{36}$/.test(input.id)&&Number.isSafeInteger(input.round)&&input.round>=1&&input.round<=12&&
  Array.isArray(input.choices)&&input.choices.length>0&&input.choices.length<=3&&input.choices.every(step=>
@@ -15,8 +14,8 @@ function page(nonce){
  '<style nonce="'+nonce+'">body{font:16px system-ui;margin:16px auto;padding:12px;max-width:780px;color:#1d3429;background:#f2f7ee}label,fieldset{display:block;margin:.5rem 0}button,select,input{font:inherit;padding:.35rem;margin:.25rem}output{display:block;min-height:1.5em}</style>'+
  '<h1>授权 PvE 本机试点</h1><p>仅限虚构账号和短时专用凭证，不是正式登录。</p>'+
  '<form id="login"><label>测试凭证 <input id="credential" type="password" autocomplete="off" required></label><button id="sign-in">进入测试</button></form>'+
- '<output id="notice"></output><section id="pilot" hidden><p id="balance"></p><p id="receipt"></p>'+
- '<button id="open">开昆仑山门</button><button id="refresh">读取当前状态</button><p id="round"></p><div id="moves"></div><button id="commit" hidden>提交本轮行动</button></section>'+
+ '<output id="notice"></output><section id="pilot" hidden><p id="balance"></p><details><summary id="receipt">首通回执</summary><ol id="receipts"></ol></details>'+
+ '<div id="catalog" aria-label="可信关卡目录"></div><button id="refresh">读取当前状态</button><p id="active-stage"></p><p id="round"></p><div id="moves"></div><button id="commit" hidden>提交本轮行动</button></section>'+
  '<script nonce="'+nonce+'">'+browserCode+'</script></html>'
 }
 
@@ -27,7 +26,8 @@ const errors={SESSION_REQUIRED:'请先填写有效的测试凭证。凭证到期
 async function call(endpoint,{body,secret=bearer}={}){
  if(busy)return
  busy=true;$('notice').textContent=''
- for(const id of ['sign-in','open','refresh','commit'])$(id).disabled=true
+ for(const id of ['sign-in','refresh','commit'])$(id).disabled=true
+ $('catalog').querySelectorAll('button').forEach(b=>b.disabled=true)
  try {
   const headers={Authorization:'Bearer '+secret}
   if(body)headers['Content-Type']='application/json'
@@ -47,11 +47,32 @@ async function call(endpoint,{body,secret=bearer}={}){
 function render(){
  $('pilot').hidden=!screen
  if(!screen)return
- const {room,summary,names}=screen
+ const {room,summary,names,catalog}=screen
+ const labels=new Map(catalog.map(stage=>[stage.id,stage.label]))
  $('balance').textContent='测试灵币：'+summary.spiritCoins
- const first=summary.receipts.find(x=>x.stage==='story-1')
- $('receipt').textContent=first?'山门首通回执：+'+first.coins+' 灵币，每只参战宠 +'+first.xpPerPet+' 经验':'尚无山门首通回执'
- $('open').disabled=!!room&&!room.result;$('refresh').disabled=false
+ $('receipt').textContent='首通回执：'+summary.receipts.length+' 张'
+ $('receipts').replaceChildren(...catalog.filter(s=>summary.receipts.some(r=>r.stage===s.id)).map(s=>{
+  const r=summary.receipts.find(r=>r.stage===s.id)
+  const li=document.createElement('li')
+  li.textContent=(labels.get(r.stage)??r.stage)+'：+'+r.coins+' 灵币，每只参战宠 +'+r.xpPerPet+' 经验'
+  li.dataset.receiptStage=r.stage;return li
+ }))
+ const groups=[['昆仑守卷','story-'],['章莪听石','zhange-'],['观山塔','tower-']]
+ $('catalog').replaceChildren(...groups.map(([title,prefix])=>{
+  const group=document.createElement('section'), h=document.createElement('h2')
+  h.textContent=title;group.append(h)
+  catalog.filter(s=>s.id.startsWith(prefix)).forEach(s=>{
+   const b=document.createElement('button')
+   b.textContent=s.label+(s.cleared?'（已通关）':s.unlocked?'':'（未解锁）')
+   b.dataset.stage=s.id
+   if(s.id==='story-1')b.id='open'
+   b.disabled=!s.unlocked||!!room&&!room.result
+   b.onclick=()=>call('start',{body:{stage:s.id}});group.append(b)
+  })
+  return group
+ }))
+ $('refresh').disabled=false
+ $('active-stage').textContent=room?(labels.get(room.stage)??''):''
  $('commit').hidden=!room||!!room.result;$('commit').disabled=!room||!!room.result
  $('round').textContent=!room?'尚未开战':room.result==='win'?'已通关':room.result?'结算结束':'第 '+room.round+' 回合'
  $('moves').replaceChildren()
@@ -73,7 +94,6 @@ function render(){
 }
 $('login').onsubmit=e=>{e.preventDefault();const value=$('credential').value.trim();$('credential').value='';call('state',{secret:value})}
 $('refresh').onclick=()=>call('state')
-$('open').onclick=()=>call('start',{body:{}})
 $('commit').onclick=()=>{
  const room=screen.room
  const choices=room.state.pets.filter(x=>x.side==='player'&&x.hp).map(x=>({actor:x.id,move:$('move-'+x.id).value,target:$('target-'+x.id).value||null}))
@@ -130,7 +150,7 @@ export async function startAdmissionPilot({enabled=false,slot,readMember,readPet
   if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return fail(400,'INVALID_INPUT')
   return parsed
  }
- const present=(principal,battle)=>({room:battle?.room??null,names:battle?.names??{},summary:game.summary(principal),receipt:battle?.receipt??null})
+ const present=(principal,battle)=>({room:battle?.room??null,names:battle?.names??{},summary:game.summary(principal),catalog:game.catalog(principal),receipt:battle?.receipt??null})
  const server=createServer({requestTimeout:6000,headersTimeout:6000},async(req,res)=>{
   const authority='127.0.0.1:'+server.address().port, origin='http://'+authority
   const send=(status,value,nonce=null)=>{
@@ -151,8 +171,8 @@ export async function startAdmissionPilot({enabled=false,slot,readMember,readPet
    authorize(req)
    const input=await body(req), principal=authorize(req)
    if(req.url==='/pilot/start'){
-    if(Object.keys(input).length)return fail(400,'INVALID_INPUT')
-    try{return send(200,present(principal,game.admit(principal,stage,readParty(principal))))}catch(e){
+    if(Object.keys(input).length!==1||typeof input.stage!=='string'||!/^[a-z][a-z0-9-]{0,47}$/.test(input.stage))return fail(400,'INVALID_INPUT')
+    try{return send(200,present(principal,game.admit(principal,input.stage,readParty(principal))))}catch(e){
      if(e?.message==='PVE_QA_ACCESS_DENIED')return fail(401,'SESSION_REQUIRED')
      return fail(409,'ROOM_UNAVAILABLE')
     }

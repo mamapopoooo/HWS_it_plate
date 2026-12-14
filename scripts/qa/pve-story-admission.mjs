@@ -65,6 +65,7 @@ export function openPveCandidate({enabled=false,slot,readMember,readPet}={}){
  const list=db.prepare('SELECT stage,battle,p1,p2,p3,coins,xp FROM qa_pve_receipts WHERE account=? ORDER BY stage')
  const add=db.prepare('INSERT INTO qa_pve_receipts VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(account,stage) DO NOTHING')
  const rows=account=>list.all(account)
+ const clears=account=>rows(account).map(r=>({stage:r.stage,coin:r.coins,xp:r.xp}))
  const purchased=db.prepare('SELECT sku,receipt,price FROM qa_pve_purchases WHERE account=? AND sku=?')
  const debit=db.prepare('INSERT INTO qa_pve_purchases VALUES(?,?,?,?)')
  const net=db.prepare('SELECT (SELECT COALESCE(SUM(coins),0) FROM qa_pve_receipts WHERE account=?)-(SELECT COALESCE(SUM(price),0) FROM qa_pve_purchases WHERE account=?) AS balance')
@@ -102,7 +103,7 @@ export function openPveCandidate({enabled=false,slot,readMember,readPet}={}){
   const bound={...m,stage,party:[...party],battle:null,receipt:null,game:null,closed:false}
   // Only createStorySlice's internal win branch can call claim. No method accepts a result, participants or currency.
   bound.game=createStorySlice({
-   read:()=>rows(bound.account).map(r=>({stage:r.stage,coin:r.coins,xp:r.xp})),
+   read:()=>clears(bound.account),
    claim:award=>{
     if(!eligible(bound)||rooms.get(bound.account)!==bound||award.stage!==bound.stage){bound.closed=true;return false}
     const added=add.run(bound.account,bound.stage,bound.battle,...bound.party,award.coin,award.xp).changes===1
@@ -123,6 +124,11 @@ export function openPveCandidate({enabled=false,slot,readMember,readPet}={}){
   const view=bound.game.turn(request)
   if(bound.closed)return reject('ROOM_UNAVAILABLE')
   return {...view,coin:balance(m.account),receipt:bound.receipt}
+ }
+ function catalog(principal){
+  const m=active(principal)
+  // Project the exact progression view used by start(), scoped to existing first-clear receipts.
+  return createStorySlice({read:()=>clears(m.account)}).view().map.map(({id,label,unlocked,cleared})=>({id,label,unlocked,cleared}))
  }
  function resume(principal){
   const m=active(principal), bound=rooms.get(m.account)
@@ -155,5 +161,5 @@ export function openPveCandidate({enabled=false,slot,readMember,readPet}={}){
    return {spiritCoins:balance(m.account),petXp,receipts,collectibles:item?[purchaseReceipt(item)]:[]}
   })
  }
- return {admit,resume,turn,purchase,summary,close:()=>db.close()}
+ return {admit,catalog,resume,turn,purchase,summary,close:()=>db.close()}
 }
