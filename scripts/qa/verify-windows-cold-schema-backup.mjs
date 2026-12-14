@@ -76,6 +76,61 @@ try{
   try{assert.deepEqual(inspect(recovered),wanted)}finally{recovered.close()}
   assert.equal(sha(source),before)
  }
+  // Use genuine matches and replay; no fixture inserts into Rank tables.
+  const rankedSource=join(directory,'six-human-ranked-review-cold-source'), rankedTarget=join(directory,'six-human-ranked-review-cold-target')
+  mkdirSync(rankedSource);mkdirSync(rankedTarget)
+  const {openMatchedHumanPvp}=await load('scripts/qa/six-human-match-host.mjs')
+  const {openRankedSettlementReview}=await load('scripts/qa/six-human-ranked-review.mjs')
+  const actors=['cold-rank-a','cold-rank-b']
+  const team=a=>[0,1,2].map(i=>a+'-'+i)
+  const lookup=(a,ids)=>actors.includes(a)&&ids.join()===team(a).join()?{
+   season:'cold-season',ruleVersion:'cold-rule',band:'SILVER',rank:1100,
+   pets:ids.map((id,i)=>({id,template:id,profileVersion:'v1',hp:37,speed:60-i,skills:['hit']}))
+  }:null
+  let battle, original
+  const queue=new Database(join(rankedSource,'queue.sqlite'))
+  let host
+  try{
+   host=openMatchedHumanPvp({enabled:true,db:queue,lookup,directory:rankedSource,turnMs:30000})
+   assert.equal(host.join(actors[0],{teamPetIds:team(actors[0])}).status,'waiting')
+   const entered=host.join(actors[1],{teamPetIds:team(actors[1])});assert.equal(entered.status,'matched')
+   battle=entered.battleId
+   for(let n=0;n<12&&!host.snapshot(actors[0]).value.outcome;n++){
+    for(const account of actors){
+     const s=host.snapshot(account).value
+     const target=s.state.pets.find(x=>x.side!==s.side&&x.hp>0).id
+     const actions=s.state.pets.filter(x=>x.side===s.side&&x.hp>0).map(x=>({actor:x.id,move:'hit',target}))
+     const draft=host.draft(account,{battleId:battle,turn:s.turn,revision:s.own.revision,actions});assert.equal(draft.status,200)
+     assert.equal(host.confirm(account,{battleId:battle,turn:s.turn,revision:draft.value.revision,requestId:randomUUID()}).status,200)
+    }
+   }
+   assert(host.snapshot(actors[0]).value.outcome)
+  } finally {host?.close();queue.close()}
+  const review=folder=>openRankedSettlementReview({enabled:true,directory:folder,activeSeason:'cold-season',qaRank:true})
+  const sourceReview=review(rankedSource)
+  try{original=sourceReview.inspect(battle);assert.equal(original.status,'ranked');assert.equal(original.replayed,false)}
+  finally{sourceReview.close()}
+  assert.deepEqual(original.report.rank.map(r=>r.delta).sort((a,b)=>a-b),[-16,16])
+  const files=['queue.sqlite',battle+'.sqlite','scored-review.sqlite']
+  const hashes=files.map(f=>sha(join(rankedSource,f)))
+  for(const f of files){
+   const src=join(rankedSource,f),dst=join(rankedTarget,f)
+   await copyCold(src,dst);const backedHash=sha(dst)
+   await assert.rejects(copyCold(src,dst),{code:'EEXIST'})
+   assert.equal(sha(dst),backedHash)
+  }
+  const restoredReview=review(rankedTarget)
+  try{
+   const restored=restoredReview.inspect(battle);assert.equal(restored.status,'ranked');assert.equal(restored.replayed,true)
+   assert.equal(restored.digest,original.digest);assert.deepEqual(restored.report,original.report)
+  }finally{restoredReview.close()}
+  const audit=new Database(join(rankedTarget,'scored-review.sqlite'),{readonly:true,fileMustExist:true})
+  try{
+   assert.equal(audit.prepare('SELECT count(*) FROM qa_ranked_reviews').pluck().get(),1)
+   assert.deepEqual(audit.prepare('SELECT after_rank FROM qa_rank_receipts WHERE battle=? ORDER BY after_rank').pluck().all(battle),[1084,1116])
+  }finally{audit.close()}
+  assert.deepEqual(files.map(f=>sha(join(rankedSource,f))),hashes)
+  console.log('PASS stopped QA Rank three-DB recovery: terminal evidence, exact digest and +/-16 replay, one review and two receipts; unchanged source')
  console.log('PASS Windows cold restore: actual server account, wallet, inventory and exact order receipt; actual standalone PvE receipt; both sources unchanged; existing destinations refused')
 }finally{
  if(server)await new Promise(done=>server.close(done))
