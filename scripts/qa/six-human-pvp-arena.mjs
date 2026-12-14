@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { startHumanPvp } from './six-human-pvp.mjs'
 import { resolveSixRound } from '../../shared/six/round.mjs'
-import { chooseHumanPvpMap,humanPvpMapCatalog,HUMAN_PVP_FRIENDLY_SEASON } from './six-human-pvp-map.mjs'
+import { chooseHumanPvpMap,humanPvpMapCatalog,HUMAN_PVP_FRIENDLY_SEASON,HUMAN_PVP_MAP_V2 } from './six-human-pvp-map.mjs'
 
 const raw=(name)=>readFileSync(new URL(name,import.meta.url),'utf8')
 const original=()=>raw('../../docs/previews/mojing-six-tactics-v8.html')
@@ -14,8 +14,8 @@ function onceReplace(page,from,to){
 }
 
 export function renderHumanPvpBoard(){
- const mapNames=Object.fromEntries(humanPvpMapCatalog().map(({id,label})=>[id,label]))
- const textureCss=humanPvpMapCatalog().map(({id,asset})=>'.arena[data-scene="'+id+'"] .arena-bg{background-image:linear-gradient(180deg,#11242133,transparent 45%,#17252338),url("data:image/webp;base64,'+
+ const mapNames=Object.fromEntries(humanPvpMapCatalog(HUMAN_PVP_MAP_V2).map(({id,label})=>[id,label]))
+ const textureCss=humanPvpMapCatalog(HUMAN_PVP_MAP_V2).map(({id,asset})=>'.arena[data-scene="'+id+'"] .arena-bg{background-image:linear-gradient(180deg,#11242133,transparent 45%,#17252338),url("data:image/webp;base64,'+
   readFileSync(new URL('./pve-art/'+asset,import.meta.url)).toString('base64')+'")}').join('\n')
  const inject='const humanArenaMaps='+JSON.stringify(mapNames)+';\n'+raw('./mojing-battle-picker.js')+'\n'+raw('./six-human-arena-bridge.js')
  if(inject.toLowerCase().includes(scriptEnd))throw Error('Invalid bridge script boundary')
@@ -112,7 +112,7 @@ export function renderHumanPvpArenaShell(){
 }
 
 export function projectHumanArenaFrame(snapshot,selection){
- const scene=chooseHumanPvpMap({battleId:snapshot.battleId,season:selection?.season??HUMAN_PVP_FRIENDLY_SEASON}).id
+ const scene=chooseHumanPvpMap({battleId:snapshot.battleId,season:selection?.season??HUMAN_PVP_FRIENDLY_SEASON,mapVersion:selection?.mapVersion}).id
  const known={
   damage:['actor','target','move','absorbed','loss','ko'],heal:['actor','target','move','amount'],shield:['actor','target','move','amount'],
   cancelled:['actor','move'],target_down:['actor','target','move'],

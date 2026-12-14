@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
-import { createRequire } from 'node:module'
+import { createRequire,syncBuiltinESMExports } from 'node:module'
+import crypto from 'node:crypto'
+import { chooseHumanPvpMap,HUMAN_PVP_MAP_V2 } from './six-human-pvp-map.mjs'
 import { mkdtempSync, readdirSync, unlinkSync, rmdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -9,6 +11,24 @@ assert.equal(process.platform,'win32')
 process.env.NODE_ENV='development'
 const require=process.env.MOJING_PLAYWRIGHT_ROOT ? createRequire(join(process.env.MOJING_PLAYWRIGHT_ROOT,'package.json')) : createRequire(import.meta.url)
 const {chromium}=require('playwright-core')
+const windPass=process.argv.includes('--wind-pass')
+const originalRandomUUID=crypto.randomUUID
+const fixed=Array.from({length:64},(_,i)=>'0be1d202-7fae-46c0-b829-'+i.toString(16).padStart(12,'0'))
+ .find(battleId=>chooseHumanPvpMap({battleId,season:'QA-resume-season',mapVersion:HUMAN_PVP_MAP_V2}).id==='kunlun-seal-wind-pass')
+assert(fixed)
+async function verifyWindPass(pages){
+ await Promise.all(pages.map(async p=>{
+  const frame=p.frameLocator('iframe')
+  await frame.locator('#arena[data-scene="kunlun-seal-wind-pass"]').waitFor()
+  const dimensions=await frame.locator('#arena .arena-bg').evaluate(async node=>{
+   const url=/url\("?(data:image\/webp;base64,[a-z0-9+/=]+)"?\)/i.exec(getComputedStyle(node).backgroundImage)?.[1]
+   if(!url)return null
+   const image=new Image();image.src=url;await image.decode()
+   return [image.naturalWidth,image.naturalHeight]
+  })
+  assert.deepEqual(dimensions,[1672,941])
+ }))
+}
 const browser=await chromium.launch({channel:'msedge'})
 const accounts=['qa-resume-left','qa-resume-right','qa-resume-idle']
 const ownTeam=account=>[0,1,2].map(i=>account+'-pet-'+i)
@@ -78,14 +98,24 @@ try{
     await a.getByRole('button',{name:'继续排队',exact:true}).click()
     await a.getByText(/正在等待同段真人/).waitFor()
     assert.equal((await request(credentials[0],'/pvp/queue')).payload.expiresAt,waiting.payload.expiresAt)
+    if(windPass){
+     crypto.randomUUID=(...args)=>new Error().stack.includes('matchHuman')?fixed:originalRandomUUID(...args)
+     syncBuiltinESMExports()
+    }
     await b.getByRole('button',{name:'开始真人匹配'}).click()
    }else{
     await a.getByLabel('朋友私下分享的接收码').fill(friendCode[1])
     await a.getByRole('button',{name:'发送友谊邀请'}).click()
+    if(windPass){
+     crypto.randomUUID=(...args)=>new Error().stack.includes('matchHuman')?fixed:originalRandomUUID(...args)
+     syncBuiltinESMExports()
+    }
     await b.getByRole('button',{name:'接受邀请',exact:true}).click()
     await Promise.all(first.map(p=>p.getByRole('link',{name:'进入当前友谊赛'}).click()))
    }
    await Promise.all(first.map(p=>p.frameLocator('iframe').locator('#arena[data-committed-seq="0"]').waitFor()))
+   crypto.randomUUID=originalRandomUUID;syncBuiltinESMExports()
+   if(windPass&&mode==='ranked')await verifyWindPass(first)
    for(let i=0;i<2;i++)await draft(first[i],i,i?'横扫':'普攻')
    const saved=await Promise.all(credentials.slice(0,2).map(snapshot))
    assert.equal(saved[0].battleId,saved[1].battleId)
@@ -123,6 +153,11 @@ try{
    await Promise.all(again.map(p=>p.getByRole('button',{name:'继续对局',exact:true}).click()))
    await Promise.all(again.map(p=>p.waitForURL('**/pvp')))
    await Promise.all(again.map(p=>p.frameLocator('iframe').locator('#arena[data-committed-seq="0"]').waitFor()))
+   if(windPass&&mode==='ranked'){
+    assert.equal(saved[0].battleId,fixed)
+    await verifyWindPass(again)
+    console.log('PASS Edge 1280/390: V2 fourth map CSS WebP decoded, same in both windows after cold gateway restart')
+   }
    const restored=await Promise.all(credentials.slice(0,2).map(snapshot))
    for(let i=0;i<2;i++){
     for(const key of ['battleId','deadline','turn','seq','state','own'])assert.deepEqual(restored[i][key],saved[i][key])
@@ -147,4 +182,4 @@ try{
    rmdirSync(directory)
   }
  }
-}finally{await browser.close()}
+}finally{crypto.randomUUID=originalRandomUUID;syncBuiltinESMExports();await browser.close()}

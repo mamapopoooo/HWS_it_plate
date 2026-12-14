@@ -2,6 +2,7 @@
 import http from 'node:http'
 import { once } from 'node:events'
 import { randomUUID } from 'node:crypto'
+import { HUMAN_PVP_MAP_V2 } from './six-human-pvp-map.mjs'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import Sqlite from 'better-sqlite3'
@@ -24,6 +25,9 @@ export function createFriendlyInvites(db,{enabled=false,lookupTarget,clock=Date.
   CREATE TABLE IF NOT EXISTS friendly_admissions(
    battle TEXT PRIMARY KEY,invite TEXT NOT NULL UNIQUE REFERENCES friendly_invites(id),
    player TEXT NOT NULL,opponent TEXT NOT NULL,accepted INTEGER NOT NULL,CHECK(player<>opponent));`)
+ db.exec('CREATE TABLE IF NOT EXISTS friendly_map_versions (battle TEXT PRIMARY KEY REFERENCES friendly_admissions(battle), version TEXT NOT NULL)')
+ const saveMap=db.prepare('INSERT INTO friendly_map_versions VALUES(?,?)')
+ const loadMap=db.prepare('SELECT version FROM friendly_map_versions WHERE battle=?').pluck()
  const saveRoster=prepareRoster?(() => {
   db.exec('CREATE TABLE IF NOT EXISTS friendly_rosters (battle TEXT PRIMARY KEY REFERENCES friendly_admissions(battle), state TEXT NOT NULL)')
   return db.prepare('INSERT INTO friendly_rosters VALUES (?,?)')
@@ -64,6 +68,7 @@ export function createFriendlyInvites(db,{enabled=false,lookupTarget,clock=Date.
    if(prepareRoster&&!state)return response(409,{code:'FRIENDLY_ROSTER_REQUIRED'})
    const battle=randomUUID()
    db.prepare('INSERT INTO friendly_admissions VALUES (?,?,?,?,?)').run(battle,invite.id,invite.sender,invite.recipient,now)
+   saveMap.run(battle,HUMAN_PVP_MAP_V2)
    if(saveRoster)saveRoster.run(battle,JSON.stringify(state))
   }
   db.prepare('UPDATE friendly_invites SET status=? WHERE id=?').run(accepted?'accepted':'rejected',invite.id)
@@ -76,6 +81,7 @@ export function createFriendlyInvites(db,{enabled=false,lookupTarget,clock=Date.
   inbox:actor=>db.prepare('SELECT * FROM friendly_invites WHERE sender=? OR recipient=? ORDER BY created DESC,id LIMIT 20')
    .all(actor,actor).map(invite=>publicView(invite,actor,clock())),
   latestAdmission:actor=>db.prepare('SELECT * FROM friendly_admissions WHERE player=? OR opponent=? ORDER BY rowid DESC LIMIT 1').get(actor,actor),
+  mapVersion:battle=>loadMap.get(battle),
   loadAdmission:battle=>db.prepare('SELECT * FROM friendly_admissions WHERE battle=?').get(battle),
   listAdmissions:()=>db.prepare('SELECT * FROM friendly_admissions ORDER BY rowid').all(),
  }
@@ -136,7 +142,7 @@ export async function startFriendlyPvp({enabled=false,lookupAccount,lookupTarget
     const accepted=invites.latestAdmission(actor)
     if(!accepted)return send(404,{code:'FRIENDLY_ROOM_MISSING'})
     const out=roomFor(accepted).snapshot(actor)
-    if(req.url==='/pvp/arena-state')return send(out.status,out.status===200?arena.project(out.value):out.value)
+    if(req.url==='/pvp/arena-state')return send(out.status,out.status===200?arena.project(out.value,{mapVersion:invites.mapVersion(accepted.battle)}):out.value)
     return send(out.status,{...out.value,...frozenMode})
    }
    const command=inviteCommands[req.url]??pvpCommands[req.url]

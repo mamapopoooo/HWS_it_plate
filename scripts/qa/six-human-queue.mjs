@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { HUMAN_PVP_MAP_V2 } from './six-human-pvp-map.mjs'
 import { selectDeadlineMirror } from './six-human-ranked-mirror.mjs'
 
 const id = v => typeof v === 'string' && v.length > 0 && v.length <= 128 && v.trim() === v
@@ -68,7 +69,7 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
       const pick = (account, p) => ({ account, pets:p.pets, role:'human', rank:p.rank })
       const room = { battleId, season:profile.season, band:profile.band, ruleVersion:profile.ruleVersion,
         player:pick(other.account, opponent), enemy:pick(account, profile) }
-      putAdmission.run(battleId, now, JSON.stringify(room))
+      putAdmission.run(battleId, now, JSON.stringify({...room,mapVersion:HUMAN_PVP_MAP_V2}))
       update.run(battleId,'player',other.account)
       update.run(battleId,'enemy',account)
       return view(get.get(account))
@@ -121,7 +122,7 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
     const room={battleId,season:profile.season,band:profile.band,ruleVersion:profile.ruleVersion,
       opponentKind:'ranked-ai',...(atMirror?{mirror:true}:{}),settlement:'disabled',rewardEnabled:false,
       player:{account,pets:profile.pets,role:'human',rank:profile.rank},enemy:{role:'ranked-ai',profileId:bot.profileId,pets:bot.pets,rank:bot.rank}}
-    putAdmission.run(battleId,now,JSON.stringify(room))
+    putAdmission.run(battleId,now,JSON.stringify({...room,mapVersion:HUMAN_PVP_MAP_V2}))
     update.run(battleId,'player',account)
     return view(get.get(account))
   }
