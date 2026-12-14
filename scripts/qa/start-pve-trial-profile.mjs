@@ -25,7 +25,7 @@ export async function openPveTrialProfile({enabled=false,withEntry=true}={}){
  mock.listen(0,'127.0.0.1');await once(mock,'listening')
  let front
  try{
-  front=await createServer({configFile:false,root,base:'/pet-garden/',plugins:[vue()],
+  front=await createServer({configFile:false,root,base:'/pet-garden/',envPrefix:[],plugins:[vue()],
    resolve:{alias:{'@':src}},
    define:{'import.meta.env.VITE_MOJING_PVE_TRIAL_PORT':JSON.stringify(withEntry?new URL(story.url).port:'')},
    server:{host:'127.0.0.1',port:0,strictPort:true,hmr:false,proxy:{'/api':{target:'http://127.0.0.1:'+mock.address().port}}}})

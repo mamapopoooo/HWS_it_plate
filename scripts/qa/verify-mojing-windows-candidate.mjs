@@ -17,6 +17,7 @@ const quick=[
  ['ranked/friendly resume after gateway restart',qa+'verify-six-pvp-qa-lobby-resume.mjs'],
  ['unranked student: free starter roster to a friendly match',qa+'verify-six-pvp-starter-friendly.mjs'],
  ['PvE story battle, first-clear rewards and tower unlock',qa+'pve-story-slice.edge.mjs'],
+ ['PvE authoritative heal, claw and shield animation/accessibility',qa+'pve-story-fx.edge.mjs'],
  ['PvE chapter two voice-independent tactics, lore and first clears',qa+'pve-story-zhange.edge.mjs'],
  ['PvE ten-floor Tower tactics, failure and first-clear rewards',qa+'pve-story-tower.edge.mjs'],
  ['PvE platform trial opt-in and forced production isolation',qa+'verify-pve-trial-profile.edge.mjs'],

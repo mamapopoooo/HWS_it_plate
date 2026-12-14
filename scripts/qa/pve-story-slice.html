@@ -20,6 +20,32 @@ meter{width:100%;height:18px}.foe meter{accent-color:#eda499}#battle:not([hidden
 .pet[data-marked=true]{border-color:#e5ce84}
 #stage-art .silhouette{display:block;width:56%;height:58%;position:relative;background:linear-gradient(135deg,#767373,#474857);clip-path:polygon(50% 7%,62% 22%,70% 29%,83% 22%,94% 52%,83% 75%,94% 82%,74% 94%,40% 91%,13% 97%,6% 84%,15% 60%,9% 47%,22% 28%,37% 31%);filter:drop-shadow(0 4px 2px #352b35)}
 @media(max-width:480px){#stage-art{aspect-ratio:1.55 / 1}#stage-art .figure{width:27%;height:40%}}
+/* PvE visual feedback only; bars and shields are also shown without animation. */
+.vitals{margin:.18rem 0 .32rem}.vitals .health-meter{display:block;height:12px}
+.health-meter::-webkit-meter-bar{background:#1a2422;border:0;border-radius:5px}
+.health-meter::-webkit-meter-optimum-value{background:#5bcf80;border-radius:5px}
+.foe .health-meter::-webkit-meter-optimum-value{background:#eda499}
+.shield-track{height:5px;margin-top:2px;border-radius:3px;background:#343c3c;overflow:hidden}
+.shield-fill{display:block;height:100%;background:#b7bec5;border-radius:3px}
+.vital-numbers{font-variant-numeric:tabular-nums}
+.shield-orb,.battle-fx{position:absolute;z-index:2;pointer-events:none;left:50%;top:49%}
+.shield-orb{height:101%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);overflow:hidden;
+ border:1px solid #ffe8a2;background:radial-gradient(circle,transparent 50%,#ffcb492b 73%,#ffe082ad 98%);
+ box-shadow:inset 4px 0 9px #ffe0909d,inset -4px 0 9px #ffe0909d,0 0 7px #fbd05a9e}
+.shield-orb::after{content:'';position:absolute;inset:0;opacity:.64;
+ background-size:23px 19.9px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='31.2' viewBox='0 0 36 31.2'%3E%3Cpath d='M0 7.8 4.5 0h9L18 7.8l-4.5 7.8h-9zM18 7.8 22.5 0h9L36 7.8l-4.5 7.8h-9zM9 23.4l4.5-7.8h9l4.5 7.8-4.5 7.8h-9zM0 23.4h9m18 0h9' fill='none' stroke='%23ffe29c' stroke-width='1.25'/%3E%3C/svg%3E")}
+.battle-fx{z-index:4;opacity:0;animation-fill-mode:both;animation-delay:var(--wait,0ms)}
+.battle-fx[data-fx=heal]{width:67%;height:19%;border:2px solid #b8ffc9;border-radius:50%;background:#62eca22a;
+ box-shadow:0 0 10px #55f29c,0 0 14px #55f29c inset;animation-name:pve-heal;animation-duration:640ms;animation-timing-function:ease-out}
+.battle-fx[data-fx=ward]{height:100%;aspect-ratio:1;border:2px solid #ffe7a0;border-radius:50%;
+ box-shadow:0 0 13px #ffc958,inset 0 0 12px #ffc958;animation-name:pve-ward;animation-duration:320ms;animation-timing-function:ease-out}
+.battle-fx[data-fx=claw]{height:56%;width:43%;filter:drop-shadow(0 0 3px #ef5b49);transform:translate(-50%,-50%) rotate(36deg);
+ background:repeating-linear-gradient(to right,transparent 0 12%,#fff1db 13% 16%,#ff745e 17% 20%,transparent 21% 33%);
+ clip-path:polygon(12% 14%,90% 0,100% 62%,28% 100%,0 68%);animation-name:pve-claw;animation-duration:310ms;animation-timing-function:ease-out}
+@keyframes pve-heal{0%{opacity:0;transform:translate(-50%,100%) scale(.7)}22%{opacity:.97}100%{opacity:0;transform:translate(-50%,-155%) scale(1.15)}}
+@keyframes pve-ward{0%{opacity:.92;transform:translate(-50%,-50%) scale(.75)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.12)}}
+@keyframes pve-claw{0%{opacity:0;clip-path:polygon(6% 0,94% 0,94% 0,6% 0)}28%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.battle-fx{display:none;animation:none}}
 .heritage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:12px}
 .heritage-grid article{min-width:0;background:#24382f;padding:10px;border-radius:8px}
 .heritage-grid h3{margin:0 0 8px;font-size:1rem}.heritage-grid a{color:#ffe09c}
@@ -53,19 +79,27 @@ meter{width:100%;height:18px}.foe meter{accent-color:#eda499}#battle:not([hidden
 <script>
 const $=id=>document.getElementById(id)
 const make=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el}
-let current,busy=false
+let current,busy=false,lastEffectKey=null
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 async function command(path,body){
  if(busy)return
  busy=true;$('notice').textContent='';document.querySelectorAll('button').forEach(x=>x.disabled=true)
+ let effects=[]
  try{
   const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'})
   const data=await r.json()
   if(!r.ok)throw Error(data.error)
   current=data
+  const room=data.room
+  // Read-only snapshots (including a refresh) may contain a log, but never replay effects.
+  if(path==='/turn'&&room?.id===body.id&&room.round===body.round+(room.result?0:1)){
+   const key=room.id+':'+body.round
+   if(key!==lastEffectKey){lastEffectKey=key;if(!reduced.matches)effects=room.events}
+  }
  }catch(e){$('notice').textContent=e.message}
- finally{busy=false;if(current)render()}
+ finally{busy=false;if(current)render(effects)}
 }
-function render(){
+function render(effects){
  $('save-mode').textContent=current.saved?'测试存档只保留首通、经验和灵币；重开不会带回未完成战斗。':'内存试玩，关闭服务即清档。'
  $('wallet').textContent='测试灵币：'+current.coin
  $('tower-keepsakes').hidden=!current.towerKeepsakes.length
@@ -111,13 +145,21 @@ function render(){
   const figure=make('figure');figure.className='figure';figure.dataset.id=p.id;figure.dataset.down=String(p.hp===0)
   if(sprites[p.id]){const img=make('img');img.src='/art/'+sprites[p.id][0];img.alt=sprites[p.id][1];figure.append(img)}
   else{const shadow=make('span');shadow.className='silhouette';shadow.setAttribute('aria-hidden','true');figure.append(shadow)}
+  if(p.hp&&p.shield){const orb=make('span');orb.className='shield-orb';orb.setAttribute('aria-hidden','true');figure.append(orb)}
   return figure
  }))
+ paintEffects(effects)
  $('cards').replaceChildren(...room.state.pets.map(p=>{
-  const card=make('div');card.className='pet '+(p.side==='enemy'?'foe':'');card.dataset.marked=String(room.warnings.some(x=>x.target===p.id))
+  const card=make('div');card.className='pet '+(p.side==='enemy'?'foe':'');card.dataset.pet=p.id;card.dataset.marked=String(room.warnings.some(x=>x.target===p.id))
   const title=make('strong',p.name+(card.dataset.marked==='true'?'（被点名）':''))
-  const meter=make('meter');meter.max=p.max;meter.value=p.hp;meter.setAttribute('aria-label',p.name+' 血量')
-  card.append(title,meter,make('div',p.hp+(p.shield?' (+'+p.shield+')':'')+' / '+p.max))
+  const meter=make('meter');meter.className='health-meter';meter.max=p.max;meter.value=p.hp;meter.setAttribute('aria-label',p.name+' 血量')
+  const vitals=make('div');vitals.className='vitals';vitals.append(meter)
+  if(p.hp&&p.shield){
+   const track=make('div'),fill=make('span');track.className='shield-track';track.setAttribute('aria-hidden','true')
+   fill.className='shield-fill';fill.style.width=Math.min(100,p.shield/p.max*100)+'%';track.append(fill);vitals.append(track)
+  }
+  const numbers=make('div',p.hp+(p.shield?' (+'+p.shield+')':'')+' / '+p.max);numbers.className='vital-numbers'
+  card.append(title,vitals,numbers)
   if(p.side==='player'&&p.hp&&!room.result){
    const move=make('select'),target=make('select')
    move.id='move-'+p.id;target.id='target-'+p.id
@@ -138,6 +180,21 @@ function render(){
  commit.onclick=()=>{
   const choices=room.state.pets.filter(p=>p.side==='player'&&p.hp).map(p=>({actor:p.id,move:$('move-'+p.id).value,target:$('target-'+p.id).value||null}))
   command('/turn',{id:room.id,round:room.round,choices})
+ }
+}
+const directMoves=new Set(['hit','bite','thorn','swoop'])
+function paintEffects(events){
+ const figures=new Map([...$('figures').children].map(x=>[x.dataset.id,x])), offsets=new Map()
+ for(const e of events){
+  const kind=e.kind==='heal'&&e.amount>0?'heal':e.kind==='shield'&&e.amount>0?'ward':
+   e.kind==='damage'&&directMoves.has(e.move)&&(e.loss>0||e.absorbed>0)?'claw':null
+  const target=figures.get(e.target)
+  if(!kind||!target)continue
+  const node=make('span');node.className='battle-fx';node.dataset.fx=kind
+  node.setAttribute('aria-hidden','true')
+  const count=offsets.get(e.target)??0
+  node.style.setProperty('--wait',Math.min(200,count*65)+'ms');offsets.set(e.target,count+1)
+  node.addEventListener('animationend',()=>node.remove(),{once:true});target.append(node)
  }
 }
 command('/state')
