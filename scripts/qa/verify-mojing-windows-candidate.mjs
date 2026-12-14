@@ -27,6 +27,8 @@ const quick=[
  ['PvE authoritative heal, claw and shield animation/accessibility',qa+'pve-story-fx.edge.mjs'],
  ['PvE chapter two voice-independent tactics, lore and first clears',qa+'pve-story-zhange.edge.mjs'],
  ['PvE ten-floor Tower tactics, failure and first-clear rewards',qa+'pve-story-tower.edge.mjs'],
+ ['PvE evidence-based Tower loss reason',qa+'verify-pve-tower-loss-hint.mjs'],
+ ['PvE Tower loss hint keyboard, refresh and retry',qa+'verify-pve-tower-loss-hint.edge.mjs'],
  ['PvE platform trial opt-in and forced production isolation',qa+'verify-pve-trial-profile.edge.mjs'],
  ['PvE first-clear progress across Windows processes',qa+'pve-story-save.check.mjs'],
  ['PvE admission, full first-clear and single-spend collectible fixture',qa+'pve-story-admission.check.mjs'],

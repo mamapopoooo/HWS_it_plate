@@ -185,7 +185,7 @@ main{width:100%;min-height:100dvh}
 
 </details>
 </div><div id="story-options" aria-label="行记播放速度"><button id="story-slow" type="button">慢速</button><button id="story-fast" type="button">加速</button><button id="story-pause" type="button">暂停滚动</button></div><div id="story-next"></div></details>
-<footer id="scene-bottom"><p id="notice" role="alert"></p><p id="message" role="status"></p><p id="pick-help" aria-live="polite"></p>
+<footer id="scene-bottom"><p id="notice" role="alert"></p><p id="message" role="status"></p><p id="loss-hint" hidden></p><p id="pick-help" aria-live="polite"></p>
 <div id="scene-actions"><button id="commit" hidden>执行本轮</button><div id="footer-next"><div id="stages"></div></div></div>
 <details id="battle-log" hidden><summary>行动记录</summary><ol id="events" aria-label="行动记录"></ol></details></footer>
 </div></section></main>
@@ -292,6 +292,12 @@ addEventListener('keydown',e=>{
 })
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const lossHints={
+ 'heal-target-down':'治疗出手前，目标已经倒下。慢疗不能复活。',
+ 'healer-down':'治疗出手前，负责治疗的灵宠已经倒下。',
+ 'faster-ko':'敌方更快出手，击倒了我方尚未行动的灵宠。留意速度和招式的快慢。',
+}
+let hintedRoom=null
 async function command(path,body){
  if(busy)return
  busy=true;$('notice').textContent='';document.querySelectorAll('#commit,#stages button,.pet-hit,#pet-picker button').forEach(x=>x.disabled=true)
@@ -305,7 +311,7 @@ async function command(path,body){
   // Read-only snapshots (including a refresh) may contain a log, but never replay effects.
   if(path==='/turn'&&room?.id===body.id&&room.round===body.round+(room.result?0:1)){
    const key=room.id+':'+body.round
-   if(key!==lastEffectKey){lastEffectKey=key;effects=room.events}
+   if(key!==lastEffectKey){lastEffectKey=key;effects=room.events;if(room.lossHint)hintedRoom=room.id}
   }
  }catch(e){$('notice').textContent=e.message}
  finally{busy=false;if(current)render(effects)}
@@ -393,6 +399,9 @@ function render(effects){
  $('tower-keepsakes').textContent='塔试炼纪念（测试） · '+current.towerKeepsakes.join('、')
  $('roster').textContent=current.roster.map(p=>p.name+' '+p.xp+' 经验').join('　')
  const room=current.room, inProgress=room&&!room.result
+ const hint=room?.id===hintedRoom&&room.result==='loss'&&Object.hasOwn(lossHints,room.lossHint)?lossHints[room.lossHint]:''
+ if($('loss-hint').textContent!==hint)$('loss-hint').textContent=hint
+ $('loss-hint').hidden=!hint
  const first=current.map.find(x=>x.unlocked&&!x.cleared)
  const path=!room?(first?.id??current.map[0]?.id):room.result==='win'?first?.id:room.result?room.stage:null
  const action=path?make('button',!room?(first?.id===current.map[0]?.id?'开始第一关':first?'继续挑战':'从第一关重玩'):room.result==='win'?'下一关':'重新挑战'):null

@@ -1,5 +1,23 @@
 import { resolveSixRound } from '../../shared/six/round.mjs'
 
+// The terminal round is enough to identify these two observed facts, not to infer why the battle was lost.
+export function towerLossHint(stage,result,state,events){
+ if(!stage.startsWith('tower-')||result!=='loss')return null
+ const side=new Map(state.pets.map(p=>[p.id,p.side]))
+ const enemyKo=(target,before)=>events.slice(0,before).find(e=>e.kind==='damage'&&e.ko===true&&e.loss>0&&e.target===target&&side.get(e.actor)==='enemy')
+ for(const [i,e] of events.entries()){
+  if(e.move!=='heal'||side.get(e.actor)!=='player')continue
+  if(e.kind==='target_down'&&side.get(e.target)==='player'&&enemyKo(e.target,i))return 'heal-target-down'
+  if(e.kind==='cancelled'&&enemyKo(e.actor,i))return 'healer-down'
+ }
+ for(const [i,e] of events.entries()){
+  if(e.kind!=='cancelled'||side.get(e.actor)!=='player')continue
+  const ko=enemyKo(e.actor,i)
+  if(ko&&ko.initiative>e.initiative)return 'faster-ko'
+ }
+ return null
+}
+
 export function enemySkills(rule){
  return [...new Set([rule?.move??'thorn',rule?.alternating?.move,'thorn'].filter(Boolean))]
 }

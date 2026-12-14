@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { openStorySave, validStorySlot } from './pve-story-save.mjs'
 import { resolveSixRound } from '../../shared/six/round.mjs'
-import { enemyChoices, enemySkills } from './pve-story-enemy.mjs'
+import { enemyChoices, enemySkills, towerLossHint } from './pve-story-enemy.mjs'
 import { towerStages } from './pve-story-tower.mjs'
 import { zhangeStages } from './pve-story-chapter-zhange.mjs'
 
@@ -83,7 +83,8 @@ export function createStorySlice(save=null, catalog=map) {
    const added=save?save.claim(receipt):!memory.has(stage)&&(memory.set(stage,receipt),true)
    if(added)reward={coin,xp}
   }
-  Object.assign(room,{state:out.state,events:out.events,result,reward})
+  const lossHint=towerLossHint(room.stage,result,out.state,out.events)
+  Object.assign(room,{state:out.state,events:out.events,result,reward,...(lossHint?{lossHint}:{})})
   if(!room.result){
    room.round+=1
    room.state.energy.player=Math.min(100,room.state.energy.player+20)
