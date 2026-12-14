@@ -46,6 +46,7 @@ try{
   const small={coin:10,xp:15}, boss={coin:20,xp:30}
   try{
    await p.goto(app.url);await button('story-1').waitFor()
+   assert(await p.locator('#heritage').isHidden());assert.equal(await p.locator('#heritage-food-art').getAttribute('src'),null)
    assert(await button('zhange-listen').isDisabled());assert(await button('tower-1').isDisabled())
    for(const id of ['story-1','story-focus','story-ward','story-heal','story-boss']){
     await start(id);await finish(id==='story-boss'?boss:small)
@@ -97,6 +98,11 @@ try{
    const complete=await get()
    assert.equal(complete.coin,120);assert.deepEqual(complete.roster.map(x=>x.xp),[180,180,180])
    assert(complete.map.filter(x=>x.id.startsWith('zhange-')).every(x=>x.cleared))
+   await p.locator('#heritage').waitFor();await p.waitForFunction(()=>document.querySelector('#heritage-food-art').naturalWidth===736)
+   assert.equal(await p.locator('#heritage-food h3').innerText(),'朱家角镇 · 灰汤粽制作技艺')
+   assert.equal(await p.locator('#heritage-boat h3').innerText(),'盈浦街道 · 端午划龙舟习俗')
+   assert.equal(await p.locator('#heritage a[href^="https://www.shqp.gov.cn/"]').count(),2)
+   assert.match(await p.locator('#heritage').innerText(),/不是《山海经》里的故事/)
    assert(!complete.map.find(x=>x.id==='tower-1').cleared)
    await p.locator('#lore summary').click()
    await p.locator('#chapter-interlude').waitFor(); assert.match(await p.locator('#chapter-interlude').innerText(),/风物驿站/)
@@ -104,6 +110,7 @@ try{
    assert.equal((await get()).coin,120)
    await start('tower-1');await finish({coin:5,xp:15})
    await p.reload();await p.getByText('测试灵币：125',{exact:true}).waitFor()
+   await p.locator('#heritage').waitFor()
    const archive=p.locator('#chapter-archive details[data-entry="zhange-boss"]')
    await archive.locator('summary').click()
    await archive.getByText(/五条尾巴、一只角/).waitFor()

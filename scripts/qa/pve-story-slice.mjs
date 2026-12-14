@@ -89,6 +89,7 @@ export async function startStorySlice({enabled=false,saveSlot}={}) {
   '/art/kunlun-gate.webp':'./pve-art/kunlun-gate.webp',
   '/art/tower-battle.webp':'./pve-art/tower-battle.webp',
   '/art/zhange-battle.webp':'./pve-art/zhange-battle.webp',
+  '/art/zhujiajiao-huitangzong.webp':'./pve-art/zhujiajiao-huitangzong.webp',
   '/art/pet-chiru-form1.webp':'./pve-art/pet-chiru-form1.webp',
   '/art/pet-zheng-form1.webp':'../../public/pets/zheng/form1.webp',
   '/art/pet-luwu-form1.webp':'../../public/pets/luwu/form1.webp',
