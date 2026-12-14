@@ -63,7 +63,7 @@ async function scenario(test,delay,maxWaitMs){
  const reopenSupport=()=>{if(store){store.close();store=openStore()}}
  try{
   if(supportFolder)store=openStore()
-  service=await startPvpQaLobby({enabled:true,accounts,lookupAccount,ownTeam:IDs,lookup,lookupTarget,readOwnContactCode:actor=>codes[accounts.indexOf(actor)],directory:folder,fallback:delay===null?null:fallback(delay),supportLoadout,maxWaitMs})
+  service=await startPvpQaLobby({enabled:true,accounts,lookupAccount,ownTeam:IDs,lookup,lookupTarget,readOwnContactCode:actor=>codes[accounts.indexOf(actor)],directory:folder,fallback:delay===null?null:fallback(delay),supportLoadout,maxWaitMs,turnMs:60000})
   const pages=[],outbound=[],errors=[]
   for(let side=0;side<2;side++){
    const context=await browser.newContext({viewport:side?{width:390,height:844}:{width:1280,height:800},reducedMotion:'reduce',serviceWorkers:'block'})
@@ -225,13 +225,15 @@ try{
    await a.getByText('已装配：'+(move==='heal'?'慢疗':'急护'),{exact:true}).waitFor()
   }
   const supportButtons=async(page,current,absent)=>{
-   await page.getByRole('button',{name:'我方乙灵宠卡',exact:true}).click()
-   const group=page.getByRole('group',{name:'技能按钮',exact:true})
+   const frame=page.frameLocator('iframe'), side=await page.evaluate(()=>view.side)
+   const alias=(side==='player'?'left':'right')+'-2'
+   await frame.locator('[data-public-id="'+alias+'"] .standee').click()
+   const group=frame.locator('#arena-picker')
    await group.getByRole('button',{name:'普攻',exact:true}).waitFor()
-   const equipped=group.getByRole('button',{name:current,exact:true})
-   if(!await equipped.count())throw Error('Expected skill '+current+'; got '+await group.innerText())
-   await equipped.waitFor()
+   await group.getByRole('button',{name:current,exact:true}).waitFor()
    assert.equal(await group.getByRole('button',{name:absent,exact:true}).count(),0)
+   await group.getByRole('button',{name:'取消',exact:true}).click()
+   await group.waitFor({state:'hidden'})
   }
   if(supportProof){
    await a.getByText('已装配：慢疗',{exact:true}).waitFor()
@@ -287,21 +289,36 @@ try{
   assert.equal((await get(0,'/pvp/queue',{teamPetIds:IDs(accounts[0])})).body.battleId,ranked.battleId)
   async function playRanked(){
    for(let turn=1;turn<=12;turn++){
-    for(const page of [a,b]){
+    await Promise.all([a,b].map(async page=>{
      await page.getByText('第 '+turn+' 回合',{exact:true}).waitFor()
-     for(const name of ['甲','乙','丙']){
-      const card=page.getByRole('button',{name:'我方'+name+'灵宠卡',exact:true})
-      if(await card.isDisabled())continue
+     const frame=page.frameLocator('iframe')
+     const {side,seq}=await page.evaluate(()=>({side:view.side,seq:view.seq}))
+     await frame.locator('#arena[data-committed-seq="'+seq+'"]').waitFor()
+     const own=side==='player'?'left':'right'
+     for(const n of [1,2,3]){
+      const alias=own+'-'+n, figure=frame.locator('[data-public-id="'+alias+'"]'), pet=figure.locator('.standee')
+      await pet.waitFor({state:'attached'})
+      if((await figure.getAttribute('data-hp'))==='0')continue
       const rev=await page.evaluate(()=>view.own.revision)
-      await card.click()
-      await page.getByRole('group',{name:'技能按钮',exact:true}).getByRole('button',{name:'普攻',exact:true}).click()
-      await page.getByRole('group',{name:'选择技能目标',exact:true}).getByRole('button').first().click()
-      await page.waitForFunction(x=>!busy&&view.own.revision>x,rev)
+      await pet.click()
+      await frame.locator('#arena-picker').getByRole('button',{name:'普攻',exact:true}).click()
+      const saving=page.waitForResponse(r=>new URL(r.url()).pathname==='/pvp/draft',{timeout:8000})
+      await frame.locator('#arena .arena-pick-ready .standee').first().click()
+      const response=await saving.catch(async error=>{console.log('Stage draft diagnostic',alias,await page.evaluate(()=>({turn:view.turn,remaining:remaining(),busy,actionTarget,humanArenaOpen,side:view.side,rank:view.opponentKind,actions:view.own.actions.length})));throw error})
+      assert.equal(response.status(),200,await response.text())
+      await page.waitForFunction(x=>!busy&&view.own.revision>x,rev,{timeout:8000})
      }
+    }))
+    const lock=async page=>{
+     await page.waitForFunction(()=>!busy&&view.own.actions.length===view.state.pets.filter(p=>p.side===view.side&&p.hp).length)
+     const sent=page.waitForResponse(r=>new URL(r.url()).pathname==='/pvp/confirm',{timeout:7000})
+     await page.getByRole('button',{name:'确认本轮',exact:true}).press('Enter')
+     const response=await sent
+     assert.equal(response.status(),200,await response.text())
     }
-    await a.getByRole('button',{name:'确认本轮',exact:true}).click()
+    await lock(a)
     await b.getByText('我方未确认 · 对方已确认',{exact:true}).waitFor()
-    await b.getByRole('button',{name:'确认本轮',exact:true}).click()
+    await lock(b)
     await Promise.all([a,b].map(p=>p.getByText(new RegExp('第 '+turn+' 回合 · 双方确认 · 已结算一次')).waitFor()))
     const result=await same()
     if(result.outcome){await Promise.all([a,b].map(p=>p.getByText(/对战结束/).waitFor()));return result}

@@ -18,7 +18,7 @@ function publishHumanPicker(){
  const available=view.state.energy[view.side]-spent+(rules[saved?.move]?.cost??0)
  const pending=actor?actionTarget:null
  const m=MojingBattlePicker.marks(view.state.pets,actor?.id,pending,view.own.actions,rules)
- frame.contentWindow.postMessage({type:'human-pvp-picker-view',actor:toAlias(actor?.id),pending,
+ frame.contentWindow.postMessage({type:'human-pvp-picker-view',turn:view.turn,actor:toAlias(actor?.id),pending,
   enabled:view.outcome===null&&!busy&&!view.own.locked&&!!remaining(),
   own:[...aliases].filter(([,p])=>p.side===view.side&&p.hp).map(([id])=>id),
   valid:[...m.eligible].map(toAlias),picked:[...m.chosen].map(toAlias),saved:saved?.move??null,

@@ -34,7 +34,7 @@
  addEventListener('resize',pin)
  function skinPicker(){
   if(!pickerView)return
-  const v=pickerView
+  const v={...pickerView,enabled:pickerView.enabled&&!painting&&current?.turn===pickerView.turn}
   for(const f of arena.querySelectorAll('figure.pet')){
    const alias=f.dataset.publicId,btn=f.querySelector('.standee')
    if(!btn||!alias)continue
@@ -68,7 +68,7 @@
  }
  function acceptPicker(v){
   const good=a=>Array.isArray(a)&&a.length<=6&&a.every(id=>typeof id==='string'&&aliases.test(id))
-  if(typeof v.enabled!=='boolean'||!good(v.own)||!good(v.valid)||!good(v.picked)||
+  if(typeof v.enabled!=='boolean'||!uint(v.turn)||!v.turn||!good(v.own)||!good(v.valid)||!good(v.picked)||
      !(v.actor===null||aliases.test(v.actor)&&v.own.includes(v.actor))||
      !(v.pending===null||moveIds.has(v.pending))||!(v.saved===null||moveIds.has(v.saved))||
      !Array.isArray(v.skills)||v.skills.length>8||!v.skills.every(s=>s&&moveIds.has(s.id)&&typeof s.name==='string'&&s.name.length<=20&&
@@ -204,7 +204,7 @@
     else log=[] // cold load or skipped round: show exact authoritative HP, never replay missing history
     settle(next)
    }
-  }finally{painting=false}
+  }finally{painting=false;skinPicker()}
  }
  window.addEventListener('message',event=>{
   if(event.source!==parent)return
