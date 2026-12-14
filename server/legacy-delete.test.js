@@ -32,14 +32,16 @@ beforeAll(async () => {
     CREATE UNIQUE INDEX idx_students_student_no ON students(student_no);
   `)
   vi.doMock('./db.js', () => ({ db }))
-  const [legacyStudents, legacyClasses] = await Promise.all([
+  const [legacyStudents, legacyClasses, roster] = await Promise.all([
     import('./routes/students.js'),
-    import('./routes/classes.js')
+    import('./routes/classes.js'),
+    import('./routes/roster.js')
   ])
   const app = express()
   app.use(express.json())
   app.use('/api/students', legacyStudents.default)
   app.use('/api/classes', legacyClasses.default)
+  app.use('/api/v3/roster', roster.default)
   server = app.listen(0, '127.0.0.1')
   await new Promise((resolve) => server.once('listening', resolve))
   base = `http://127.0.0.1:${server.address().port}`
@@ -58,7 +60,7 @@ beforeEach(() => {
       ('s-3', 'class-b', '示例丙', '990000003', '', 7),
       ('s-4', 'class-b', '示例丁', NULL, '', NULL);
     INSERT INTO users (id, username, password_hash, role, real_name, grade, class_id_ref, game_points) VALUES
-      ('u-admin', '999999999', '', 'teacher', '示例教师', NULL, NULL, 0),
+      ('u-admin', '999999999', '', 'admin', '示例教师', NULL, NULL, 0),
       ('u-1', '990000001', '', 'student', '示例甲', 6, 'class-a', 1234),
       ('u-3', 'stu_990000003', '', 'student', '示例丙', 7, 'class-b', 66);
     INSERT INTO trainers (user_id) VALUES ('u-1'), ('u-3');
@@ -275,3 +277,23 @@ describe('QD-07 引用盘点：只读、缺表不假通过', () => {
     expect(studentDeletable({ ...empty, assetRows: 1 })).toBe(false)
   })
 })
+
+it('separates admin roster, personal class owner, and ordinary assigned teacher', async () => {
+  db.prepare("INSERT INTO users (id,username,password_hash,role,class_id_ref) VALUES (?,?,'','teacher','class-b')")
+    .run('local-owner','local-owner');
+  db.prepare("INSERT INTO users (id,username,password_hash,role,class_id_ref) VALUES (?,?,'','teacher','class-b')")
+    .run('local-assigned','local-assigned');
+  db.prepare("UPDATE classes SET user_id=? WHERE id='class-a'").run('local-owner');
+  const read = (id,path) => fetch(base+path,{headers:{Authorization:'Bearer '+generateToken(id)}});
+  const roster = await read('u-admin','/api/v3/roster/classes');
+  expect(roster.status).toBe(200);
+  const forbidden = await read('local-owner','/api/v3/roster/classes');
+  expect(forbidden.status).toBe(403);
+  expect(forbidden.headers.get('cache-control')).toBe('private, no-store');
+  const owned = await read('local-owner','/api/classes');
+  expect((await owned.json()).classes.map(x=>x.id)).toEqual(['class-a']);
+  const assigned = await read('local-assigned','/api/classes');
+  expect((await assigned.json()).classes).toEqual([]);
+  const ownStudents = await read('local-owner','/api/classes/class-a/students');
+  expect((await ownStudents.json()).students.map(x=>x.id).sort()).toEqual(['s-1','s-2']);
+});

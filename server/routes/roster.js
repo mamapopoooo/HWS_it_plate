@@ -16,7 +16,11 @@ import { GARBLED_HINT, garbled, garbledRows } from '../utils/garbled.js'
 import { USER_DATA_TABLES, studentRefs, purgeBlockReason, countTeacherLedgerRows } from '../utils/rosterRefs.js'
 
 const router = Router()
-router.use(teacherMiddleware)
+router.use(teacherMiddleware, (req,res,next)=>{
+  res.set('Cache-Control','private, no-store')
+  if(req.userRole!=='admin')return res.status(403).json({code:'ROSTER_ADMIN_REQUIRED'})
+  next()
+})
 
 // 乱码守卫见 server/utils/garbled.js：库里曾被 GBK 请求写坏过中文名和班级名。
 

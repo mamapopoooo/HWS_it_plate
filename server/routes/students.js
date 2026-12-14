@@ -6,18 +6,10 @@ import { calculateLevel } from '../utils/level.js'
 import { studentRefs, studentDeletable, studentBlockReason } from '../utils/rosterRefs.js'
 import { GARBLED_HINT, garbled } from '../utils/garbled.js'
 
+import {canManagePersonalClass} from '../utils/roster-access.js'
+
 const router = Router()
 
-// v2/v3 起教师是 users.role='admin'，不再依赖 v1 的 classes.user_id 归属。
-// 两种都放行：班级创建者，或管理员/教师。
-function isTeacher(userId) {
-  const u = db.prepare('SELECT role FROM users WHERE id = ?').get(userId)
-  return !!u && ['admin', 'teacher'].includes(u.role)
-}
-
-function canManageClass(cls, userId) {
-  return cls.user_id === userId || isTeacher(userId)
-}
 
 // 验证班级归属的中间件
 function verifyClassOwnership(req, res, next) {
@@ -29,7 +21,7 @@ function verifyClassOwnership(req, res, next) {
   if (!cls) {
     return res.status(404).json({ error: '班级不存在' })
   }
-  if (!canManageClass(cls, req.userId)) {
+  if (!canManagePersonalClass(cls, req.userId)) {
     return res.status(403).json({ error: '无权访问此班级' })
   }
   req.classId = classId
@@ -41,7 +33,7 @@ function loadManageableStudent(req) {
   const student = db.prepare('SELECT * FROM students WHERE id = ?').get(req.params.id)
   if (!student) return null
   const cls = db.prepare('SELECT * FROM classes WHERE id = ?').get(student.class_id)
-  if (cls && !canManageClass(cls, req.userId)) return null
+  if (!canManagePersonalClass(cls, req.userId)) return null
   return student
 }
 
@@ -95,7 +87,7 @@ router.post('/', authMiddleware, (req, res) => {
   if (!cls) {
     return res.status(404).json({ error: '班级不存在' })
   }
-  if (!canManageClass(cls, req.userId)) {
+  if (!canManagePersonalClass(cls, req.userId)) {
     return res.status(403).json({ error: '无权访问此班级' })
   }
 
@@ -199,7 +191,7 @@ router.post('/import', authMiddleware, (req, res) => {
   if (!cls) {
     return res.status(404).json({ error: '班级不存在' })
   }
-  if (!canManageClass(cls, req.userId)) {
+  if (!canManagePersonalClass(cls, req.userId)) {
     return res.status(403).json({ error: '无权访问此班级' })
   }
 

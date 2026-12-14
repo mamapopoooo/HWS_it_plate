@@ -4,22 +4,14 @@ import { db } from '../db.js'
 import { authMiddleware } from '../middleware/auth.js'
 import { classRefs } from '../utils/rosterRefs.js'
 
+import {isRosterAdmin,canManagePersonalClass} from '../utils/roster-access.js'
+
 const router = Router()
 
-// v2/v3 起教师来自 users.role，班级也可能由名单导入自动建（user_id 为 NULL）。
-// 因此：班级创建者或教师角色都算有权限。
-function isTeacher(userId) {
-  const u = db.prepare('SELECT role FROM users WHERE id = ?').get(userId)
-  return !!u && ['admin', 'teacher'].includes(u.role)
-}
-
-function canManage(classInfo, userId) {
-  return classInfo.user_id === userId || isTeacher(userId)
-}
 
 // 获取班级列表（教师看到全部班级，普通用户只看自己建的）
 router.get('/', authMiddleware, (req, res) => {
-  const classes = isTeacher(req.userId)
+  const classes = isRosterAdmin(req.userId)
     ? db.prepare(`
         SELECT c.*, (SELECT COUNT(*) FROM students s WHERE s.class_id = c.id) AS studentCount
         FROM classes c ORDER BY c.name
@@ -48,7 +40,7 @@ router.get('/:classId/students', authMiddleware, (req, res) => {
   if (!cls) {
     return res.status(404).json({ error: '班级不存在' })
   }
-  if (!canManage(cls, req.userId)) {
+  if (!canManagePersonalClass(cls, req.userId)) {
     return res.status(403).json({ error: '无权访问此班级' })
   }
   // 旧字段只增不删：课堂累计仍保留，教师余额与HUD统一读取游戏账本。
@@ -71,7 +63,7 @@ router.put('/:id', authMiddleware, (req, res) => {
   if (!classInfo) {
     return res.status(404).json({ error: '班级不存在' })
   }
-  if (!canManage(classInfo, req.userId)) {
+  if (!canManagePersonalClass(classInfo, req.userId)) {
     return res.status(403).json({ error: '无权修改' })
   }
 
@@ -87,7 +79,7 @@ router.delete('/:id', authMiddleware, (req, res) => {
   if (!classInfo) {
     return res.status(404).json({ error: '班级不存在' })
   }
-  if (!canManage(classInfo, req.userId)) {
+  if (!canManagePersonalClass(classInfo, req.userId)) {
     return res.status(403).json({ error: '无权删除' })
   }
 

@@ -42,7 +42,7 @@ beforeEach(() => {
       ('s-1', 'class-a', '示例甲', '990000001', 'Demo One', '男', 6, '信息技术 G6'),
       ('s-2', 'class-a', '示例乙', '990000002', '', '', 6, '信息技术 G6');
     INSERT INTO users (id, username, password_hash, role, real_name, name_en, grade, class_id_ref, game_points, last_login_at) VALUES
-      ('u-admin', '999999999', '', 'teacher', '示例教师', '', 6, 'class-a', 0, NULL),
+      ('u-admin', '999999999', '', 'admin', '示例教师', '', 6, 'class-a', 0, NULL),
       ('u-1', '990000001', '', 'student', '示例甲', 'Demo One', 6, 'class-a', 1234, 1730000000000),
       ('u-2', '990000002', '', 'student', '示例乙', '', 6, 'class-a', 0, NULL);
     INSERT INTO trainers (user_id) VALUES ('u-1');
@@ -486,7 +486,7 @@ describe('孤儿关联兜底', () => {
     })
     expect(status).toBe(409)
     expect(student('990000001').name).toBe('示例甲')
-    expect(db.prepare('SELECT role FROM users WHERE username = ?').get('999999999').role).toBe('teacher')
+    expect(db.prepare('SELECT role FROM users WHERE username = ?').get('999999999').role).toBe('admin')
   })
   it('导入换班时目标班级年级优先于旧课程', async () => {
     const { data } = await call('/import', { body: { rows: [{ studentNo: '990000001', class: '七年级B班' }] } })

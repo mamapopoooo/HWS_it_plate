@@ -123,7 +123,7 @@ beforeEach(() => {
       .run('class-a', 'u-teacher', '七年级A班', Date.now(), Date.now())
     db.prepare(`
       INSERT INTO users (id, username, password_hash, role, real_name, grade, is_guest, created_at)
-      VALUES ('u-teacher', '998800001', '', 'teacher', '示例教师', 7, 0, ?)
+      VALUES ('u-teacher', '998800001', '', 'admin', '示例教师', 7, 0, ?)
     `).run(Date.now())
 
     // ① 只有裸学号身份 —— 名单管理该清得干净
