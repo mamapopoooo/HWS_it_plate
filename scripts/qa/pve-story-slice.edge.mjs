@@ -105,6 +105,8 @@ try{
    await finish('story-ward',{coin:10,xp:15})
 
    await startId('story-ward');await roundText(1)
+   await p.waitForFunction(()=>{const art=document.querySelector('#stage-art > .terrain');return art.complete&&art.naturalWidth===1672&&art.getAttribute('src')==='/art/kunlun-seal-wind-pass.webp'})
+    assert.equal(await p.getByRole('img',{name:'昆仑护印风口的连云石坪与铜柱'}).count(),1)
    await p.getByText(/攻击预告：风压影 → 狰/).waitFor()
    await p.locator('[data-id=p1] .battle-name[data-marked=true]').waitFor()
    await pvePick(p,'p3','ward','p1')
