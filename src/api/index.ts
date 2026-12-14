@@ -54,7 +54,7 @@ export async function request<T = any>(
       localStorage.removeItem('user')
       window.location.href = `${import.meta.env.BASE_URL}login`
     }
-    throw new Error(data.error || '请求失败')
+    throw Object.assign(new Error(data.error || '请求失败'), { code: data.code, status: res.status })
   }
 
   return data as T
@@ -104,8 +104,9 @@ export const api = {
 
   // 商城
   getItems: () => api.get('/shop/items'),
-  buyItem: (itemId: string, quantity = 1) =>
-    api.post('/shop/buy', { itemId, quantity }),
+  getPurchaseCatalog: () => api.get('/shop/catalog'),
+  buyItem: (itemId: string, orderId: string, expectedPrice: number, quantity = 1) =>
+    request(V2 + '/shop/buy', { method: 'POST', body: JSON.stringify({ itemId, quantity, orderId, expectedPrice }), signal: AbortSignal.timeout(12000) }),
   getSkins: () => api.get('/shop/skins'),
   buySkin: (skinId: string) => api.post('/shop/skins/buy', { skinId }),
 

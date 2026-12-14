@@ -415,45 +415,62 @@ router.get('/shop/items', (req, res) => {
 })
 
 // 购买道具
-router.post('/shop/buy', authMiddleware, (req, res) => {
-  const { itemId, quantity = 1 } = req.body
-  if (!Number.isSafeInteger(quantity) || quantity < 1) return res.status(400).json({ error: '购买数量必须为正整数' })
-  const item = db.prepare('SELECT * FROM items_template WHERE id = ? AND is_active = 1').get(itemId)
-  if (!item) {
-    return res.status(404).json({ error: '道具不存在' })
-  }
+db.exec(`CREATE TABLE IF NOT EXISTS item_purchase_orders (
+  user_id TEXT NOT NULL, order_id TEXT NOT NULL, item_id TEXT NOT NULL,
+  quantity INTEGER NOT NULL, receipt TEXT NOT NULL,
+  PRIMARY KEY (user_id, order_id)
+)`)
 
-  const user = db.prepare('SELECT game_points, grade FROM users WHERE id = ?').get(req.userId)
-  if (!user) return res.status(401).json({ error: '登录身份不存在' })
-  const price = routePrice(db, item.price, user.grade)
-  const totalCost = price * quantity
-  if (!Number.isSafeInteger(totalCost)) return res.status(400).json({ error: '购买数量超出范围' })
-
-  if (user.game_points < totalCost) {
-    return res.status(400).json({ error: '积分不足', required: totalCost, current: user.game_points })
-  }
-
-  db.transaction(() => {
-    debit(db, req.userId, totalCost)
-
-    // 检查是否已有该道具
-    const existing = db.prepare('SELECT * FROM player_items WHERE user_id = ? AND item_id = ?').get(req.userId, itemId)
-    if (existing) {
-      db.prepare('UPDATE player_items SET quantity = quantity + ? WHERE id = ?').run(quantity, existing.id)
-    } else {
-      db.prepare('INSERT INTO player_items (id, user_id, item_id, quantity, obtained_at) VALUES (?, ?, ?, ?, ?)')
-        .run(uuidv4(), req.userId, itemId, quantity, Date.now())
-    }
-
-    // 记录兑换
-    db.prepare('INSERT INTO exchange_records (id, user_id, item_id, cost_points, result_json, created_at) VALUES (?, ?, ?, ?, ?, ?)')
-      .run(uuidv4(), req.userId, itemId, totalCost, JSON.stringify({ quantity }), Date.now())
-
-  })()
-  res.json({ success: true, newPoints: user.game_points - totalCost, cost: totalCost })
+router.get('/shop/catalog', authMiddleware, (req, res) => {
+  const user = db.prepare("SELECT game_points, grade, role, is_guest FROM users WHERE id=?").get(req.userId)
+  if (!user || user.role !== 'student' || user.is_guest) return res.sendStatus(403)
+  const items = db.prepare('SELECT id,name,price FROM items_template WHERE is_active=1 ORDER BY id').all()
+    .map(item => ({...item, price: routePrice(db, item.price, user.grade)}))
+  res.set('Cache-Control','private, no-store').json({items, balance:user.game_points, accountId:req.userId})
 })
 
-// 获取皮肤列表
+router.post('/shop/buy', authMiddleware, (req, res) => {
+  const { itemId, quantity = 1, orderId, expectedPrice } = req.body || {}
+  if (typeof itemId !== 'string' || !itemId || !Number.isSafeInteger(quantity) || quantity < 1 ||
+      typeof orderId !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(orderId) ||
+      !Number.isSafeInteger(expectedPrice) || expectedPrice < 0) {
+    return res.status(400).json({ code:'INVALID_ORDER' })
+  }
+  const purchase = db.transaction(() => {
+    const user = db.prepare('SELECT game_points, grade, role, is_guest FROM users WHERE id=?').get(req.userId)
+    if (!user || user.role !== 'student' || user.is_guest) return [403,{code:'NOT_ALLOWED'}]
+    const key = orderId.toLowerCase()
+    const existingOrder = db.prepare('SELECT item_id,quantity,receipt FROM item_purchase_orders WHERE user_id=? AND order_id=?').get(req.userId,key)
+    if (existingOrder) {
+      if (existingOrder.item_id !== itemId || existingOrder.quantity !== quantity) return [409,{code:'ORDER_MISMATCH'}]
+      return [200,{...JSON.parse(existingOrder.receipt),replayed:true}]
+    }
+    const item = db.prepare('SELECT price FROM items_template WHERE id=? AND is_active=1').get(itemId)
+    if (!item) return [404,{code:'ITEM_UNAVAILABLE'}]
+    const price = routePrice(db,item.price,user.grade)
+    const cost = price * quantity
+    if (price !== expectedPrice) return [409,{code:'PRICE_CHANGED',price}]
+    if (!Number.isSafeInteger(cost) || cost < 0) return [400,{code:'INVALID_ORDER'}]
+    if (user.game_points < cost) return [400,{code:'INSUFFICIENT_POINTS',required:cost,current:user.game_points}]
+    debit(db,req.userId,cost)
+    const owned = db.prepare('SELECT id,quantity FROM player_items WHERE user_id=? AND item_id=?').get(req.userId,itemId)
+    const inventoryQuantity = (owned?.quantity ?? 0) + quantity
+    if (!Number.isSafeInteger(inventoryQuantity)) throw new Error('Inventory quantity overflow')
+    if (owned) db.prepare('UPDATE player_items SET quantity=? WHERE id=?').run(inventoryQuantity,owned.id)
+    else db.prepare('INSERT INTO player_items(id,user_id,item_id,quantity,obtained_at) VALUES (?,?,?,?,?)')
+      .run(uuidv4(),req.userId,itemId,quantity,Date.now())
+    const receiptId = uuidv4()
+    const receipt = {success:true,receiptId,orderId:key,itemId,quantity,cost,newPoints:user.game_points-cost,inventoryQuantity}
+    db.prepare('INSERT INTO exchange_records(id,user_id,item_id,cost_points,result_json,created_at) VALUES (?,?,?,?,?,?)')
+      .run(receiptId,req.userId,itemId,cost,JSON.stringify({quantity,orderId:key}),Date.now())
+    db.prepare('INSERT INTO item_purchase_orders(user_id,order_id,item_id,quantity,receipt) VALUES (?,?,?,?,?)')
+      .run(req.userId,key,itemId,quantity,JSON.stringify(receipt))
+    return [200,receipt]
+  })
+  const [status,body] = purchase.immediate()
+  res.set('Cache-Control','private, no-store').status(status).json(body)
+})
+
 router.get('/shop/skins', (req, res) => {
   const skins = db.prepare('SELECT * FROM skins_template WHERE is_active = 1').all()
   res.json({ skins })

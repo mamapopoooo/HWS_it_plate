@@ -2,6 +2,7 @@
 import { beforeAll, beforeEach, afterAll, describe, expect, it, vi } from 'vitest'
 import Database from 'better-sqlite3'
 import express from 'express'
+import { randomUUID } from 'node:crypto'
 import { generateToken } from './utils/token.js'
 import { readFileSync } from 'node:fs'
 
@@ -39,7 +40,7 @@ beforeAll(async () => {
 })
 beforeEach(() => {
   db.exec(`DELETE FROM player_pets; DELETE FROM player_items; DELETE FROM player_skins; DELETE FROM player_character_skins;
-    DELETE FROM player_fragments; DELETE FROM gacha_records; DELETE FROM gacha_pity; DELETE FROM exchange_records;
+    DELETE FROM player_fragments; DELETE FROM gacha_records; DELETE FROM gacha_pity; DELETE FROM exchange_records; DELETE FROM item_purchase_orders;
     DELETE FROM game_points_records; DELETE FROM trainers; DELETE FROM characters; DELETE FROM users; DELETE FROM students; DELETE FROM classes;
     INSERT INTO users(id,username,role,grade,game_points) VALUES('demo-user','0001','student',7,1000),('demo-teacher','demo-teacher','admin',6,0);
     INSERT INTO classes(id,name) VALUES('c6','六年级示例班'),('c7','七年级示例班');
@@ -226,20 +227,20 @@ describe('V3皮肤商店发布关', () => {
 
 describe('真实挂载消费接口', () => {
   it('G7道具单价按配置四舍五入，数量是单价整数倍；G6保留原价', async () => {
-    const r = await call('/api/v2/shop/buy', { itemId: 'demo-item', quantity: 3 })
+    const r = await call('/api/v2/shop/buy', { itemId: 'demo-item', quantity: 3, orderId: randomUUID(), expectedPrice: 4 })
     expect(r).toMatchObject({ status: 200, data: { cost: 12, newPoints: 988 } })
     expect(db.prepare("SELECT quantity FROM player_items WHERE item_id='demo-item'").get().quantity).toBe(3)
     db.exec("UPDATE users SET grade=6 WHERE id='demo-user'")
-    expect((await call('/api/v2/shop/buy', { itemId: 'demo-item' })).data.cost).toBe(7)
+    expect((await call('/api/v2/shop/buy', { itemId: 'demo-item', orderId: randomUUID(), expectedPrice: 7 })).data.cost).toBe(7)
   })
   it.each([0, -1, 1.5, '2'])('非法数量%s不扣款、不发货', async quantity => {
-    expect((await call('/api/v2/shop/buy', { itemId: 'demo-item', quantity })).status).toBe(400)
+    expect((await call('/api/v2/shop/buy', { itemId: 'demo-item', quantity, orderId: randomUUID(), expectedPrice: 4 })).status).toBe(400)
     expect(points()).toBe(1000)
     expect(db.prepare('SELECT COUNT(*) AS n FROM player_items').get().n).toBe(0)
   })
   it('运行期倍率配置立即生效，皮肤零价保持免费', async () => {
     db.exec(`UPDATE economy_config SET value_json='{"6":1,"7":0.5}' WHERE key='gradeCoef'`)
-    expect((await call('/api/v2/shop/buy', { itemId: 'demo-item' })).data.cost).toBe(4)
+    expect((await call('/api/v2/shop/buy', { itemId: 'demo-item', orderId: randomUUID(), expectedPrice: 4 })).data.cost).toBe(4)
     db.exec("UPDATE character_skins SET price=0 WHERE id='demo-character-skin'")
     expect((await call('/api/v3/character/buy-skin', { skinId: 'demo-character-skin' })).data.cost).toBe(0)
     expect(points()).toBe(996)
@@ -253,7 +254,7 @@ describe('真实挂载消费接口', () => {
   it('资产写入异常时道具与扣款/流水一起回滚', async () => {
     db.exec("CREATE TRIGGER reject_item BEFORE INSERT ON player_items BEGIN SELECT RAISE(ABORT,'fixture failure'); END")
     try {
-      expect((await call('/api/v2/shop/buy', { itemId: 'demo-item' })).status).toBe(500)
+      expect((await call('/api/v2/shop/buy', { itemId: 'demo-item', orderId: randomUUID(), expectedPrice: 4 })).status).toBe(500)
       expect(points()).toBe(1000)
       expect(db.prepare('SELECT COUNT(*) AS n FROM exchange_records').get().n).toBe(0)
     } finally { db.exec('DROP TRIGGER reject_item') }
@@ -512,4 +513,24 @@ it('active event remains visible but its legacy reward request cannot change poi
   } finally {
     db.exec("DELETE FROM player_event_progress WHERE event_id='qa-event'; DELETE FROM events WHERE id='qa-event'")
   }
+})
+
+it('returns the original item receipt on retry and charges a newly confirmed order', async () => {
+  const body={itemId:'demo-item',quantity:1,orderId:randomUUID(),expectedPrice:4}
+  const first=await call('/api/v2/shop/buy',body)
+  expect(first.status).toBe(200)
+  expect((await call('/api/v2/shop/buy',body)).data).toEqual({...first.data,replayed:true})
+  const next=await call('/api/v2/shop/buy',{...body,orderId:randomUUID()})
+  expect(next.status).toBe(200);expect(next.data.receiptId).not.toBe(first.data.receiptId)
+  expect(points()).toBe(992)
+  expect(db.prepare('SELECT COUNT(*) n FROM item_purchase_orders').get().n).toBe(2)
+  expect(db.prepare("SELECT quantity FROM player_items WHERE item_id='demo-item'").get().quantity).toBe(2)
+})
+it('rejects a legacy buy call without an order without changing balance or inventory', async () => {
+  const r=await call('/api/v2/shop/buy',{itemId:'demo-item',quantity:1})
+  expect(r).toMatchObject({status:400,data:{code:'INVALID_ORDER'}})
+  expect(points()).toBe(1000)
+  expect(db.prepare('SELECT COUNT(*) n FROM item_purchase_orders').get().n).toBe(0)
+  expect(db.prepare('SELECT COUNT(*) n FROM player_items').get().n).toBe(0)
+  expect(db.prepare('SELECT COUNT(*) n FROM exchange_records').get().n).toBe(0)
 })

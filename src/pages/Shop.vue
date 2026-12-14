@@ -1,16 +1,84 @@
 <script setup lang="ts">
-/**
- * 集市（商城，P4）
- *
- * 商品与展示价来自 seeds：shop.json + economy.json（仅作价目参考）。
- * **成交尚未开通**：POST /api/v2/shop/buy 需要数据库里的 itemId，而配置里的 id 是内容 id，
- * 两者尚未建立映射（Codex 2026-11-13 指令：不要猜 id）。因此本页只展示，不扣款、不假装成交。
- */
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { SHOP_CATEGORIES, SHOP_ITEMS, itemPrice } from '@/config/contentConfig'
 import { fetchProfile, fetchWallet } from '@/api/adapter'
 
+import { api } from '@/api/index'
+
+type Sellable = { id: string; name: string; price: number }
+type Order = { itemId: string; orderId: string; expectedPrice: number }
+const sellable = ref<Sellable[]>([])
+const pending = ref<Order | null>(null)
+const submitting = ref(false)
+const purchaseNotice = ref('')
+const accountId = ref('')
+const storeKey = () => 'pet-garden-item-order:' + accountId.value
+const currentAccount = () => { try { return JSON.parse(localStorage.getItem('user') || 'null')?.id ?? '' } catch { return '' } }
+async function refreshCatalog() {
+  const catalog = await api.getPurchaseCatalog()
+  accountId.value = catalog.accountId
+  if (currentAccount() !== catalog.accountId) throw new Error('Account changed')
+  sellable.value = catalog.items
+  wallet.value = catalog.balance
+}
+async function restoreCatalog() {
+  try {
+    await refreshCatalog()
+    const saved = localStorage.getItem(storeKey())
+    if (saved) {
+      try {
+        const order = JSON.parse(saved)
+        if (typeof order.itemId !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(order.orderId) || !Number.isSafeInteger(order.expectedPrice) || order.expectedPrice < 0) throw Error('Invalid saved order')
+        pending.value = order
+      } catch {
+        localStorage.removeItem(storeKey())
+        purchaseNotice.value = '旧订单资料损坏，无法自动确认。请先核对余额与库存，再购买。'
+      }
+    }
+  } catch {
+    sellable.value = []
+    purchaseNotice.value = '正式道具暂不可购买，请稍后刷新。'
+  }
+}
+async function submitOrder(item?: Sellable) {
+  if (submitting.value || !accountId.value) return
+  if (currentAccount() !== accountId.value) {
+    pending.value = null; sellable.value = []
+    purchaseNotice.value = '账号已切换，请刷新后再购买。'
+    return
+  }
+  submitting.value = true
+  try {
+    if (!pending.value && item) {
+      if (!window.confirm(`确认花费 ${item.price} 灵石购买 1 件「${item.name}」？`)) return
+      const order = { itemId: item.id, orderId: crypto.randomUUID(), expectedPrice: item.price }
+      localStorage.setItem(storeKey(), JSON.stringify(order))
+      pending.value = order
+    }
+    const order = pending.value
+    if (!order) return
+    const receipt = await api.buyItem(order.itemId, order.orderId, order.expectedPrice)
+    if (receipt.orderId !== order.orderId || !receipt.success || !receipt.receiptId) throw new Error('Invalid receipt')
+    purchaseNotice.value = `已购 ${receipt.quantity} 件，花费 ${receipt.cost} 灵石。回执：${receipt.receiptId}`
+    if (!receipt.replayed) wallet.value = receipt.newPoints
+    localStorage.removeItem(storeKey())
+    pending.value = null
+    await refreshCatalog().catch(() => {})
+  } catch (e: any) {
+    const reasons: Record<string,string> = { INVALID_ORDER:'订单资料无效，未发起新扣款。请重新查看商品。', ORDER_MISMATCH:'订单资料与旧回执不一致，未新增扣款。请先核对余额与库存。', PRICE_CHANGED:'价格有变，请重新查看后确认下单。', ITEM_UNAVAILABLE:'该道具已下架。', INSUFFICIENT_POINTS:'灵石不足，本次未扣款。' }
+    if (reasons[e?.code]) {
+      localStorage.removeItem(storeKey())
+      pending.value = null
+      purchaseNotice.value = reasons[e.code]
+      await refreshCatalog().catch(() => {})
+    } else {
+      purchaseNotice.value = pending.value ? '尚未确认结果，请重试同一订单，不会重复扣款。' : '无法保存本次订单，未发起购买。'
+    }
+  } finally {
+    submitting.value = false
+  }
+}
 const router = useRouter()
 
 const grade = ref<6 | 7>(6)
@@ -21,6 +89,7 @@ onMounted(async () => {
   const [profile, w] = await Promise.all([fetchProfile(), fetchWallet()])
   grade.value = profile.grade
   wallet.value = w.points
+  await restoreCatalog()
 })
 
 const list = computed(() => SHOP_ITEMS.filter((i) => i.category === activeCat.value))
@@ -66,8 +135,18 @@ function back() {
       <div class="sp__wallet">⛁ <b class="num">{{ wallet }}</b> 灵石</div>
     </header>
 
-    <p class="sp__notice">道具区只展示价目，不扣灵石。<RouterLink :to="{ name: 'student-shop' }">前往角色皮肤商店</RouterLink></p>
+    <p class="sp__notice">下方「正式道具」可使用灵石购买；再下方的预览商品只展示，不扣款。<RouterLink :to="{ name: 'student-shop' }">前往角色皮肤商店</RouterLink></p>
 
+    <section class="sp__notice" aria-label="正式道具">
+      <h2>正式道具</h2>
+      <p v-if="purchaseNotice" aria-live="polite">{{ purchaseNotice }}</p>
+      <button v-if="pending" :disabled="submitting" @click="submitOrder()">重试同一订单</button>
+      <div v-for="item in sellable" :key="item.id">
+        {{ item.name }} · {{ item.price }} 灵石
+        <button :disabled="submitting || !!pending || wallet < item.price" @click="submitOrder(item)">购买 1 件</button>
+      </div>
+    </section>
+    <h2 class="sp__notice">预览商品 · 不扣款</h2>
     <nav class="sp__tabs">
       <button
         v-for="c in SHOP_CATEGORIES"
@@ -107,9 +186,7 @@ function back() {
       </article>
     </main>
 
-    <footer class="sp__foot">
-      当前为 G{{ grade }} 展示价，成交尚未开通 · 装饰类不加属性，只改变外观
-    </footer>
+    <footer class="sp__foot"> 预览价仅供参考，G{{ grade }}；正式道具以确认时的报价为准。 </footer>
   </div>
 </template>
 
