@@ -14,6 +14,16 @@ import {createVersionedStudyFixture} from './study-coins/versioned-study-fixture
 import {startPvpQaLobby} from './six-pvp-qa-lobby.mjs'
 
 assert.equal(process.platform,'win32')
+const sustained=process.argv.includes('--sustain')
+const plan=Array.from({length:50},(_,i)=>i<25?Math.floor(i*60000/25):60000)
+if(process.argv.includes('--sustain-plan')){
+ assert.equal(plan.length,50);assert.equal(plan.filter(x=>x<60000).length,25)
+ assert.equal(plan.filter(x=>x===60000).length,25)
+ console.log(JSON.stringify({control:'schedule-only',registered:300,sessions:50,phasesMs:[60000,180000,60000],requestSpacingMs:50}))
+ process.exit(0)
+}
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+
 assert.notEqual(process.env.NODE_ENV,'production')
 Object.assign(process.env,{NODE_ENV:'development',PET_GARDEN_DB:':memory:',
  PET_GARDEN_TOKEN_SECRET:randomBytes(32).toString('hex'),MOJING_STUDY_SESSION_QA:'1',MOJING_STUDY_WALLET_QA:'1'})
@@ -74,7 +84,7 @@ const summarize=times=>{
 async function request(path,body,token){
  const result=await fetch(origin+path,{method:body===undefined?'GET':'POST',headers:{
   ...(body===undefined?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{})},
-  body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(20000)})
+  body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(sustained?5000:20000)})
  assert.equal(result.status,200,path+' '+(result.ok?'':await result.text()))
  return result.json()
 }
@@ -91,27 +101,45 @@ const oldSnapshot=()=>({
 async function wave(offset,counts){
  const [fighters,learners,shoppers,rankers]=counts, sessions=counts.reduce((a,b)=>a+b),started=performance.now()
  const root=await mkdtemp(join(tmpdir(),'six-human-ranked-review-mixed-'))
- const measurements={},peakByGroup={},groups={}
+ const measurements={},peakByGroup={},groups={},activeBuckets=new Map()
  let inFlight=0,peakInFlight=0, totalRequests=0
- const call=async(group,phase,path,body,token)=>{
+ let slot=started, cancelled=false
+ const baseRss=process.memoryUsage().rss
+ const until=async offset=>{let left=started+offset-performance.now();if(left>0)await sleep(left)}
+ const pace=async()=>{
+  const at=slot=Math.max(performance.now(),slot+50)
+  await sleep(Math.max(0,at-performance.now()))
+  if(cancelled||performance.now()-started>360000||process.memoryUsage().rss-baseRss>512*1024*1024)
+   throw new Error('SUSTAIN_SAFETY_STOP')
+ }
+ const call=async(group,phase,path,body,token,actor)=>{
+  if(sustained)await pace()
   const start=performance.now()
+  if(sustained){
+   const key=Math.floor((start-started)/30000)*30
+   const bucket=activeBuckets.get(key)??new Map()
+   const seen=bucket.get(group)??new Set()
+   seen.add(actor);bucket.set(group,seen);activeBuckets.set(key,bucket)
+  }
   inFlight++;groups[group]=(groups[group]??0)+1;peakInFlight=Math.max(peakInFlight,inFlight)
   peakByGroup[group]=Math.max(peakByGroup[group]??0,groups[group])
   try{return await request(path,body,token)}
+  catch(e){if(sustained){cancelled=true;throw new Error('SUSTAIN_UNEXPECTED_REQUEST: '+group+'.'+phase)}throw e}
   finally{(measurements[group+'.'+phase]??=[]).push(performance.now()-start);inFlight--;groups[group]--;totalRequests++}
  }
  try{
   pvp=await startPvpQaLobby({enabled:true,accounts,lookupAccount:cookie=>actorByCookie.get(cookie),lookup,ownTeam:team,
-   lookupTarget:()=>null,directory:root,turnMs:30000,maxWaitMs:90000,qaRankSeason:season})
+   lookupTarget:()=>null,directory:root,turnMs:30000,maxWaitMs:sustained?30000:90000,qaRankSeason:season})
   assert.equal(new URL(pvp.origin).hostname,'127.0.0.1')
   const registered=roster.slice(offset,offset+sessions)
   const alias=registered.map((r,i)=>({...r,group:i<fighters?'pvp':i<fighters+learners?'study':i<fighters+learners+shoppers?'shop':'board'}))
-  const users=await Promise.all(alias.map(async entry=>{
-   const {token,user}=await call(entry.group,'login',loginPath,loginArgs(entry))
+  const users=await Promise.all(alias.map(async (entry,i)=>{
+   if(sustained)await until(plan[i])
+   const {token,user}=await call(entry.group,'login',loginPath,loginArgs(entry),undefined,entry.actor)
    assert.equal(user.id,entry.userId)
    return {...entry,token}
   }))
-  const handle=(entry,phase,path,body)=>call(entry.group,phase,path,body,entry.token)
+  const handle=(entry,phase,path,body)=>call(entry.group,phase,path,body,entry.token,entry.actor)
   const duel=users.slice(0,fighters), study=users.slice(fighters,fighters+learners), shop=users.slice(fighters+learners,fighters+learners+shoppers)
   const board=users.filter(x=>x.group==='board')
   const checkBoard=async(entry,label)=>{
@@ -147,10 +175,38 @@ async function wave(offset,counts){
    ])
   }
   await Promise.all(duel.map(entry=>handle(entry,'enter','/mixed/lobby/enter',{mode:'ranked'})))
-  await Promise.all(duel.map(entry=>handle(entry,'join','/mixed/pvp/queue',{teamPetIds:team(entry.actor)})))
+  const matchWait=await Promise.all(duel.map(async(entry,i)=>{
+   if(sustained)await until(65000+i*350)
+   const start=performance.now()
+   const joined=await handle(entry,'join','/mixed/pvp/queue',{teamPetIds:team(entry.actor)})
+   if(!sustained)return null
+   let found=joined
+   assert.equal(found.ok,true);assert(['waiting','matched'].includes(found.status))
+   while(found.status==='waiting'&&performance.now()-start<30000){
+    await sleep(1000)
+    found=await handle(entry,'queuePoll','/mixed/pvp/queue')
+    assert.equal(found.ok,true);assert.deepEqual(found.teamPetIds,team(entry.actor));assert(Number.isSafeInteger(found.serverNow))
+   }
+   assert.equal(found.status,'matched')
+   assert.match(found.battleId,/^[a-f0-9-]{36}$/)
+   assert(['player','enemy'].includes(found.side))
+   return {battleId:found.battleId,side:found.side,elapsed:performance.now()-start}
+  }))
   const initial=await Promise.all(duel.map(entry=>handle(entry,'snapshot','/mixed/pvp/snapshot')))
+  if(sustained){
+   const byRoom=new Map()
+   initial.forEach((snap,i)=>{
+    const match=matchWait[i];assert.equal(snap.battleId,match.battleId);assert.equal(snap.side,match.side)
+    assert.notEqual(snap.opponentKind,'ranked-ai')
+    const paired=byRoom.get(snap.battleId)??[]
+    paired.push(snap.side);byRoom.set(snap.battleId,paired)
+   })
+   assert.equal(byRoom.size,fighters/2)
+   for(const sides of byRoom.values())assert.deepEqual(sides.sort(),['enemy','player'])
+  }
   let live=initial,rounds=0,overlap=false,terminalOverlap=false,mixed
   for(let n=0;n<12;n++){
+   if(sustained)await until(76000+n*4000)
    const batch=duel.flatMap((entry,i)=>live[i].outcome?[]:[{entry,i,view:live[i]}])
    if(!batch.length)break
    const drafts=await Promise.all(batch.map(async({entry,i,view})=>{
@@ -178,7 +234,36 @@ async function wave(offset,counts){
    done.forEach((v,j)=>{assert.equal(v.seq,drafts[j].view.seq+1);assert.equal(v.last.reason,'confirmed');live[drafts[j].i]=v})
    rounds+=drafts.length/2
   }
-  assert.equal(overlap,true);assert.equal(terminalOverlap,true)
+  if(!sustained){assert.equal(overlap,true);assert.equal(terminalOverlap,true)}
+  else {
+   // Closed actions and account credentials remain isolated; subsequent calls are read-only.
+   await Promise.all(users.map(async(entry,i)=>{
+    let tick=90000+i*50
+    while(tick<240000){
+     const now=performance.now()-started
+     if(now>tick+2500){tick+=2500;continue} // never catch up with a burst
+     await until(tick)
+     const path=entry.group==='pvp'?'/mixed/pvp/snapshot':entry.group==='board'?boardPath:previewPath+'/wallet'
+     await handle(entry,'sustainRead',path)
+     tick+=2500
+    }
+   }))
+   await until(300000)
+   const activityBy30s=Array.from({length:10},(_,i)=>{
+    const seconds=i*30, groups=activeBuckets.get(seconds)??new Map()
+    const counts=Object.fromEntries(['pvp','study','shop','board'].map(group=>[group,groups.get(group)?.size??0]))
+    return {seconds,byGroup:counts,active:Object.values(counts).reduce((a,b)=>a+b,0)}
+   })
+   const waitStats=summarize(matchWait.map(x=>x.elapsed))
+   console.log(JSON.stringify({mode:'sustain-observed',accountActivityBy30s:activityBy30s,
+     matchedHumans:matchWait.length,observedMatchWait:waitStats}))
+   assert(waitStats.p95Ms<=8000,'sustained same-band match observation p95')
+   for(const row of activityBy30s.slice(3,8))assert.equal(row.active,50,'steady read envelope did not exercise all sessions')
+   for(const [key,samples] of Object.entries(measurements)){
+    if(samples.length>=50)assert(summarize(samples).p95Ms<=(key==='pvp.confirm'?750:500),key+' p95')
+   }
+
+  }
   const rooms=new Map()
   for(const s of live){
    assert(s.outcome);assert(s.rankReceipt)
@@ -228,10 +313,10 @@ try{
  const classroom=()=>walletDb.prepare("SELECT * FROM wallet WHERE currency='classroom' ORDER BY account").all()
  const oldClassroom=classroom()
  console.log(JSON.stringify(await wave(0,[24,12,8,6])))
- console.log(JSON.stringify(await wave(50,[36,18,12,9])))
+ if(!sustained)console.log(JSON.stringify(await wave(50,[36,18,12,9])))
  assert.deepEqual(oldSnapshot(),old)
- assert.equal(total(walletDb,'ledger'),50)
- assert.equal(total(walletDb,'owns'),20)
+ assert.equal(total(walletDb,'ledger'),sustained?20:50)
+ assert.equal(total(walletDb,'owns'),sustained?8:20)
  assert.deepEqual(classroom(),oldClassroom)
  console.log('PASS Windows localhost: 300 unique student logins; no legacy wallet, classroom points, official Rank or official inventory changes.')
 }finally{
