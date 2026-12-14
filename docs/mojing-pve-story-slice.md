@@ -1,9 +1,9 @@
 # 墨境 PvE 首个可玩的片段（Windows）
-这是本机合成账号的剧情和爬塔试玩，不是首发两章或正式库存。先打昆仑山门和守卷首领，再解锁观山塔第 1 层。每场用三宠下招，战斗共用六宠回合引擎，首次全打完为 35 测试灵币，每只参战宠 60 测试经验。重复通关不再发；刷新保留，关服务后清除。治疗位为试玩占位；正式美术、更多关卡、民俗美食图鉴、正式存档和真实奖励不在这一提交。
+这是本机合成账号的剧情和爬塔试玩，不是首发两章或正式库存。先打昆仑山门和守卷首领，再解锁观山塔第 1 层。每场用三宠下招，战斗共用六宠回合引擎，首次全打完为 35 测试灵币，每只参战宠 60 测试经验。重复通关不再发；默认内存模式下刷新保留，关服务后清除。可选本机模式保留已通关关卡和测试奖励，不恢复进行中的战斗。治疗位为试玩占位；正式美术、更多关卡、民俗美食图鉴、正式存档和真实奖励不在此提交。
 
 使用 Node 22，在项目根运行：
 ```powershell
 $env:NODE_ENV = 'development'
 node scripts/qa/pve-story-slice.mjs --play
 ```
-把打印的本机链接打开；Ctrl+C 结束。不要用此入口对外开放。自动化验证：`node scripts/qa/pve-story-slice.edge.mjs`，需要本机 Edge 与 playwright-core。
+把打印的本机链接打开；Ctrl+C 结束。不要用此入口对外开放。可选存档：用 `node scripts/qa/pve-story-slice.mjs --play --new-save` 创建，重开时把输出的 `--save-slot=...` 加在同一命令的 `--play` 后面。此版本存档只支持当前三关与固定测试奖励，换关卡表前须迁移成按关卡 ID 记录的格式。自动化验证：`node scripts/qa/pve-story-slice.edge.mjs`（Edge 与 playwright-core）及 `node scripts/qa/pve-story-save.check.mjs`（独立 Windows 进程）。

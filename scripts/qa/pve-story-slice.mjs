@@ -2,6 +2,7 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
+import { openStorySave, validStorySlot } from './pve-story-save.mjs'
 import { resolveSixRound } from '../../shared/six/round.mjs'
 
 const map = [
@@ -20,19 +21,21 @@ const fight = level => ({ energy:{player:45,enemy:0}, pets:[
  ...level.enemies.map((hp,i)=>({id:'e'+(i+1),name:['守卷影','山石影','松风影'][i],hp,max:hp,speed:35-i,shield:0,side:'enemy',skills:['thorn']}))
 ] })
 
-export function createStorySlice() {
- const cleared = new Set()
- const xp = Object.fromEntries(starters.map(x=>[x.id,0]))
- let coin=0, room=null
- const available = i => i===0 || cleared.has(map[i-1].id)
- const view = () => ({
-  map:map.map(({enemies,...stage},i)=>({...stage,unlocked:available(i),cleared:cleared.has(stage.id)})),
-  roster:starters.map(({id,name})=>({id,name,xp:xp[id]})), coin,
-  room:structuredClone(room), names,
- })
+export function createStorySlice(save=null) {
+ let memoryCleared=0,room=null
+ const progress=()=>save?save.read():memoryCleared
+ const view = () => {
+  const cleared=progress(), levels=map.slice(0,cleared)
+  const coin=levels.reduce((total,x)=>total+x.coin,0), xp=levels.reduce((total,x)=>total+x.xp,0)
+  return {
+   map:map.map(({enemies,...stage},i)=>({...stage,unlocked:i<=cleared,cleared:i<cleared})),
+   roster:starters.map(({id,name})=>({id,name,xp})), coin, saved:!!save,
+   room:structuredClone(room), names,
+  }
+ }
  function start(stage) {
   const i=map.findIndex(x=>x.id===stage)
-  if(i<0||!available(i))throw Error('关卡尚未解锁')
+  if(i<0||i>progress())throw Error('关卡尚未解锁')
   if(room&&!room.result)throw Error('请先完成当前对战')
   room={id:randomUUID(),stage,round:1,state:fight(map[i]),result:null,reward:null,events:[]}
   return view()
@@ -44,18 +47,16 @@ export function createStorySlice() {
   const ai=room.state.pets.filter(p=>p.side==='enemy'&&p.hp).map(p=>({actor:p.id,move:'thorn',target:target.id}))
   const out=resolveSixRound(room.state,[...choices,...ai])
   if(!out.ok)throw Error(({ENERGY_INSUFFICIENT:'灵力不足',ACTION_REQUIRED:'请给每只存活灵宠安排动作'})[out.code]??'招式或目标当前不可用')
-  room.state=out.state
-  room.events=out.events
-  const living=side=>room.state.pets.some(p=>p.side===side&&p.hp)
+  const living=side=>out.state.pets.some(p=>p.side===side&&p.hp)
   const allies=living('player'), foes=living('enemy')
-  room.result=!allies&&!foes?'draw':!foes?'win':!allies?'loss':round>=12?'draw':null
-  if(room.result==='win'&&!cleared.has(room.stage)){
-   const stage=map.find(x=>x.id===room.stage)
-   cleared.add(room.stage)
-   coin+=stage.coin
-   for(const p of starters)xp[p.id]+=stage.xp
-   room.reward={coin:stage.coin,xp:stage.xp}
+  const result=!allies&&!foes?'draw':!foes?'win':!allies?'loss':round>=12?'draw':null
+  const index=map.findIndex(x=>x.id===room.stage)
+  let reward=null
+  if(result==='win'&&index===progress()){
+   const advanced=save?save.advance(index+1):(memoryCleared=index+1,true)
+   if(advanced)reward={coin:map[index].coin,xp:map[index].xp}
   }
+  Object.assign(room,{state:out.state,events:out.events,result,reward})
   if(!room.result){
    room.round+=1
    room.state.energy.player=Math.min(100,room.state.energy.player+20)
@@ -65,10 +66,11 @@ export function createStorySlice() {
  return {start,turn,view}
 }
 
-export async function startStorySlice({enabled=false}={}) {
+export async function startStorySlice({enabled=false,saveSlot}={}) {
  if(process.platform!=='win32'||process.env.NODE_ENV!=='development'||!enabled)throw Error('Windows 本机 PvE QA 未开启')
- const game=createStorySlice()
  const html=await readFile(new URL('./pve-story-slice.html',import.meta.url),'utf8')
+ const save=saveSlot===undefined?null:openStorySave(saveSlot,map.length)
+ const game=createStorySlice(save)
  const server=createServer(async(req,res)=>{
   const send=(status,value,json=true)=>{
    res.writeHead(status,{'Content-Type':json?'application/json; charset=utf-8':'text/html; charset=utf-8','Cache-Control':'no-store'})
@@ -85,14 +87,20 @@ export async function startStorySlice({enabled=false}={}) {
     body+=chunk
     if(body.length>4096)return send(413,{error:'请求过长'})
    }
-   const input=JSON.parse(body)
+   const input=JSON.parse(body), fields=req.url==='/start'?['stage']:['id','round','choices']
+   if(!input||Array.isArray(input)||Object.keys(input).length!==fields.length||!fields.every(k=>Object.hasOwn(input,k)))return send(400,{error:'无效请求'})
    return send(200,req.url==='/start'?game.start(input.stage):game.turn(input))
   } catch(e) {return send(400,{error:e instanceof SyntaxError?'无效请求':e.message})}
  })
- await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)})
- return {url:'http://127.0.0.1:'+server.address().port,close:()=>new Promise((resolve,reject)=>server.close(e=>e?reject(e):resolve()))}
+ try{await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)})}catch(e){save?.close();throw e}
+ return {url:'http://127.0.0.1:'+server.address().port,close:()=>new Promise((resolve,reject)=>server.close(e=>{if(e)reject(e);else{save?.close();resolve()}}))}
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
- const app=await startStorySlice({enabled:process.argv.includes('--play')})
+ const args=process.argv.slice(2), slots=args.filter(x=>x.startsWith('--save-slot=')).map(x=>x.slice(12))
+ if(args.some(x=>x!=='--play'&&x!=='--new-save'&&!x.startsWith('--save-slot='))||slots.length>1||
+    (slots.length&&args.includes('--new-save'))||slots.some(x=>!validStorySlot(x)))throw Error('INVALID_STORY_SAVE')
+ const saveSlot=args.includes('--new-save')?randomUUID():slots[0]
+ const app=await startStorySlice({enabled:args.includes('--play'),saveSlot})
  console.log('本机 PvE 纵切，按 Ctrl+C 结束：'+app.url)
+ if(saveSlot)console.log('再次载入同一测试存档：--save-slot='+saveSlot)
 }
