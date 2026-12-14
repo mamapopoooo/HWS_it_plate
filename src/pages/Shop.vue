@@ -9,6 +9,7 @@ import { api } from '@/api/index'
 type Sellable = { id: string; name: string; price: number }
 type Order = { itemId: string; orderId: string; expectedPrice: number }
 const sellable = ref<Sellable[]>([])
+const previewItems = ref<Pick<Sellable, 'id' | 'name'>[]>([])
 const pending = ref<Order | null>(null)
 const submitting = ref(false)
 const purchaseNotice = ref('')
@@ -20,6 +21,7 @@ async function refreshCatalog() {
   accountId.value = catalog.accountId
   if (currentAccount() !== catalog.accountId) throw new Error('Account changed')
   sellable.value = catalog.items
+  previewItems.value = catalog.previewItems ?? []
   wallet.value = catalog.balance
 }
 async function restoreCatalog() {
@@ -66,7 +68,7 @@ async function submitOrder(item?: Sellable) {
     pending.value = null
     await refreshCatalog().catch(() => {})
   } catch (e: any) {
-    const reasons: Record<string,string> = { INVALID_ORDER:'订单资料无效，未发起新扣款。请重新查看商品。', ORDER_MISMATCH:'订单资料与旧回执不一致，未新增扣款。请先核对余额与库存。', PRICE_CHANGED:'价格有变，请重新查看后确认下单。', ITEM_UNAVAILABLE:'该道具已下架。', INSUFFICIENT_POINTS:'灵石不足，本次未扣款。' }
+    const reasons: Record<string,string> = { INVALID_ORDER:'订单资料无效，未发起新扣款。请重新查看商品。', ORDER_MISMATCH:'订单资料与旧回执不一致，未新增扣款。请先核对余额与库存。', ITEM_NOT_FOR_SALE:'该道具仅展示，暂不出售。本次未扣款。', PRICE_CHANGED:'价格有变，请重新查看后确认下单。', ITEM_UNAVAILABLE:'该道具已下架。', INSUFFICIENT_POINTS:'灵石不足，本次未扣款。' }
     if (reasons[e?.code]) {
       localStorage.removeItem(storeKey())
       pending.value = null
@@ -135,12 +137,13 @@ function back() {
       <div class="sp__wallet">⛁ <b class="num">{{ wallet }}</b> 灵石</div>
     </header>
 
-    <p class="sp__notice">下方「正式道具」可使用灵石购买；再下方的预览商品只展示，不扣款。<RouterLink :to="{ name: 'student-shop' }">前往角色皮肤商店</RouterLink></p>
+    <p class="sp__notice">仅有购买按钮的道具可使用灵石购买；标为暂不出售和预览的商品不扣款。<RouterLink :to="{ name: 'student-shop' }">前往角色皮肤商店</RouterLink></p>
 
     <section class="sp__notice" aria-label="正式道具">
       <h2>正式道具</h2>
       <p v-if="purchaseNotice" aria-live="polite">{{ purchaseNotice }}</p>
       <button v-if="pending" :disabled="submitting" @click="submitOrder()">重试同一订单</button>
+      <p v-for="item in previewItems" :key="item.id">{{ item.name }} · 仅展示，暂不出售</p>
       <div v-for="item in sellable" :key="item.id">
         {{ item.name }} · {{ item.price }} 灵石
         <button :disabled="submitting || !!pending || wallet < item.price" @click="submitOrder(item)">购买 1 件</button>

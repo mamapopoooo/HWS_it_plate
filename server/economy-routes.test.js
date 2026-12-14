@@ -580,3 +580,26 @@ it('keeps the signed pet wardrobe tied to an owned instance and its pet template
   expect(points()).toBe(1000)
   expect(db.prepare('SELECT COUNT(*) n FROM game_points_records').get().n).toBe(0)
 })
+
+it('shows the eight legacy item templates without a quote and only replays their settled old orders', async () => {
+  const items = Array.from({length:8},(_,idx)=>'item_'+(idx+1))
+  const insert=db.prepare('INSERT OR IGNORE INTO items_template(id,name,type,price) VALUES(?,?,?,?)')
+  for(const id of items) insert.run(id,'Synthetic legacy '+id,'test',10)
+  const orderId='11111111-1111-4111-8111-111111111111'
+  const old={success:true,receiptId:'fixture-receipt',orderId,itemId:'item_1',quantity:1,cost:30,newPoints:1000,inventoryQuantity:1}
+  db.prepare("INSERT INTO player_items(id,user_id,item_id,quantity,obtained_at) VALUES('fixture-item','demo-user','item_1',1,1)").run()
+  db.prepare("INSERT INTO item_purchase_orders(user_id,order_id,item_id,quantity,receipt) VALUES('demo-user',?,'item_1',1,?)").run(orderId,JSON.stringify(old))
+  db.prepare("INSERT INTO exchange_records(id,user_id,item_id,cost_points,result_json,created_at) VALUES('fixture-receipt','demo-user','item_1',30,'{}',1)").run()
+  const snap=()=>[points(),db.prepare('SELECT * FROM player_items').all(),db.prepare('SELECT * FROM exchange_records').all(),db.prepare('SELECT * FROM item_purchase_orders').all()]
+  const before=snap(), catalog=(await call('/api/v2/shop/catalog')).data
+  expect(catalog.previewItems.map(x=>x.id)).toEqual(items)
+  expect(catalog.previewItems.every(x=>!Object.hasOwn(x,'price'))).toBe(true)
+  expect(catalog.items.some(x=>items.includes(x.id))).toBe(false)
+  expect(catalog.items.some(x=>x.id==='demo-item')).toBe(true)
+  for(const itemId of items){
+    const result=await call('/api/v2/shop/buy',{itemId,orderId:'22222222-2222-4222-8222-222222222222',expectedPrice:30})
+    expect(result).toMatchObject({status:409,data:{code:'ITEM_NOT_FOR_SALE'}})
+  }
+  expect(await call('/api/v2/shop/buy',{itemId:'item_1',orderId,expectedPrice:30})).toEqual({status:200,data:{...old,replayed:true}})
+  expect(snap()).toEqual(before)
+})

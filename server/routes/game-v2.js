@@ -435,12 +435,16 @@ db.exec(`CREATE TABLE IF NOT EXISTS item_purchase_orders (
   PRIMARY KEY (user_id, order_id)
 )`)
 
+const nonConsumableLegacyItemIds = new Set(['item_1','item_2','item_3','item_4','item_5','item_6','item_7','item_8'])
+
 router.get('/shop/catalog', authMiddleware, (req, res) => {
   const user = db.prepare("SELECT game_points, grade, role, is_guest FROM users WHERE id=?").get(req.userId)
   if (!user || user.role !== 'student' || user.is_guest) return res.sendStatus(403)
-  const items = db.prepare('SELECT id,name,price FROM items_template WHERE is_active=1 ORDER BY id').all()
+  const catalogue = db.prepare('SELECT id,name,price FROM items_template WHERE is_active=1 ORDER BY id').all()
+  const items = catalogue.filter(item => !nonConsumableLegacyItemIds.has(item.id))
     .map(item => ({...item, price: routePrice(db, item.price, user.grade)}))
-  res.set('Cache-Control','private, no-store').json({items, balance:user.game_points, accountId:req.userId})
+  const previewItems = catalogue.filter(item => nonConsumableLegacyItemIds.has(item.id)).map(({id,name}) => ({id,name}))
+  res.set('Cache-Control','private, no-store').json({items, previewItems, balance:user.game_points, accountId:req.userId})
 })
 
 router.post('/shop/buy', authMiddleware, (req, res) => {
@@ -459,6 +463,7 @@ router.post('/shop/buy', authMiddleware, (req, res) => {
       if (existingOrder.item_id !== itemId || existingOrder.quantity !== quantity) return [409,{code:'ORDER_MISMATCH'}]
       return [200,{...JSON.parse(existingOrder.receipt),replayed:true}]
     }
+    if (nonConsumableLegacyItemIds.has(itemId)) return [409,{code:'ITEM_NOT_FOR_SALE'}]
     const item = db.prepare('SELECT price FROM items_template WHERE id=? AND is_active=1').get(itemId)
     if (!item) return [404,{code:'ITEM_UNAVAILABLE'}]
     const price = routePrice(db,item.price,user.grade)
