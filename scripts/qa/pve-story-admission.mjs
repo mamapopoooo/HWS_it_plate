@@ -124,6 +124,11 @@ export function openPveCandidate({enabled=false,slot,readMember,readPet}={}){
   if(bound.closed)return reject('ROOM_UNAVAILABLE')
   return {...view,coin:balance(m.account),receipt:bound.receipt}
  }
+ function resume(principal){
+  const m=active(principal), bound=rooms.get(m.account)
+  if(!bound||bound.closed||bound.principal!==principal||!eligible(bound))return null
+  return {...bound.game.view(),coin:balance(m.account)}
+ }
  function purchase(principal,sku){
   const actor=active(principal)
   if(sku!==qaPveCollectible.sku)return reject('UNKNOWN_COLLECTIBLE')
@@ -150,5 +155,5 @@ export function openPveCandidate({enabled=false,slot,readMember,readPet}={}){
    return {spiritCoins:balance(m.account),petXp,receipts,collectibles:item?[purchaseReceipt(item)]:[]}
   })
  }
- return {admit,turn,purchase,summary,close:()=>db.close()}
+ return {admit,resume,turn,purchase,summary,close:()=>db.close()}
 }

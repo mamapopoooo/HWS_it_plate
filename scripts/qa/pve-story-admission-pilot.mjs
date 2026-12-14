@@ -1,0 +1,174 @@
+import { randomBytes } from 'node:crypto'
+import { createServer } from 'node:http'
+import { openPveCandidate } from './pve-story-admission.mjs'
+
+const ttlMs=120_000
+const stage='story-1'
+const validTurn=input=>!!input&&Object.keys(input).length===3&&
+ typeof input.id==='string'&&/^[a-f0-9-]{36}$/.test(input.id)&&Number.isSafeInteger(input.round)&&input.round>=1&&input.round<=12&&
+ Array.isArray(input.choices)&&input.choices.length>0&&input.choices.length<=3&&input.choices.every(step=>
+  step&&Object.keys(step).length===3&&typeof step.actor==='string'&&/^p[1-3]$/.test(step.actor)&&
+  ['hit','heal','ward','cleave'].includes(step.move)&&(step.target===null||typeof step.target==='string'&&/^[pe][1-3]$/.test(step.target)))
+const fail=(status,code)=>{throw {status,code}} // public errors contain no credential or server detail
+function page(nonce){
+ return '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>授权 PvE 本机试点</title>'+
+ '<style nonce="'+nonce+'">body{font:16px system-ui;margin:16px auto;padding:12px;max-width:780px;color:#1d3429;background:#f2f7ee}label,fieldset{display:block;margin:.5rem 0}button,select,input{font:inherit;padding:.35rem;margin:.25rem}output{display:block;min-height:1.5em}</style>'+
+ '<h1>授权 PvE 本机试点</h1><p>仅限虚构账号和短时专用凭证，不是正式登录。</p>'+
+ '<form id="login"><label>测试凭证 <input id="credential" type="password" autocomplete="off" required></label><button id="sign-in">进入测试</button></form>'+
+ '<output id="notice"></output><section id="pilot" hidden><p id="balance"></p><p id="receipt"></p>'+
+ '<button id="open">开昆仑山门</button><button id="refresh">读取当前状态</button><p id="round"></p><div id="moves"></div><button id="commit" hidden>提交本轮行动</button></section>'+
+ '<script nonce="'+nonce+'">'+browserCode+'</script></html>'
+}
+
+const browserCode=String.raw`
+const $=id=>document.getElementById(id)
+let bearer='',screen=null,busy=false
+const errors={SESSION_REQUIRED:'请先填写有效的测试凭证。凭证到期或撤权后不能继续。',TURN_UNAVAILABLE:'本轮行动不可用，请读取当前状态。',ROOM_UNAVAILABLE:'无法开始或继续这场测试。',INVALID_INPUT:'提交格式不正确。'}
+async function call(endpoint,{body,secret=bearer}={}){
+ if(busy)return
+ busy=true;$('notice').textContent=''
+ for(const id of ['sign-in','open','refresh','commit'])$(id).disabled=true
+ try {
+  const headers={Authorization:'Bearer '+secret}
+  if(body)headers['Content-Type']='application/json'
+  const res=await fetch('/pilot/'+endpoint,{headers,cache:'no-store',...(body?{method:'POST',body:JSON.stringify(body)}:{})})
+  const out=await res.json()
+  if(!res.ok){
+   if(res.status===401){bearer='';screen=null}
+   throw Error(errors[out.code]||'本机测试暂不可用。')
+  }
+  bearer=secret;screen=out
+  $('notice').textContent='已进入授权测试。'
+ } catch(e){$('notice').textContent=e.message}finally{
+  busy=false;$('sign-in').disabled=false
+  render()
+ }
+}
+function render(){
+ $('pilot').hidden=!screen
+ if(!screen)return
+ const {room,summary,names}=screen
+ $('balance').textContent='测试灵币：'+summary.spiritCoins
+ const first=summary.receipts.find(x=>x.stage==='story-1')
+ $('receipt').textContent=first?'山门首通回执：+'+first.coins+' 灵币，每只参战宠 +'+first.xpPerPet+' 经验':'尚无山门首通回执'
+ $('open').disabled=!!room&&!room.result;$('refresh').disabled=false
+ $('commit').hidden=!room||!!room.result;$('commit').disabled=!room||!!room.result
+ $('round').textContent=!room?'尚未开战':room.result==='win'?'已通关':room.result?'结算结束':'第 '+room.round+' 回合'
+ $('moves').replaceChildren()
+ if(!room||room.result)return
+ room.state.pets.filter(x=>x.side==='player'&&x.hp).forEach(p=>{
+  const field=document.createElement('fieldset'), name=document.createElement('legend')
+  name.textContent=p.name;field.append(name)
+  const move=document.createElement('select'), target=document.createElement('select')
+  move.id='move-'+p.id;move.setAttribute('aria-label',p.name+'招式')
+  target.id='target-'+p.id;target.setAttribute('aria-label',p.name+'目标')
+  for(const m of p.skills)move.add(new Option(names[m]||m,m))
+  const reset=()=>{
+   const side=['heal','ward'].includes(move.value)?'player':'enemy'
+   target.disabled=move.value==='cleave'
+   target.replaceChildren(...(target.disabled?[new Option('全体','')]:room.state.pets.filter(x=>x.hp&&x.side===side).map(x=>new Option(x.name,x.id))))
+  }
+  move.onchange=reset;reset();field.append(move,target);$('moves').append(field)
+ })
+}
+$('login').onsubmit=e=>{e.preventDefault();const value=$('credential').value.trim();$('credential').value='';call('state',{secret:value})}
+$('refresh').onclick=()=>call('state')
+$('open').onclick=()=>call('start',{body:{}})
+$('commit').onclick=()=>{
+ const room=screen.room
+ const choices=room.state.pets.filter(x=>x.side==='player'&&x.hp).map(x=>({actor:x.id,move:$('move-'+x.id).value,target:$('target-'+x.id).value||null}))
+ call('turn',{body:{id:room.id,round:room.round,choices}})
+}
+`;
+
+export async function startAdmissionPilot({enabled=false,slot,readMember,readPet,readParty,clock=Date.now}={}){
+ if(process.platform!=='win32'||process.env.NODE_ENV!=='development'||process.env.MOJING_PVE_ADMISSION_PILOT!=='1'||
+    enabled!==true||typeof readParty!=='function'||typeof clock!=='function')throw Error('PVE_PILOT_DISABLED')
+ const game=openPveCandidate({enabled:true,slot,readMember,readPet})
+ const credentials=new Map()
+ const role=principal=>{
+  const m=readMember(principal)
+  return m?.subject===principal&&m.role==='student'&&m.allowed===true?{account:m.account,cohort:m.cohort,generation:m.generation}:null
+ }
+ function now(){
+  const time=clock()
+  if(!Number.isSafeInteger(time)||time<0||time>Number.MAX_SAFE_INTEGER-ttlMs)throw Error('Invalid QA clock')
+  return time
+ }
+ // This method is returned only to the trusted fixture and never called from an HTTP handler.
+ function issueFixtureToken(principal){
+  game.summary(principal)
+  const member=role(principal)
+  if(!member)throw Error('Unapproved synthetic member')
+  const time=now()
+  for(const [token,entry] of credentials)if(entry.expiresAt<=time)credentials.delete(token)
+  const token=randomBytes(32).toString('base64url'), expiresAt=time+ttlMs
+  credentials.set(token,{principal,member,expiresAt})
+  return {token,expiresAt}
+ }
+ function authorize(req){
+  const raw=/^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.headers.authorization??'')?.[1]
+  const row=raw&&credentials.get(raw)
+  if(!row||row.expiresAt<=now()){
+   if(raw)credentials.delete(raw)
+   return fail(401,'SESSION_REQUIRED')
+  }
+  const current=role(row.principal)
+  if(!current||current.account!==row.member.account||current.cohort!==row.member.cohort||current.generation!==row.member.generation){
+   credentials.delete(raw)
+   return fail(401,'SESSION_REQUIRED')
+  }
+  return row.principal
+ }
+ async function body(req){
+  if(req.headers['content-type']!=='application/json')return fail(400,'INVALID_INPUT')
+  let size=0
+  const parts=[]
+  for await(const chunk of req){size+=chunk.length;if(size>4096)return fail(400,'INVALID_INPUT');parts.push(chunk)}
+  let parsed
+  try{parsed=JSON.parse(Buffer.concat(parts).toString('utf8'))}catch{return fail(400,'INVALID_INPUT')}
+  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return fail(400,'INVALID_INPUT')
+  return parsed
+ }
+ const present=(principal,battle)=>({room:battle?.room??null,names:battle?.names??{},summary:game.summary(principal),receipt:battle?.receipt??null})
+ const server=createServer({requestTimeout:6000,headersTimeout:6000},async(req,res)=>{
+  const authority='127.0.0.1:'+server.address().port, origin='http://'+authority
+  const send=(status,value,nonce=null)=>{
+   const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
+    'Content-Type':nonce?'text/html; charset=utf-8':'application/json; charset=utf-8'}
+   if(nonce)headers['Content-Security-Policy']="default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'nonce-"+nonce+"'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+   res.writeHead(status,headers);res.end(nonce?value:JSON.stringify(value))
+  }
+  try{
+   if(req.headers.host!==authority||req.headers.origin&&req.headers.origin!==origin)return fail(403,'SAME_ORIGIN_REQUIRED')
+   if(req.method==='GET'&&req.url==='/'){const nonce=randomBytes(16).toString('base64');return send(200,page(nonce),nonce)}
+   if(req.method==='GET'&&req.url==='/pilot/state'){
+    const principal=authorize(req)
+    return send(200,present(principal,game.resume(principal)))
+   }
+   if(req.method!=='POST'||!['/pilot/start','/pilot/turn'].includes(req.url))return fail(404,'NOT_FOUND')
+   if(req.headers.origin!==origin)return fail(403,'SAME_ORIGIN_REQUIRED')
+   authorize(req)
+   const input=await body(req), principal=authorize(req)
+   if(req.url==='/pilot/start'){
+    if(Object.keys(input).length)return fail(400,'INVALID_INPUT')
+    try{return send(200,present(principal,game.admit(principal,stage,readParty(principal))))}catch(e){
+     if(e?.message==='PVE_QA_ACCESS_DENIED')return fail(401,'SESSION_REQUIRED')
+     return fail(409,'ROOM_UNAVAILABLE')
+    }
+   }
+   if(!validTurn(input))return fail(400,'INVALID_INPUT')
+   try{return send(200,present(principal,game.turn(principal,input)))}catch(e){
+    if(e?.message==='PVE_QA_ACCESS_DENIED')return fail(401,'SESSION_REQUIRED')
+    return fail(409,'TURN_UNAVAILABLE')
+   }
+  }catch(e){
+   if(e?.status)return send(e.status,{ok:false,code:e.code})
+   if(e?.message==='PVE_QA_ACCESS_DENIED')return send(401,{ok:false,code:'SESSION_REQUIRED'})
+   return send(500,{ok:false,code:'PILOT_UNAVAILABLE'})
+  }
+ })
+ try{await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)})}catch(e){game.close();throw e}
+ return {url:'http://127.0.0.1:'+server.address().port,issueFixtureToken,close:()=>new Promise((resolve,reject)=>
+  server.close(e=>{if(e)reject(e);else{credentials.clear();game.close();resolve()}}))}
+}

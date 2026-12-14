@@ -23,6 +23,7 @@ const quick=[
  ['PvE platform trial opt-in and forced production isolation',qa+'verify-pve-trial-profile.edge.mjs'],
  ['PvE first-clear progress across Windows processes',qa+'pve-story-save.check.mjs'],
  ['PvE admission, full first-clear and single-spend collectible fixture',qa+'pve-story-admission.check.mjs'],
+ ['Signed synthetic PvE first-clear in a loopback browser',qa+'pve-story-admission-pilot.edge.mjs'],
  ['authoritative rank review and isolated scoring',qa+'six-human-ranked-review.check.mjs'],
  ['AI Rank receipt and next match with updated score',qa+'verify-six-ranked-settlement-lobby.edge.mjs'],
  ['signed study coin balance across processes',lesson+'study-signed-wallet-cold.check.mjs'],
