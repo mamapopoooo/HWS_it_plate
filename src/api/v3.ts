@@ -90,6 +90,7 @@ export interface CharacterShopSkin {
   basePrice: number
 }
 export interface CharacterShop {
+  ownedArchivedSkins?: { id: string; name: string; theme: string; image: string; gender: string }[]
   skins: CharacterShopSkin[]
   owned: string[]
   balance: number

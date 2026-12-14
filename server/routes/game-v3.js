@@ -300,7 +300,15 @@ router.get('/character/shop', authMiddleware, (req, res) => {
       return base === null ? [] : [{ id: skin.id, name: skin.name, theme: skin.theme, image: skin.image, basePrice: base, price: routePrice(db, base, user.grade) }];
     })
   res.set('Cache-Control', 'private, no-store')
-  res.json({ skins, owned, balance: user.game_points, equippedSkinId: character?.current_skin_id || '', hasCharacter: !!character })
+  const ownedArchivedSkins = db.prepare(`
+    SELECT s.id,s.name,s.theme,s.image,s.gender
+    FROM character_skins s
+    WHERE s.is_active = 0 AND EXISTS (
+      SELECT 1 FROM player_character_skins own WHERE own.user_id = ? AND own.skin_id = s.id
+    )
+    ORDER BY s.sort_order,s.id
+  `).all(req.userId)
+  res.json({ skins, owned, ownedArchivedSkins, balance: user.game_points, equippedSkinId: character?.current_skin_id || '', hasCharacter: !!character })
 })
 
 // POST /character/buy-skin — serialize price, debit and ownership on the same transaction.

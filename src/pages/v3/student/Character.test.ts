@@ -96,3 +96,22 @@ it('unreleased art stays labelled without requesting four missing PNGs', async (
     expect(api.equipSkin).toHaveBeenCalledExactlyOnceWith('skin_season_m')
   } finally { w.unmount() }
 })
+
+it('shows a retired owned skin only from the private wardrobe metadata and lets the owner equip it', async () => {
+  api.getShop.mockResolvedValue({ owned: ['retired-owned'], ownedArchivedSkins: [
+    { id: 'retired-owned', name: '合成已下架皮肤', theme: 'school', image: '/fixture.webp', gender: 'male' },
+    { id: 'retired-unowned', name: '不可看的合成皮肤', theme: 'school', image: '/fixture.webp', gender: 'male' },
+  ] })
+  const w = mount(Character)
+  try {
+    await flushPromises()
+    const card = w.findAll('.skin-card').find(c => c.text().includes('合成已下架皮肤'))!
+    expect(card.text()).toContain('已下架')
+    expect(w.text()).not.toContain('不可看的合成皮肤')
+    await card.trigger('click')
+    await flushPromises()
+    expect(api.equipSkin).toHaveBeenCalledExactlyOnceWith('retired-owned')
+    expect(api.buySkin).not.toHaveBeenCalled()
+    expect(api.push).not.toHaveBeenCalled()
+  } finally { w.unmount() }
+})

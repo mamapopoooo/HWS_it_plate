@@ -534,3 +534,28 @@ it('rejects a legacy buy call without an order without changing balance or inven
   expect(db.prepare('SELECT COUNT(*) n FROM player_items').get().n).toBe(0)
   expect(db.prepare('SELECT COUNT(*) n FROM exchange_records').get().n).toBe(0)
 })
+
+it('retains a retired owned character skin privately and permits refitting without any currency write', async () => {
+  db.exec(`
+    INSERT INTO character_skins(id,name,theme,gender,image,price,is_active) VALUES
+      ('retired-owned','Synthetic Retired','school','male','/fixture.webp',10,0),
+      ('retired-other','Synthetic Other','school','male','/other.webp',10,0);
+    INSERT INTO characters(user_id,nickname,gender,current_skin_id) VALUES('demo-user','QA','male','retired-owned');
+    INSERT INTO player_character_skins(id,user_id,skin_id) VALUES
+      ('qa-retired-owner','demo-user','retired-owned'),('qa-active-owner','demo-user','demo-character-skin'),
+      ('qa-retired-other','demo-teacher','retired-other');
+  `)
+  const catalog = await call('/api/v3/character/shop')
+  expect(catalog.data.ownedArchivedSkins).toEqual([{id:'retired-owned',name:'Synthetic Retired',theme:'school',gender:'male',image:'/fixture.webp'}])
+  expect(catalog.data.skins.some(x=>x.id==='retired-owned')).toBe(false)
+  const publicCatalog = await (await fetch(base + '/api/v3/character/skins')).json()
+  expect(publicCatalog.skins.some(x=>x.id.startsWith('retired-'))).toBe(false)
+  expect((await call('/api/v3/character/buy-skin',{skinId:'retired-owned',expectedPrice:10})).status).toBe(404)
+  const equip = skinId => call('/api/v3/character/equip-skin',{skinId})
+  expect((await equip('demo-character-skin')).status).toBe(200)
+  expect((await equip('retired-owned')).status).toBe(200)
+  expect((await call('/api/v3/character/shop')).data.equippedSkinId).toBe('retired-owned')
+  expect(points()).toBe(1000)
+  expect(db.prepare('SELECT COUNT(*) n FROM game_points_records').get().n).toBe(0)
+  expect(db.prepare('SELECT COUNT(*) n FROM exchange_records').get().n).toBe(0)
+})

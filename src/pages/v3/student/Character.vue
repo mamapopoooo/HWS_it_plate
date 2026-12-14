@@ -109,6 +109,7 @@
                   </div>
                   <div class="skin-info">
                     <span class="skin-name">{{ skin.name }}</span>
+                      <span v-if="skin.archived" class="skin-theme">已下架 · 仍可穿戴</span>
                     <span class="skin-theme">{{ skin.theme || '通用' }}</span>
                     <span v-if="character.current_skin_id === skin.id" class="skin-badge equipped">穿戴中</span>
                     <span v-else-if="!ownershipKnown" class="skin-badge unknown">状态未知</span>
@@ -139,11 +140,12 @@ import { v3Character } from '@/api/v3'
 import { ECONOMY } from '@/config/gameConfig'
 
 interface Skin {
+  archived?: boolean
   id: string
   name: string
   theme: string
   image: string
-  price: number
+  price?: number
   base_price?: number
   category?: string
 }
@@ -233,6 +235,7 @@ async function handleSkinClick(skin: Skin) {
 async function loadSkins() {
   loadingSkins.value = true
   ownershipKnown.value = false
+  skins.value = skins.value.filter(skin => !skin.archived)
   ownedSkinIds.value = new Set()
   try {
     // 公开目录：含上架及 active 的非卖品皮肤；已知限制是其省略 inactive 元数据，接口不改
@@ -249,6 +252,12 @@ async function loadSkins() {
     const ids = rawOwned.map((s: any) => typeof s === 'string' ? s : s?.id).filter(Boolean)
     if (ids.length !== rawOwned.length) throw new Error('getShop().owned 数据格式异常')
     ownedSkinIds.value = new Set(ids)
+    const listed = new Set(skins.value.map(skin => skin.id))
+    for (const skin of shop.ownedArchivedSkins || []) {
+      if (!ownedSkinIds.value.has(skin.id) || listed.has(skin.id)) continue
+      skins.value.push({ ...skin, category: skin.theme, archived: true })
+      listed.add(skin.id)
+    }
     ownershipKnown.value = true
   } catch (e: any) {
     ownershipKnown.value = false
