@@ -25,7 +25,9 @@ assert.equal(git(['status','--porcelain']),'','Build only from a clean candidate
 assert.equal(git(['ls-files','--',...files]).split(/\r?\n/).length,files.length)
 const output=mkdtempSync(join(tmpdir(),'mojing-pve-win-playtest-'))
 const launcher=['@echo off','setlocal','cd /d "%~dp0"','if not defined MOJING_NODE_EXE set "MOJING_NODE_EXE=node.exe"',
- '"%MOJING_NODE_EXE%" "scripts\\qa\\pve-packaged-launcher.mjs" %*','exit /b %errorlevel%',''].join('\r\n')
+ '"%MOJING_NODE_EXE%" "scripts\\qa\\pve-packaged-launcher.mjs" %*','set "MOJING_EXIT=%errorlevel%"','if "%MOJING_EXIT%"=="0" exit /b 0',
+ 'if /i "%~1"=="--check" exit /b %MOJING_EXIT%','echo.','echo Could not start MoJing. See the error above.',
+ 'echo Windows Node 22.13 or newer is required. Extract the ZIP before starting.','pause','exit /b %MOJING_EXIT%',''].join('\r\n')
 try{
  for(const file of files){
   const source=join(root,file), destination=join(output,file), stat=lstatSync(source)

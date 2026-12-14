@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { execFile } from 'node:child_process'
+import { join } from 'node:path'
 
 const [major,minor]=process.versions.node.split('.').map(Number)
 if(process.platform!=='win32'||major<22||(major===22&&minor<13))throw Error('Windows Node 22.13 or newer is required')
@@ -30,5 +32,11 @@ if(args[0]==='--check'){
 }else{
  console.log('墨境本机试玩（测试档，不是正式站）：'+app.url)
  if(saveSlot)console.log('续玩：Launch-PvE.cmd --save-slot='+saveSlot)
- console.log('请在浏览器打开上面的本机地址。Ctrl+C 退出。')
+ console.log('正在打开浏览器。若没有新页面，请手动打开上面的本机地址。Ctrl+C 退出。')
+ // Only open the loopback URL returned by our own stage server; do not run a shell.
+ assert.match(app.url,/^http:\/\/127\.0\.0\.1:\d+$/)
+ const systemOpener=join(process.env.SystemRoot??'C:\\Windows','System32','rundll32.exe')
+ execFile(systemOpener,['url.dll,FileProtocolHandler',app.url],{windowsHide:true,timeout:10_000},error=>{
+  if(error)console.error('无法自动打开浏览器，请手动打开：'+app.url)
+ })
 }
