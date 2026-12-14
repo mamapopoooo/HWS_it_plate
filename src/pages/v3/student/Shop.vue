@@ -147,7 +147,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted, watch } from 'vue'
 import { useGameStore } from '@/stores/game'
 import { useAuthStore } from '@/stores/auth'
 import { v3Character, type CharacterShopSkin as Skin } from '@/api/v3'
@@ -172,12 +172,50 @@ const isOwned = (id: string) => ownedSkinIds.value.includes(id)
 const isEquipped = (id: string) => equippedSkinId.value === id
 const messageOf = (e: unknown) => e instanceof Error ? e.message : '暂时无法连接服务器'
 
+function sessionSnapshot() {
+  let account = ''
+  try { account = JSON.parse(localStorage.getItem('user') || 'null')?.id ?? '' } catch {}
+  return [account, localStorage.getItem('token')] as const
+}
+let viewSession = sessionSnapshot()
+let generation = 0
+let closed = false
+const sameSession = (a: ReturnType<typeof sessionSnapshot>, b: ReturnType<typeof sessionSnapshot>) => a[0] === b[0] && a[1] === b[1]
+function clearSession() {
+  viewSession = sessionSnapshot()
+  generation++
+  skins.value = []
+  ownedSkinIds.value = []
+  equippedSkinId.value = ''
+  confirmSkin.value = null
+  myPoints.value = 0
+  hasCharacter.value = false
+  busy.value = false
+  loading.value = false
+  loadFailed.value = true
+  feedback.value = '账号已切换，请重新加载商店。'
+}
+function checkSession() {
+  if (closed) return false
+  if (!sameSession(viewSession, sessionSnapshot())) { clearSession(); return false }
+  return true
+}
+const stillCurrent = (started: number) => checkSession() && started === generation
+function onShopStorage(event: StorageEvent) {
+  if (event.key === 'token' || event.key === 'user' || event.key === null) checkSession()
+}
+watch(() => authStore.user?.id, checkSession)
+
 async function loadSkins() {
+  if (closed) return
+  checkSession()
+  const started = generation
   if (loadFailed.value) feedback.value = ''
   loading.value = true
   loadFailed.value = false
   try {
     const data = await v3Character.getShop()
+    if (!stillCurrent(started)) return
     skins.value = data.skins
     ownedSkinIds.value = [...data.owned]
     equippedSkinId.value = data.equippedSkinId
@@ -185,51 +223,63 @@ async function loadSkins() {
     hasCharacter.value = data.hasCharacter
     if (!hasCharacter.value) feedback.value = '请先创建角色后购买皮肤'
   } catch (e) {
+    if (!stillCurrent(started)) return
     loadFailed.value = true
     hasCharacter.value = false
     feedback.value = '未能刷新商店：' + messageOf(e)
   } finally {
-    loading.value = false
+    if (stillCurrent(started)) loading.value = false
   }
 }
 
 function handleBuy(skin: Skin) {
+  if (!checkSession()) return
   if (loading.value || loadFailed.value || busy.value || !hasCharacter.value || myPoints.value < skin.price) return
   confirmSkin.value = skin
 }
 
 async function doBuySkin() {
   const skin = confirmSkin.value
-  if (!skin || busy.value) return
+  if (!checkSession() || !skin || busy.value) return
+  const started = generation
   busy.value = true
   try {
     const result = await v3Character.buySkin(skin.id, skin.price)
+    if (!stillCurrent(started)) return
     myPoints.value = result.newPoints
     if (!isOwned(skin.id)) ownedSkinIds.value.push(skin.id)
     feedback.value = '已购买「' + skin.name + '」'
     void authStore.refreshUser().catch(() => {})
   } catch (e) {
+    if (!stillCurrent(started)) return
     feedback.value = messageOf(e) + '。请按刷新后的余额和拥有状态核对。'
   } finally {
-    confirmSkin.value = null
-    await loadSkins()
-    busy.value = false
+    if (stillCurrent(started)) {
+      confirmSkin.value = null
+      await loadSkins()
+      if (stillCurrent(started)) busy.value = false
+    }
   }
 }
 
 async function handleEquip(skinId: string) {
-  if (busy.value || !hasCharacter.value || !isOwned(skinId)) return
+  if (!checkSession() || busy.value || !hasCharacter.value || !isOwned(skinId)) return
+  const started = generation
   busy.value = true
   try {
     await v3Character.equipSkin(skinId)
+    if (!stillCurrent(started)) return
     equippedSkinId.value = skinId
     feedback.value = '穿戴成功'
     void gameStore.loadCharacter().catch(() => {})
   } catch (e) {
+    if (!stillCurrent(started)) return
     feedback.value = '未能穿戴：' + messageOf(e)
   } finally {
-    await loadSkins()
-    busy.value = false
+    if (stillCurrent(started)) {
+      await loadSkins()
+      if (stillCurrent(started)) busy.value = false
+    }
   }
 }
 
@@ -237,7 +287,8 @@ function buyProp(_prop: unknown) {
   feedback.value = '道具商铺尚未开放'
 }
 
-onMounted(loadSkins)
+onMounted(() => { window.addEventListener('storage', onShopStorage); void loadSkins() })
+onUnmounted(() => { closed = true; generation++; window.removeEventListener('storage', onShopStorage) })
 </script>
 
 
