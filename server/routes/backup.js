@@ -1,11 +1,11 @@
 import { Router } from 'express'
 import { db } from '../db.js'
-import { authMiddleware } from '../middleware/auth.js'
+import { privateSchoolMiddleware } from '../middleware/auth.js'
 
 const router = Router()
 
 // 导出备份
-router.get('/', authMiddleware, (req, res) => {
+router.get('/', privateSchoolMiddleware, (req, res) => {
   const backup = {
     version: '1.0.0',
     exportedAt: new Date().toISOString(),
@@ -34,7 +34,7 @@ router.get('/', authMiddleware, (req, res) => {
 })
 
 // 导入备份
-router.post('/', authMiddleware, (req, res) => {
+router.post('/', privateSchoolMiddleware, (req, res) => {
   const { classes, students, rules, records, badges, settings } = req.body
 
   if (!classes || !students) {

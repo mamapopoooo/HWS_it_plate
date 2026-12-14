@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { db } from '../db.js'
-import { authMiddleware } from '../middleware/auth.js'
+import { privateSchoolMiddleware } from '../middleware/auth.js'
 import { calculateLevel } from '../utils/level.js'
 
 const router = Router()
@@ -16,7 +16,7 @@ router.get('/', (req, res) => {
 })
 
 // 更新设置
-router.put('/:key', authMiddleware, (req, res) => {
+router.put('/:key', privateSchoolMiddleware, (req, res) => {
   const { key } = req.params
   const { value } = req.body
   if (value === undefined) return res.status(400).json({ error: '缺少 value' })
@@ -26,7 +26,7 @@ router.put('/:key', authMiddleware, (req, res) => {
 })
 
 // 修复经验值（将 pet_exp 与 total_points 同步）
-router.post('/fix-exp', authMiddleware, (req, res) => {
+router.post('/fix-exp', privateSchoolMiddleware, (req, res) => {
   // Sync pet_exp with total_points for students with pets (只处理当前用户的班级)
   const result = db.prepare(`
     UPDATE students SET pet_exp = MAX(0, total_points)
@@ -37,7 +37,7 @@ router.post('/fix-exp', authMiddleware, (req, res) => {
 })
 
 // 获取排行榜
-router.get('/ranking/:classId', authMiddleware, (req, res) => {
+router.get('/ranking/:classId', privateSchoolMiddleware, (req, res) => {
   // 验证班级归属
   const cls = db.prepare('SELECT * FROM classes WHERE id = ?').get(req.params.classId)
   if (!cls || cls.user_id !== req.userId) {

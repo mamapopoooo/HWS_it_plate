@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 // @vitest-environment node
 // 旧 v1 删除入口（routes/students.js、routes/classes.js）的孤儿防护回归。
 // Codex 口径：有关联就拒绝删除并提示走名单管理，旧入口不许扩大级联删除、更不许自动清资产。
@@ -22,7 +23,9 @@ beforeAll(async () => {
       last_login_at INTEGER);
     CREATE TABLE trainers (user_id TEXT PRIMARY KEY, level INTEGER DEFAULT 1, title TEXT DEFAULT '');
     CREATE TABLE player_pets (id TEXT PRIMARY KEY, user_id TEXT, pet_type TEXT);
-    CREATE TABLE evaluation_records (id TEXT PRIMARY KEY, class_id TEXT, student_id TEXT, score INTEGER, created_at INTEGER);
+    CREATE TABLE evaluation_records (id TEXT PRIMARY KEY, class_id TEXT, student_id TEXT, score INTEGER, created_at INTEGER, timestamp INTEGER);
+    CREATE TABLE evaluation_rules (id TEXT PRIMARY KEY);
+    CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT);
     CREATE TABLE badges (id TEXT PRIMARY KEY, student_id TEXT, badge_type TEXT);
     CREATE TABLE class_battles (id TEXT PRIMARY KEY, class_a_id TEXT, class_b_id TEXT, status TEXT);
     -- 真库有这两张表，内存库不建就等于没测：多列 OR 的参数个数就是在缺表时被跳过去才炸的
@@ -41,6 +44,7 @@ beforeAll(async () => {
   app.use(express.json())
   app.use('/api/students', legacyStudents.default)
   app.use('/api/classes', legacyClasses.default)
+  for (const route of ['backup','evaluations','settings']) app.use('/api/'+route,(await import('./routes/'+route+'.js')).default)
   app.use('/api/v3/roster', roster.default)
   server = app.listen(0, '127.0.0.1')
   await new Promise((resolve) => server.once('listening', resolve))
@@ -296,4 +300,28 @@ it('separates admin roster, personal class owner, and ordinary assigned teacher'
   expect((await assigned.json()).classes).toEqual([]);
   const ownStudents = await read('local-owner','/api/classes/class-a/students');
   expect((await ownStudents.json()).students.map(x=>x.id).sort()).toEqual(['s-1','s-2']);
+});
+it('keeps signed personal export and evaluations, and the separate public setting summary', async () => {
+  db.prepare('INSERT OR REPLACE INTO settings VALUES (?,?)').run('levelConfig','[40,40]');
+  const headers={Authorization:'Bearer '+teacherToken};
+  const backup=await fetch(base+'/api/backup',{headers});
+  expect(backup.status).toBe(200);
+  expect(backup.headers.get('cache-control')).toBe('private, no-store');
+  expect((await backup.json()).classes.map(x=>x.id).sort()).toEqual(['class-a','class-b','class-empty']);
+  const history=await fetch(base+'/api/evaluations',{headers});
+  expect(history.status).toBe(200);
+  expect((await history.json()).records.map(x=>x.id).sort()).toEqual(['e-1','e-2','e-4']);
+  const summary=await fetch(base+'/api/settings');
+  expect(summary.status).toBe(200);
+  expect((await summary.json()).levelConfig).toEqual([40,40]);
+});
+
+it('keeps legacy login fallback separate from school-data guards and no startup owner reassignment', () => {
+  const source=name=>readFileSync(new URL(name,import.meta.url),'utf8');
+  expect(source('./index.js')).not.toMatch(/UPDATE\s+classes\s+SET\s+user_id\s*=.*?WHERE\s+user_id\s+IS\s+NULL/i);
+  for(const name of ['backup','classes','students','evaluations','settings']){
+    const route=source('./routes/'+name+'.js');
+    expect(route).toContain('privateSchoolMiddleware');
+    expect(route).not.toMatch(/\bauthMiddleware\b/);
+  }
 });

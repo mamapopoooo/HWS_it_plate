@@ -68,16 +68,6 @@ if (!guestUser) {
   console.log('✅ 创建默认游客用户')
 }
 
-// 迁移现有班级到游客用户
-const classesWithoutUser = db.prepare('SELECT id FROM classes WHERE user_id IS NULL').all()
-if (classesWithoutUser.length > 0) {
-  const guest = db.prepare('SELECT id FROM users WHERE username = ?').get('guest')
-  if (guest) {
-    db.prepare('UPDATE classes SET user_id = ? WHERE user_id IS NULL').run(guest.id)
-    console.log(`✅ 迁移 ${classesWithoutUser.length} 个班级到游客用户`)
-  }
-}
-
 // 初始化默认评价规则
 const rulesCount = db.prepare('SELECT COUNT(*) as count FROM evaluation_rules').get()
 if (rulesCount && rulesCount.count === 0) {

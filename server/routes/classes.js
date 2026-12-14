@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { v4 as uuidv4 } from 'uuid'
 import { db } from '../db.js'
-import { authMiddleware } from '../middleware/auth.js'
+import { privateSchoolMiddleware } from '../middleware/auth.js'
 import { classRefs } from '../utils/rosterRefs.js'
 
 import {isRosterAdmin,canManagePersonalClass} from '../utils/roster-access.js'
@@ -10,7 +10,7 @@ const router = Router()
 
 
 // 获取班级列表（教师看到全部班级，普通用户只看自己建的）
-router.get('/', authMiddleware, (req, res) => {
+router.get('/', privateSchoolMiddleware, (req, res) => {
   const classes = isRosterAdmin(req.userId)
     ? db.prepare(`
         SELECT c.*, (SELECT COUNT(*) FROM students s WHERE s.class_id = c.id) AS studentCount
@@ -21,7 +21,7 @@ router.get('/', authMiddleware, (req, res) => {
 })
 
 // 创建班级（关联当前用户）
-router.post('/', authMiddleware, (req, res) => {
+router.post('/', privateSchoolMiddleware, (req, res) => {
   // 只做首尾空格归一：「七年级1班」和「七年级1班␣」是同一个班，
   // 但「七年级 1 班」「七(1)班」按 Codex 口径不自动归并，仍各自成班。
   const name = String(req.body.name || '').trim()
@@ -35,7 +35,7 @@ router.post('/', authMiddleware, (req, res) => {
 })
 
 // 获取班级学生列表
-router.get('/:classId/students', authMiddleware, (req, res) => {
+router.get('/:classId/students', privateSchoolMiddleware, (req, res) => {
   const cls = db.prepare('SELECT * FROM classes WHERE id = ?').get(req.params.classId)
   if (!cls) {
     return res.status(404).json({ error: '班级不存在' })
@@ -52,7 +52,7 @@ router.get('/:classId/students', authMiddleware, (req, res) => {
 })
 
 // 更新班级
-router.put('/:id', authMiddleware, (req, res) => {
+router.put('/:id', privateSchoolMiddleware, (req, res) => {
   const name = String(req.body.name || '').trim()
   const classInfo = db.prepare('SELECT user_id FROM classes WHERE id = ?').get(req.params.id)
 
@@ -73,7 +73,7 @@ router.put('/:id', authMiddleware, (req, res) => {
 })
 
 // 删除班级
-router.delete('/:id', authMiddleware, (req, res) => {
+router.delete('/:id', privateSchoolMiddleware, (req, res) => {
   const classInfo = db.prepare('SELECT user_id FROM classes WHERE id = ?').get(req.params.id)
 
   if (!classInfo) {

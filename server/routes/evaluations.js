@@ -1,13 +1,13 @@
 import { Router } from 'express'
 import { v4 as uuidv4 } from 'uuid'
 import { db } from '../db.js'
-import { authMiddleware } from '../middleware/auth.js'
+import { privateSchoolMiddleware } from '../middleware/auth.js'
 import { calculateLevel, MAX_LEVEL } from '../utils/level.js'
 
 const router = Router()
 
 // 添加评价
-router.post('/', authMiddleware, (req, res) => {
+router.post('/', privateSchoolMiddleware, (req, res) => {
   const { classId, studentId, points, reason, category } = req.body
 
   // 验证班级归属
@@ -63,7 +63,7 @@ router.post('/', authMiddleware, (req, res) => {
 })
 
 // 获取评价记录列表
-router.get('/', authMiddleware, (req, res) => {
+router.get('/', privateSchoolMiddleware, (req, res) => {
   const { classId, studentId, page = 1, pageSize = 20 } = req.query
   const offset = (Number(page) - 1) * Number(pageSize)
 
@@ -111,7 +111,7 @@ router.get('/', authMiddleware, (req, res) => {
 })
 
 // 撤回最新评价
-router.delete('/latest', authMiddleware, (req, res) => {
+router.delete('/latest', privateSchoolMiddleware, (req, res) => {
   const { classId } = req.query
   if (!classId) {
     return res.status(400).json({ error: 'classId required' })
@@ -150,7 +150,7 @@ router.delete('/latest', authMiddleware, (req, res) => {
 })
 
 // 删除指定评价记录
-router.delete('/:id', authMiddleware, (req, res) => {
+router.delete('/:id', privateSchoolMiddleware, (req, res) => {
   const { id } = req.params
 
   // Get record

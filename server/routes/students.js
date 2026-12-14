@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { v4 as uuidv4 } from 'uuid'
 import { db } from '../db.js'
-import { authMiddleware } from '../middleware/auth.js'
+import { privateSchoolMiddleware } from '../middleware/auth.js'
 import { calculateLevel } from '../utils/level.js'
 import { studentRefs, studentDeletable, studentBlockReason } from '../utils/rosterRefs.js'
 import { GARBLED_HINT, garbled } from '../utils/garbled.js'
@@ -73,13 +73,13 @@ function studentNoConflict(studentNo) {
 }
 
 // 获取班级学生列表
-router.get('/classes/:classId/students', authMiddleware, verifyClassOwnership, (req, res) => {
+router.get('/classes/:classId/students', privateSchoolMiddleware, verifyClassOwnership, (req, res) => {
   const students = db.prepare('SELECT * FROM students WHERE class_id = ? ORDER BY name').all(req.params.classId)
   res.json({ students })
 })
 
 // 添加学生
-router.post('/', authMiddleware, (req, res) => {
+router.post('/', privateSchoolMiddleware, (req, res) => {
   const { classId, name, studentNo } = req.body
 
   // 验证班级归属
@@ -114,7 +114,7 @@ router.post('/', authMiddleware, (req, res) => {
 })
 
 // 更新学生
-router.put('/:id', authMiddleware, (req, res) => {
+router.put('/:id', privateSchoolMiddleware, (req, res) => {
   const { name, studentNo } = req.body
 
   // 验证学生归属
@@ -141,7 +141,7 @@ router.put('/:id', authMiddleware, (req, res) => {
 })
 
 // 删除学生
-router.delete('/:id', authMiddleware, (req, res) => {
+router.delete('/:id', privateSchoolMiddleware, (req, res) => {
   // 验证学生归属
   const student = loadManageableStudent(req)
 
@@ -180,7 +180,7 @@ router.delete('/:id', authMiddleware, (req, res) => {
 // 不推年级、不写 name_en/course，也不套用 v3 的「新生必须能推出年级」规则。
 // QD-19 方案B 起会在同事务内为有学号的行建学生身份（grade 照抄 students.grade），
 // 但**整批成功/失败回执语义不变**：仍是 { success, imported, skipped } 与整批 400/409。
-router.post('/import', authMiddleware, (req, res) => {
+router.post('/import', privateSchoolMiddleware, (req, res) => {
   const { classId, students } = req.body
   if (!classId || !students || !Array.isArray(students)) {
     return res.status(400).json({ error: 'Invalid input' })
@@ -280,7 +280,7 @@ router.post('/import', authMiddleware, (req, res) => {
 })
 
 // 更新学生宠物
-router.put('/:id/pet', authMiddleware, (req, res) => {
+router.put('/:id/pet', privateSchoolMiddleware, (req, res) => {
   const { petType } = req.body
   const now = Date.now()
 

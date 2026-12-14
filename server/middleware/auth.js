@@ -59,3 +59,15 @@ export function teacherMiddleware(req, res, next) {
   req.userRole = user.role
   next()
 }
+
+/** Legacy school records are not part of the shared guest demo. */
+export function privateSchoolMiddleware(req, res, next) {
+  res.set('Cache-Control', 'private, no-store')
+  if (req.get('authorization') === 'Bearer guest')
+    return res.status(401).json({ code: 'SCHOOL_SIGN_IN_REQUIRED' })
+  return authMiddleware(req, res, () => {
+    const account = db.prepare('SELECT id FROM users WHERE id = ? AND COALESCE(is_guest, 0) = 0').get(req.userId)
+    if (!account) return res.status(401).json({ code: 'SCHOOL_SIGN_IN_REQUIRED' })
+    next()
+  })
+}
