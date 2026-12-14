@@ -49,7 +49,7 @@
    paintedKey=key;picks.hidden=!v.enabled||!v.actor
    if(!picks.hidden){
     const title=document.createElement('strong')
-    title.textContent=v.pending?'点蓝色目标确认':'选择灵宠技能'
+    title.textContent=v.pending?'点蓝色目标保存这招':'选择灵宠技能'
     const close=document.createElement('button');close.type='button';close.textContent='取消';close.onclick=()=>sendChoice('cancel',null)
     picks.replaceChildren(title)
     if(!v.pending)for(const s of v.skills)picks.append(MojingBattlePicker.card(s.id,s.rule,s.name,()=>{waitingFocus=true;sendChoice('skill',s.id)},!s.allowed,v.saved===s.id))

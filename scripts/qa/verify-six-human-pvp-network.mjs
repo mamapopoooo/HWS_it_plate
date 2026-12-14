@@ -202,13 +202,18 @@ try{
  await a.getByRole('button',{name:'确认本轮',exact:true}).click()
  await within(lostConfirm.seen.promise,'missing confirmation with dropped ack')
  assert.equal(await within(lostConfirm.upstream.promise,'missing committed confirmation'),200)
+ await a.locator('#notice').getByText('本轮确认结果未明，正在核实服务器状态',{exact:true}).waitFor()
  offline=true
  assert.doesNotMatch(await a.locator('#locks').innerText(),/我方已确认/)
+ const unavailable=a.waitForEvent('requestfailed',{predicate:r=>new URL(r.url()).pathname==='/pvp/snapshot'})
  lostConfirm.gate.resolve()
- await a.locator('#notice').getByText(/中断|未收到确认/).waitFor()
+ await unavailable
+ await a.locator('#notice').getByText('本轮确认结果未明，正在核实服务器状态',{exact:true}).waitFor()
  const next=await api(0);assert.equal(next.seq,2)
  assert.equal(next.last.reason,'confirmed');assert.equal(rounds().length,2)
  offline=false
+ await a.waitForFunction(n=>view?.seq===n&&document.querySelector('#notice').textContent==='',next.seq)
+ assert.doesNotMatch(await a.locator('#locks').innerText(),/我方已确认/)
  await restore(a,next)
  await restore(b,next)
  for(const page of pages)assert.equal(await page.frameLocator('iframe').locator('.strike-mark,.heal-glow,.shield-orb').count(),0)

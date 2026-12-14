@@ -49,6 +49,8 @@ const el=id=>document.getElementById(id)
 const moves={hit:['普攻','foe'],cleave:['横扫','all'],heal:['慢疗','ally'],ward:['急护','ally'],wave:['群浪','all'],bite:['撕咬','foe'],thorn:['棘击','foe'],swoop:['俯冲','foe']}
 const labels=['甲','乙','丙']
 const errors={INCOMPLETE_PLAN:'还有存活灵宠没选行动。',TURN_CLOSED:'本轮已截止，正在读取新回合。',DRAFT_CHANGED:'草稿已变化，请重新确认。',ALREADY_LOCKED:'本轮已确认，不能修改。',ENERGY_INSUFFICIENT:'灵力不足，未保存这次更改。',LOGIN_REQUIRED:'未绑定本机账号。'}
+const confirmUnknown='本轮确认结果未明，正在核实服务器状态'
+let checkingConfirm=null
 let queuedTeam=[],queueBusy=false,view,synced=0,stamp=0,ticket=0,accepted=0,busy=false,polling=false,key=''
 function label(p){const roster=view.state.pets.filter(x=>x.side===p.side);return (p.side===view.side?'我方':'对方')+labels[roster.indexOf(p)]}
 function remaining(){return view?.deadline==null?0:Math.max(0,view.deadline-synced-(Date.now()-stamp))}
@@ -126,6 +128,10 @@ function render(){
 function apply(next,n){
  if(n<accepted)return
  el('queue').hidden=true;queueEnd=null;queueClockExpiresAt=null;renderQueueClock()
+ if(checkingConfirm&&(next.battleId!==checkingConfirm.battleId||next.turn!==checkingConfirm.turn||next.own.locked||next.outcome)){
+  checkingConfirm=null
+  if(el('notice').textContent===confirmUnknown)el('notice').textContent=''
+ }
  accepted=n;view=next;synced=next.serverNow;stamp=Date.now();render()
 }
 async function read(){
@@ -137,8 +143,8 @@ async function read(){
   const result=await response.json()
   if(response.ok)apply(result,n)
   else if(result.code==='MATCH_NOT_READY'&&!queueBusy)await readQueue()
-  else if(result.code!=='MATCH_NOT_READY')el('notice').textContent=errors[result.code]??'房间暂不可用。'
- }catch{el('notice').textContent='连接中断，正在重连。'}
+  else if(result.code!=='MATCH_NOT_READY')el('notice').textContent=checkingConfirm?confirmUnknown:errors[result.code]??'房间暂不可用。'
+ }catch{el('notice').textContent=checkingConfirm?confirmUnknown:'连接中断，正在重连。'}
  finally{polling=false}
 }
 async function readQueue(){
@@ -174,12 +180,17 @@ el('join').addEventListener('click',()=>void queueChange(false))
 el('cancel').addEventListener('click',()=>void queueChange(true))
 async function mutate(path,body){
  if(busy||!view)return
+ if(path==='confirm'){
+  checkingConfirm={battleId:body.battleId,turn:body.turn}
+  el('notice').textContent=confirmUnknown
+ }
  busy=true;render()
  try{
   const response=await fetch('/pvp/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
   const result=await response.json()
-  el('notice').textContent=response.ok?'':errors[result.code]??'这次操作未提交。'
- }catch{el('notice').textContent='未收到确认，可查看重连后的回合状态。'}
+  if(path==='confirm'&&!response.ok&&['TURN_CLOSED','DRAFT_CHANGED','INCOMPLETE_PLAN'].includes(result.code))checkingConfirm=null
+  el('notice').textContent=checkingConfirm?confirmUnknown:response.ok?'':errors[result.code]??'这次操作未提交。'
+ }catch{el('notice').textContent=checkingConfirm?confirmUnknown:'未收到确认，可查看重连后的回合状态。'}
  finally{
   busy=false
   while(polling)await new Promise(r=>setTimeout(r,10))
