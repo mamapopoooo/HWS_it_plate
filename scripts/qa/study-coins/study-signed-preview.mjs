@@ -8,7 +8,7 @@ import { db } from '../../../server/db.js';
 export const previewPath = '/api/dev/study-preview';
 
 // QA-only: never imported by the normal server or bound to a real roster.
-export function mountStudyPreview(app, { env, quiz, approvedByClass, reviewByClass = new Map(), walletDb = null, walletClock = Date.now }) {
+export function mountStudyPreview(app, { env, quiz, approvedByClass, reviewByClass = new Map(), walletDb = null, walletClock = Date.now, perfectReview = null }) {
   if (process.platform !== 'win32' || env.NODE_ENV !== 'development' ||
       env.MOJING_STUDY_SESSION_QA !== '1' || env.PET_GARDEN_DB !== ':memory:' ||
       db.prepare('PRAGMA database_list').all().some(entry => entry.file)) return false;
@@ -141,7 +141,10 @@ export function mountStudyPreview(app, { env, quiz, approvedByClass, reviewByCla
       return fail(res, 403, 'ATTEMPT_GRANT_CHANGED');
     const r = quiz.submit({ ...req.studyProfile, allowedUnits: [selected.unit] }, req.body.attemptId, req.body.answers);
     if (!r.ok) return fail(res, r.code === 'ATTEMPT_NOT_FOUND' ? 404 : 400, r.code);
+    const perfect=env.MOJING_STUDY_PERFECT_QA==='1' && typeof perfectReview==='function'
+      ? perfectReview(req.studyProfile.account,req.body.attemptId,req.studyGrant.classId) : null;
     return res.json({ ok: true, correct: r.correct, total: r.total, pass: r.pass,
+      ...(coins?{coinEligible:r.eligibleToday===true}:{}), ...(perfect?{perfectReview:perfect}:{}),
       version: r.results[0]?.version });
   });
   if (coins) {

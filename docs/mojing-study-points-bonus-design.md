@@ -8,3 +8,5 @@
 - **放行线**：教师启停授权、记账来源与幂等凭证；月榜按已冻结的上月成绩计算、一人一档、重复运行不重发；不允许浏览器提交满分、额度、榜名次或月份来发钱。先用去标识虚构组检查周/月边界、重复/改成绩、并列与应用隔离，再做教师预览。此提案未接真实题库、积分账或定时发放。
 
 Windows 小样：`node --test scripts/qa/study-coins/study-bonus-plan.check.mjs`。只验证判定与待发计划；没有写入现有钱包或安排真实自动结算。
+
+Windows 签名答题试玩（仅合成环境）：打开专用满分开关后，已核实的同日五题全对可列为「满分额外积分待审」，不入账；同一上海自然周只列一次，已有成绩的重复题不再计，跨午夜旧题组仍批改但不再给当天学币或满分记录。学币仍走原来独立日收据。回归：`node --test scripts/qa/study-coins/study-perfect-review.check.mjs` 和 `node scripts/qa/study-coins/study-signed-wallet.edge.mjs`。满分记录只存在 QA 内存，不接学校账户、真实钱包或正式发放。

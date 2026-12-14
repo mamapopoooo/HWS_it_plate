@@ -110,8 +110,8 @@ get('quiz').addEventListener('submit',guarded(async()=>{
  const [code,data]=await api(base+'/submit',{attemptId:active.id,answers});
  if(code===403){markInvalid();return;}
  if(code!==200){status('无法提交，请重试。');return;}
- if(wallet){eligible=data.pass?active.id:null;get('wallet-claim').hidden=!eligible;get('wallet-message').textContent='';}
- active=null;clearQuestions();status('答对 '+data.correct+' / '+data.total+'，未发放任何奖励。');
+ if(wallet){eligible=data.coinEligible?active.id:null;get('wallet-claim').hidden=!eligible;get('wallet-message').textContent='';}
+ active=null;clearQuestions();status('答对 '+data.correct+' / '+data.total+'，未发放任何奖励。'+(data.perfectReview?.status==='pending-review'?' 满分额外积分已列为待审，本次未发分。':''));
 }));
 get('abandon').addEventListener('click',guarded(async()=>{
  if(!active||!invalid)return;

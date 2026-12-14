@@ -8,6 +8,7 @@ import express from 'express'
 import {DatabaseSync} from 'node:sqlite'
 import walletFixture from './dual-wallet.check.cjs'
 import {createVersionedStudyFixture} from './versioned-study-fixture.mjs'
+import {createPerfectReview} from './study-perfect-review.mjs'
 
 assert.equal(process.platform,'win32')
 const cold=checkpoint(process.argv.slice(2))
@@ -43,12 +44,14 @@ for(const [unit,factor] of [['demo-multiply',7],['demo-history',11]]){
  assert(quiz.simulateApproval({grade,unit,version,digest:draft.digest,expectedCurrent:null,checked:true}).ok)
  grants.set(unit,{grade,unit,version,digest:draft.digest,openingId:1})
 }
+const planPerfect=createPerfectReview({db:quizDb,clock,allowed:()=>true})
 const approvedByClass=new Map([['qa-coin-class',grants.get('demo-multiply')]])
 const reviewByClass=new Map([['qa-coin-class',{...grants.get('demo-history'),reviewGrantId:1}]])
 async function withApp(delta,fn){
  const app=express()
  app.use('/api/auth',express.json(),authRoutes)
- mountStudyPreview(app,{env:{...process.env,...delta},quiz,approvedByClass,reviewByClass,walletDb,walletClock:clock})
+  mountStudyPreview(app,{env:{...process.env,MOJING_STUDY_PERFECT_QA:cold?'0':'1',...delta},quiz,approvedByClass,reviewByClass,walletDb,walletClock:clock,
+  perfectReview:(account,attempt,classId)=>classId==='qa-coin-class'?planPerfect(account,attempt):null})
  const server=app.listen(0,'127.0.0.1')
  try{await once(server,'listening');return await fn('http://127.0.0.1:'+server.address().port)}
  finally{await new Promise(done=>server.close(done))}
@@ -116,6 +119,7 @@ try{await withApp({},async origin=>{
    }
    const done=await react('/submit',()=>p.locator('#quiz button').click())
    assert.equal(done.correct,correct);assert.equal(done.pass,correct>=3)
+   assert.equal(done.coinEligible,correct>=3); if(correct!==5)assert.equal(done.perfectReview,undefined)
    return started
   }
   if(cold?.phase==='restore'){
@@ -156,6 +160,13 @@ try{await withApp({},async origin=>{
   await action('demo-history',4)
   const duplicate=await react('/claim',()=>p.locator('#wallet-claim').click())
   assert.equal(duplicate.replayed,true);assert.equal(duplicate.credited,0);assert.equal(duplicate.receipt,granted.receipt);await expect('wallet-balance','25')
+  if(!cold){
+   const perfect=await action('demo-history',5);assert.equal(perfect.attemptNumber,4)
+   await p.getByText(/满分额外积分已列为待审，本次未发分/).waitFor()
+   const sameAward=await react('/claim',()=>p.locator('#wallet-claim').click())
+   assert.equal(sameAward.receipt,granted.receipt);assert.equal(sameAward.credited,0)
+   assert.equal(quizDb.prepare('SELECT count(*) FROM qa_perfect_review WHERE account=?').get(actor.user.id)['count(*)'],1)
+  }
   await react('/test-purchase',()=>p.locator('#wallet-buy').click());await expect('wallet-balance','5')
   await p.reload();await signin();await expect('wallet-balance','5')
   assert.equal(await p.locator('#wallet-buy').innerText(),'已购买测试丝带')
