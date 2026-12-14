@@ -19,6 +19,7 @@ const quick=[
  ['Opt-in single-map arena payload, page refresh and second-room transition',qa+'verify-six-pvp-qa-lobby-resume.mjs','--cloister','--single-map','--cross-room'],
  ['unranked student: free starter roster to a friendly match',qa+'verify-six-pvp-starter-friendly.mjs'],
  ['Synthetic signed account and owned pets to cold friendly room',qa+'verify-friendly-account-cold-seam.mjs','--run-qa'],
+ ['Synthetic signed ranked admission across real deadline and cold replay',qa+'verify-ranked-account-deadline-seam.mjs','--run-qa'],
  ['Shared battle clicks and chapter scroll',qa+'verify-mojing-battle-scroll.edge.mjs'],
  ['Kunlun boss difficulty and unchanged receipts',qa+'pve-story-difficulty.edge.mjs'],
  ['Zhange boss tactics and no default-roster basic-only win',qa+'verify-pve-late-tactics.mjs'],
