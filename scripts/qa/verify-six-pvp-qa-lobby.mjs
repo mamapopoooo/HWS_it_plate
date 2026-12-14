@@ -101,8 +101,8 @@ async function scenario(test,delay,maxWaitMs){
    if(expectedRevision)assert.equal(await marker.innerText(),expectedRevision)
    assert.equal(await page.getByText('自己的本机接收码：'+codes[1-side],{exact:true}).count(),0)
   }
-  const get=async(side,path,body)=>{
-   const res=await fetch(service.origin+path,{method:body===undefined?'GET':'POST',
+  const get=async(side,path,body,signal)=>{
+   const res=await fetch(service.origin+path,{signal,method:body===undefined?'GET':'POST',
     headers:{Cookie:jar[side],...(body===undefined?{}:{'Content-Type':'application/json'})},
     ...(body===undefined?{}:{body:JSON.stringify(body)})})
    return {status:res.status,body:await res.json()}
@@ -412,7 +412,36 @@ try{
   await enter(a,'ranked')
   await a.getByRole('button',{name:'开始真人匹配'}).click()
   await a.getByText(/正在等待同段真人/).waitFor()
-  await a.getByText('本机排位测试 · 对等 AI · 暂不计 Rank 或奖励',{exact:true}).waitFor()
+  const expectedMode='本机排位测试 · 对等 AI · 暂不计 Rank 或奖励'
+  try{await a.getByText(expectedMode,{exact:true}).waitFor()}
+  catch(original){
+   const observedAt=Date.now()
+   try{
+    const signal=AbortSignal.timeout(1200)
+    const [queue,snapshot,mode]=await Promise.allSettled([
+     get(0,'/pvp/queue',undefined,signal),
+     get(0,'/pvp/snapshot',undefined,signal),
+     a.locator('#mode').textContent({timeout:1200}),
+    ])
+    const safe=(result)=>{
+     if(result.status!=='fulfilled')return {unavailable:true}
+     const {status:http,body:b}=result.value
+     const allowed=(v,values)=>values.includes(v)?v:undefined
+     const integer=v=>Number.isSafeInteger(v)?v:undefined
+     return {http,state:allowed(b?.status,['idle','waiting','matched','no-match']),
+      code:allowed(b?.code,['MATCH_NOT_READY','LOGIN_REQUIRED','QA_LOBBY_UNAVAILABLE']),
+      reason:allowed(b?.reason,['QUEUE_EXPIRED','NO_EQUIVALENT_AI']),
+      serverNow:integer(b?.serverNow),expiresAt:integer(b?.expiresAt),deadline:integer(b?.deadline),turn:integer(b?.turn),
+      hasBattle:typeof b?.battleId==='string'&&b.battleId.length>0,
+      opponentKind:allowed(b?.opponentKind,['ranked-ai','human']),mirror:b?.mirror===true,qaRank:b?.qaRank===true}
+    }
+    const text=mode.status==='fulfilled'?mode.value:undefined
+    const safeModes=[expectedMode,'本机排位候选 · 对等 AI · 仅计测试 Rank','本机排位候选 · 同段玩家镜像 · 仅计测试 Rank']
+    console.log('QA fallback locator timeout '+JSON.stringify({observedAt,queue:safe(queue),snapshot:safe(snapshot),
+     mode:safeModes.includes(text)?text:text===undefined?'unavailable':text===''?'empty':'other'}))
+   }catch{/* Diagnostics must not replace the original failure. */}
+   throw original
+  }
   await a.frameLocator('iframe').locator('#arena[data-committed-seq="0"]').waitFor()
   assert.equal((await get(0,'/pvp/snapshot')).body.opponentKind,'ranked-ai')
   await denied(a,'friendly')

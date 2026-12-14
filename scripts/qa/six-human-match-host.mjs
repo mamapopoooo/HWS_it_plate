@@ -5,18 +5,19 @@ import { openHumanPvpRoom } from './six-human-pvp.mjs'
 import { openRankedAiPvpRoom } from './six-human-ranked-room.mjs'
 
 // HUMAN_PVP_QA_ONLY. This wraps the exact match result; it has no web audience or identity fallback.
-export function openMatchedHumanPvp({ enabled=false, db, lookup, directory, turnMs=30000, fallback=null, deadlineMirror=null, maxWaitMs, rankReview=null }={}) {
+export function openMatchedHumanPvp({ enabled=false, db, lookup, directory, turnMs=30000, fallback=null, deadlineMirror=null, maxWaitMs, rankReview=null, scheduler={} }={}) {
   if (!enabled || process.env.NODE_ENV!=='development' || typeof directory!=='string')
     throw Error('human PvP QA disabled')
   mkdirSync(directory,{recursive:true})
   if (lstatSync(directory).isSymbolicLink()) throw Error('Room storage must be a local directory')
   const root=realpathSync(directory)
+  const {clock=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}=scheduler
   const rankedLookup=(account,ids)=>{
     const profile=lookup(account,ids)
     if(!profile||!rankReview)return profile
     return {...profile,rank:rankReview.rankFor(profile.season,account)??profile.rank}
   }
-  const queue=createHumanPvpQueue(db,{lookup:rankedLookup,fallback,deadlineMirror,maxWaitMs})
+  const queue=createHumanPvpQueue(db,{lookup:rankedLookup,fallback,deadlineMirror,maxWaitMs,clock})
   const rooms=new Map(),timers=new Map(),notices=new Map()
   const load=battleId=>{
     if(!/^[0-9a-f-]{36}$/.test(battleId)) throw Error('Non-server QA room ID')
@@ -38,13 +39,15 @@ export function openMatchedHumanPvp({ enabled=false, db, lookup, directory, turn
     rooms.set(battleId,room)
     return room
   }
-  const clear=account=>{clearTimeout(timers.get(account));timers.delete(account)}
+  const clear=account=>{clearTimer(timers.get(account));timers.delete(account)}
   const schedule=(account,expiresAt,atExpiry=false)=>{
     clear(account)
     if(!fallback&&!deadlineMirror)return
     const at=atExpiry||deadlineMirror?expiresAt:expiresAt-(maxWaitMs??120000)+fallback.afterMs+1
-    const timer=setTimeout(()=>{
+    const timer=setTimer(()=>{
+      if(timers.get(account)!==timer)return
       timers.delete(account)
+      if(clock()<at){schedule(account,expiresAt,atExpiry);return}
       try {
         const result=queue.settle(account)
         if(result.status==='matched'){notices.delete(account);load(result.battleId)}
@@ -53,7 +56,7 @@ export function openMatchedHumanPvp({ enabled=false, db, lookup, directory, turn
           else{notices.set(account,result);schedule(account,expiresAt,true)}
         } else if (result.status==='waiting'&&(!atExpiry||deadlineMirror)) schedule(account,expiresAt,true)
       } catch { /* A later poll or host restart can still recover the durable admission. */ }
-    },Math.max(1,at-Date.now()))
+    },Math.max(1,at-clock()))
     timer.unref();timers.set(account,timer)
   }
   // Restoring the host also restores running timeouts even if both players are disconnected.
@@ -95,7 +98,7 @@ export function openMatchedHumanPvp({ enabled=false, db, lookup, directory, turn
     },
     status(account){
       let live=queue.status(account)
-      if(deadlineMirror&&live.status==='waiting'&&live.expiresAt<=Date.now()){
+      if(deadlineMirror&&live.status==='waiting'&&live.expiresAt<=clock()){
         live=queue.settle(account)
         if(live.status==='matched'){clear(account);load(live.battleId)}
         else if(live.status==='no-match')live={ok:true,status:'idle',reason:live.reason}

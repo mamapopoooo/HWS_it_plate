@@ -14,6 +14,7 @@ const full=flags.has('--full')
 const quick=[
  ['ranked/friendly lobby and earned skill freeze',qa+'verify-six-pvp-qa-lobby.mjs','--support-loadout'],
  ['ranked queue countdown, cancel, expiry and AI transition',qa+'verify-six-pvp-qa-lobby.mjs','--queue-wait'],
+ ['AI fallback clock early wake keeps the original target',qa+'six-human-match-timer.check.mjs'],
  ['ranked/friendly resume after gateway restart',qa+'verify-six-pvp-qa-lobby-resume.mjs'],
  ['New cloister arena survives same-device ranked and friendly cold resume',qa+'verify-six-pvp-qa-lobby-resume.mjs','--cloister'],
  ['Opt-in single-map arena payload, page refresh and second-room transition',qa+'verify-six-pvp-qa-lobby-resume.mjs','--cloister','--single-map','--cross-room'],
