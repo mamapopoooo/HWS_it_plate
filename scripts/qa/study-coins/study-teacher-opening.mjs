@@ -4,11 +4,15 @@ import { db } from '../../../server/db.js';
 import { previewPath } from './study-signed-preview.mjs';
 
 // Reuses the reviewed explicit teacher/class/revocation predicate, not the awards capability.
-export function mountStudyTeacherOpening(app, { env, quiz, readOnly = false, pilot = null }) {
+export function mountStudyTeacherOpening(app, { env, quiz, readOnly = false, pilot = null, perfectTotals = null }) {
   if (process.platform !== 'win32' || env.NODE_ENV !== 'development' ||
       env.MOJING_STUDY_SESSION_QA !== '1' || env.MOJING_STUDY_TEACHER_QA !== '1' ||
       env.PET_GARDEN_DB !== ':memory:' ||
       db.prepare('PRAGMA database_list').all().some(entry => entry.file)) return null;
+  const perfect=pilot?.scope==='study.class-perfect.read';
+  if((perfect&&(!readOnly||env.MOJING_STUDY_PERFECT_TEACHER_QA!=='1'||typeof perfectTotals!=='function'))||
+     (!perfect&&perfectTotals!==null))return null;
+  const generations=perfect?'qa_study_perfect_read_generations':'qa_study_pilot_generations';
   db.exec(`
     CREATE TABLE IF NOT EXISTS qa_study_teacher_grants (
       teacher_id TEXT NOT NULL, class_id TEXT NOT NULL, grade TEXT NOT NULL, revoked_at INTEGER,
@@ -44,7 +48,7 @@ export function mountStudyTeacherOpening(app, { env, quiz, readOnly = false, pil
     let pilotGrant;
     if (pilot) {
       db.exec(`
-        CREATE TABLE IF NOT EXISTS qa_study_pilot_generations (
+        CREATE TABLE IF NOT EXISTS ${generations} (
           teacher_id TEXT NOT NULL, class_id TEXT NOT NULL, generation INTEGER NOT NULL
             CHECK (generation > 0 AND generation <= 9007199254740991),
           active INTEGER NOT NULL CHECK(active IN (0,1)), PRIMARY KEY(teacher_id,class_id)
@@ -52,7 +56,7 @@ export function mountStudyTeacherOpening(app, { env, quiz, readOnly = false, pil
       `);
       // Only the synthetic service calls this; there is no HTTP grant or issuance path.
       const transition = db.prepare(`
-        INSERT INTO qa_study_pilot_generations VALUES (?,?,1,?)
+        INSERT INTO ${generations} VALUES (?,?,1,?)
         ON CONFLICT(teacher_id,class_id) DO UPDATE SET generation=generation+1,active=excluded.active
         RETURNING generation
       `);
@@ -67,7 +71,7 @@ export function mountStudyTeacherOpening(app, { env, quiz, readOnly = false, pil
     // Pilot is a local QA-only single-class capability; live roster/class is checked at every read.
     const limited = pilot && db.prepare(`SELECT g.class_id AS classId,g.grade,c.name AS label ${delegatedClasses}
       AND g.class_id=? AND u.class_id_ref=g.class_id AND EXISTS (
-        SELECT 1 FROM qa_study_pilot_generations p WHERE p.teacher_id=g.teacher_id AND p.class_id=g.class_id
+        SELECT 1 FROM ${generations} p WHERE p.teacher_id=g.teacher_id AND p.class_id=g.class_id
          AND p.active=1 AND p.generation=?)`);
     const requireReader = pilot ? (req,res,next)=>{
       res.set('Cache-Control','private, no-store');
@@ -84,6 +88,10 @@ export function mountStudyTeacherOpening(app, { env, quiz, readOnly = false, pil
         return res.status(400).json({ok:false,code:'INVALID_INPUT'});
       const allowed=pilot ? limited.all(req.studyPilot.sub,req.studyPilot.grant,req.studyPilot.generation) : list.all(req.userId);
       if (!allowed.length) return res.status(403).json({ok:false,code:'CLASS_STATUS_UNAVAILABLE'});
+      if(perfect){
+        const {label,classId}=allowed[0], {week,pendingCount,proposedPoints}=perfectTotals(classId);
+        return res.json({ok:true,label,week,pendingCount,proposedPoints,rewardsEnabled:false});
+      }
       const classes=allowed.map(({classId,grade,label})=>{
         const current=get.get(classId);
         return current?.grade===grade && quiz.hasApproval(current)
@@ -92,7 +100,7 @@ export function mountStudyTeacherOpening(app, { env, quiz, readOnly = false, pil
       });
       return res.json({ok:true,classes});
     });
-    app.use(previewPath+'/teacher-class-status',reader);
+    app.use(previewPath+(perfect?'/teacher-perfect-review':'/teacher-class-status'),reader);
     return pilot ? { renew:(teacherId,classId)=>pilotGrant(teacherId,classId,true),
       revoke:(teacherId,classId)=>pilotGrant(teacherId,classId,false) } : true; // no write routes are mounted
   }

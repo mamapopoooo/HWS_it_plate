@@ -1,5 +1,14 @@
 import wallet from './quiz-wallet-service.cjs'
 
+export function createPerfectTotals({db,clock}){
+ if(typeof clock!=='function'||db.prepare('PRAGMA database_list').all().some(x=>x.file))throw Error('In-memory perfect review only')
+ const count=db.prepare('SELECT count(*) AS n FROM qa_perfect_review WHERE class_id=? AND week=?')
+ return classId=>{
+  const {week}=wallet.periodAt(clock()), pendingCount=count.get(classId,week).n
+  return {week,pendingCount,proposedPoints:pendingCount,rewardsEnabled:false}
+ }
+}
+
 // Trusted internal QA planning only: separate from both ledgers, no payout.
 export function createPerfectReview({db,clock,allowed}){
  if(typeof clock!=='function'||typeof allowed!=='function'||

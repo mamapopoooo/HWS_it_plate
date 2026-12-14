@@ -28,6 +28,7 @@ const quick=[
  ['weekly perfect-score review rules',lesson+'study-perfect-review.check.mjs'],
  ['signed perfect-score review and separate wallet in Edge',lesson+'study-signed-wallet.edge.mjs'],
  ['teacher monthly permissions and review',lesson+'study-teacher-monthly.edge.mjs'],
+ ['restricted teacher weekly perfect-score totals',lesson+'study-teacher-perfect.edge.mjs'],
  ['production artifact guard canaries',qa+'verify-six-human-release-isolation.mjs','--self-test'],
 ]
 const extra=[
