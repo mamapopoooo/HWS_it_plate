@@ -41,6 +41,7 @@ const quick=[
  ['teacher monthly permissions and review',lesson+'study-teacher-monthly.edge.mjs'],
  ['restricted teacher weekly perfect-score totals',lesson+'study-teacher-perfect.edge.mjs'],
  ['Unmounted teacher class grant lifecycle',qa+'verify-class-status-grants.mjs'],
+ ['Loopback signed teacher read-only status and clearing on revoke',qa+'verify-class-status-ux.edge.mjs','--run-qa'],
  ['production artifact guard canaries',qa+'verify-six-human-release-isolation.mjs','--self-test'],
 ]
 const extra=[
