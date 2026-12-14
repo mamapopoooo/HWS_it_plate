@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { createRequire } from 'node:module'
 import { DatabaseSync } from 'node:sqlite'
 import { startAdmissionPilot } from './pve-story-admission-pilot.mjs'
+import { qaPveCollectible } from './pve-story-admission.mjs'
 import { towerStages } from './pve-story-tower.mjs'
 import { enemyChoices } from './pve-story-enemy.mjs'
 import { resolveSixRound } from '../../shared/six/round.mjs'
@@ -54,7 +55,7 @@ function party(principal){return ['offense','support','guard'].map(role=>identit
 for(const [principal,m] of identity)
  for(const [i,id] of [...party(principal),m.account+'-reserve'].entries())pets.set(id,{id,account:m.account,role:['offense','support','guard','guard'][i],allowed:true})
 let clock=1000
-const opts={enabled:true,slot,readMember:id=>identity.get(id),readPet:id=>pets.get(id),readParty:party,clock:()=>clock}
+const opts={enabled:true,enableCollectible:true,slot,readMember:id=>identity.get(id),readPet:id=>pets.get(id),readParty:party,clock:()=>clock}
 const folder=join(realpathSync(tmpdir()),'mojing-pve-first-clear-synthetic-v1')
 const path=join(folder,slot+'.sqlite')
 delete process.env.MOJING_PVE_ADMISSION_PILOT
@@ -63,6 +64,26 @@ assert(!existsSync(path))
 process.env.MOJING_PVE_ADMISSION_PILOT='1'
 const require=process.env.MOJING_PLAYWRIGHT_ROOT?createRequire(join(process.env.MOJING_PLAYWRIGHT_ROOT,'package.json')):createRequire(import.meta.url)
 const {chromium}=require('playwright-core')
+delete process.env.MOJING_PVE_ADMISSION_PILOT_COLLECTIBLE
+const disabledSlot=randomUUID()
+const baseline=await startAdmissionPilot({...opts,slot:disabledSlot})
+try{
+ const {token}=baseline.issueFixtureToken(A)
+ const html=await fetch(baseline.url).then(r=>r.text())
+ assert(!html.includes('id="redeem"'))
+ const preview=await fetch(baseline.url+'/pilot/state',{headers:{Authorization:'Bearer '+token}}).then(r=>r.json())
+ assert(!Object.hasOwn(preview,'collectible'))
+ const unavailable=await fetch(baseline.url+'/pilot/redeem',{method:'POST',
+  headers:{Authorization:'Bearer '+token,Origin:baseline.url,'Content-Type':'application/json'},body:JSON.stringify({sku:qaPveCollectible.sku})})
+ assert.equal(unavailable.status,404)
+ assert.equal((await fetch(baseline.url+'/pilot/art/bookmark.webp')).status,404)
+}finally{
+ await baseline.close()
+ for(const suffix of ['.sqlite','.sqlite-wal','.sqlite-shm','.sqlite-journal']){
+  const f=join(folder,disabledSlot+suffix);if(existsSync(f))unlinkSync(f)
+ }
+}
+process.env.MOJING_PVE_ADMISSION_PILOT_COLLECTIBLE='1'
 const app=await startAdmissionPilot(opts)
 let browser
 try{
@@ -134,11 +155,11 @@ try{
 
  // Drive real HTTP from the same Edge page. Only the first scene and two branch gates use visible buttons.
  let requestsViaPage=0
- async function fromPage(route,body,status=200){
-  const result=await a.evaluate(async ({route,body,key})=>{
+ async function fromPage(route,body,status=200,page=a,key=tokenA.token){
+  const result=await page.evaluate(async ({route,body,key})=>{
    const res=await fetch('/pilot/'+route,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)})
    return {status:res.status,response:await res.json()}
-  },{route,body,key:tokenA.token})
+  },{route,body,key})
   requestsViaPage++
   assert.equal(result.status,status,JSON.stringify(result.response))
   return result.response
@@ -163,6 +184,26 @@ try{
  await battle('story-boss',20,30)
  const branch=await result(a,'#refresh','state',200)
  assert.equal(branch.summary.spiritCoins,60)
+ await a.getByText('价格：60 测试灵币',{exact:true}).waitFor()
+ await a.getByText('测试灵币：60',{exact:true}).waitFor()
+ await a.getByText('昆仑行记书签（测试）',{exact:true}).waitFor()
+ await a.waitForFunction(()=>{const art=document.querySelector('#bookmark-art');return art?.complete&&art.naturalWidth===576&&art.naturalHeight===576})
+ const exchanged=await result(a,'#redeem','redeem',200)
+ assert.deepEqual([exchanged.exchange.status,exchanged.exchange.charged,exchanged.summary.spiritCoins],['purchased',60,0])
+ const bookmark=exchanged.exchange.receipt
+ assert.deepEqual(exchanged.summary.collectibles,[bookmark])
+ await a.getByText('兑换成功，已保存测试回执。',{exact:true}).waitFor()
+ await a.getByText('已持有',{exact:true}).waitFor()
+ await a.getByText('测试灵币：0',{exact:true}).waitFor()
+ assert(await a.locator('#redeem').isDisabled())
+ await a.reload()
+ assert.equal(await a.locator('#pilot').isVisible(),false)
+ const owned=await login(a,tokenA.token)
+ assert.deepEqual(owned.summary.collectibles,[bookmark])
+ await a.getByText('兑换回执：'+bookmark.id,{exact:true}).waitFor()
+ assert(await a.locator('#redeem').isDisabled())
+ const repeat=await fromPage('redeem',{sku:qaPveCollectible.sku})
+ assert.deepEqual(repeat.exchange,{status:'owned',charged:0,spiritCoins:0,receipt:bookmark})
  await a.locator('[data-stage="tower-1"]:enabled').waitFor()
  assert(await stageButton(a,'zhange-listen').isEnabled())
  assert(await stageButton(a,'tower-2').isDisabled())
@@ -180,22 +221,31 @@ try{
  assert(requestsViaPage>20)
  assert.equal(completed.length,20)
  assert.deepEqual(aStored.receipts.map(x=>x.stage).sort(),completed.sort())
- assert.equal(aStored.spiritCoins,190)
+ assert.equal(aStored.receipts.reduce((sum,r)=>sum+r.coins,0),190)
+ assert.equal(aStored.spiritCoins,130)
  assert.deepEqual(aStored.petXp,Object.fromEntries(party(A).map(id=>[id,360])))
  assert.deepEqual(aStored.receipts.find(x=>x.stage==='story-1'),originalReceipt)
- assert.deepEqual(aStored.collectibles,[])
- await a.getByText('测试灵币：190',{exact:true}).waitFor()
+ assert.deepEqual(aStored.collectibles,[bookmark])
+ await a.getByText('测试灵币：130',{exact:true}).waitFor()
  await a.getByText('首通回执：20 张',{exact:true}).click()
  assert.equal(await a.locator('#receipts li:visible').count(),20)
  await a.locator('#receipts li[data-receipt-stage="tower-10"]').waitFor()
 
  await b.goto(app.url)
- assert.equal((await login(b,tokenB.token)).summary.spiritCoins,0)
+ const other=await login(b,tokenB.token)
+ assert.equal(other.summary.spiritCoins,0)
+ assert.deepEqual(other.summary.collectibles,[])
+ await b.getByText('余额不足，不能兑换',{exact:true}).waitFor()
+ assert(await b.locator('#redeem').isDisabled())
+ const notEnough=await fromPage('redeem',{sku:qaPveCollectible.sku},200,b,tokenB.token)
+ assert.deepEqual(notEnough.exchange,{status:'insufficient',charged:0,spiritCoins:0,receipt:null})
+ assert.deepEqual(notEnough.summary,other.summary)
  const originalB=await start(b)
  await round(b,1)
  await turn(b);await round(b,2)
  identity.get(B).allowed=false
  await turn(b,401)
+ assert.equal((await fromPage('redeem',{sku:qaPveCollectible.sku},401,b,tokenB.token)).code,'SESSION_REQUIRED')
  await b.getByText(/凭证到期或撤权后不能继续/).waitFor()
  assert.equal(await b.locator('#pilot').isVisible(),false)
  identity.get(B).allowed=true;identity.get(B).generation++
@@ -214,15 +264,16 @@ try{
  try{
   const saved=db.prepare('SELECT account,stage,coins,xp FROM qa_pve_receipts ORDER BY stage').all()
   assert.deepEqual(saved.map(x=>[x.account,x.stage,x.coins,x.xp]),aStored.receipts.map(x=>[identity.get(A).account,x.stage,x.coins,x.xpPerPet]))
-  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM qa_pve_purchases').get().n,0)
+  const orders=db.prepare('SELECT account,sku,receipt,price FROM qa_pve_purchases').all()
+  assert.deepEqual(orders.map(x=>[x.account,x.sku,x.receipt,x.price]),[[identity.get(A).account,bookmark.sku,bookmark.id,60]])
  }finally{db.close()}
  assert(wire.some(([route,body])=>route==='/pilot/turn'&&body.choices.length===3))
  for(const [route,body] of wire){
-  assert.deepEqual(Object.keys(body).sort(),route==='/pilot/start'?['stage']:['choices','id','round'])
+  assert.deepEqual(Object.keys(body).sort(),route==='/pilot/start'?['stage']:route==='/pilot/redeem'?['sku']:['choices','id','round'])
   for(const action of body.choices??[])assert.deepEqual(Object.keys(action).sort(),['actor','move','target'])
  }
  assert.deepEqual(outside,[]);assert.deepEqual(pageErrors,[])
- console.log('PASS Windows Edge loopback: 20 same-origin wins, 190 coins and 360 XP, manual mountain rounds and branch gates, receipt readback, revoked room/other account/expiry isolated')
+ console.log('PASS Windows Edge loopback: 20 same-origin wins; chapter one earned 60 then one SKU-only bookmark exchange; readback, insufficient/other account/revoked denied, net130 from190 gross and 360 XP each')
 }finally{
  await browser?.close()
  await app.close()
