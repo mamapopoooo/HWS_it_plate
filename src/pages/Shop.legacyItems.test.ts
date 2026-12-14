@@ -64,3 +64,40 @@ it('resolves the previous legitimate retired order by showing its original recei
     expect(localStorage.getItem('pet-garden-item-order:'+accountId)).toBeNull()
   }finally{w.unmount()}
 })
+
+it('never renders a synthetic wallet balance when the authorized catalog fails', async () => {
+  localStorage.setItem('user',JSON.stringify({id:accountId}))
+  vi.stubGlobal('fetch',vi.fn().mockRejectedValue(new Error('synthetic catalog outage')))
+  const w=mount(Shop,{global:{stubs}})
+  try{
+    await flushPromises()
+    expect(w.get('.sp__wallet').text()).toContain('暂不可用')
+    expect(w.get('.sp__wallet').text()).not.toMatch(/99|\b0\b/)
+    expect(w.get('section[aria-label="正式道具"]').find('button').exists()).toBe(false)
+  }finally{w.unmount()}
+})
+
+it('does not show a previous account receipt or balance after an in-flight account change', async () => {
+  const next='qa-second-synthetic'
+  const key=(id:string)=>'pet-garden-item-order:'+id
+  const other={orderId:'22222222-2222-4222-8222-222222222222',itemId:'qa-live',expectedPrice:13}
+  localStorage.setItem('user',JSON.stringify({id:accountId}))
+  localStorage.setItem(key(accountId),JSON.stringify({orderId,itemId:'item_1',expectedPrice:30}))
+  localStorage.setItem(key(next),JSON.stringify(other))
+  let resolve!: (response:Response)=>void
+  const awaiting=new Promise<Response>(r=>{resolve=r})
+  vi.stubGlobal('fetch',vi.fn((url:string)=>url.endsWith('/shop/catalog')?Promise.resolve(json({accountId,balance:99,items:[item],previewItems:legacy})):awaiting))
+  const w=mount(Shop,{global:{stubs}})
+  try{
+    await flushPromises()
+    await w.findAll('button').find(b=>b.text()==='重试同一订单')!.trigger('click')
+    localStorage.setItem('user',JSON.stringify({id:next}))
+    window.dispatchEvent(new StorageEvent('storage',{key:'user'}))
+    resolve(json({success:true,orderId,receiptId:oldReceipt,replayed:true,quantity:1,cost:30,newPoints:101}))
+    await flushPromises()
+    expect(w.get('.sp__wallet').text()).toContain('暂不可用')
+    expect(w.get('[aria-live="polite"]').text()).not.toContain(oldReceipt)
+    expect(localStorage.getItem(key(accountId))).toBeNull()
+    expect(JSON.parse(localStorage.getItem(key(next))!)).toEqual(other)
+  }finally{w.unmount()}
+})
