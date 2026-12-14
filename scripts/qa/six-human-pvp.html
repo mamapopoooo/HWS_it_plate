@@ -30,6 +30,7 @@ small{display:block;color:#d1d8c9}.tag{color:#ffdf9b}#notice{min-height:1.4em}
   <strong id="turn">等待连接</strong> · <span id="timer" aria-label="策略倒计时"></span>
   <p id="locks" role="status"></p>
   <p id="notice" role="status"></p>
+  <p id="rank-receipt" class="tag" role="status" hidden></p>
   <button type="button" id="leave" hidden disabled>离开本局</button>
  </section>
  <section class="panel" aria-label="阵容和行动">
@@ -74,7 +75,13 @@ function render(){
  el('leave').disabled=view.canLeave!==true||busy
  el('turn').textContent=view.outcome?(view.outcome==='draw'?'对战结束 · 平局':view.outcome===view.side?'对战结束 · 我方获胜':'对战结束 · 对方获胜'):'第 '+view.turn+' 回合'
  const isAI=view.opponentKind==='ranked-ai'
+ const receipt=el('rank-receipt')
+ receipt.hidden=!(view.qaRank&&view.outcome)
+ const rank=view.rankReceipt
+ const summary=rank?'测试 Rank：'+rank.before+' → '+rank.after+'（'+(rank.delta>0?'+':'')+rank.delta+'）':'本局未计测试 Rank'
+ if(!receipt.hidden&&receipt.textContent!==summary)receipt.textContent=summary
  if(isAI)el('mode').textContent='本机排位测试 · 对等 AI · 暂不计 Rank 或奖励'
+ if(view.qaRank)el('mode').textContent='本机排位候选 · '+(isAI?'对等 AI':'真人对战')+' · 仅计测试 Rank'
  const locks=(view.own.locked?'我方已确认':'我方未确认')+' · '+(isAI?'AI 已准备':view.opponentLocked?'对方已确认':'对方未确认')
  if(el('locks').textContent!==locks)el('locks').textContent=locks
  const owned=view.state.pets.filter(p=>p.side===view.side&&p.hp>0)

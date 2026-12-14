@@ -10,6 +10,7 @@ import { openMatchedHumanPvp } from './six-human-match-host.mjs'
 import { startHumanPvp } from './six-human-pvp.mjs'
 import { startFriendlyPvp } from './six-friendly-invites.mjs'
 import { createHumanPvpArenaViews } from './six-human-pvp-arena.mjs'
+import { openRankedSettlementReview } from './six-human-ranked-review.mjs'
 
 const lobby=readFileSync(new URL('./six-pvp-qa-lobby.html',import.meta.url))
 const rankPaths=new Set(['/pvp','/pvp/arena','/pvp/arena-state','/pvp/snapshot','/pvp/draft','/pvp/confirm','/pvp/queue','/pvp/queue/cancel','/pvp/leave'])
@@ -30,15 +31,16 @@ export function readQaLaunchCommit(cwd=new URL('../../',import.meta.url)){
 }
 
 export async function startPvpQaLobby({enabled=false,accounts,lookupAccount,lookup,ownTeam,lookupTarget,readOwnContactCode,
- directory,turnMs,maxWaitMs,fallback,supportLoadout,starter,lookupFriendly}={}){
+ directory,turnMs,maxWaitMs,fallback,supportLoadout,starter,lookupFriendly,qaRankSeason=null}={}){
  if(!enabled||process.env.NODE_ENV!=='development'||!Array.isArray(accounts)||
     new Set(accounts).size!==accounts.length||typeof lookupAccount!=='function')throw Error('QA lobby disabled')
  const launchCommit=readQaLaunchCommit()
  if(starter&&typeof lookupFriendly!=='function')throw Error('Friendly QA admission required')
- const rankRoot=join(directory,'ranked'), friendRoot=join(directory,'friendly')
+ const rankReview=qaRankSeason===null?null:openRankedSettlementReview({enabled:true,directory,activeSeason:qaRankSeason,qaRank:true})
+ const rankRoot=rankReview?directory:join(directory,'ranked'), friendRoot=join(directory,'friendly')
  mkdirSync(rankRoot,{recursive:true});mkdirSync(friendRoot,{recursive:true})
  const rankDb=new Sqlite(join(rankRoot,'queue.sqlite'))
- const ranked=openMatchedHumanPvp({enabled:true,db:rankDb,lookup,directory:rankRoot,turnMs,fallback,maxWaitMs})
+ const ranked=openMatchedHumanPvp({enabled:true,db:rankDb,lookup,directory:rankRoot,turnMs,fallback,maxWaitMs,rankReview})
  const credentials=Object.fromEntries(modes.map(mode=>[mode,new Map(accounts.map(actor=>[actor,'qa_host='+randomUUID()]))]))
  const inspectCookie=mode=>raw=>[...credentials[mode]].find(([,value])=>value===raw)?.[0]
  const view=createHumanPvpArenaViews()
@@ -170,6 +172,6 @@ export async function startPvpQaLobby({enabled=false,accounts,lookupAccount,look
  server.listen(0,'127.0.0.1');await once(server,'listening')
  return {origin:'http://127.0.0.1:'+server.address().port,close:async()=>{
   server.close();await once(server,'close');await tail
-  await rankServer.close();await friendServer.close();invites.close();rankDb.close()
+  await rankServer.close();await friendServer.close();invites.close();rankDb.close();rankReview?.close()
  }}
 }

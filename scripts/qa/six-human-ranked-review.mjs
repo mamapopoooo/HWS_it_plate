@@ -140,5 +140,5 @@ export function openRankedSettlementReview({enabled=false,directory,activeSeason
    outcome:room.outcome,terminalSeq:room.seq,participation:'both'}
   return record.immediate(battle,hash(JSON.stringify([row.room,rounds.map(x=>x.payload),JSON.stringify(report)])),report,admission,isAi)
  }
- return {inspect,close:()=>audit.close()}
+ return {inspect,rankFor:(season,account)=>qaRank&&season===activeSeason&&text(account)?lastRank.get(season,account)?.after_rank??null:null,close:()=>audit.close()}
 }

@@ -5,13 +5,18 @@ import { openHumanPvpRoom } from './six-human-pvp.mjs'
 import { openRankedAiPvpRoom } from './six-human-ranked-room.mjs'
 
 // HUMAN_PVP_QA_ONLY. This wraps the exact match result; it has no web audience or identity fallback.
-export function openMatchedHumanPvp({ enabled=false, db, lookup, directory, turnMs=30000, fallback=null, maxWaitMs=120000 }={}) {
+export function openMatchedHumanPvp({ enabled=false, db, lookup, directory, turnMs=30000, fallback=null, maxWaitMs=120000, rankReview=null }={}) {
   if (!enabled || process.env.NODE_ENV!=='development' || typeof directory!=='string')
     throw Error('human PvP QA disabled')
   mkdirSync(directory,{recursive:true})
   if (lstatSync(directory).isSymbolicLink()) throw Error('Room storage must be a local directory')
   const root=realpathSync(directory)
-  const queue=createHumanPvpQueue(db,{lookup,fallback,maxWaitMs})
+  const rankedLookup=(account,ids)=>{
+    const profile=lookup(account,ids)
+    if(!profile||!rankReview)return profile
+    return {...profile,rank:rankReview.rankFor(profile.season,account)??profile.rank}
+  }
+  const queue=createHumanPvpQueue(db,{lookup:rankedLookup,fallback,maxWaitMs})
   const rooms=new Map(),timers=new Map(),notices=new Map()
   const load=battleId=>{
     if(!/^[0-9a-f-]{36}$/.test(battleId)) throw Error('Non-server QA room ID')
@@ -61,6 +66,17 @@ export function openMatchedHumanPvp({ enabled=false, db, lookup, directory, turn
     if(found.status!=='matched')return {status:409,value:{code:'MATCH_NOT_READY'}}
     return fn(load(found.battleId))
   }
+  function viewed(account){
+    const snap=choose(account,room=>room.snapshot(account))
+    if(!rankReview||snap.status!==200)return snap
+    const v=snap.value
+    let rankReceipt=null
+    if(v.outcome!==null){
+      const settled=rankReview.inspect(v.battleId)
+      if(settled.status==='ranked')rankReceipt=settled.report.rank.find(r=>r.side===v.side)??null
+    }
+    return {...snap,value:{...v,qaRank:true,rankReceipt}}
+  }
   return {
     join(account,request){
       notices.delete(account)
@@ -78,10 +94,11 @@ export function openMatchedHumanPvp({ enabled=false, db, lookup, directory, turn
       const condition=load(current.battleId).snapshot(account)
       if(condition.status!==200)return condition
       if(!['player','enemy','draw'].includes(condition.value.outcome))return {status:409,value:{code:'ROOM_STILL_ACTIVE'}}
+      if(rankReview)rankReview.inspect(current.battleId)
       if(queue.releaseActor(account,current.battleId)!==1)return {status:409,value:{code:'ROOM_BINDING_CHANGED'}}
       return {status:200,value:{status:'idle'}}
     },
-    snapshot:account=>choose(account,room=>room.snapshot(account)),
+    snapshot:viewed,
     draft:(account,body)=>choose(account,room=>room.draft(account,body)),
     confirm:(account,body)=>choose(account,room=>room.confirm(account,body)),
     close(){for(const account of timers.keys())clear(account);for(const room of rooms.values()) room.close();rooms.clear()},
