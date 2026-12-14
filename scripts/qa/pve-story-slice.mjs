@@ -4,6 +4,8 @@ import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { openStorySave, validStorySlot } from './pve-story-save.mjs'
 import { resolveSixRound } from '../../shared/six/round.mjs'
+import { enemyChoices, enemySkills } from './pve-story-enemy.mjs'
+import { towerStages } from './pve-story-tower.mjs'
 import { zhangeStages } from './pve-story-chapter-zhange.mjs'
 
 const map = [
@@ -14,6 +16,7 @@ const map = [
  { id:'story-boss', label:'昆仑守卷 · 守卷试炼', lead:'陆吾试探来客。三只敌宠会盯住同一个目标，试着先给它补盾。', lore:'原典：《山海经·西山经》记载陆吾守昆仑。试炼与战斗是游戏改编。', coin:20, xp:30, enemies:[30,22,20] },
  ...zhangeStages,
  { id:'tower-1', requires:['story-boss'], label:'观山塔 · 第 1 层', lead:'石阶旁三影齐动。先集中火力，再决定是否要群攻。', lore:'观山塔是架空场景，这一层不把游戏设定当作原典。', coin:5, xp:15, enemies:[23,20,20] },
+ ...towerStages,
 ]
 const names = { hit:'单击', cleave:'群攻', heal:'治疗', ward:'护盾' }
 const starters = [
@@ -21,21 +24,11 @@ const starters = [
  { id:'p2', name:'试炼支援宠', max:56, speed:50, skills:['hit','heal'] },
  { id:'p3', name:'陆吾 · 守卫', max:56, speed:52, skills:['hit','ward'] },
 ]
-const fight = level => ({ energy:{player:45,enemy:0}, pets:[
+const fight = level => ({ energy:{player:45,enemy:level.enemyEnergy??0}, pets:[
  ...starters.map(x=>({...x,side:'player',hp:level.wounds?.[x.id]??x.max,shield:0})),
- ...level.enemies.map((hp,i)=>({id:'e'+(i+1),name:level.enemyRules?.[i]?.name??['守卷影','山石影','松风影'][i],hp,max:hp,speed:level.enemyRules?.[i]?.speed??35-i,shield:0,side:'enemy',skills:[level.enemyRules?.[i]?.move??'thorn']}))
+ ...level.enemies.map((hp,i)=>({id:'e'+(i+1),name:level.enemyRules?.[i]?.name??['守卷影','山石影','松风影'][i],hp,max:hp,speed:level.enemyRules?.[i]?.speed??35-i,shield:0,side:'enemy',skills:enemySkills(level.enemyRules?.[i])}))
 ] })
 
-function enemyChoices(state,level,round){
- const allies=state.pets.filter(p=>p.side==='player'&&p.hp).sort((a,b)=>a.hp-b.hp)
- return state.pets.filter(p=>p.side==='enemy').flatMap((p,i)=>{
-  if(!p.hp)return []
-  const rule=level.enemyRules?.[i]
-  const selected=rule?.targets?.length?rule.targets[(round-1)%rule.targets.length]:rule?.target
-  const target=allies.find(a=>a.id===selected)??allies[0]
-  return [{actor:p.id,move:p.skills[0],target:target.id,...(rule?.warn?{warn:true,signal:rule.signal}:{})}]
- })
-}
 
 export function createStorySlice(save=null, catalog=map) {
  if(new Set(catalog.map(x=>x.id)).size!==catalog.length)throw Error('Duplicate QA stage ID')
@@ -48,8 +41,9 @@ export function createStorySlice(save=null, catalog=map) {
   const receipts=progress(), cleared=new Set(receipts.map(x=>x.stage))
   const coin=receipts.reduce((total,x)=>total+x.coin,0), xp=receipts.reduce((total,x)=>total+x.xp,0)
   return {
-   map:catalog.map(({enemies,enemyRules,wounds,...stage},i)=>({...stage,unlocked:unlocked(i,cleared),cleared:cleared.has(stage.id)})),
+   map:catalog.map(({enemies,enemyRules,wounds,enemyEnergy,...stage},i)=>({...stage,unlocked:unlocked(i,cleared),cleared:cleared.has(stage.id)})),
    roster:starters.map(({id,name})=>({id,name,xp})), coin, saved:!!save,
+   towerKeepsakes:catalog.filter(x=>x.id.startsWith('tower-')&&cleared.has(x.id)).flatMap(x=>[x.badge,x.decoration].filter(Boolean)),
    room:room?{...structuredClone(room),warnings:room.result?[]:enemyChoices(room.state,catalog.find(x=>x.id===room.stage),room.round).filter(x=>x.warn).map(({actor,target,signal})=>({actor,target,...(signal?{signal}:{})}))}:null, names,
   }
  }
@@ -63,7 +57,8 @@ export function createStorySlice(save=null, catalog=map) {
  function turn({id,round,choices}) {
   if(!room||id!==room.id||room.round!==round||room.result)throw Error('该回合已结束，请读取当前战况')
   if(!Array.isArray(choices)||choices.length>3||choices.some(x=>!x||!room.state.pets.some(p=>p.id===x.actor&&p.side==='player')))throw Error('请选择己方行动')
-  const ai=enemyChoices(room.state,catalog.find(x=>x.id===room.stage),room.round)
+  const level=catalog.find(x=>x.id===room.stage)
+  const ai=enemyChoices(room.state,level,room.round)
   const out=resolveSixRound(room.state,[...choices,...ai])
   if(!out.ok)throw Error(({ENERGY_INSUFFICIENT:'灵力不足',ACTION_REQUIRED:'请给每只存活灵宠安排动作'})[out.code]??'招式或目标当前不可用')
   const living=side=>out.state.pets.some(p=>p.side===side&&p.hp)
@@ -80,6 +75,7 @@ export function createStorySlice(save=null, catalog=map) {
   if(!room.result){
    room.round+=1
    room.state.energy.player=Math.min(100,room.state.energy.player+20)
+   if(level.enemyEnergy!==undefined)room.state.energy.enemy=Math.min(100,room.state.energy.enemy+20)
   }
   return view()
  }

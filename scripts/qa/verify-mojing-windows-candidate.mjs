@@ -18,6 +18,7 @@ const quick=[
  ['unranked student: free starter roster to a friendly match',qa+'verify-six-pvp-starter-friendly.mjs'],
  ['PvE story battle, first-clear rewards and tower unlock',qa+'pve-story-slice.edge.mjs'],
  ['PvE chapter two voice-independent tactics, lore and first clears',qa+'pve-story-zhange.edge.mjs'],
+ ['PvE ten-floor Tower tactics, failure and first-clear rewards',qa+'pve-story-tower.edge.mjs'],
  ['PvE first-clear progress across Windows processes',qa+'pve-story-save.check.mjs'],
  ['authoritative rank review and isolated scoring',qa+'six-human-ranked-review.check.mjs'],
  ['AI Rank receipt and next match with updated score',qa+'verify-six-ranked-settlement-lobby.edge.mjs'],
