@@ -21,13 +21,13 @@ if(args[0]==='--check'){
   assert.equal(state.map.length,20);assert.equal(state.map.filter(x=>x.unlocked).length,1)
   assert.equal(state.coin,0);assert.equal(state.saved,false)
   assert.deepEqual(state.roster.map(p=>p.xp),[0,0,0])
-  const files=['kunlun-gate','kunlun-seal-wind-pass','tower-battle','zhange-battle','pet-chiru-form1','pet-zheng-form1','pet-luwu-form1','zhujiajiao-huitangzong','stonefoe','windfoe','bossfoe']
+  const files=['kunlun-gate','kunlun-seal-wind-pass','tower-battle','guanshan-mid-cloister','zhange-battle','pet-chiru-form1','pet-zheng-form1','pet-luwu-form1','zhujiajiao-huitangzong','stonefoe','windfoe','bossfoe']
   for(const f of files){
    const r=await fetch(app.url+'/art/'+f+'.webp');assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'image/webp')
    assert.equal(Buffer.from(await r.arrayBuffer()).subarray(8,12).toString(),'WEBP')
   }
   assert.equal((await fetch(app.url+'/api/config')).status,404)
-  console.log('PASS Windows standalone PvE: 20 stages, eleven local assets, clean memory, no platform backend')
+  console.log('PASS Windows standalone PvE: 20 stages, twelve local assets, clean memory, no platform backend')
  }finally{await app.close()}
 }else{
  console.log('墨境本机试玩（测试档，不是正式站）：'+app.url)

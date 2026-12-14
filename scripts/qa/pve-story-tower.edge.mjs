@@ -63,6 +63,28 @@ try{
  const begin=id=>post('start',{stage:id})
  const act=({room},choices=bestActions(room))=>post('turn',{id:room.id,round:room.round,choices})
  const round=number=>p.waitForFunction(n=>document.querySelector('#turn')?.textContent.includes('第 '+n+' 回合'),number)
+ async function artAfterReload(expected,view){
+  await p.reload()
+  const terrain=p.locator('#stage-art .terrain')
+  await p.waitForFunction(expected=>{
+   const it=document.querySelector('#stage-art .terrain')
+   return it?.getAttribute('src')===expected&&it.complete&&it.naturalWidth>0
+  },expected)
+  const skin=await terrain.evaluate(async image=>{
+   await image.decode()
+   const css=getComputedStyle(image),r=image.getBoundingClientRect()
+   const figure=[...document.querySelectorAll('#figures .figure')].map(x=>{
+    const hit=x.querySelector('.pet-hit'), box=hit.getBoundingClientRect()
+    return box.width>0&&box.height>0&&box.left>=0&&box.right<=innerWidth
+   })
+   return {fit:css.objectFit,position:css.objectPosition,paint:r.width>0&&r.height>0,width:image.naturalWidth,height:image.naturalHeight,figure}
+  })
+  assert.equal(skin.fit,'cover');assert.equal(skin.position,'50% 58%');assert.equal(skin.paint,true)
+  assert.deepEqual(skin.figure,Array(6).fill(true))
+  if(expected.includes('cloister'))assert.deepEqual([skin.width,skin.height],[1672,941])
+  const restored=await get()
+  assert.deepEqual(restored.room,view.room)
+ }
  const stageBtn=n=>p.locator('[data-stage="tower-'+n+'"]')
  const fullHealth=({room})=>assert(room.state.pets.filter(x=>x.side==='player').every(x=>x.hp===x.max&&x.shield===0))
  async function finish(view,reward){
@@ -101,6 +123,10 @@ try{
  for(let n=1;n<=9;n++){
   await post('start',{stage:'tower-'+(n+1)},400)
   let fight=await begin('tower-'+n);fullHealth(fight)
+  if([3,4,7,8].includes(n)){
+   await p.setViewportSize({width:n===7||n===8?1280:390,height:820})
+   await artAfterReload(n===4||n===7?'/art/guanshan-mid-cloister.webp':'/art/tower-battle.webp',fight)
+  }
   if(fixed[n]){
    const before=fight;fight=await act(fight,fixed[n]);assertMatchesWarnings(before,fight)
    if(n===2)assert(fight.room.events.some(x=>x.actor==='e2'&&x.kind==='shield'&&x.target==='e1'&&x.amount===28))
@@ -115,7 +141,7 @@ try{
  assert.equal(before10.coin,115);assert.deepEqual(before10.roster.map(x=>x.xp),[240,240,240])
  assert.deepEqual(before10.towerKeepsakes,['护印塔徽'])
  // Bad strategy deliberately uses guarding/healing on the wrong allies and attacks into the guard.
- let loss=await begin('tower-10');fullHealth(loss);await p.reload()
+ let loss=await begin('tower-10');fullHealth(loss);await artAfterReload('/art/tower-battle.webp',loss)
  await p.waitForFunction(()=>{const x=document.querySelector('#figures [data-foe-art=boss] img');return x?.complete&&x.naturalWidth===576&&x.getAttribute('src')==='/art/bossfoe.webp'})
  for(let i=0;i<12&&!loss.room.result;i++){
   let energy=loss.room.state.energy.player

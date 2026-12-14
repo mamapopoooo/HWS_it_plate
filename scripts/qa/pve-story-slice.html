@@ -439,8 +439,8 @@ function render(effects){
  const tower=s.id.startsWith('tower-'), terrain=$('stage-art').querySelector('.terrain')
  $('stage-art').dataset.tower=String(tower)
  $('stage-art').dataset.chapter=s.id.startsWith('zhange-')?'zhange':tower?'tower':'kunlun'
- const zhange=s.id.startsWith('zhange-'),windPass=s.id==='story-ward';const terrainPath=tower?'/art/tower-battle.webp':zhange?'/art/zhange-battle.webp':windPass?'/art/kunlun-seal-wind-pass.webp':'/art/kunlun-gate.webp'
- if(terrain.getAttribute('src')!==terrainPath){terrain.src=terrainPath;terrain.alt=tower?'观山塔夜景与石台':zhange?'章莪山岩与试炼石场':windPass?'昆仑护印风口的连云石坪与铜柱':'昆仑山门与石坪'}
+ const zhange=s.id.startsWith('zhange-'),windPass=s.id==='story-ward';const cloister=/^tower-[4-7]$/.test(s.id);const terrainPath=tower?(cloister?'/art/guanshan-mid-cloister.webp':'/art/tower-battle.webp'):zhange?'/art/zhange-battle.webp':windPass?'/art/kunlun-seal-wind-pass.webp':'/art/kunlun-gate.webp'
+ if(terrain.getAttribute('src')!==terrainPath){terrain.src=terrainPath;terrain.alt=cloister?'观山塔中层回廊':tower?'观山塔夜景与石台':zhange?'章莪山岩与试炼石场':windPass?'昆仑护印风口的连云石坪与铜柱':'昆仑山门与石坪'}
  const sprites={p1:['pet-zheng-form1.webp','狰'],p2:['pet-chiru-form1.webp','赤鱬'],p3:['pet-luwu-form1.webp','陆吾']}
  $('figures').replaceChildren(...room.state.pets.map(p=>{
   const figure=make('figure');figure.className='figure';figure.dataset.id=p.id;figure.dataset.down=String(p.hp===0)

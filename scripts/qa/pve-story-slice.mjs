@@ -105,6 +105,7 @@ export async function startStorySlice({enabled=false,saveSlot}={}) {
   '/art/kunlun-gate.webp':'./pve-art/kunlun-gate.webp',
   '/art/kunlun-seal-wind-pass.webp':'./pve-art/kunlun-seal-wind-pass.webp',
   '/art/tower-battle.webp':'./pve-art/tower-battle.webp',
+ '/art/guanshan-mid-cloister.webp':'./pve-art/guanshan-mid-cloister.webp',
   '/art/zhange-battle.webp':'./pve-art/zhange-battle.webp',
   '/art/stonefoe.webp':'./pve-art/stonefoe.webp',
   '/art/windfoe.webp':'./pve-art/windfoe.webp',
