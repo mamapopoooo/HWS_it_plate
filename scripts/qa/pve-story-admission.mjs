@@ -2,12 +2,15 @@ import { closeSync,lstatSync,mkdirSync,openSync,realpathSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { randomUUID } from 'node:crypto'
 import { createStorySlice } from './pve-story-slice.mjs'
 
 // Private Windows QA boundary, not an HTTP controller or a production-data adapter.
-const appId=0x4d4f5041, version=1, marker='mojing-pve-first-clear-synthetic-v1'
+const appId=0x4d4f5041, version=2, marker='mojing-pve-first-clear-synthetic-v1'
 const markerSchema='CREATE TABLE qa_pve_marker(marker TEXT PRIMARY KEY) STRICT'
 const receiptSchema='CREATE TABLE qa_pve_receipts(account TEXT NOT NULL, stage TEXT NOT NULL, battle TEXT UNIQUE NOT NULL, p1 TEXT NOT NULL, p2 TEXT NOT NULL, p3 TEXT NOT NULL, coins INTEGER NOT NULL CHECK(coins>=0), xp INTEGER NOT NULL CHECK(xp>=0), PRIMARY KEY(account,stage)) STRICT'
+const purchaseSchema='CREATE TABLE qa_pve_purchases(account TEXT NOT NULL, sku TEXT NOT NULL, receipt TEXT UNIQUE NOT NULL, price INTEGER NOT NULL CHECK(price>0), PRIMARY KEY(account,sku)) STRICT'
+export const qaPveCollectible=Object.freeze({sku:'qa-kunlun-bookmark',title:'昆仑行记书签（测试）',price:60})
 const roles=['offense','support','guard']
 // The story engine is the trusted catalog. Its start() still evaluates prerequisites against this account's receipts.
 const stages=new Set(createStorySlice().view().map.map(stage=>stage.id))
@@ -26,11 +29,13 @@ function openFixture(slot){
  if(!fileState.isFile()||fileState.isSymbolicLink()||fileState.nlink!==1)return reject('STORE_UNAVAILABLE')
  const inspect=db=>{
   const schema=db.prepare("SELECT sql FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*' ORDER BY name").all()
-  if(db.prepare('PRAGMA application_id').get().application_id!==appId||
-     db.prepare('PRAGMA user_version').get().user_version!==version||
-     schema.length!==2||schema[0].sql!==markerSchema||schema[1].sql!==receiptSchema)return reject('STORE_UNAVAILABLE')
+  const schemaVersion=db.prepare('PRAGMA user_version').get().user_version
+  const expected=schemaVersion===1?[markerSchema,receiptSchema]:schemaVersion===version?[markerSchema,purchaseSchema,receiptSchema]:[]
+  if(db.prepare('PRAGMA application_id').get().application_id!==appId||!expected.length||
+     schema.length!==expected.length||schema.some((entry,i)=>entry.sql!==expected[i]))return reject('STORE_UNAVAILABLE')
   const marks=db.prepare('SELECT marker FROM qa_pve_marker').all()
   if(marks.length!==1||marks[0].marker!==marker)return reject('STORE_UNAVAILABLE')
+  return schemaVersion
  }
  let db
  try{
@@ -39,13 +44,15 @@ function openFixture(slot){
    try{reader.exec('PRAGMA busy_timeout=5000; BEGIN');inspect(reader)}finally{reader.close()}
   }
   db=new DatabaseSync(file)
-  db.exec('PRAGMA busy_timeout=5000')
+  db.exec('PRAGMA busy_timeout=5000; BEGIN IMMEDIATE')
   if(fresh){
-   db.exec('BEGIN IMMEDIATE; PRAGMA application_id='+appId+'; PRAGMA user_version='+version+'; '+markerSchema+'; '+receiptSchema)
+   db.exec('PRAGMA application_id='+appId+'; PRAGMA user_version='+version+'; '+markerSchema+'; '+receiptSchema+'; '+purchaseSchema)
    db.prepare('INSERT INTO qa_pve_marker VALUES(?)').run(marker)
-   db.exec('COMMIT')
+  }else if(inspect(db)===1){
+   db.exec(purchaseSchema+'; PRAGMA user_version='+version)
   }
-  inspect(db)
+  if(inspect(db)!==version)return reject('STORE_UNAVAILABLE')
+  db.exec('COMMIT')
   return db
  }catch{db?.close();return reject('STORE_UNAVAILABLE')}
 }
@@ -58,6 +65,15 @@ export function openPveCandidate({enabled=false,slot,readMember,readPet}={}){
  const list=db.prepare('SELECT stage,battle,p1,p2,p3,coins,xp FROM qa_pve_receipts WHERE account=? ORDER BY stage')
  const add=db.prepare('INSERT INTO qa_pve_receipts VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(account,stage) DO NOTHING')
  const rows=account=>list.all(account)
+ const purchased=db.prepare('SELECT sku,receipt,price FROM qa_pve_purchases WHERE account=? AND sku=?')
+ const debit=db.prepare('INSERT INTO qa_pve_purchases VALUES(?,?,?,?)')
+ const net=db.prepare('SELECT (SELECT COALESCE(SUM(coins),0) FROM qa_pve_receipts WHERE account=?)-(SELECT COALESCE(SUM(price),0) FROM qa_pve_purchases WHERE account=?) AS balance')
+ const balance=account=>net.get(account,account).balance
+ const purchaseReceipt=row=>({id:row.receipt,sku:row.sku,title:qaPveCollectible.title,price:row.price})
+ function transact(begin,work){
+  db.exec(begin)
+  try{const out=work();db.exec('COMMIT');return out}catch(e){db.exec('ROLLBACK');throw e}
+ }
  function grant(principal){
   if(!qaId(principal))return null
   const m=readMember(principal)
@@ -97,7 +113,7 @@ export function openPveCandidate({enabled=false,slot,readMember,readPet}={}){
   const view=bound.game.start(stage)
   bound.battle=view.room.id
   rooms.set(m.account,bound)
-  return view
+  return {...view,coin:balance(m.account)}
  }
  function turn(principal,request){
   const m=active(principal), bound=rooms.get(m.account)
@@ -106,14 +122,33 @@ export function openPveCandidate({enabled=false,slot,readMember,readPet}={}){
   bound.receipt=null
   const view=bound.game.turn(request)
   if(bound.closed)return reject('ROOM_UNAVAILABLE')
-  return {...view,receipt:bound.receipt}
+  return {...view,coin:balance(m.account),receipt:bound.receipt}
+ }
+ function purchase(principal,sku){
+  const actor=active(principal)
+  if(sku!==qaPveCollectible.sku)return reject('UNKNOWN_COLLECTIBLE')
+  // Both the credit and debit sides are read from this database under one write lock.
+  return transact('BEGIN IMMEDIATE',()=>{
+   const current=grant(principal)
+   if(current?.account!==actor.account||current.cohort!==actor.cohort||current.generation!==actor.generation)return reject('ACCESS_DENIED')
+   const owned=purchased.get(actor.account,sku)
+   const available=balance(actor.account)
+   if(owned)return {status:'owned',charged:0,spiritCoins:available,receipt:purchaseReceipt(owned)}
+   if(available<qaPveCollectible.price)return {status:'insufficient',charged:0,spiritCoins:available,receipt:null}
+   const row={sku,receipt:'qa-pve-collectible:'+randomUUID(),price:qaPveCollectible.price}
+   debit.run(actor.account,sku,row.receipt,row.price)
+   return {status:'purchased',charged:row.price,spiritCoins:balance(actor.account),receipt:purchaseReceipt(row)}
+  })
  }
  function summary(principal){
   const m=active(principal)
-  const receipts=rows(m.account).map(r=>receipt(r.stage,r.battle,r.coins,r.xp,[r.p1,r.p2,r.p3]))
-  const petXp={}
-  for(const r of receipts)for(const pet of r.participants)petXp[pet]=(petXp[pet]??0)+r.xpPerPet
-  return {spiritCoins:receipts.reduce((sum,r)=>sum+r.coins,0),petXp,receipts}
+  return transact('BEGIN',()=>{
+   const receipts=rows(m.account).map(r=>receipt(r.stage,r.battle,r.coins,r.xp,[r.p1,r.p2,r.p3]))
+   const petXp={}
+   for(const r of receipts)for(const pet of r.participants)petXp[pet]=(petXp[pet]??0)+r.xpPerPet
+   const item=purchased.get(m.account,qaPveCollectible.sku)
+   return {spiritCoins:balance(m.account),petXp,receipts,collectibles:item?[purchaseReceipt(item)]:[]}
+  })
  }
- return {admit,turn,summary,close:()=>db.close()}
+ return {admit,turn,purchase,summary,close:()=>db.close()}
 }
