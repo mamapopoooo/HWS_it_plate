@@ -84,7 +84,7 @@ export function openMatchedHumanPvp({ enabled=false, db, lookup, directory, turn
       const paired=queue.status(account)
       if(!paired?.battleId)return null
       const admission=queue.loadAdmission(paired.battleId)
-      return admission?{season:admission.season,mapVersion:admission.mapVersion}:null
+      return admission?{battleId:admission.battleId,season:admission.season,mapVersion:admission.mapVersion}:null
     },
     join(account,request){
       notices.delete(account)

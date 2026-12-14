@@ -135,8 +135,9 @@ export async function startFriendlyPvp({enabled=false,lookupAccount,lookupTarget
      '本机友谊赛 · 固定合成阵容 · 不上分、无奖励').replace('<main>','<main><p><a style="color:#ffe2a6" href="/friendly">返回友谊邀请</a></p>'))
    }
    if(arena&&req.method==='GET'&&req.url==='/pvp/arena'){
-    if(!invites.latestAdmission(actor))return send(404,{code:'FRIENDLY_ROOM_MISSING'})
-    return html(arena.board,true)
+    const bound=invites.latestAdmission(actor)
+    if(!bound)return send(404,{code:'FRIENDLY_ROOM_MISSING'})
+    return html(arena.boardFor?.({battleId:bound.battle,mapVersion:invites.mapVersion(bound.battle)})??arena.board,true)
    }
    if(req.method==='GET'&&(req.url==='/pvp/snapshot'||(arena&&req.url==='/pvp/arena-state'))){
     const accepted=invites.latestAdmission(actor)

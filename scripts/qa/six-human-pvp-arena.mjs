@@ -13,9 +13,9 @@ function onceReplace(page,from,to){
  return page.slice(0,index)+to+page.slice(index+from.length)
 }
 
-export function renderHumanPvpBoard(){
+export function renderHumanPvpBoard(scene){
  const mapNames=Object.fromEntries(humanPvpMapCatalog(HUMAN_PVP_MAP_V3).map(({id,label})=>[id,label]))
- const textureCss=humanPvpMapCatalog(HUMAN_PVP_MAP_V3).map(({id,asset})=>'.arena[data-scene="'+id+'"] .arena-bg{background-image:linear-gradient(180deg,#11242133,transparent 45%,#17252338),url("data:image/webp;base64,'+
+ const textureCss=humanPvpMapCatalog(HUMAN_PVP_MAP_V3).filter(map=>!scene||map.id===scene).map(({id,asset})=>'.arena[data-scene="'+id+'"] .arena-bg{background-image:linear-gradient(180deg,#11242133,transparent 45%,#17252338),url("data:image/webp;base64,'+
   readFileSync(new URL('./pve-art/'+asset,import.meta.url)).toString('base64')+'")}').join('\n')
  const inject='const humanArenaMaps='+JSON.stringify(mapNames)+';\n'+raw('./mojing-battle-picker.js')+'\n'+raw('./six-human-arena-bridge.js')
  if(inject.toLowerCase().includes(scriptEnd))throw Error('Invalid bridge script boundary')
@@ -130,10 +130,21 @@ export function projectHumanArenaFrame(snapshot,selection){
   last:snapshot.last?{seq:snapshot.last.seq,turn:snapshot.last.turn,events}:null}
 }
 
-export function createHumanPvpArenaViews(){
- return {board:renderHumanPvpBoard(),shell:renderHumanPvpArenaShell(),project:projectHumanArenaFrame}
+export function createHumanPvpArenaViews({singleMap=false}={}){
+ const shell=renderHumanPvpArenaShell(), cache=new Map()
+ let fallback
+ const all=()=>fallback??=renderHumanPvpBoard()
+ return {get board(){return all()},shell,project:projectHumanArenaFrame,
+  ...(singleMap?{boardFor(binding){
+   if(!binding?.battleId)return all()
+   let scene
+   try{scene=chooseHumanPvpMap({...binding,season:binding.season??HUMAN_PVP_FRIENDLY_SEASON}).id}
+   catch{return all()}
+   if(!cache.has(scene))cache.set(scene,renderHumanPvpBoard(scene))
+   return cache.get(scene)
+  }}:{})}
 }
 
 export async function startHumanPvpArena(options={}){
- return startHumanPvp({...options,arena:createHumanPvpArenaViews()})
+ return startHumanPvp({...options,arena:createHumanPvpArenaViews({singleMap:options.singleMap===true})})
 }

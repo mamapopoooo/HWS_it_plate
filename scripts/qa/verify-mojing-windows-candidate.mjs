@@ -16,6 +16,7 @@ const quick=[
  ['ranked queue countdown, cancel, expiry and AI transition',qa+'verify-six-pvp-qa-lobby.mjs','--queue-wait'],
  ['ranked/friendly resume after gateway restart',qa+'verify-six-pvp-qa-lobby-resume.mjs'],
  ['New cloister arena survives same-device ranked and friendly cold resume',qa+'verify-six-pvp-qa-lobby-resume.mjs','--cloister'],
+ ['Opt-in single-map arena payload, page refresh and second-room transition',qa+'verify-six-pvp-qa-lobby-resume.mjs','--cloister','--single-map','--cross-room'],
  ['unranked student: free starter roster to a friendly match',qa+'verify-six-pvp-starter-friendly.mjs'],
  ['Synthetic signed account and owned pets to cold friendly room',qa+'verify-friendly-account-cold-seam.mjs','--run-qa'],
  ['Shared battle clicks and chapter scroll',qa+'verify-mojing-battle-scroll.edge.mjs'],

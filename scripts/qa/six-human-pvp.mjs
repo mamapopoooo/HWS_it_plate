@@ -214,7 +214,7 @@ export async function startHumanPvp({lookupAccount,matchService,ownTeam,arena=nu
   const account=lookupAccount(req.headers.cookie??'')
   if(!options.accounts.includes(account))return send(401,{code:'LOGIN_REQUIRED'})
   const html=isBoard=>{
-   const view=isBoard?arena.board:arena?.shell??page
+   const view=isBoard?(arena.boardFor?.(room.arenaSelection?.(account))??arena.board):arena?.shell??page
    const scope=isBoard?"img-src data:; connect-src 'none'; frame-ancestors 'self'":
     "connect-src 'self'; frame-ancestors 'none'"+(arena?"; frame-src 'self'":'')
    res.writeHead(200,{'Content-Type':'text/html;charset=utf-8','Cache-Control':'private, no-store',

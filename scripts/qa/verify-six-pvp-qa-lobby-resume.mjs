@@ -11,14 +11,15 @@ assert.equal(process.platform,'win32')
 process.env.NODE_ENV='development'
 const require=process.env.MOJING_PLAYWRIGHT_ROOT ? createRequire(join(process.env.MOJING_PLAYWRIGHT_ROOT,'package.json')) : createRequire(import.meta.url)
 const {chromium}=require('playwright-core')
+const singleMap=process.argv.includes('--single-map')
 const expectScene=process.argv.includes('--cloister')?'guanshan-mid-cloister':process.argv.includes('--wind-pass')?'kunlun-seal-wind-pass':null
 const originalRandomUUID=crypto.randomUUID
 const pickFixed=season=>Array.from({length:64},(_,i)=>'0be1d202-7fae-46c0-b829-'+i.toString(16).padStart(12,'0'))
  .find(battleId=>chooseHumanPvpMap({battleId,season,mapVersion:HUMAN_PVP_MAP_V3}).id===expectScene)
-async function verifyMap(pages){
+async function verifyMap(pages,scene=expectScene){
  await Promise.all(pages.map(async p=>{
   const frame=p.frameLocator('iframe')
-  await frame.locator('#arena[data-scene="'+expectScene+'"]').waitFor()
+  await frame.locator('#arena[data-scene="'+scene+'"]').waitFor()
   const dimensions=await frame.locator('#arena .arena-bg').evaluate(async node=>{
    const url=/url\("?(data:image\/webp;base64,[a-z0-9+/=]+)"?\)/i.exec(getComputedStyle(node).backgroundImage)?.[1]
    if(!url)return null
@@ -48,7 +49,7 @@ try{
   const sessions=new Map(credentials.map((value,index)=>[value,accounts[index]]))
   let service
   const boot=()=>startPvpQaLobby({enabled:true,accounts,lookupAccount:cookie=>sessions.get(cookie),
-   ownTeam,lookup,lookupTarget,directory})
+   ownTeam,lookup,lookupTarget,directory,singleMap})
   async function request(cookie,path,body,redirect='manual'){
    const r=await fetch(service.origin+path,{method:body===undefined?'GET':'POST',redirect,
     headers:{Cookie:cookie,...(body===undefined?{}:{'Content-Type':'application/json'})},
@@ -72,6 +73,17 @@ try{
    return page
   }
   const enter=(page,type)=>page.getByRole('button',{name:type==='ranked'?'进入排位匹配':'进入友谊邀战',exact:true}).click()
+  async function boardBytes(cookie,scene=expectScene){
+   const r=await fetch(service.origin+'/pvp/arena',{headers:{Cookie:cookie}})
+   assert.equal(r.status,200)
+   assert.match(r.headers.get('content-security-policy'),/img-src data:; connect-src 'none'/)
+   const body=await r.text()
+   const scenes=[...body.matchAll(/\.arena\[data-scene="([a-z-]+)"\] \.arena-bg\{background-image:linear-gradient/g)].map(x=>x[1])
+   if(singleMap&&scene)assert.deepEqual(scenes,[scene])
+   else assert.equal(scenes.length,5)
+   for(const account of accounts)assert(!body.includes(account))
+   return Buffer.byteLength(body)
+  }
   async function snapshot(cookie){
    const s=await request(cookie,'/pvp/snapshot')
    assert.equal(s.status,200)
@@ -95,6 +107,7 @@ try{
     await a.getByRole('button',{name:'开始真人匹配'}).click()
     await a.getByText(/正在等待同段真人/).waitFor()
     const waiting=await request(credentials[0],'/pvp/queue')
+    if(singleMap)await boardBytes(credentials[0],null)
     await a.getByRole('link',{name:'返回游戏大厅'}).click()
     await a.getByRole('button',{name:'继续排队',exact:true}).click()
     await a.getByText(/正在等待同段真人/).waitFor()
@@ -116,7 +129,9 @@ try{
    }
    await Promise.all(first.map(p=>p.frameLocator('iframe').locator('#arena[data-committed-seq="0"]').waitFor()))
    crypto.randomUUID=originalRandomUUID;syncBuiltinESMExports()
+   if(singleMap){await Promise.all(first.map(p=>p.reload()));await Promise.all(first.map(p=>p.frameLocator('iframe').locator('#arena[data-committed-seq="0"]').waitFor()))}
    if(expectScene)await verifyMap(first)
+   const bytes=expectScene?await Promise.all(credentials.slice(0,2).map(c=>boardBytes(c))):[]
    for(let i=0;i<2;i++)await draft(first[i],i,i?'横扫':'普攻')
    const saved=await Promise.all(credentials.slice(0,2).map(snapshot))
    assert.equal(saved[0].battleId,saved[1].battleId)
@@ -157,6 +172,8 @@ try{
    if(expectScene){
     assert.equal(saved[0].battleId,fixed)
     await verifyMap(again)
+    assert.deepEqual(await Promise.all(credentials.slice(0,2).map(c=>boardBytes(c))),bytes)
+    console.log('board '+mode+' '+(singleMap?'single':'fallback')+': '+bytes.join('/')+' response bytes')
     console.log('PASS Edge 1280/390 V3 '+mode+': '+expectScene+' WebP decoded, same in both windows after cold gateway restart')
    }
    const restored=await Promise.all(credentials.slice(0,2).map(snapshot))
@@ -166,6 +183,44 @@ try{
     const publicFrame=await request(credentials[i],'/pvp/arena-state')
     assert.equal(publicFrame.payload.last,null)
     assert.doesNotMatch(JSON.stringify(publicFrame.payload),/"actions"|"own"|"seed"/)
+   }
+   if(singleMap&&mode==='ranked'&&process.argv.includes('--cross-room')){
+    let pair=restored
+    for(let turn=0;turn<12&&!pair[0].outcome;turn++){
+     const votes=await Promise.all(pair.map(async(s,i)=>{
+      const target=s.state.pets.find(p=>p.side!==s.side&&p.hp).id
+      const actions=s.state.pets.filter(p=>p.side===s.side&&p.hp).map(p=>({actor:p.id,move:'hit',target}))
+      const d=await request(credentials[i],'/pvp/draft',{battleId:s.battleId,turn:s.turn,revision:s.own.revision,actions})
+      assert.equal(d.status,200)
+      return {battleId:s.battleId,turn:s.turn,revision:d.payload.revision,requestId:originalRandomUUID()}
+     }))
+     const settled=await Promise.all(votes.map((v,i)=>request(credentials[i],'/pvp/confirm',v)))
+     assert(settled.every(v=>v.status===200))
+     pair=await Promise.all(credentials.slice(0,2).map(snapshot))
+    }
+    assert(pair[0].outcome)
+    const getFrame=p=>p.frames().find(f=>f!==p.mainFrame())
+    await Promise.all(again.map(p=>getFrame(p).evaluate(()=>window.__oldMapDocument=true)))
+    await Promise.all(again.map(p=>p.locator('#leave').click()))
+    await Promise.all(again.map(p=>p.waitForURL('**/lobby')))
+    await Promise.all(again.map(p=>enter(p,'ranked')))
+    await Promise.all(credentials.slice(0,2).map(c=>boardBytes(c,null)))
+    const newScene=expectScene==='guanshan-mid-cloister'?'kunlun-seal-wind-pass':'guanshan-mid-cloister'
+    const newBattle=Array.from({length:64},(_,i)=>'0be1d203-7fae-46c0-b829-'+i.toString(16).padStart(12,'0'))
+      .find(battleId=>chooseHumanPvpMap({battleId,season:'QA-resume-season',mapVersion:HUMAN_PVP_MAP_V3}).id===newScene)
+    assert(newBattle)
+    crypto.randomUUID=(...args)=>new Error().stack.includes('matchHuman')?newBattle:originalRandomUUID(...args)
+    syncBuiltinESMExports()
+    await Promise.all(again.map(p=>p.locator('#join').click()))
+    await verifyMap(again,newScene)
+    crypto.randomUUID=originalRandomUUID;syncBuiltinESMExports()
+    for(const p of again)assert.equal(await getFrame(p).evaluate(()=>window.__oldMapDocument),undefined)
+    const second=await Promise.all(credentials.slice(0,2).map(snapshot))
+    assert(second.every(v=>v.battleId===newBattle&&v.turn===1&&v.seq===0&&v.own.actions.length===0))
+    await Promise.all(again.map(p=>p.reload()))
+    await verifyMap(again,newScene)
+    await Promise.all(credentials.slice(0,2).map(c=>boardBytes(c,newScene)))
+    console.log('PASS Edge same windows: terminal leave -> new map, waiting fallback -> visible round, new matched reload single map')
    }
    assert.deepEqual(outside,[]);assert.deepEqual(errors,[])
    console.log(mode+' 1280/390: actual lobby resume after gateway restart and token rotation; same authenticated room/deadline/private drafts; expired session and cross-mode switch rejected.')

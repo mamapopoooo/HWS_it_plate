@@ -31,7 +31,7 @@ export function readQaLaunchCommit(cwd=new URL('../../',import.meta.url)){
 }
 
 export async function startPvpQaLobby({enabled=false,accounts,lookupAccount,lookup,ownTeam,lookupTarget,readOwnContactCode,
- directory,turnMs,maxWaitMs,fallback,deadlineMirror,supportLoadout,starter,lookupFriendly,qaRankSeason=null}={}){
+ directory,turnMs,maxWaitMs,fallback,deadlineMirror,supportLoadout,starter,lookupFriendly,qaRankSeason=null,singleMap=false}={}){
  if(!enabled||process.env.NODE_ENV!=='development'||!Array.isArray(accounts)||
     new Set(accounts).size!==accounts.length||typeof lookupAccount!=='function')throw Error('QA lobby disabled')
  const launchCommit=readQaLaunchCommit()
@@ -43,7 +43,7 @@ export async function startPvpQaLobby({enabled=false,accounts,lookupAccount,look
  const ranked=openMatchedHumanPvp({enabled:true,db:rankDb,lookup,directory:rankRoot,turnMs,fallback,deadlineMirror,maxWaitMs,rankReview})
  const credentials=Object.fromEntries(modes.map(mode=>[mode,new Map(accounts.map(actor=>[actor,'qa_host='+randomUUID()]))]))
  const inspectCookie=mode=>raw=>[...credentials[mode]].find(([,value])=>value===raw)?.[0]
- const view=createHumanPvpArenaViews()
+ const view=createHumanPvpArenaViews({singleMap:singleMap===true})
  const rankServer=await startHumanPvp({enabled:true,accounts,matchService:ranked,ownTeam,lookupAccount:inspectCookie('ranked'),arena:view})
  const prepareRoster=starter?(left,right)=>{
   const parties=[left,right].map(actor=>lookupFriendly(actor,ownTeam(actor)))
