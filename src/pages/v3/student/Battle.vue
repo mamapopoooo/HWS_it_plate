@@ -67,6 +67,7 @@
       </div>
     </div>
 
+    <component :is="pveTrialEntry" v-if="pveTrialEntry" :port="pveTrialPort" />
     <div class="action-area">
       <button class="start-btn" type="button" disabled>正式对战尚未开放</button>
       <p role="status">可浏览自己的宠物并在此页准备阵容。阵容不会提交，不扣积分，不计战绩。</p>
@@ -79,9 +80,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, defineAsyncComponent } from 'vue'
 import { useGameStore, type V3PlayerPet } from '@/stores/game'
 import { getTrigram } from '@/config/gameConfig'
+
+const pveTrialPort = Number(import.meta.env.VITE_MOJING_PVE_TRIAL_PORT)
+const pveTrialEntry = import.meta.env.DEV && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1' &&
+  Number.isInteger(pveTrialPort) && pveTrialPort >= 1024 && pveTrialPort <= 65535
+  ? defineAsyncComponent(() => import('./PveLocalTrial.vue'))
+  : null
 
 const gameStore = useGameStore()
 
