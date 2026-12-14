@@ -84,9 +84,9 @@ try{
   await p.locator('#commit').click()
   const r=await response;assert.equal(r.status(),200,await r.text());return r.json()
  }
- await p.goto(app.url);await stageBtn(1).waitFor();assert(await stageBtn(1).isDisabled())
+ await p.goto(app.url);await round(1);assert.equal(await stageBtn(1).count(),0)
  await post('start',{stage:'tower-1'},400)
- for(const id of ['story-1','story-focus','story-ward','story-heal','story-boss'])await finish(await begin(id),id==='story-boss'?{coin:20,xp:30}:{coin:10,xp:15})
+ for(const id of ['story-1','story-focus','story-ward','story-heal','story-boss'])await finish(id==='story-1'?await get():await begin(id),id==='story-boss'?{coin:20,xp:30}:{coin:10,xp:15})
  const first=await get()
  assert.equal(first.coin,60);assert.deepEqual(first.roster.map(x=>x.xp),[90,90,90])
  assert.deepEqual(first.map.filter(x=>x.id.startsWith('tower-')).map(x=>x.unlocked),[true,...Array(9).fill(false)])

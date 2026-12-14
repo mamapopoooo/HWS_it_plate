@@ -18,7 +18,10 @@ try{
   const get=()=>ctx.request.get(app.url+'/state').then(r=>r.json())
   const button=id=>p.locator('[data-stage="'+id+'"]')
   const round=number=>p.waitForFunction(n=>document.querySelector('#turn')?.textContent.includes('第 '+n+' 回合'),number)
-  const start=async id=>{await button(id).click();await round(1)}
+  const start=async id=>{
+   if(id==='story-1'&&(await get()).room?.stage===id){await round(1);return}
+   await button(id).click();await round(1)
+  }
   const choose=async(pet,move,target)=>{
    await p.locator('#move-'+pet).selectOption(move)
    await p.locator('#target-'+pet).selectOption(target)
@@ -45,14 +48,14 @@ try{
   }
   const small={coin:10,xp:15}, boss={coin:20,xp:30}
   try{
-   await p.goto(app.url);await button('story-1').waitFor()
+   await p.goto(app.url);await round(1)
    assert(await p.locator('#heritage').isHidden());assert.equal(await p.locator('#heritage-food-art').getAttribute('src'),null)
-   assert(await button('zhange-listen').isDisabled());assert(await button('tower-1').isDisabled())
+   assert.equal(await button('zhange-listen').count(),0);assert.equal(await button('tower-1').count(),0)
    for(const id of ['story-1','story-focus','story-ward','story-heal','story-boss']){
     await start(id);await finish(id==='story-boss'?boss:small)
    }
-   await p.locator('[data-stage="zhange-listen"]:enabled').waitFor();assert(await button('tower-1').isEnabled())
-   assert(await button('zhange-boss').isDisabled())
+   await p.locator('[data-stage="zhange-listen"]:enabled').waitFor();assert.equal(await button('tower-1').count(),0);assert((await get()).map.find(s=>s.id==='tower-1').unlocked)
+   assert.equal(await button('zhange-boss').count(),0)
    await start('zhange-listen')
    await p.getByText(/攻击预告：听石影（击石鸣 · 重击） → 狰/).waitFor()
    await choose('p3','ward','p1')
@@ -99,7 +102,7 @@ try{
    const complete=await get()
    assert.equal(complete.coin,120);assert.deepEqual(complete.roster.map(x=>x.xp),[180,180,180])
    assert(complete.map.filter(x=>x.id.startsWith('zhange-')).every(x=>x.cleared))
-   await p.locator('#heritage').waitFor();await p.waitForFunction(()=>document.querySelector('#heritage-food-art').naturalWidth===736)
+   await p.locator('#story-drawer > summary').click();await p.locator('#heritage').waitFor();await p.waitForFunction(()=>document.querySelector('#heritage-food-art').naturalWidth===736)
    assert.equal(await p.locator('#heritage-food h3').innerText(),'朱家角镇 · 灰汤粽制作技艺')
    assert.equal(await p.locator('#heritage-boat h3').innerText(),'盈浦街道 · 端午划龙舟习俗')
    assert.equal(await p.locator('#heritage a[href^="https://www.shqp.gov.cn/"]').count(),2)
@@ -107,11 +110,12 @@ try{
    assert(!complete.map.find(x=>x.id==='tower-1').cleared)
    await p.locator('#lore summary').click()
    await p.locator('#chapter-interlude').waitFor(); assert.match(await p.locator('#chapter-interlude').innerText(),/风物驿站/)
-   await start('zhange-boss');await finish(null)
+   assert.equal((await ctx.request.post(app.url+'/start',{data:{stage:'zhange-boss'}})).status(),200)
+   await p.reload();await round(1);await finish(null)
    assert.equal((await get()).coin,120)
    await start('tower-1');await finish({coin:5,xp:15})
    await p.reload();await p.getByText('测试灵币：125',{exact:true}).waitFor()
-   await p.locator('#heritage').waitFor()
+   await p.locator('#story-drawer > summary').click();await p.locator('#heritage').waitFor()
    const archive=p.locator('#chapter-archive details[data-entry="zhange-boss"]')
    await archive.locator('summary').click()
    await archive.getByText(/五条尾巴、一只角/).waitFor()

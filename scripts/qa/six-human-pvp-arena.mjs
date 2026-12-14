@@ -21,7 +21,20 @@ export function renderHumanPvpBoard(){
  const timeline=/^.*byId\("timeline"\)\.innerHTML=.*$/m
  if(!timeline.test(board))throw Error('Missing legacy local timeline')
  board=board.replace(timeline,'   byId("timeline").replaceChildren();')
- board=onceReplace(board,'<title>','<style>.hud-bottom,#timeline{display:none!important}#arena:not([data-committed-seq]){visibility:hidden}#authoritative-side{font-size:12px}</style><title>')
+ board=onceReplace(board,'<title>',`<style>.hud-bottom,#timeline{display:none!important}#arena:not([data-committed-seq]){visibility:hidden}#authoritative-side{font-size:12px}
+ .game #arena .pet .identity.pvp-nameplate{display:flex;flex-direction:column;align-items:stretch;gap:2px;height:auto;min-height:0;
+ width:clamp(54px,12vw,89px);padding:2px 3px;border:1px solid #9eb29478;background:#102723e8;border-radius:5px}
+ .game #arena .pet .pvp-nameplate-stack{display:flex;flex-direction:column;align-items:stretch;gap:1px}
+ .game #arena .pet .pvp-nameplate-stack b{font-size:clamp(10px,2.65vw,13px);line-height:12px}
+ .game #arena .pet .pvp-nameplate-stack progress{width:100%;height:5px;margin:0}
+ .game #arena .pet .pvp-nameplate-stack .vital-bars{width:100%;height:8px;margin:0}
+ .game #arena .pet .pvp-nameplate-stack .vital-bars progress{height:4px}
+ .game #arena .pet .pvp-nameplate .hp{font-size:clamp(8px,2.5vw,11px)!important;line-height:11px}
+ @media(max-width:355px){
+  .game #arena .side:not(.enemy) .pet:nth-child(2) .identity.pvp-nameplate{left:6px}
+  .game #arena .side.enemy .pet:nth-child(2) .identity.pvp-nameplate{left:-6px}
+ }
+ </style><title>`)
  board=onceReplace(board,'墨境 · 六宠演练</h1>','墨境 · 真人战场回放</h1>')
  return onceReplace(board,scriptEnd,scriptEnd+'<script>\n'+inject+'\n'+scriptEnd)
 }

@@ -37,7 +37,7 @@ try{
     assert.match(await entry.getAttribute('rel'),/noopener/)
     const popup=page.waitForEvent('popup');await entry.click()
     const trial=await popup
-    await trial.locator('[data-stage=story-1]').click()
+    await trial.locator('#turn').getByText(/第 1 回合/).waitFor()
     await trial.locator('#commit').waitFor()
     const state=await trial.request.get(app.story+'/state').then(r=>r.json())
     assert.equal(state.room.stage,'story-1');assert.equal(state.coin,0)

@@ -54,9 +54,58 @@ meter{width:100%;height:18px}.foe meter{accent-color:#eda499}#battle:not([hidden
 .heritage-grid h3{margin:0 0 8px;font-size:1rem}.heritage-grid a{color:#ffe09c}
 .heritage-grid figure{margin:0}.heritage-grid figure img{max-width:100%;width:100%;height:auto;display:block;border-radius:8px}
 .heritage-grid figcaption{font-size:.78rem;color:#d3dcd1;margin:.25rem 0}
+
+/* The battlefield is the page; scene, copy, combat HUD and progression share one viewport. */
+:root{background:#101d1b}body{max-width:none;margin:0;padding:0}
+main{width:100%;min-height:100dvh}
+#stage-art{height:100dvh;min-height:430px;margin:0;aspect-ratio:auto;border:0;border-radius:0;background:#263e38}
+#stage-art .terrain{object-position:center 55%}
+#stage-art::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#10201be6 0%,#10201b33 24%,transparent 40%,transparent 64%,#101d1bf5 100%)}
+#scene-top,#scene-bottom{position:absolute;inset-inline:0;z-index:6;padding:clamp(8px,2vw,20px)}
+#scene-top{top:0}#scene-bottom{bottom:0}
+#scene-top h1{font-size:clamp(16px,3vw,30px);margin:0 0 3px}
+#lead,#turn,#wallet,#roster,#notice,#message{margin:2px 0}
+#lead,#turn,#wallet,#roster{font-size:clamp(11px,1.4vw,16px)}
+#lead{max-width:68ch;text-shadow:0 1px 3px #000}
+#message,#notice,#turn{text-shadow:0 1px 2px #000}
+#scene-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#stages:empty,#cards:empty{display:none}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:700px}
+#cards .pet{min-width:0;padding:0;border:0;background:transparent}
+#cards select{width:calc(50% - 8px);box-sizing:border-box;color:#fff;font-size:clamp(11px,1.3vw,16px)}
+#figures{position:absolute;inset:clamp(100px,18%,153px) 0 clamp(112px,24%,202px)}
+#stage-art .figure{width:14%;height:51%;display:block;container-type:inline-size}
+#stage-art .figure .sprite{position:absolute;inset:auto 0 0;display:grid;place-items:end center;height:min(100%,100cqw)}
+#stage-art .figure img{object-position:center bottom}
+#stage-art .figure[data-id=p1]{left:12%;bottom:19%}#stage-art .figure[data-id=p2]{left:27%;bottom:5%}#stage-art .figure[data-id=p3]{left:42%;bottom:31%}
+#stage-art .figure[data-id=e1]{left:88%;bottom:19%}#stage-art .figure[data-id=e2]{left:73%;bottom:5%}#stage-art .figure[data-id=e3]{left:58%;bottom:31%}
+#stage-art .figure[data-down=true]{opacity:1}#stage-art .figure[data-down=true] .sprite{opacity:.32}
+#stage-art .figure[data-foe-art] img{transform:none}
+#stage-art .figure[data-foe-art=zheng-shadow] img{transform:scaleX(-1)}
+#stage-art .figure:before{left:16%;bottom:0}
+.figure .vitals{position:absolute;inset-inline:0;bottom:min(100%,100cqw);text-align:center;font-size:clamp(9px,1.35vw,17px);text-shadow:0 1px 2px #000,0 0 5px #000}
+.figure .vitals .health-meter{height:9px;width:100%}
+.figure .battle-name{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#fff}
+.figure .battle-name[data-marked=true]{color:#ffe48a}
+.figure .vital-numbers{line-height:1.16;font-weight:700}
+#stage-art .battle-fx,#stage-art .shield-orb{top:calc(100% - min(50%,50cqw))}
+#stage-art .shield-orb,#stage-art .battle-fx[data-fx=ward]{max-height:min(100%,100cqw);max-width:100%}
+.combat-values{position:absolute;inset-inline:0;bottom:calc(min(100%,100cqw) + 2.6em);z-index:7;text-align:center;pointer-events:none;font-weight:800;font-size:clamp(9px,1.6vw,20px);text-shadow:0 1px 3px #000,1px 0 #000,-1px 0 #000}
+.combat-values span{display:block}.combat-values [data-kind=damage]{color:#ffad96}.combat-values [data-kind=heal]{color:#9bffad}.combat-values [data-kind=shield]{color:#fff2a7}
+#story-drawer{position:absolute;top:clamp(103px,20%,165px);right:8px;left:auto;width:min(470px,calc(100% - 16px));max-height:52%;overflow:auto;z-index:9;background:#172b28f5;padding:8px;border-radius:8px;color:#f0fff6}
+#story-drawer:not([open]){width:auto;max-width:calc(100% - 16px);background:#142220ed}
+#story-drawer section{margin:5px 0;padding:6px}
+#battle-log{position:absolute;z-index:8;right:8px;bottom:100%;max-width:min(520px,calc(100% - 16px));background:#172b28f5;padding:5px 8px;border-radius:8px}
+#events{max-height:25dvh;overflow:auto;padding-inline-start:1.4em;margin:.25em 0}
+@media(max-width:580px){#cards select{width:100%;margin:2px 0;padding:3px 1px}#scene-actions button{padding:4px 6px;margin:2px 0}#stage-art .figure .health-meter{height:6px}#figures{inset-block:25% 32%}.figure .shield-track{height:3px}#roster{display:none}}
+@media(max-height:525px) and (min-width:581px){#figures{inset-block:25% 31%}#scene-top,#scene-bottom{padding-block:5px}#cards select{padding-block:3px;margin-block:1px}}
+
+#battle{border:0;margin:0;padding:0}
 </style>
-<main><h1>山海行记</h1><p>仅本机试玩 · 昆仑守卷、章莪听石与观山塔十层。借用三宠，无需账号。测试灵币不能购买真实物品。 <span id="save-mode"></span></p>
-<section aria-label="关卡"><h2>剧情与爬塔</h2><div id="stages"></div><p id="wallet"></p><p id="roster"></p><p id="tower-keepsakes" hidden></p></section>
+
+<main><section id="battle" aria-label="山海行记战场"><div id="stage-art" aria-label="全屏战场"><img class="terrain" src="/art/kunlun-gate.webp" alt="昆仑山门与石坪"><div id="figures"></div>
+<header id="scene-top"><h1 id="stage">山海行记</h1><p id="lead"></p><p id="turn"></p><p id="wallet"></p><p id="roster"></p><span id="save-mode" hidden></span><p id="tower-keepsakes" hidden></p></header>
+<details id="story-drawer" hidden><summary>剧情与图鉴</summary><details id="lore" hidden><summary>展开图鉴</summary><p id="loreText"></p><p id="chapter-interlude" hidden></p></details>
 <section id="chapter-archive" hidden><h2>章莪图鉴与风物驿站</h2><div id="chapter-entries"></div></section>
 <section id="heritage" aria-labelledby="heritage-title" hidden>
 <h2 id="heritage-title">风物驿站 · 青浦的端午</h2>
@@ -75,10 +124,12 @@ meter{width:100%;height:18px}.foe meter{accent-color:#eda499}#battle:not([hidden
 </article>
 </div>
 </section>
-<p id="notice" role="alert"></p>
-<section id="battle" hidden><h2 id="stage"></h2><p id="lead"></p><p id="turn"></p><div id="stage-art" aria-label="战场美术预览"><img class="terrain" src="/art/kunlun-gate.webp" alt="昆仑山门与石坪"><div id="figures"></div></div><div id="cards"></div><p id="message" role="status"></p>
-<button id="commit">执行本轮</button><details id="lore" hidden><summary>展开图鉴</summary><p id="loreText"></p><p id="chapter-interlude" hidden></p></details><ol id="events" aria-label="行动记录"></ol></section>
-</main>
+
+</details>
+<footer id="scene-bottom"><p id="notice" role="alert"></p><p id="message" role="status"></p><div id="cards"></div>
+<div id="scene-actions"><button id="commit" hidden>执行本轮</button><div id="stages"></div></div>
+<details id="battle-log" hidden><summary>行动记录</summary><ol id="events" aria-label="行动记录"></ol></details></footer>
+</div></section></main>
 <script>
 const $=id=>document.getElementById(id)
 const make=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el}
@@ -97,7 +148,7 @@ async function command(path,body){
   // Read-only snapshots (including a refresh) may contain a log, but never replay effects.
   if(path==='/turn'&&room?.id===body.id&&room.round===body.round+(room.result?0:1)){
    const key=room.id+':'+body.round
-   if(key!==lastEffectKey){lastEffectKey=key;if(!reduced.matches)effects=room.events}
+   if(key!==lastEffectKey){lastEffectKey=key;effects=room.events}
   }
  }catch(e){$('notice').textContent=e.message}
  finally{busy=false;if(current)render(effects)}
@@ -109,10 +160,11 @@ function render(effects){
  $('tower-keepsakes').textContent='塔试炼纪念（测试） · '+current.towerKeepsakes.join('、')
  $('roster').textContent=current.roster.map(p=>p.name+' '+p.xp+' 经验').join('　')
  const room=current.room, inProgress=room&&!room.result
- $('stages').replaceChildren(...current.map.map(s=>{
-  const b=make('button',s.label+(s.cleared?'（已通关）':s.unlocked?'':'（未解锁）'));b.dataset.stage=s.id
-  b.disabled=!s.unlocked||!!inProgress;b.onclick=()=>command('/start',{stage:s.id});return b
- }))
+ const first=current.map.find(x=>x.unlocked&&!x.cleared)
+ const path=!room?(first?.id??current.map[0]?.id):room.result==='win'?first?.id:room.result?room.stage:null
+ const action=path?make('button',!room?(first?.id===current.map[0]?.id?'开始第一关':first?'继续挑战':'从第一关重玩'):room.result==='win'?'下一关':'重新挑战'):null
+ if(action){action.dataset.stage=path;action.onclick=()=>command('/start',{stage:path})}
+ $('stages').replaceChildren(...(action?[action]:[]))
  const lessons=current.map.filter(x=>x.id.startsWith('zhange-')&&x.cleared)
  const archive=$('chapter-entries')
  const expanded=new Set([...archive.querySelectorAll('details[open]')].map(x=>x.dataset.entry))
@@ -126,7 +178,7 @@ function render(effects){
   if(x.interlude)d.append(make('p',x.interlude))
   return d
  }))
- $('battle').hidden=!room
+ $('story-drawer').hidden=!room||(!room.result&&!lessons.length)
  if(!room)return
  const s=current.map.find(s=>s.id===room.stage)
  $('stage').textContent=s.label;$('lead').textContent=s.lead
@@ -135,7 +187,7 @@ function render(effects){
  $('chapter-interlude').hidden=room.result!=='win'||!s.interlude;$('chapter-interlude').textContent=s.interlude??''
  $('message').textContent=room.result==='win'?(room.reward?'首通：+'+room.reward.coin+' 灵币，每只参战宠 +'+room.reward.xp+' 经验':'重复通关，已领过首通奖励'):room.result==='loss'?'挑战未通过，可免费重试':room.result==='draw'?'到达回合上限，可免费重试':'敌方将集中攻击血量最低的己方灵宠。'
  $('commit').hidden=!!room.result;$('commit').disabled=!!room.result
- const names=Object.fromEntries(room.state.pets.map(p=>[p.id,p.name]))
+ const names=Object.fromEntries(room.state.pets.map(p=>[p.id,p.id==='p2'?'赤鱬':p.name]));$('battle-log').hidden=!room.events.length
  if(room.warnings.length)$('message').textContent='攻击预告：'+room.warnings.map(x=>names[x.actor]+(x.signal?'（'+x.signal+'）':'')+' → '+(x.target===null?'全体己方':names[x.target])).join('；')
  $('events').replaceChildren(...room.events.map(e=>make('li',names[e.actor]+' → '+(names[e.target]??'全体')+'：'+({heal:'治疗 +'+e.amount,shield:'护盾 +'+e.amount,damage:'伤害 '+e.loss+(e.absorbed?'，护盾挡 '+e.absorbed:'')+(e.ko?'，倒下':''),cancelled:'未出手',target_down:'目标已倒下'})[e.kind])))
  const tower=s.id.startsWith('tower-'), terrain=$('stage-art').querySelector('.terrain')
@@ -154,33 +206,24 @@ function render(effects){
    const kind=(s.id==='tower-5'||s.id==='tower-10')&&p.id==='e1'?'boss':/风|涧|回泉/.test(p.name)?'wind':'stone'
    figure.dataset.foeArt=kind;art.src='/art/'+kind+'foe.webp';art.alt=p.name
   }
-  figure.append(art)
+  const sprite=make('div');sprite.className='sprite';sprite.append(art);figure.append(makeVitals(p,room.warnings.some(x=>x.target===p.id)),sprite)
   if(p.hp&&p.shield){const orb=make('span');orb.className='shield-orb';orb.setAttribute('aria-hidden','true');figure.append(orb)}
-  return figure
+  figure.classList.toggle('foe',p.side==='enemy');return figure
  }))
- paintEffects(effects)
- $('cards').replaceChildren(...room.state.pets.map(p=>{
+ paintNumbers(effects);if(!reduced.matches)paintEffects(effects)
+ $('cards').replaceChildren(...room.state.pets.filter(p=>p.side==='player'&&p.hp&&!room.result).map(p=>{
   const card=make('div');card.className='pet '+(p.side==='enemy'?'foe':'');card.dataset.pet=p.id;card.dataset.marked=String(room.warnings.some(x=>x.target===p.id))
-  const title=make('strong',p.name+(card.dataset.marked==='true'?'（被点名）':''))
-  const meter=make('meter');meter.className='health-meter';meter.max=p.max;meter.value=p.hp;meter.setAttribute('aria-label',p.name+' 血量')
-  const vitals=make('div');vitals.className='vitals';vitals.append(meter)
-  if(p.hp&&p.shield){
-   const track=make('div'),fill=make('span');track.className='shield-track';track.setAttribute('aria-hidden','true')
-   fill.className='shield-fill';fill.style.width=Math.min(100,p.shield/p.max*100)+'%';track.append(fill);vitals.append(track)
-  }
-  const numbers=make('div',p.hp+(p.shield?' (+'+p.shield+')':'')+' / '+p.max);numbers.className='vital-numbers'
-  card.append(title,vitals,numbers)
   if(p.side==='player'&&p.hp&&!room.result){
    const move=make('select'),target=make('select')
    move.id='move-'+p.id;target.id='target-'+p.id
-   move.setAttribute('aria-label',p.name+'招式');target.setAttribute('aria-label',p.name+'目标')
+   move.setAttribute('aria-label',names[p.id]+'招式');target.setAttribute('aria-label',names[p.id]+'目标')
    const cost={hit:0,cleave:20,heal:25,ward:15}
    for(const m of p.skills){const o=make('option',current.names[m]+' · '+cost[m]);o.value=m;move.append(o)}
    const targets=()=>{
     const side=['heal','ward'].includes(move.value)?'player':'enemy'
     target.disabled=move.value==='cleave'
     target.replaceChildren(...(target.disabled?[new Option('全体','')]:
-     room.state.pets.filter(t=>t.side===side&&t.hp).map(t=>new Option(t.name,t.id))))
+     room.state.pets.filter(t=>t.side===side&&t.hp).map(t=>new Option(names[t.id],t.id))))
    }
    move.onchange=targets;targets();card.append(move,target)
   }
@@ -192,6 +235,36 @@ function render(effects){
   command('/turn',{id:room.id,round:room.round,choices})
  }
 }
+
+function makeVitals(p,marked){
+ const box=make('div');box.className='vitals';box.dataset.pet=p.id
+ const name=make('strong',p.id==='p2'?'赤鱬':p.name);name.className='battle-name';name.dataset.marked=String(marked)
+ if(marked){name.title='被点名';name.setAttribute('aria-label',name.textContent+'（被点名）')}
+ const meter=make('meter');meter.className='health-meter';meter.max=p.max;meter.value=p.hp;meter.setAttribute('aria-label',name.textContent+' 血量')
+ const numbers=make('div',p.hp+(p.shield?' (+'+p.shield+')':'')+' / '+p.max);numbers.className='vital-numbers'
+ box.append(name,numbers,meter)
+ if(p.hp&&p.shield){
+  const track=make('div'),fill=make('span');track.className='shield-track';track.setAttribute('aria-hidden','true')
+  fill.className='shield-fill';fill.style.width=Math.min(100,p.shield/p.max*100)+'%';track.append(fill);box.append(track)
+ }
+ return box
+}
+function paintNumbers(events){
+ const figures=new Map([...$('figures').children].map(x=>[x.dataset.id,x]))
+ for(const e of events){
+  const target=figures.get(e.target)
+  if(!target||!['damage','heal','shield'].includes(e.kind))continue
+  const amount=e.kind==='damage'?'−'+e.loss+(e.absorbed?'（挡 '+e.absorbed+'）':''):
+   (e.kind==='heal'?'治疗 +':'护盾 +')+e.amount
+  const stack=target.querySelector('.combat-values')??make('div')
+  stack.className='combat-values'
+  const line=make('span',amount);line.dataset.kind=e.kind;stack.append(line)
+  target.append(stack)
+ }
+ // Keep the values in the action log after the floating result clears.
+ for(const n of $('figures').querySelectorAll('.combat-values'))setTimeout(()=>n.remove(),3500)
+}
+
 const directMoves=new Set(['hit','bite','thorn','swoop'])
 function paintEffects(events){
  const figures=new Map([...$('figures').children].map(x=>[x.dataset.id,x])), offsets=new Map()
@@ -207,5 +280,9 @@ function paintEffects(events){
   node.addEventListener('animationend',()=>node.remove(),{once:true});target.append(node)
  }
 }
-command('/state')
+async function boot(){
+ await command('/state')
+ if(current&&!current.room&&!current.map.some(x=>x.cleared))await command('/start',{stage:current.map[0].id})
+}
+boot()
 </script></html>

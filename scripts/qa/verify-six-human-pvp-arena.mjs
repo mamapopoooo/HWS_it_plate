@@ -20,6 +20,30 @@ const browser=await chromium.launch({channel:'msedge'})
 const accounts=['qa-arena-a','qa-arena-b']
 const cookies=['qa_arena=fake-left','qa_arena=fake-right']
 const lookupAccount=raw=>accounts[cookies.indexOf(raw)]??null
+const expectedNames={'left-1':'白虎','left-2':'阳鱼','left-3':'玄武','right-1':'青龙','right-2':'朱雀','right-3':'阴鱼'}
+async function assertNameplates(page){
+ const frame=page.frameLocator('iframe')
+ const labels=await frame.locator('#arena .pet').evaluateAll(items=>items.map(figure=>{
+  const badge=figure.querySelector('.pvp-nameplate'), stack=badge.querySelector('.pvp-nameplate-stack')
+  const name=stack.querySelector('b'), hp=stack.querySelector('progress'), bars=stack.querySelector('.vital-bars')??hp
+  const rect=x=>{const b=x.getBoundingClientRect();return {l:b.left,r:b.right,t:b.top,b:b.bottom}}
+  const nr=rect(name), br=rect(bars)
+  return {id:figure.dataset.publicId,name:name.textContent,hp:hp.getAttribute('aria-label'),gap:br.t-nr.b,display:rect(badge),
+   arena:rect(figure.closest('#arena')), hpGap:rect(hp).t-nr.b}
+ }))
+ assert.equal(labels.length,6)
+ for(const item of labels){
+  assert.equal(item.name,expectedNames[item.id])
+  assert.equal(item.hp,item.name+' 生命')
+  assert(item.gap>=-.1&&item.gap<=2,JSON.stringify(item))
+  assert(item.hpGap<=6,JSON.stringify(item))
+  assert(item.display.l>=item.arena.l-.3&&item.display.r<=item.arena.r+.3&&item.display.t>=item.arena.t-.3&&item.display.b<=item.arena.b+.3,JSON.stringify(item))
+ }
+ for(let i=0;i<labels.length;i++)for(let j=0;j<i;j++){
+  const a=labels[i].display,b=labels[j].display
+  assert(Math.min(a.r,b.r)-Math.max(a.l,b.l)<=.5||Math.min(a.b,b.b)-Math.max(a.t,b.t)<=.5,'nameplates overlap: '+JSON.stringify([labels[i],labels[j]]))
+ }
+}
 const makeState=()=>{
  const state=fixture().state
  for(const p of state.pets){p.max=50;p.hp=p.id==='player0'?21:50;p.skills=['hit',['cleave','heal','ward'][Number(p.id.at(-1))]]}
@@ -57,6 +81,7 @@ try {
     await page.frameLocator('iframe').locator('#arena[data-committed-seq="0"]').waitFor()
     assert.equal(await page.locator('iframe').getAttribute('sandbox'),'allow-scripts')
     assert.equal(await page.frameLocator('iframe').locator('#arena .pet:visible img').count(),6)
+    await assertNameplates(page)
     assert.ok(await page.frameLocator('iframe').locator('#step').isHidden())
     assert.ok(await page.frameLocator('iframe').locator('#timeline').isHidden())
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth))
@@ -66,7 +91,12 @@ try {
      window.__testFx=new Set()
      const check=()=>{
       const arena=document.getElementById('arena')
-      if(arena.querySelector('.shield-orb')&&arena.querySelector('.shield-bar[aria-valuenow="28"]'))window.__testFx.add('shield28')
+      const bar=arena.querySelector('.shield-bar[aria-valuenow="28"]')
+      if(arena.querySelector('.shield-orb')&&bar){
+       window.__testFx.add('shield28')
+       const stack=bar.closest('.pvp-nameplate-stack'),name=stack?.querySelector('b')
+       if(name&&bar.getBoundingClientRect().top-name.getBoundingClientRect().bottom<=2)window.__testFx.add('shieldNameplate')
+      }
       if(arena.querySelector('.heal-glow'))window.__testFx.add('heal')
       if(arena.querySelector('.strike-mark'))window.__testFx.add('impact')
      }
@@ -128,6 +158,7 @@ try {
    async function equalFrame(page,packet){
     const frame=page.frameLocator('iframe')
     await frame.locator('#arena[data-committed-seq="'+packet.seq+'"]').waitFor()
+    await assertNameplates(page)
     const got=await frame.locator('#arena .pet').evaluateAll(items=>items.map(p=>[p.dataset.publicId,Number(p.dataset.hp),Number(p.dataset.shield),p.querySelector('img')?.src]).sort())
     assert.deepEqual(got.map(x=>x.slice(0,3)),packet.pets.map(p=>[p.id,p.hp,p.shield]).sort())
     return got
@@ -208,7 +239,7 @@ try {
    assert.deepEqual(await equalFrame(left,frameA),await equalFrame(right,frameB))
    for(const page of pages){
     const frame=page.frames().find(x=>x!==page.mainFrame())
-    assert.deepEqual((await frame.evaluate(()=>[...window.__testFx])).sort(),['heal','impact','shield28'])
+    assert.deepEqual((await frame.evaluate(()=>[...window.__testFx])).sort(),['heal','impact','shield28','shieldNameplate'])
     assert.ok(await frame.evaluate(()=>window.__legacyOscillators>0))
    }
    assert.deepEqual(await order(left),[])
@@ -242,7 +273,7 @@ try {
    assert.equal(hex(readFileSync(v8)),approved)
    const raw=await request(0,'/pvp/snapshot')
    assert.deepEqual(projectHumanArenaFrame({...raw,own:{actions:['private']},tie:{seed:'secret'}}),await request(0,'/pvp/arena-state'))
-   console.log(width+'x'+height+' authority arena: 6 original portraits, both real sides clicked, gold shield/bar/heal/impact observed on both screens, identical authoritative HP/shields, audio unlocked, reload no stale fx, same terminal seq '+terminal.seq+'.')
+   console.log(width+'x'+height+' authority arena: 6 original named portraits and tight, nonoverlapping HP labels, both real sides clicked, gold shield/bar/heal/impact observed on both screens, identical authoritative HP/shields, audio unlocked, reload no stale fx, same terminal seq '+terminal.seq+'.')
   }finally{
    await Promise.all(contexts.map(c=>c.close()))
    await service?.close()

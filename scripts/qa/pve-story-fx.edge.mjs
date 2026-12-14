@@ -28,7 +28,7 @@ try{
   const get=()=>ctx.request.get(app.url+'/state').then(r=>r.json())
   const clickStage=id=>p.locator('[data-stage="'+id+'"]').click()
   const round=n=>p.waitForFunction(x=>document.querySelector('#turn')?.textContent.includes('第 '+x+' 回合'),n)
-  const card=(id,part)=>p.locator('.pet[data-pet="'+id+'"] '+part)
+  const card=(id,part)=>p.locator('.vitals[data-pet="'+id+'"] '+part)
   const orb=id=>p.locator('.figure[data-id="'+id+'"] .shield-orb')
   const pauseAnimations=()=>p.waitForFunction(()=>document.getAnimations().every(a=>a.playState==='finished'||!a.effect?.target?.matches('.battle-fx')))
   const motion=()=>p.evaluate(()=>window.fxJournal)
@@ -65,7 +65,7 @@ try{
    const r=await ctx.request.post(app.url+'/'+route,{data});assert.equal(r.status(),200,await r.text());return r.json()
   }
   try{
-   await p.goto(app.url);await clickStage('story-1');await round(1)
+   await p.goto(app.url);await round(1)
 
    await choose('p1','cleave');await choose('p2','heal','p1');await choose('p3','ward','p3')
    await turn(400);await p.getByText('灵力不足',{exact:true}).waitFor()
@@ -111,6 +111,7 @@ try{
    assert.equal(await orb('p1').count(),0)
    assert.equal(await card('p1','.shield-track').count(),0)
    assert.equal(await card('p1','.vital-numbers').innerText(),'52 / 56')
+   await p.locator('#battle-log > summary').click()
    assert(await p.locator('#events').getByText(/护盾挡 28/).isVisible())
    await choose('p3','ward','p3')
    const reducedShield=(await turn()).room;await round(3)

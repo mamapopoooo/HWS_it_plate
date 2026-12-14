@@ -44,12 +44,24 @@
  function mapFor(packet){
   return new Map(split.flatMap((side,i)=>packet.pets.filter(p=>p.side===side).map((p,j)=>[p.id,display[i*3+j]])))
  }
+ function attachNameplate(figure){
+  const identity=figure.querySelector('.identity')
+  const name=identity.querySelector(':scope > b')
+  const bars=identity.querySelector(':scope > progress, :scope > .vital-bars')
+  if(!name||!bars)return // already grouped in this render
+  const group=document.createElement('span')
+  group.className='pvp-nameplate-stack'
+  identity.prepend(group)
+  group.append(name,bars)
+  identity.classList.add('pvp-nameplate')
+ }
  function layout(packet){
   const map=mapFor(packet)
   for(const p of packet.pets){
    const figure=spriteFigure(map.get(p.id))
    figure.dataset.publicId=p.id
    figure.querySelector('.standee').tabIndex=-1
+   attachNameplate(figure)
   }
   const left=arena.querySelector('.side:not(.enemy)'), right=arena.querySelector('.side.enemy')
   left.setAttribute('aria-label',packet.viewer==='player'?'左侧我方':'左侧对方')
