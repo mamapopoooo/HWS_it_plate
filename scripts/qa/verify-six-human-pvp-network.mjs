@@ -83,15 +83,23 @@ try{
  const targets=page=>page.getByRole('group',{name:'选择技能目标',exact:true})
  const names=['普攻','慢疗','急护']
  async function choose(page,index,name){
-  await pet(page,index).click()
-  await skills(page).getByRole('button',{name,exact:true}).click()
-  await targets(page).getByRole('button').first().click()
+  const card=pet(page,index)
+  // Keyboard activation avoids a moving layout retargeting a pointer between down/up.
+  await card.press('Enter')
+  assert.equal(await card.getAttribute('aria-pressed'),'true')
+  await skills(page).getByRole('button',{name,exact:true}).press('Enter')
+  const side=(await card.getAttribute('data-action-key')).split('-')[1].slice(0,-1)
+  const target=name===names[0]?(side==='player'?'enemy':'player'):side
+  await targets(page).locator('[data-action-key="target-'+target+'0"]').press('Enter')
  }
  async function save(page,index,name){
   const revision=await page.evaluate(()=>view.own.revision)
   const seen=page.waitForResponse(r=>new URL(r.url()).pathname==='/pvp/draft')
   await choose(page,index,name)
-  assert.equal((await seen).status(),200)
+  const response=await seen
+  assert.equal(response.status(),200)
+  const actor=(await pet(page,index).getAttribute('data-action-key')).slice(5)
+  assert.ok(response.request().postDataJSON().actions.some(a=>a.actor===actor&&a.move===['hit','heal','ward'][names.indexOf(name)]))
   await page.waitForFunction(previous=>view.own.revision>previous&&!busy,revision)
  }
  async function confirm(page){
@@ -119,7 +127,7 @@ try{
  await save(a,0,names[0])
  const slow=begin('/pvp/draft','drop-before')
  await choose(a,1,names[1])
- await within(slow.seen.promise,'missing held draft request')
+ assert.deepEqual((await within(slow.seen.promise,'missing held draft request')).actions.map(a=>a.actor),['player0','player1'])
  for(let i=0;i<3;i++)await save(b,i,names[i])
  await confirm(b)
  assert.deepEqual((await api(0)).own.actions.map(x=>x.actor),['player0'])
