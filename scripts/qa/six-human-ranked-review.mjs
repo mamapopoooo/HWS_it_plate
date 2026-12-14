@@ -1,4 +1,4 @@
-// HUMAN_PVP_QA_ONLY: review artifacts only, never an award or a production mount.
+// HUMAN_PVP_QA_ONLY: isolated review and optional synthetic Rank ledger; no production mount or rewards.
 import {createHash} from 'node:crypto'
 import {existsSync,lstatSync,realpathSync} from 'node:fs'
 import {basename,dirname,join} from 'node:path'
@@ -17,7 +17,11 @@ const result=(status,extra={})=>({status,rankWritten:false,rewardEnabled:false,.
 const malformed=()=>result('invalid_authority')
 const json=x=>{try{return JSON.parse(x)}catch{return null}}
 
-export function openRankedSettlementReview({enabled=false,directory,activeSeason}={}){
+const validRank=n=>Number.isSafeInteger(n)&&n>=0&&n<=1000000
+// Provisional QA rule shared by human and AI: symmetric rating update, K=32.
+const rankChange=(own,opponent,result)=>Math.round(32*(result-1/(1+10**((opponent-own)/400))))
+
+export function openRankedSettlementReview({enabled=false,directory,activeSeason,qaRank=false}={}){
  if(!enabled||process.platform!=='win32'||process.env.NODE_ENV!=='development'||typeof directory!=='string'||!text(activeSeason))
   throw Error('Ranked dry-run QA disabled')
  const root=realpathSync(directory)
@@ -34,7 +38,7 @@ export function openRankedSettlementReview({enabled=false,directory,activeSeason
   const db=new Database(safe(name),{readonly:true,fileMustExist:true})
   try{return db.transaction(()=>fn(db)).deferred()}finally{db.close()}
  }
- const auditName='review.sqlite'
+ const auditName=qaRank?'scored-review.sqlite':'review.sqlite'
  const audit=new Database(existsSync(join(root,auditName))?safe(auditName):join(root,auditName))
  audit.exec(`CREATE TABLE IF NOT EXISTS qa_ranked_reviews (
   battle TEXT PRIMARY KEY, digest TEXT NOT NULL, payload TEXT NOT NULL);
@@ -42,14 +46,31 @@ export function openRankedSettlementReview({enabled=false,directory,activeSeason
  BEGIN SELECT RAISE(ABORT,'review is immutable'); END;
  CREATE TRIGGER IF NOT EXISTS qa_ranked_reviews_no_delete BEFORE DELETE ON qa_ranked_reviews
  BEGIN SELECT RAISE(ABORT,'review is immutable'); END;`)
+ if(qaRank)audit.exec(`CREATE TABLE IF NOT EXISTS qa_rank_receipts (
+  battle TEXT NOT NULL, season TEXT NOT NULL, account TEXT NOT NULL, after_rank INTEGER NOT NULL,
+  PRIMARY KEY(battle,account));`)
+ const lastRank=qaRank&&audit.prepare('SELECT after_rank FROM qa_rank_receipts WHERE season=? AND account=? ORDER BY rowid DESC LIMIT 1')
+ const addRank=qaRank&&audit.prepare('INSERT INTO qa_rank_receipts VALUES (?,?,?,?)')
  const find=audit.prepare('SELECT digest,payload FROM qa_ranked_reviews WHERE battle=?')
  const insert=audit.prepare('INSERT INTO qa_ranked_reviews VALUES (?,?,?)')
- const record=audit.transaction((battle,digest,payload)=>{
+ const record=audit.transaction((battle,digest,report,admission,isAi)=>{
   const previous=find.get(battle)
-  if(previous)return previous.digest===digest&&previous.payload===payload?
-   result('reviewable',{digest,report:json(payload),replayed:true}):result('review_conflict')
-  insert.run(battle,digest,payload)
-  return result('reviewable',{digest,report:json(payload),replayed:false})
+  if(previous){
+   if(previous.digest!==digest)return result('review_conflict')
+   return result(qaRank?'ranked':'reviewable',{digest,report:json(previous.payload),replayed:true,rankWritten:qaRank})
+  }
+  if(qaRank){
+   const sides=isAi?['player']:['player','enemy']
+   const delta=rankChange(admission.player.rank,admission.enemy.rank,report.outcome==='draw'?0.5:report.outcome==='player'?1:0)
+   report={...report,opponentKind:isAi?'ranked-ai':'human',rank:sides.map(side=>{
+    const {account,rank}=admission[side],before=lastRank.get(report.season,account)?.after_rank??rank
+    const after=Math.max(0,before+(side==='player'?delta:-delta))
+    addRank.run(battle,report.season,account,after)
+    return {side,before,delta:after-before,after}
+   })}
+  }
+  insert.run(battle,digest,JSON.stringify(report))
+  return result(qaRank?'ranked':'reviewable',{digest,report,replayed:false,rankWritten:qaRank})
  })
  function inspect(battle,...unexpected){
   if(!id(battle)||unexpected.length)return result('invalid_request')
@@ -59,22 +80,35 @@ export function openRankedSettlementReview({enabled=false,directory,activeSeason
   if(!row)return result('not_admitted')
   const admission=json(row.room)
   if(!object(admission)||admission.battleId!==battle||!text(admission.season)||!text(admission.ruleVersion))return malformed()
-  if(admission.opponentKind==='ranked-ai')return result('policy_pending')
+  const isAi=admission.opponentKind==='ranked-ai'
+  if(isAi&&!qaRank)return result('policy_pending')
   if(admission.season!==activeSeason)return result('season_ineligible')
-  if(Object.hasOwn(admission,'opponentKind')||admission.player?.role!=='human'||admission.enemy?.role!=='human'||
-     !text(admission.player.account)||!text(admission.enemy.account)||admission.player.account===admission.enemy.account)
-    return malformed()
+  if(admission.player?.role!=='human'||!text(admission.player.account)||
+     (isAi?(admission.enemy?.role!=='ranked-ai'||!text(admission.enemy.profileId)||Object.hasOwn(admission.enemy,'account')):
+       (Object.hasOwn(admission,'opponentKind')||admission.enemy?.role!=='human'||!text(admission.enemy.account)||admission.player.account===admission.enemy.account))||
+     (qaRank&&![admission.player.rank,admission.enemy.rank].every(validRank)))return malformed()
   const state=read(battle+'.sqlite',db=>({
    room:json(db.prepare('SELECT payload FROM room WHERE slot=1').pluck().get()),
    rounds:db.prepare('SELECT battle,turn,payload FROM round_commits ORDER BY turn LIMIT 13').all()
   }))
   if(!state)return result('pending')
   const {room,rounds}=state
-  if(!object(room)||room.id!==battle||JSON.stringify(room.accounts)!==JSON.stringify([admission.player.account,admission.enemy.account])||
-     room.opponentKind!=null)return malformed()
+  const accounts=isAi?[admission.player.account]:[admission.player.account,admission.enemy.account]
+  if(!object(room)||room.id!==battle||JSON.stringify(room.accounts)!==JSON.stringify(accounts)||
+     (isAi?(room.opponentKind!=='ranked-ai'||!text(room.opponentKey)):room.opponentKind!=null))return malformed()
   if(room.outcome===null)return result('pending')
   if(!outcomes.has(room.outcome)||room.deadline!==null||!rounds.length||rounds.length>12||room.seq!==rounds.length||
      room.turn!==rounds.length||!Array.isArray(room.state?.pets)||room.state.pets.length!==6)return malformed()
+  if(qaRank){
+   const initial={energy:{player:45,enemy:45},pets:['player','enemy'].flatMap(side=>
+    (Array.isArray(admission[side].pets)?admission[side].pets:[]).map((p,i)=>({
+     id:side+i,side,hp:p.hp,max:p.hp,shield:0,speed:p.speed,skills:p.skills})))}
+   if(initial.pets.length!==6||!initial.pets.every((p,i)=>{
+    const actual=room.state.pets[i]
+    return actual?.id===p.id&&actual.side===p.side&&actual.max===p.max&&actual.hp<=p.max&&
+      actual.speed===p.speed&&JSON.stringify(actual.skills)===JSON.stringify(p.skills)
+   })||(isAi&&room.opponentKey!==hash(JSON.stringify([admission.season,admission.ruleVersion,admission.enemy.profileId,initial]))))return malformed()
+  }
   const slots=new Map(), counts={player:0,enemy:0}, hp={player:0,enemy:0}
   for(const p of room.state.pets){
    if(!p||!Object.hasOwn(counts,p.side)||!Number.isSafeInteger(p.hp)||p.hp<0||slots.has(p.id)||!text(p.id))return malformed()
@@ -102,9 +136,9 @@ export function openRankedSettlementReview({enabled=false,directory,activeSeason
    }
   }
   if(participation.size!==2)return result('not_enough_participation')
-  const payload=JSON.stringify({battleId:battle,season:admission.season,ruleVersion:admission.ruleVersion,
-   outcome:room.outcome,terminalSeq:room.seq,participation:'both'})
-  return record.immediate(battle,hash(JSON.stringify([row.room,rounds.map(x=>x.payload),payload])),payload)
+  const report={battleId:battle,season:admission.season,ruleVersion:admission.ruleVersion,
+   outcome:room.outcome,terminalSeq:room.seq,participation:'both'}
+  return record.immediate(battle,hash(JSON.stringify([row.room,rounds.map(x=>x.payload),JSON.stringify(report)])),report,admission,isAi)
  }
  return {inspect,close:()=>audit.close()}
 }

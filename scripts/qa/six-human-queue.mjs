@@ -61,7 +61,7 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
           profile.band !== opponent.band || Math.abs(profile.rank - opponent.rank) > scoreWindow ||
           new Set([...profile.pets,...opponent.pets].map(p=>p.id)).size !== 6) continue
       const battleId = randomUUID()
-      const pick = (account, p) => ({ account, pets:p.pets, role:'human' })
+      const pick = (account, p) => ({ account, pets:p.pets, role:'human', rank:p.rank })
       const room = { battleId, season:profile.season, band:profile.band, ruleVersion:profile.ruleVersion,
         player:pick(other.account, opponent), enemy:pick(account, profile) }
       putAdmission.run(battleId, now, JSON.stringify(room))
@@ -108,7 +108,7 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
     const battleId=randomUUID()
     const room={battleId,season:profile.season,band:profile.band,ruleVersion:profile.ruleVersion,
       opponentKind:'ranked-ai',settlement:'disabled',rewardEnabled:false,
-      player:{account,pets:profile.pets,role:'human'},enemy:{role:'ranked-ai',profileId:bot.profileId,pets:bot.pets}}
+      player:{account,pets:profile.pets,role:'human',rank:profile.rank},enemy:{role:'ranked-ai',profileId:bot.profileId,pets:bot.pets,rank:bot.rank}}
     putAdmission.run(battleId,now,JSON.stringify(room))
     update.run(battleId,'player',account)
     return view(get.get(account))

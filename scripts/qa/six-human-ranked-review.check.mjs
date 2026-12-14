@@ -10,6 +10,7 @@ import {createHumanPvpQueue} from './six-human-queue.mjs'
 import {buildRankedAiFallback} from './six-human-ranked-fallback.mjs'
 import {createFriendlyInvites} from './six-friendly-invites.mjs'
 import {openRankedSettlementReview} from './six-human-ranked-review.mjs'
+import {openRankedAiPvpRoom} from './six-human-ranked-room.mjs'
 
 assert.equal(process.platform,'win32')
 process.env.NODE_ENV='development'
@@ -104,9 +105,57 @@ try{
  assert.deepEqual(digest(),before)
  assert.deepEqual(auth.prepare('SELECT amount FROM mock_rank_points').pluck().all(),[2200])
  assert.deepEqual(auth.prepare('SELECT amount FROM mock_study_wallet').pluck().all(),[10])
+ review.close();review=null
+ // Three complete games from the actual server-owned AI room; equal starting Rank in all games.
+ const scoringLookup=(a,ids)=>{
+  const base=lookup(a,ids), move=a.endsWith('-win')?'bite':a.endsWith('-loss')?'thorn':'hit'
+  return {...base,pets:base.pets.map(p=>({...p,hp:2000,skills:move==='hit'?['hit']:['hit',move]}))}
+ }
+ for(const profile of profiles.values())profile.hp=2000
+ const rankingQueue=createHumanPvpQueue(auth,{lookup:scoringLookup,clock:()=>now,fallback:buildRankedAiFallback({afterMs:500,readPolicy:()=>policy})})
+ const aiResults=[]
+ for(const [suffix,move,outcome,delta] of [['win','bite','player',16],['loss','thorn','enemy',-16],['draw','hit','draw',0]]){
+  const account='rated-ai-'+suffix
+  assert.equal(rankingQueue.join(account,{teamPetIds:team(account)}).status,'waiting')
+  now+=501
+  const matched=rankingQueue.settle(account);assert.equal(matched.opponentKind,'ranked-ai')
+  const battle=matched.battleId
+  const room=openRankedAiPvpRoom({enabled:true,admission:rankingQueue.loadAdmission(battle),filename:join(root,battle+'.sqlite')})
+  try{
+   for(let turn=1;turn<=12;turn++){
+    const s=room.snapshot(account).value
+    const actions=s.state.pets.filter(p=>p.side==='player'&&p.hp>0).map(p=>({actor:p.id,move,target:s.state.pets.find(q=>q.side==='enemy'&&q.hp>0).id}))
+    const draft=room.draft(account,{battleId:battle,turn,revision:s.own.revision,actions});assert.equal(draft.status,200)
+    assert.equal(room.confirm(account,{battleId:battle,turn,revision:draft.value.revision,requestId:'qa-rank-'+turn}).status,200)
+   }
+   assert.equal(room.snapshot(account).value.outcome,outcome)
+  }finally{room.close()}
+  aiResults.push([battle,outcome,delta])
+ }
+ review=openRankedSettlementReview({enabled:true,directory:root,activeSeason:'current',qaRank:true})
+ assert.equal(review.inspect(friendlyId).status,'friendly_no_rank')
+ assert.equal(review.inspect(currentLive).status,'pending')
+ assert.equal(review.inspect(outdatedId).status,'season_ineligible')
+ const ratedHuman=review.inspect(rankedId)
+ assert.equal(ratedHuman.status,'ranked'); assert.equal(ratedHuman.report.rank.length,2)
+ assert.equal(ratedHuman.report.rank[0].delta,winner==='draw'?0:winner==='player'?16:-16)
+ assert.equal(ratedHuman.report.rank[0].delta+ratedHuman.report.rank[1].delta,0)
+ for(const [battle,outcome,delta] of aiResults){
+  const r=review.inspect(battle)
+  assert.equal(r.status,'ranked');assert.equal(r.rankWritten,true);assert.equal(r.rewardEnabled,false)
+  assert.equal(r.report.opponentKind,'ranked-ai');assert.equal(r.report.outcome,outcome)
+  assert.deepEqual(r.report.rank,[{side:'player',before:2200,delta,after:2200+delta}])
+  assert.deepEqual(review.inspect(battle),{...r,replayed:true})
+ }
+ review.close();review=openRankedSettlementReview({enabled:true,directory:root,activeSeason:'current',qaRank:true})
+ assert.equal(review.inspect(aiResults[0][0]).replayed,true)
+ const scores=new Database(join(root,'scored-review.sqlite'),{readonly:true,fileMustExist:true})
+ try{assert.equal(scores.prepare('SELECT count(*) FROM qa_rank_receipts').pluck().get(),5)}finally{scores.close()}
+ assert.deepEqual(auth.prepare('SELECT amount FROM mock_rank_points').pluck().all(),[2200])
+ assert.deepEqual(auth.prepare('SELECT amount FROM mock_study_wallet').pluck().all(),[10])
  process.env.NODE_ENV='production'
  assert.throws(()=>openRankedSettlementReview({enabled:true,directory:root,activeSeason:'current'}),/disabled/)
- console.log('PASS Windows ranked review only: authoritative two-human terminal once; season, friendly, AI, no participation and anomaly excluded; rank/wallet inputs byte-unchanged')
+ console.log('PASS Windows ranked QA: real AI win/loss/draw +16/-16/0, same human rule; restart replay once; friendly and real ledgers unchanged')
 }finally{
  review?.close();host?.close();friendly.close();auth.close()
  for(const name of readdirSync(root))unlinkSync(join(root,name))
