@@ -74,6 +74,8 @@
           </div>
         </div>
 
+        <button type="button" class="filter-btn" @click.stop="openWardrobe(pet.id)">外观</button>
+
         <!-- 觉醒按钮 -->
         <button
           v-if="pet.awakenCap == null || pet.awakening_level < pet.awakenCap"
@@ -106,6 +108,32 @@
         <button class="filter-btn" type="button" @click="currentFilter = null">清除筛选</button>
       </template>
     </div>
+
+    <div v-if="wardrobePet" class="modal-overlay" @click="closeWardrobe">
+      <div class="modal-content" role="dialog" aria-label="灵宠外观" @click.stop>
+        <div class="modal-title">{{ wardrobePet.template_name }} · 外观</div>
+        <div class="modal-body">
+          <p>这里只确认穿戴记录。当前立绘和战斗轮廓不随此外观切换。</p>
+          <p v-if="wardrobeState === 'loading'" role="status">正在读取已拥有外观…</p>
+          <template v-else-if="wardrobeState === 'error'">
+            <p role="status">暂时无法读取外观。</p>
+            <button type="button" class="filter-btn" @click="openWardrobe(wardrobePet.id)">重试</button>
+          </template>
+          <template v-else-if="wardrobeData">
+            <p>当前穿戴：{{ wardrobeData.skins.find(s => s.ownedSkinId === wardrobeData?.equippedSkinId)?.name ?? (wardrobeData.equippedSkinId ? '既有外观（资料暂缺）' : '未穿戴') }}</p>
+            <p v-if="!wardrobeData.skins.length" role="status">这只灵宠暂无可用外观。</p>
+            <button v-for="skin in wardrobeData.skins" :key="skin.ownedSkinId" type="button" class="filter-btn"
+              :disabled="wardrobeSaving || skin.ownedSkinId === wardrobeData.equippedSkinId" @click="equipWardrobe(skin.ownedSkinId)">
+              {{ skin.name }} · {{ skin.ownedSkinId === wardrobeData.equippedSkinId ? '穿戴中' : '穿戴' }}
+            </button>
+          </template>
+          <p v-if="wardrobeNotice" role="status">{{ wardrobeNotice }}</p>
+        </div>
+        <button type="button" class="modal-close" @click="closeWardrobe">关闭</button>
+      </div>
+    </div>
+
+
 
     <div v-if="awakenReview" class="modal-overlay" @click="closeReview">
       <div class="modal-content" role="dialog" aria-label="旧版觉醒费用" @click.stop>
@@ -141,13 +169,24 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, reactive, watch } from 'vue'
+import { ref, computed, onMounted, reactive, watch, onUnmounted } from 'vue'
 import { useGameStore, type V3PlayerPet, type V3AwakenQuote } from '@/stores/game'
 import { getTier, getTrigram, tierName, formName, FORM_NAMES } from '@/config/gameConfig'
 import { getPetImageUrl, v3Pets } from '@/api/v3'
 import { formForState, nextImgState, type ImgState } from '@/utils/petImageFallback'
 
+import { request } from '@/api/index'
+import { usePetWardrobe, type PetWardrobe } from './usePetWardrobe'
+
 const gameStore = useGameStore()
+const {petId: wardrobePetId,data:wardrobeData,state:wardrobeState,saving:wardrobeSaving,notice:wardrobeNotice,open:openWardrobe,close:closeWardrobe,equip:equipWardrobe}=usePetWardrobe({
+  read:id=>request<PetWardrobe>('/api/v2/pets/'+encodeURIComponent(id)+'/skins'),
+  equip:(id,ownedSkinId)=>request<{success:boolean}>('/api/v2/pets/'+encodeURIComponent(id)+'/equip-skin',{method:'POST',body:JSON.stringify({skinId:ownedSkinId})}),
+  reload:()=>gameStore.loadMyPets()
+})
+const wardrobePet=computed(()=>gameStore.myPets.find(p=>p.id===wardrobePetId.value))
+watch(wardrobePet,pet=>{if(!pet)closeWardrobe()})
+onUnmounted(closeWardrobe)
 
 const currentFilter = ref<number | null>(null)
 const inventoryState = ref<'loading' | 'ready' | 'error'>('loading')

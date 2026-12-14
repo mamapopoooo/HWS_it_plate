@@ -559,3 +559,24 @@ it('retains a retired owned character skin privately and permits refitting witho
   expect(db.prepare('SELECT COUNT(*) n FROM game_points_records').get().n).toBe(0)
   expect(db.prepare('SELECT COUNT(*) n FROM exchange_records').get().n).toBe(0)
 })
+
+
+it('keeps the signed pet wardrobe tied to an owned instance and its pet template', async () => {
+  db.exec("UPDATE skins_template SET is_active=0 WHERE id='demo-skin'; INSERT INTO player_skins(id,user_id,skin_id) VALUES('owned-appearance','demo-user','demo-skin'); INSERT INTO player_pets(id,user_id,template_id,level,awakening_level) VALUES('second-pet','demo-user','pet_luwu',1,0)")
+  const headers = { Authorization: `Bearer ${generateToken('demo-user')}` }
+  const otherBefore = db.prepare("SELECT * FROM player_pets WHERE id='second-pet'").get()
+  const withoutAppearance = id => db.prepare('SELECT level,exp,awakening_level,form,power FROM player_pets WHERE id=?').get(id)
+  const petBefore = withoutAppearance('demo-pet')
+  const first = await fetch(base+'/api/v2/pets/demo-pet/skins',{headers})
+  expect(first.status).toBe(200)
+  expect(first.headers.get('cache-control')).toBe('private, no-store')
+  expect(await first.json()).toEqual({equippedSkinId:null,skins:[{ownedSkinId:'owned-appearance',skinTemplateId:'demo-skin',name:db.prepare('SELECT name FROM skins_template WHERE id=?').pluck().get('demo-skin'),cssClass:'demo'}]})
+  expect((await call('/api/v2/pets/second-pet/skins')).data).toEqual({equippedSkinId:null,skins:[]})
+  expect((await call('/api/v2/pets/demo-pet/equip-skin',{skinId:'owned-appearance'})).status).toBe(200)
+  expect((await call('/api/v2/pets/second-pet/equip-skin',{skinId:'owned-appearance'})).status).toBe(404)
+  expect((await call('/api/v2/pets/demo-pet/skins')).data.equippedSkinId).toBe('owned-appearance')
+  expect(db.prepare("SELECT * FROM player_pets WHERE id='second-pet'").get()).toEqual(otherBefore)
+  expect(withoutAppearance('demo-pet')).toEqual(petBefore)
+  expect(points()).toBe(1000)
+  expect(db.prepare('SELECT COUNT(*) n FROM game_points_records').get().n).toBe(0)
+})

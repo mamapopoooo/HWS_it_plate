@@ -5,7 +5,7 @@ import { trainerTitleState } from '../utils/titles.js'
 import { Router } from 'express'
 import { v4 as uuidv4 } from 'uuid'
 import { db } from '../db.js'
-import { authMiddleware } from '../middleware/auth.js'
+import { authMiddleware, privateSchoolMiddleware } from '../middleware/auth.js'
 import { generateToken } from '../utils/token.js'
 import { hashPassword, verifyPassword } from '../utils/password.js'
 import { createStudentLogin, toPublicUser } from '../utils/studentLogin.js'
@@ -235,20 +235,34 @@ router.post('/pets/obtain', authMiddleware, (req, res) => {
 // 宠物觉醒
 router.post('/pets/:petId/awaken', authMiddleware, createAwakenRoute(db))
 
-// 装备皮肤
-router.post('/pets/:petId/equip-skin', authMiddleware, (req, res) => {
-  const { skinId } = req.body
-  const pet = db.prepare('SELECT * FROM player_pets WHERE id = ? AND user_id = ?').get(req.params.petId, req.userId)
-  if (!pet) {
-    return res.status(404).json({ error: '宠物不存在' })
-  }
+// Owned pet appearances; IDs are player_skins.id, not template or character IDs.
+function ownedPetForWardrobe(req) {
+  return db.prepare('SELECT id, template_id, equipped_skin_id FROM player_pets WHERE id = ? AND user_id = ?')
+    .get(req.params.petId, req.userId)
+}
 
-  const skin = db.prepare('SELECT * FROM player_skins WHERE id = ? AND user_id = ?').get(skinId, req.userId)
-  if (!skin) {
-    return res.status(404).json({ error: '皮肤不存在或未拥有' })
-  }
+router.get('/pets/:petId/skins', privateSchoolMiddleware, (req, res) => {
+  res.set('Cache-Control', 'private, no-store')
+  const pet = ownedPetForWardrobe(req)
+  if (!pet) return res.status(404).json({ error: '宠物不存在' })
+  const skins = db.prepare(`
+    SELECT ps.id AS ownedSkinId, st.id AS skinTemplateId, st.name, st.css_class AS cssClass
+      FROM player_skins ps JOIN skins_template st ON st.id = ps.skin_id
+     WHERE ps.user_id = ? AND st.pet_template_id = ?
+     ORDER BY st.name, ps.id`).all(req.userId, pet.template_id)
+  res.json({ equippedSkinId: pet.equipped_skin_id || null, skins })
+})
 
-  db.prepare('UPDATE player_pets SET equipped_skin_id = ? WHERE id = ?').run(skinId, pet.id)
+router.post('/pets/:petId/equip-skin', privateSchoolMiddleware, (req, res) => {
+  const { skinId } = req.body || {}
+  if (typeof skinId !== 'string' || !skinId.trim()) return res.status(400).json({ error: '皮肤标识无效' })
+  const result = db.prepare(`
+    UPDATE player_pets AS p SET equipped_skin_id = ?
+     WHERE p.id = ? AND p.user_id = ? AND EXISTS (
+       SELECT 1 FROM player_skins ps JOIN skins_template st ON st.id = ps.skin_id
+        WHERE ps.id = ? AND ps.user_id = p.user_id AND st.pet_template_id = p.template_id
+     )`).run(skinId, req.params.petId, req.userId, skinId)
+  if (!result.changes) return res.status(404).json({ error: '宠物或适用的已拥有外观不存在' })
   res.json({ success: true })
 })
 
