@@ -17,6 +17,7 @@ const quick=[
  ['ranked/friendly resume after gateway restart',qa+'verify-six-pvp-qa-lobby-resume.mjs'],
  ['New cloister arena survives same-device ranked and friendly cold resume',qa+'verify-six-pvp-qa-lobby-resume.mjs','--cloister'],
  ['unranked student: free starter roster to a friendly match',qa+'verify-six-pvp-starter-friendly.mjs'],
+ ['Synthetic signed account and owned pets to cold friendly room',qa+'verify-friendly-account-cold-seam.mjs','--run-qa'],
  ['Shared battle clicks and chapter scroll',qa+'verify-mojing-battle-scroll.edge.mjs'],
  ['Kunlun boss difficulty and unchanged receipts',qa+'pve-story-difficulty.edge.mjs'],
  ['Zhange boss tactics and no default-roster basic-only win',qa+'verify-pve-late-tactics.mjs'],
