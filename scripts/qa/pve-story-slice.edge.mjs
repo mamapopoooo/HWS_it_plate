@@ -11,10 +11,11 @@ process.env.NODE_ENV='development'
 await assert.rejects(startStorySlice(),/未开启/)
 const browser=await chromium.launch({channel:'msedge',headless:true,args:['--disable-background-networking','--disable-sync','--disable-extensions']})
 try{
- for(const width of [390,1280]){
+ for(const width of [320,390,1280]){
   const app=await startStorySlice({enabled:true})
   const context=await browser.newContext({viewport:{width,height:820},serviceWorkers:'block'})
   const p=await context.newPage(), errors=[], outside=[]
+  if(width===320)await (await context.newCDPSession(p)).send('Emulation.setCPUThrottlingRate',{rate:4})
   p.on('pageerror',e=>errors.push(e.message))
   await p.route('**/*',r=>{if(!r.request().url().startsWith(app.url+'/')){outside.push(r.request().url());return r.abort()}return r.continue()})
   const get=()=>context.request.get(app.url+'/state').then(r=>r.json())
@@ -25,8 +26,7 @@ try{
    return promise
   }
   const roundText=round=>p.locator('#turn').waitFor().then(()=>p.waitForFunction(x=>document.querySelector('#turn').textContent.includes(x),'第 '+round+' 回合'))
-  const win=async(id,nextId,expected)=>{
-   await startId(id);await roundText(1)
+  const finish=async(nextId,expected)=>{
    let last
    for(let i=0;i<12;i++){
     const pre=(await get()).room
@@ -41,6 +41,9 @@ try{
    if(nextId)await p.locator('[data-stage="'+nextId+'"]:enabled').waitFor()
    else await p.locator('#lore').waitFor()
    return last.body
+  }
+  const win=async(id,nextId,expected)=>{
+   await startId(id);await roundText(1);return finish(nextId,expected)
   }
   try{
    await p.goto(app.url);await p.locator('[data-stage="story-1"]').waitFor()
@@ -69,16 +72,65 @@ try{
    assert(await p.locator('[data-stage="tower-1"]').isDisabled())
    await p.getByText('展开图鉴').click()
    await p.getByText(/原典中的陆吾守昆仑/).waitFor()
-   await win('story-1','story-boss',null)
+   await win('story-1','story-focus',null)
    assert.equal((await get()).coin,10)
+   assert(await p.locator('[data-stage="story-boss"]').isDisabled())
+
+   await startId('story-focus');await roundText(1)
+   r=await next();assert.equal(r.status(),200)
+   const focus=(await r.json()).room
+   const hits=focus.events.filter(x=>x.target==='e1'&&x.kind==='damage')
+   assert.deepEqual(hits.map(x=>[x.loss,x.ko]),[[18,false],[18,false],[9,true]])
+   assert(!focus.events.some(x=>x.actor==='e1'&&x.kind==='damage'),'focus kills before its counterattack')
+   await finish('story-ward',{coin:10,xp:15})
+
+   await startId('story-ward');await roundText(1)
+   await p.getByText(/攻击预告：风压影 → 狰/).waitFor()
+   await p.getByText(/狰 · 输出（被点名）/).waitFor()
+   await p.locator('#move-p3').selectOption('ward')
+   await p.locator('#target-p3').selectOption('p1')
+   r=await next();assert.equal(r.status(),200)
+   const ward=(await r.json()).room
+   const shieldAt=ward.events.findIndex(x=>x.kind==='shield'&&x.target==='p1')
+   const biteAt=ward.events.findIndex(x=>x.actor==='e1'&&x.kind==='damage')
+   assert(shieldAt>=0&&biteAt>shieldAt)
+   assert.deepEqual([ward.events[biteAt].target,ward.events[biteAt].absorbed,ward.events[biteAt].loss],['p1',28,4])
+   await finish('story-heal',{coin:10,xp:15})
+
+   await startId('story-heal');await roundText(1)
+   await p.getByText(/倒下不能靠慢疗复活/).waitFor()
+   await p.locator('#move-p2').selectOption('heal')
+   await p.locator('#target-p2').selectOption('p1')
+   r=await next();assert.equal(r.status(),200)
+   const failedHeal=(await r.json()).room
+   assert.equal(failedHeal.state.pets.find(x=>x.id==='p1').hp,0)
+   const koAt=failedHeal.events.findIndex(x=>x.ko&&x.target==='p1')
+   const lateAt=failedHeal.events.findIndex(x=>x.actor==='p2'&&x.kind==='target_down')
+   assert(koAt>=0&&lateAt>koAt)
+   await finish('story-boss',{coin:10,xp:15})
+
+   await startId('story-heal');await roundText(1)
+   await p.locator('#move-p2').selectOption('heal')
+   await p.locator('#target-p2').selectOption('p3')
+   r=await next();assert.equal(r.status(),200)
+   const safeHeal=(await r.json()).room
+   assert.equal(safeHeal.state.pets.find(x=>x.id==='p3').hp,56)
+   assert(safeHeal.events.some(x=>x.actor==='p2'&&x.kind==='heal'&&x.target==='p3'&&x.amount===23))
+   await finish('story-boss',null)
+   assert.equal((await get()).coin,40)
+
    await win('story-boss','tower-1',{coin:20,xp:30})
+   const chapter=await get()
+   assert.equal(chapter.coin,60)
+   assert.deepEqual(chapter.roster.map(x=>x.xp),[90,90,90])
    await win('tower-1',null,{coin:5,xp:15})
+   await p.waitForFunction(()=>{const img=document.querySelector('#stage-art .terrain');return img.complete&&img.naturalWidth===1536&&img.getAttribute('src')==='/art/tower-battle.webp'})
    await p.reload()
-   await p.getByText('测试灵币：35',{exact:true}).waitFor()
-   assert.deepEqual((await get()).roster.map(x=>x.xp),[60,60,60])
+   await p.getByText('测试灵币：65',{exact:true}).waitFor()
+   assert.deepEqual((await get()).roster.map(x=>x.xp),[105,105,105])
    assert.deepEqual(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
    assert.deepEqual(errors,[]);assert.deepEqual(outside,[])
   }finally{await context.close();await app.close()}
-  console.log('PASS Windows Edge '+width+': actual shared round, rewards once, replay, reload, boss unlocks tower; no external requests')
+  console.log('PASS Windows Edge '+width+': five-stage chapter, focus, pre-emptive ward, late heal, replay, tower; no external requests')
  }
 }finally{await browser.close()}

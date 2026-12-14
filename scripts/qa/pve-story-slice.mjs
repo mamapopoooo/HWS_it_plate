@@ -7,6 +7,9 @@ import { resolveSixRound } from '../../shared/six/round.mjs'
 
 const map = [
  { id:'story-1', label:'昆仑守卷 · 山门', lead:'卷页被山风卷走。三只借来的灵宠要先打开山门。', lore:'游戏改编：守卷和山门是虚构情节。原典中的陆吾守昆仑，形貌有虎身、九尾和人面。', coin:10, xp:15, enemies:[15,15,15] },
+ { id:'story-focus', label:'昆仑守卷 · 合击石阶', lead:'石甲影行动慢但打得重。把三只灵宠的普攻都指向它，能在它出手前击倒。', lore:'合击石阶是游戏改编。初识昆仑可回看山门的陆吾图鉴。', coin:10, xp:15, enemies:[45,18,18], enemyRules:[{name:'石甲影',move:'bite',speed:34}] },
+ { id:'story-ward', label:'昆仑守卷 · 护印风口', lead:'风口的冲击会预先点名。让陆吾先替被点名的灵宠上盾，护盾会先吸收伤害。', lore:'护印风口是游戏改编；陆吾守昆仑取自《山海经·西山经》。', coin:10, xp:15, enemies:[38,18,18], enemyRules:[{name:'风压影',move:'bite',speed:44,target:'p1',warn:true}] },
+ { id:'story-heal', label:'昆仑守卷 · 回春书廊', lead:'狰带伤入场，两个敌影准备围攻。支援宠的治疗在它们之后；可以先拆掉一击，也可以给能撑过攻击的队友治疗。倒下不能靠慢疗复活。', lore:'回春书廊、慢疗和对战均为游戏改编。', coin:10, xp:15, enemies:[38,20,38], wounds:{p1:20,p3:45}, enemyRules:[{name:'书页影',target:'p1',warn:true},{name:'回声影',target:'p1',warn:true},{name:'墨迹影',target:'p3',warn:true}] },
  { id:'story-boss', label:'昆仑守卷 · 守卷试炼', lead:'陆吾试探来客。三只敌宠会盯住同一个目标，试着先给它补盾。', lore:'原典：《山海经·西山经》记载陆吾守昆仑。试炼与战斗是游戏改编。', coin:20, xp:30, enemies:[30,22,20] },
  { id:'tower-1', label:'观山塔 · 第 1 层', lead:'石阶旁三影齐动。先集中火力，再决定是否要群攻。', lore:'观山塔是架空场景，这一层不把游戏设定当作原典。', coin:5, xp:15, enemies:[23,20,20] },
 ]
@@ -17,9 +20,19 @@ const starters = [
  { id:'p3', name:'陆吾 · 守卫', max:56, speed:52, skills:['hit','ward'] },
 ]
 const fight = level => ({ energy:{player:45,enemy:0}, pets:[
- ...starters.map(x=>({...x,side:'player',hp:x.max,shield:0})),
- ...level.enemies.map((hp,i)=>({id:'e'+(i+1),name:['守卷影','山石影','松风影'][i],hp,max:hp,speed:35-i,shield:0,side:'enemy',skills:['thorn']}))
+ ...starters.map(x=>({...x,side:'player',hp:level.wounds?.[x.id]??x.max,shield:0})),
+ ...level.enemies.map((hp,i)=>({id:'e'+(i+1),name:level.enemyRules?.[i]?.name??['守卷影','山石影','松风影'][i],hp,max:hp,speed:level.enemyRules?.[i]?.speed??35-i,shield:0,side:'enemy',skills:[level.enemyRules?.[i]?.move??'thorn']}))
 ] })
+
+function enemyChoices(state,level){
+ const allies=state.pets.filter(p=>p.side==='player'&&p.hp).sort((a,b)=>a.hp-b.hp)
+ return state.pets.filter(p=>p.side==='enemy').flatMap((p,i)=>{
+  if(!p.hp)return []
+  const rule=level.enemyRules?.[i]
+  const target=allies.find(a=>a.id===rule?.target)??allies[0]
+  return [{actor:p.id,move:p.skills[0],target:target.id,...(rule?.warn?{warn:true}:{})}]
+ })
+}
 
 export function createStorySlice(save=null, catalog=map) {
  if(new Set(catalog.map(x=>x.id)).size!==catalog.length)throw Error('Duplicate QA stage ID')
@@ -31,9 +44,9 @@ export function createStorySlice(save=null, catalog=map) {
   const receipts=progress(), cleared=new Set(receipts.map(x=>x.stage))
   const coin=receipts.reduce((total,x)=>total+x.coin,0), xp=receipts.reduce((total,x)=>total+x.xp,0)
   return {
-   map:catalog.map(({enemies,...stage},i)=>({...stage,unlocked:unlocked(i,cleared),cleared:cleared.has(stage.id)})),
+   map:catalog.map(({enemies,enemyRules,wounds,...stage},i)=>({...stage,unlocked:unlocked(i,cleared),cleared:cleared.has(stage.id)})),
    roster:starters.map(({id,name})=>({id,name,xp})), coin, saved:!!save,
-   room:structuredClone(room), names,
+   room:room?{...structuredClone(room),warnings:room.result?[]:enemyChoices(room.state,catalog.find(x=>x.id===room.stage)).filter(x=>x.warn).map(({actor,target})=>({actor,target}))}:null, names,
   }
  }
  function start(stage) {
@@ -46,8 +59,7 @@ export function createStorySlice(save=null, catalog=map) {
  function turn({id,round,choices}) {
   if(!room||id!==room.id||room.round!==round||room.result)throw Error('该回合已结束，请读取当前战况')
   if(!Array.isArray(choices)||choices.length>3||choices.some(x=>!x||!room.state.pets.some(p=>p.id===x.actor&&p.side==='player')))throw Error('请选择己方行动')
-  const target=room.state.pets.filter(p=>p.side==='player'&&p.hp).sort((a,b)=>a.hp-b.hp)[0]
-  const ai=room.state.pets.filter(p=>p.side==='enemy'&&p.hp).map(p=>({actor:p.id,move:'thorn',target:target.id}))
+  const ai=enemyChoices(room.state,catalog.find(x=>x.id===room.stage))
   const out=resolveSixRound(room.state,[...choices,...ai])
   if(!out.ok)throw Error(({ENERGY_INSUFFICIENT:'灵力不足',ACTION_REQUIRED:'请给每只存活灵宠安排动作'})[out.code]??'招式或目标当前不可用')
   const living=side=>out.state.pets.some(p=>p.side===side&&p.hp)
@@ -75,6 +87,7 @@ export async function startStorySlice({enabled=false,saveSlot}={}) {
  const html=await readFile(new URL('./pve-story-slice.html',import.meta.url),'utf8')
  const assets=new Map(await Promise.all(Object.entries({
   '/art/kunlun-gate.webp':'./pve-art/kunlun-gate.webp',
+  '/art/tower-battle.webp':'./pve-art/tower-battle.webp',
   '/art/pet-chiru-form1.webp':'./pve-art/pet-chiru-form1.webp',
   '/art/pet-zheng-form1.webp':'../../public/pets/zheng/form1.webp',
   '/art/pet-luwu-form1.webp':'../../public/pets/luwu/form1.webp',
