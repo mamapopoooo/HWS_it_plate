@@ -10,7 +10,6 @@
           v-for="t in tierFilters"
           :key="t.value ?? 'all'"
           :class="['filter-btn', { active: currentFilter === t.value }]"
-          :style="currentFilter === t.value ? { background: t.color, borderColor: t.color } : {}"
           @click="currentFilter = t.value"
         >{{ t.label }}</button>
       </div>
@@ -28,7 +27,6 @@
         v-for="pet in filteredPets"
         :key="pet.id"
         :class="['pet-card', { selected: selectedTeam.includes(pet.id) }]"
-        :style="{ borderColor: getTrigramColor(pet.element) }"
         @click="toggleTeamSelect(pet.id)"
       >
         <!-- 品阶角标 -->
@@ -80,7 +78,6 @@
         <button
           v-if="pet.awakenCap == null || pet.awakening_level < pet.awakenCap"
           class="awaken-btn"
-          :style="{ background: getTrigramColor(pet.element) }"
           @click.stop="reviewAwaken(pet)"
         >
           {{ pet.awakenQuote ? `查看旧版觉醒（${pet.awakenQuote.pointsCost} 旧积分 + ${pet.awakenQuote.fragmentCost} 碎片）` : '旧版觉醒 · 报价待确认' }}
@@ -599,4 +596,29 @@ onMounted(() => {
   font-family: 'KaiTi', 'STKaiti', serif;
 }
 .modal-close:hover { filter: brightness(1.1); }
+
+.v3-pets{min-width:0;width:min(100%,1140px);margin-inline:auto;padding:clamp(16px,3vw,32px);color:var(--ink);background:transparent}
+.bg-scene,.scroll-top,.scroll-bottom{display:none}
+.page-header{padding:0 0 17px;margin:0 0 17px;border-bottom:1px solid var(--line);text-align:left}
+.page-title{margin:0;color:var(--ink);font:clamp(27px,4vw,42px)/1.4 var(--font-title);letter-spacing:.08em;text-shadow:none}
+:is(button,a,input,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.form-aura{animation:none}}
+.page-header{gap:10px;flex-wrap:wrap}
+.filter-bar{gap:8px}.filter-btn,.awaken-btn,.modal-close,.empty-link{min-height:42px;border-radius:var(--r-sm)}
+.filter-btn,.empty-link{color:var(--accent);background:var(--surface);border-color:var(--line)}
+.filter-btn:hover,.filter-btn.active{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+.pet-grid{gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))}
+.pet-card,.empty-state,.modal-content{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-paper)}
+.pet-card:hover{border-color:var(--accent);transform:none;box-shadow:var(--sh-paper)}
+.pet-card.selected{border:1px solid var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.pet-image-wrap{border-color:var(--line)}.pet-image--glyph{color:var(--ink-2)}
+.pet-name{color:var(--ink);font-family:var(--font-title);overflow-wrap:anywhere}
+.pet-pinyin,.art-note,.empty-text{color:var(--ink-2)}
+.art-note{border:1px solid var(--line);border-radius:var(--r-sm)}
+.power-summary{background:var(--accent-soft);color:var(--ink);border-color:var(--line)}
+.stat-power,.power-value,.selected-mark{color:var(--accent)}
+.modal-title{font:1.4rem var(--font-title);color:var(--ink)}
+.awaken-btn,.modal-close{background:var(--accent);color:var(--paper-light);border-color:var(--accent);box-shadow:none}
+@media(max-width:420px){.pet-info{padding:8px}.pet-meta-row,.pet-name-row,.pet-stats{flex-wrap:wrap}.pet-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,143px),1fr))}}
+
 </style>

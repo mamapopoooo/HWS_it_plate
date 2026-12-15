@@ -653,4 +653,29 @@ onMounted(async () => {
   .char-layout { grid-template-columns: 1fr; }
   .portrait-frame { width: 180px; height: 230px; }
 }
+
+.v3-character{min-width:0;width:min(100%,1140px);margin-inline:auto;padding:clamp(16px,3vw,32px);color:var(--ink);background:transparent}
+.bg-scene,.scroll-top,.scroll-bottom{display:none}
+.page-header{padding:0 0 17px;margin:0 0 17px;border-bottom:1px solid var(--line);text-align:left}
+.page-title{margin:0;color:var(--ink);font:clamp(27px,4vw,42px)/1.4 var(--font-title);letter-spacing:.08em;text-shadow:none}
+:is(button,a,input,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.form-aura{animation:none}}
+.char-layout,.char-portrait,.char-editor{min-width:0}
+.scroll-body,.editor-card,.modal-content{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-paper)}
+.card-title,.name-text,.modal-title{color:var(--ink);font-family:var(--font-title)}
+.portrait-frame{max-width:100%;border-color:var(--line)}
+.name-title,.portrait-skin-label,.skin-theme,.cost-hint,.empty-hint{color:var(--ink-2)}
+.nickname-input{min-width:0;max-width:100%;color:var(--ink);background:var(--surface);border-color:var(--line)}
+.gender-btn,.save-btn,.modal-cancel,.modal-confirm{min-height:44px;border-radius:var(--r-sm);box-shadow:none}
+.gender-btn,.modal-cancel{color:var(--ink);background:var(--surface);border-color:var(--line)}
+.gender-btn.active,.gender-btn:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.save-btn,.modal-confirm{background:var(--accent);color:var(--paper-light);border-color:var(--accent)}
+.skin-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,114px),1fr));gap:8px}
+.skin-card{min-width:0;border-color:var(--line);background:var(--paper);border-radius:var(--r-md)}
+.skin-card:hover{transform:none;box-shadow:var(--sh-paper)}
+.skin-card.equipped{border:1px solid var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.skin-badge.equipped,.skin-badge.owned{color:var(--accent)}
+.skin-name{overflow-wrap:anywhere}
+@media(max-width:640px){.nickname-row{flex-wrap:wrap}.modal-content{max-width:calc(100vw - 24px)}}
+
 </style>
