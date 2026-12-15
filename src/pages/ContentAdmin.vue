@@ -86,7 +86,7 @@ const skins = computed(() => [...SKINS].sort((a, b) => a.sortOrder - b.sortOrder
 const dailyQuests = computed(() => QUESTS.filter((q) => q.type === 'daily'))
 const weeklyQuests = computed(() => QUESTS.filter((q) => q.type === 'weekly'))
 
-const pendingArt = computed(() => (checked.value ? missing.value.size : null))
+const pendingArt = computed(() => (checked.value && !checking.value ? missing.value.size : null))
 
 function tierLabel(tier: number): string {
   return getTier(tier)?.name ?? `第${tier}阶`
@@ -107,24 +107,26 @@ function back() {
       <button class="ca__back" @click="back">← 教师端</button>
       <div class="ca__title">
         <h1>内容台账</h1>
+        <p>随版本发布的配置，只读，不代表线上库存。</p>
         <p>宠物 {{ PETS.length }} · 皮肤 {{ SKINS.length }} · 任务 {{ QUESTS.length }} · 成就 {{ ACHIEVEMENTS.length }} · 商品 {{ SHOP_ITEMS.length }}</p>
       </div>
       <div class="ca__actions">
         <button class="gw-seal" :disabled="checking" @click="checkArt">
           {{ checking ? '检查中…' : '检查立绘缺失' }}
         </button>
-        <span v-if="pendingArt !== null" class="ca__badge" :class="{ 'is-ok': pendingArt === 0 }">
+        <span v-if="pendingArt !== null" role="status" class="ca__badge" :class="{ 'is-ok': pendingArt === 0 }">
           {{ pendingArt === 0 ? '立绘齐全' : `缺 ${pendingArt} 张立绘` }}
         </span>
       </div>
     </header>
 
-    <nav class="ca__tabs">
+    <nav class="ca__tabs" aria-label="内容分类">
       <button
         v-for="t in TABS"
         :key="t.key"
         class="ca__tab"
         :class="{ 'is-on': tab === t.key }"
+        :aria-pressed="tab === t.key"
         @click="tab = t.key"
       >
         {{ t.name }} <b class="num">{{ t.count }}</b>
@@ -134,7 +136,7 @@ function back() {
     <!-- 宠物 -->
     <main v-if="tab === 'pets'" class="ca__body">
       <div class="ca__filters">
-        <input v-model="keyword" class="ca__search" placeholder="搜名称 / 注音 / 出处" />
+        <input v-model="keyword" class="ca__search" aria-label="搜索宠物目录" placeholder="搜名称 / 注音 / 出处" />
         <button class="ca__chip" :class="{ 'is-on': tierFilter === 0 }" @click="tierFilter = 0">全部品阶</button>
         <button
           v-for="t in TIERS"

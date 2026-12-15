@@ -11,7 +11,7 @@
     <div class="page-header">
       <h1 class="page-title">造物审核</h1>
       <span class="page-subtitle" v-if="!loading && !error">
-        待审核 {{ pendingItems.length }} 件
+        待审核 {{ pendingItems.filter(item => item.status === 'pending').length }} 件
       </span>
     </div>
 
@@ -20,7 +20,7 @@
       <div class="ink-spinner"></div>
       <span>载入审核队列…</span>
     </div>
-    <div v-else-if="error" class="state-box error">
+    <div v-else-if="error" class="state-box error" role="alert">
       <span>⚠ {{ error }}</span>
       <button class="retry-btn" @click="loadData">重试</button>
     </div>
@@ -55,8 +55,11 @@
         <div class="card-body">
           <!-- 左侧：宠物图片 -->
           <div class="card-image">
-            <div class="image-placeholder">
-              <span class="placeholder-glyph">{{ getTrigramGlyph(item.trigram) }}</span>
+            <img v-if="canDisplayImage(item) && !imageFailed[item.id]" class="review-portrait" :src="item.image"
+              :alt="item.name + '的提交立绘'" @load="imageReady[item.id] = true" @error="imageReady[item.id] = false; imageFailed[item.id] = true" />
+            <div v-else class="image-placeholder">
+              <span class="placeholder-glyph" aria-hidden="true">{{ getTrigramGlyph(item.trigram) }}</span>
+              <span>立绘不可核对，暂不能通过</span>
             </div>
           </div>
 
@@ -92,25 +95,33 @@
         </div>
 
         <!-- 审核操作区 -->
+        <fieldset v-if="item.status === 'pending'" class="review-checks">
+          <legend>内容合规检查（全部核对后才能通过）</legend>
+          <label v-for="(check, index) in safetyChecks" :key="check">
+            <input v-model="checks[item.id][index]" type="checkbox" :disabled="processing[item.id] || !imageReady[item.id]" />
+            {{ check }}
+          </label>
+        </fieldset>
         <div v-if="item.status === 'pending'" class="card-actions">
           <div class="note-input-wrap">
             <input
               v-model="notes[item.id]"
               class="note-input"
-              placeholder="审核备注（可选）…"
+              aria-label="审核备注"
+              placeholder="驳回必须填写理由"
             />
           </div>
           <div class="action-btns">
             <button
               class="btn btn-approve"
-              :disabled="processing[item.id]"
+              :disabled="processing[item.id] || !canApprove(item)"
               @click="handleReview(item, true)"
             >
               {{ processing[item.id] ? '…' : '✓ 通过' }}
             </button>
             <button
               class="btn btn-reject"
-              :disabled="processing[item.id]"
+              :disabled="processing[item.id] || !notes[item.id]?.trim()"
               @click="handleReview(item, false)"
             >
               {{ processing[item.id] ? '…' : '✕ 驳回' }}
@@ -147,6 +158,13 @@ const error = ref('')
 const pendingItems = ref<PendingPet[]>([])
 const notes = reactive<Record<string, string>>({})
 const processing = reactive<Record<string, boolean>>({})
+const checks = reactive<Record<string, boolean[]>>({})
+const imageReady = reactive<Record<string, boolean>>({})
+const imageFailed = reactive<Record<string, boolean>>({})
+const safetyChecks = ['不含色情或性暗示', '不含血腥或暴力', '不含惊悚或恐怖画面', '不含个人隐私']
+const canDisplayImage = (item: PendingPet) => Boolean(item.image?.startsWith('/pet-garden/'))
+const canApprove = (item: PendingPet) => canDisplayImage(item) && imageReady[item.id] === true &&
+  checks[item.id]?.length === safetyChecks.length && checks[item.id].every(Boolean)
 
 // ========== 辅助函数 ==========
 function statusLabel(status: string): string {
@@ -193,8 +211,15 @@ async function loadData() {
   error.value = ''
   try {
     const data = await v3Admin.getPendingCustomPets()
-    const items = data.pets || data.items || data || []
-    pendingItems.value = (Array.isArray(items) ? items : []).map((p: any) => ({
+    const items = data?.pets
+    if (!Array.isArray(items) || items.some(item => !item || typeof item.id !== 'string' || !item.id || item.status !== 'pending')) {
+      throw new Error('审核队列未确认')
+    }
+    pendingItems.value = items.map((p: any) => {
+      checks[p.id] = safetyChecks.map(() => false)
+      imageReady[p.id] = false
+      imageFailed[p.id] = false
+      return ({
       id: p.id,
       student_name: p.student_name || p.studentName || p.user_name || '',
       name: p.name || '未命名',
@@ -205,7 +230,8 @@ async function loadData() {
       status: p.status || 'pending',
       created_at: p.created_at || p.createdAt || '',
       review_note: p.review_note || '',
-    }))
+      })
+    })
   } catch (e: any) {
     error.value = e.message || '加载审核队列失败'
   } finally {
@@ -215,11 +241,15 @@ async function loadData() {
 
 // ========== 审核操作 ==========
 async function handleReview(item: PendingPet, approved: boolean) {
+  const note = notes[item.id]?.trim() || ''
+  if (item.status !== 'pending' || processing[item.id] || (approved ? !canApprove(item) : !note)) return
   processing[item.id] = true
   try {
-    await v3Admin.reviewCustomPet(item.id, approved, notes[item.id] || undefined)
-    item.status = approved ? 'approved' : 'rejected'
-    item.review_note = notes[item.id] || ''
+    const status = approved ? 'approved' : 'rejected'
+    const receipt = await v3Admin.reviewCustomPet(item.id, approved, note || undefined)
+    if (receipt?.success !== true || receipt.status !== status) throw new Error('审核回执未确认，重新读取后再操作')
+    item.status = status
+    item.review_note = note
   } catch (e: any) {
     error.value = e.message || '审核操作失败'
   } finally {
@@ -615,4 +645,8 @@ onMounted(() => {
 .btn-approve,.btn-approve:hover:not(:disabled){background:var(--accent);color:var(--paper-light);border-color:var(--accent)}
 .btn-reject,.btn-reject:hover:not(:disabled){background:var(--surface);color:var(--bad);border-color:var(--seal)}
 @media(max-width:640px){.note-input-wrap{width:100%}.action-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.action-btns .btn{padding-inline:6px}}
+.review-portrait{display:block;width:100%;height:auto;max-height:240px;object-fit:contain}
+.review-checks{display:grid;gap:8px;min-width:0;margin:10px 0;padding:8px;border:1px solid var(--line)}
+.review-checks label{display:flex;gap:8px;align-items:center;overflow-wrap:anywhere}
+.review-checks input{accent-color:var(--accent)}
 </style>

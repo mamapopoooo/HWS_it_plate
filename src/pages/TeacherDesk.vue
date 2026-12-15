@@ -432,13 +432,14 @@ function back() {
       </div>
     </section>
 
-    <nav class="td__classes">
+    <nav class="td__classes" aria-label="班级切换">
       <span class="td__classes-label">班级</span>
       <button
         v-for="c in classes"
         :key="c.id"
         class="td__class"
         :class="{ 'is-on': c.id === activeClassId }"
+        :aria-pressed="c.id === activeClassId"
         @click="activeClassId = c.id"
       >
         {{ c.name }}

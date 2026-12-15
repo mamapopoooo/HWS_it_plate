@@ -50,7 +50,7 @@ const router = createRouter({
 
     // ===== v3.0 教师端（必须登录为管理员） =====
     { path: '/teacher', name: 'teacher', component: () => import('@/pages/TeacherDesk.vue'), meta: ADMIN },
-    { path: '/review', name: 'review', component: () => import('@/pages/AdminReview.vue'), meta: ADMIN },
+    { path: '/review', name: 'review', redirect: { name: 'admin-review' }, meta: ADMIN },
     { path: '/teacher/content', name: 'content-admin', component: () => import('@/pages/ContentAdmin.vue'), meta: ADMIN },
     // 美术候选预览（开发验收用）：仅 DEV 构建注册，正式包不存在该路由
     ...(import.meta.env.DEV
