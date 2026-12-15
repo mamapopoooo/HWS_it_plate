@@ -218,6 +218,7 @@ function back() {
         音效{{ soundOn ? '开' : '关' }}
       </button>
     </header>
+    <p class="duel__showcase">单人练习，不匹配玩家，不计 Rank 分。</p>
 
     <main class="duel__field">
       <!-- 敌方 -->
