@@ -68,7 +68,7 @@
             </div>
             <div class="pet-name-row">
               <span class="pet-name">{{ item.name }}</span>
-              <span class="trigram-tag" :style="{ background: getTrigramColor(item.trigram) }">
+              <span class="trigram-tag">
                 {{ getTrigramGlyph(item.trigram) }} {{ getTrigramName(item.trigram) }}
               </span>
             </div>
@@ -171,12 +171,6 @@ function getTrigramGlyph(code?: string): string {
     .split(',')
     .map(c => getTrigram(c)?.symbol || '·')
     .join('')
-}
-
-function getTrigramColor(code?: string): string {
-  if (!code) return '#8A8577'
-  const first = code.split(',')[0]
-  return getTrigram(first)?.color || '#8A8577'
 }
 
 function formatTime(dateStr?: string): string {
@@ -599,4 +593,26 @@ onMounted(() => {
   .card-actions { flex-direction: column; }
   .action-btns { width: 100%; justify-content: flex-end; }
 }
+
+.admin-review{min-width:0;background:transparent;color:var(--ink);padding:clamp(12px,3vw,32px)}
+.bg-scene{display:none}
+.page-header{text-align:left;margin:0 0 18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.page-title{margin:0;color:var(--ink);font:clamp(26px,3.2vw,39px)/1.35 var(--font-title);letter-spacing:.08em;text-shadow:none}
+.page-sub,.page-subtitle{color:var(--ink-3);font-size:.86rem}
+:is(button,select,input,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.loading-icon,.ink-spinner{animation:none}}
+.review-card,.empty-scroll .scroll-body,.state-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-paper)}
+.empty-scroll .scroll-top,.empty-scroll .scroll-bottom{display:none}
+.review-card{overflow:hidden}.card-body,.card-info,.note-input-wrap{min-width:0}.card-image,.image-placeholder{background:var(--paper);border-color:var(--line)}
+.pet-name,.placeholder-glyph{color:var(--ink);font-family:var(--font-title)}
+.student-name,.submit-time,.skills-label,.power-label,.empty-hint{color:var(--ink-2);overflow-wrap:anywhere}
+.skill-chip,.trigram-tag{color:var(--accent);background:var(--accent-soft);border-color:var(--line);white-space:normal;overflow-wrap:anywhere}
+.status-badge.pending{background:var(--paper-light);color:var(--seal);border:1px solid var(--line)}
+.status-badge.approved{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent)}
+.status-badge.rejected,.state-box.error{color:var(--bad)}
+.card-actions{border-color:var(--line);background:var(--paper)}.note-input{color:var(--ink);background:var(--surface);border-color:var(--line)}
+.btn,.retry-btn{font:inherit;min-height:44px;border-radius:var(--r-sm);box-shadow:none}
+.btn-approve,.btn-approve:hover:not(:disabled){background:var(--accent);color:var(--paper-light);border-color:var(--accent)}
+.btn-reject,.btn-reject:hover:not(:disabled){background:var(--surface);color:var(--bad);border-color:var(--seal)}
+@media(max-width:640px){.note-input-wrap{width:100%}.action-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.action-btns .btn{padding-inline:6px}}
 </style>

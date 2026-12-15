@@ -10,7 +10,7 @@
     <!-- 页面标题 -->
     <div class="page-header">
       <h1 class="page-title">学生名单</h1>
-      <p class="page-sub">学号即密码 · 中文名或英文名都能登录</p>
+      <p class="page-sub">按班级筛选，或搜索姓名和学号</p>
     </div>
 
     <!-- 工具条 -->
@@ -48,7 +48,7 @@
     <div v-else class="table-wrap">
       <div class="scroll-frame">
         <div class="scroll-top"></div>
-        <div class="scroll-body table-body">
+        <div class="scroll-body table-body" tabindex="0" aria-label="学生名单表格">
           <table class="student-table">
             <thead>
               <tr>
@@ -782,4 +782,29 @@ onMounted(async () => {
   .tb-search { flex: 1; }
   .tb-search input { min-width: 0; width: 100%; }
 }
+
+.admin-students{min-width:0;background:transparent;color:var(--ink);padding:clamp(12px,3vw,32px)}
+.bg-scene{display:none}
+.page-header{text-align:left;margin:0 0 18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.page-title{margin:0;color:var(--ink);font:clamp(26px,3.2vw,39px)/1.35 var(--font-title);letter-spacing:.08em;text-shadow:none}
+.page-sub,.page-subtitle{color:var(--ink-3);font-size:.86rem}
+:is(button,select,input,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.loading-icon,.ink-spinner{animation:none}}
+.toolbar{padding:12px;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md)}
+.tb-search{min-width:0;flex-wrap:wrap}.tb-search input{min-width:0;max-width:100%}
+.tb-btn,.tb-select,.tb-search input,.form-grid input,.form-grid select{min-height:42px;border-color:var(--line);color:var(--ink);background:var(--surface);border-radius:var(--r-sm)}
+.tb-btn:hover:not(:disabled){background:var(--accent-soft)}
+.tb-btn--primary,.tb-btn--primary:hover:not(:disabled){background:var(--accent);color:var(--paper-light);border-color:var(--accent)}
+.tb-btn--danger,.link--danger{color:var(--bad);border-color:var(--seal)}
+.table-wrap,.scroll-frame,.table-body{min-width:0;max-width:100%}
+.scroll-top,.scroll-bottom{display:none}
+.scroll-body,.dialog{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-paper)}
+.table-body{overflow-x:auto;overscroll-behavior-x:contain}.table-body:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.student-table{min-width:660px;color:var(--ink)}
+.table-th{color:var(--ink);background:var(--accent-soft);border-color:var(--line);text-align:left}
+.table-th.th-num{text-align:right}.table-td{border-color:var(--line)}.table-row:hover{background:var(--paper)}
+.link{min-height:36px;color:var(--accent)}.link--danger{color:var(--bad)}
+.badge--ok,.tag--new{background:var(--accent-soft);color:var(--accent)}
+.dialog h3{color:var(--ink);font:1.35rem var(--font-title);border-color:var(--line)}
+@media(max-width:640px){.tb-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.tb-btn{white-space:normal}.form-grid{grid-template-columns:1fr}.dialog-foot{flex-wrap:wrap}}
 </style>
