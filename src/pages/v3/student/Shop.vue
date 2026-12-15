@@ -1,15 +1,8 @@
 <template>
-  <div class="v3-shop">
-    <!-- 水墨山水背景 -->
-    <div class="bg-scene">
-      <div class="cloud cloud-1"></div>
-      <div class="cloud cloud-2"></div>
-      <div class="mountain"></div>
-    </div>
-
+  <div class="v3-shop gw-paper">
     <!-- 页面标题 -->
     <div class="page-header">
-      <h1 class="page-title">集市</h1>
+      <div><p class="ink-eyebrow">墨境 · 衣藏</p><h1 class="page-title">角色外观</h1></div>
       <div class="points-display">
         <span class="points-label">积分余额</span>
         <span class="points-value">{{ loading ? "读取中…" : loadFailed ? "暂不可用" : myPoints }}</span>
@@ -67,11 +60,12 @@
               <!-- 皮肤图片 -->
               <div class="skin-image-wrap">
                 <img
-                  :src="skin.image || '/pet-garden/pets/_placeholder.png'"
+                  v-if="skin.image" :src="skin.image"
                   :alt="skin.name"
                   class="skin-image"
-                  @error="(e: Event) => (e.target as HTMLImageElement).src = '/pet-garden/pets/_placeholder.png'"
+                  @error="(e: Event) => (e.target as HTMLImageElement).hidden = true"
                 />
+                <span class="skin-image-fallback">暂无立绘</span>
                 <!-- 已拥有角标 -->
                 <div v-if="isOwned(skin.id)" class="owned-badge">已拥有</div>
                 <!-- 穿戴中角标 -->
@@ -293,411 +287,24 @@ onUnmounted(() => { closed = true; generation++; window.removeEventListener('sto
 
 
 <style scoped>
-.v3-shop {
-  position: relative;
-  min-height: 100vh;
-  padding: 20px;
-  font-family: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
-  color: #1C1C24;
-  background: var(--paper);
-}
+:is(.sp,.v3-shop){--market-pad:clamp(14px,4vw,46px);box-sizing:border-box;width:min(1240px,100%);margin:auto;padding:clamp(20px,4vw,52px) var(--market-pad);color:var(--ink);font-family:var(--font-body)}
+:is(.sp__head,.page-header){display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:0 0 24px;border-bottom:1px solid var(--line);margin-bottom:20px}
+:is(h1,.page-title){font:clamp(32px,5vw,55px)/1.2 var(--font-title);letter-spacing:.12em;margin:0;color:var(--ink)}
+h2{font:clamp(20px,3vw,26px) var(--font-title);margin:.15em 0 .55em;color:var(--ink)}
+:is(.sp__wallet,.points-display){display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-sm);color:var(--ink-2);overflow-wrap:anywhere}
+:is(.sp__wallet b,.points-value){font-size:1.18rem;color:var(--accent);font-variant-numeric:tabular-nums}
+button{font:inherit;min-height:44px;padding:8px 13px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+button:disabled{opacity:.6;cursor:not-allowed}
+:is(.sp__tabs,.tab-bar){display:flex;flex-wrap:wrap;gap:8px;padding:0 0 12px;margin:18px 0 14px;border-bottom:1px solid var(--line)}
+:is(.sp__tabs .is-on,.tab-btn.active,.market-buy,.buy-btn,.modal-confirm){background:var(--accent);border-color:var(--accent);color:var(--surface)}
+:is(.market-buy,.buy-btn,.modal-confirm):hover:not(:disabled){background:var(--ink);color:var(--surface)}
+:is(.sp__grid,.skin-grid,.props-grid){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:14px}
+:is(.goods,.skin-card,.prop-card,.sp__catalog){padding:clamp(12px,2vw,20px);min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-paper)}
+:is(.sp__notice,.points-note,.empty-hint,.loading-hint,.skin-theme,.skin-original-price){color:var(--ink-2)}
+:is(.goods__desc,.sp__notice,.points-note,.shop-feedback){overflow-wrap:anywhere}
+@media(max-width:500px){:is(.sp__head,.page-header){align-items:flex-start;gap:10px;padding-bottom:16px}:is(.sp__wallet,.points-display){margin-right:auto}:is(.sp__grid,.skin-grid,.props-grid){grid-template-columns:1fr}}
 
-/* 水墨山水背景 */
-.bg-scene {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-}
-.mountain {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 40%;
-  background: linear-gradient(to top, rgba(28,28,36,0.06), transparent);
-  clip-path: polygon(0% 100%, 10% 60%, 25% 80%, 40% 40%, 55% 70%, 70% 30%, 85% 65%, 100% 45%, 100% 100%);
-}
-.cloud {
-  position: absolute;
-  width: 200px;
-  height: 60px;
-  background: radial-gradient(ellipse, rgba(28,28,36,0.04) 0%, transparent 70%);
-  border-radius: 50%;
-  animation: drift 30s linear infinite;
-}
-.cloud-1 { top: 15%; left: -200px; animation-delay: 0s; }
-.cloud-2 { top: 30%; left: -200px; animation-delay: 15s; width: 300px; }
-@keyframes drift {
-  from { transform: translateX(0); }
-  to { transform: translateX(calc(100vw + 400px)); }
-}
-
-/* 页面标题 */
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-  position: relative;
-  z-index: 1;
-}
-.page-title {
-  font-family: 'KaiTi', 'STKaiti', serif;
-  font-size: 24px;
-  letter-spacing: 0.06em;
-}
-.points-note {
-  position: relative;
-  margin: 0 0 14px;
-  color: #514e47;
-  font-size: .875rem;
-}
-
-.points-display {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--surface);
-  border: 2px solid var(--accent);
-  border-radius: 8px;
-  padding: 6px 14px;
-}
-.points-label {
-  font-size: 13px;
-  color: #8A8577;
-}
-.points-value {
-  font-family: Georgia, serif;
-  font-size: 18px;
-  font-weight: bold;
-  color: var(--accent);
-}
-
-/* 标签栏 */
-.tab-bar {
-  display: flex;
-  gap: 0;
-  margin-bottom: 16px;
-  position: relative;
-  z-index: 1;
-}
-.tab-btn {
-  flex: 1;
-  padding: 10px 0;
-  border: 2px solid var(--accent);
-  background: var(--surface);
-  color: #4A4A5A;
-  font-family: 'KaiTi', 'STKaiti', serif;
-  font-size: 15px;
-  font-weight: bold;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  transition: all 0.12s;
-}
-.tab-btn:first-child {
-  border-radius: 8px 0 0 8px;
-  border-right: 1px solid var(--accent);
-}
-.tab-btn:last-child {
-  border-radius: 0 8px 8px 0;
-  border-left: 1px solid var(--accent);
-}
-.tab-btn.active {
-  background: var(--accent);
-  color: white;
-  border-color: var(--accent);
-}
-.tab-btn:hover:not(.active) {
-  background: rgba(201,162,39,0.15);
-}
-
-/* 卷轴框架 */
-.scroll-frame {
-  position: relative;
-  margin-bottom: 20px;
-}
-.scroll-top, .scroll-bottom {
-  height: 14px;
-  background: linear-gradient(to bottom, var(--ink-2), var(--accent), var(--ink-2));
-  border-radius: 7px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-}
-.scroll-body {
-  background: var(--surface);
-  border-left: 3px solid var(--accent);
-  border-right: 3px solid var(--accent);
-  padding: 20px;
-  min-height: 200px;
-}
-
-/* 道具网格 */
-.props-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 14px;
-}
-.prop-card {
-  background: var(--paper);
-  border: 2px solid rgba(201,162,39,0.4);
-  border-radius: 8px;
-  padding: 16px 12px;
-  text-align: center;
-}
-.prop-icon { font-size: 32px; margin-bottom: 8px; }
-.prop-name {
-  font-family: 'KaiTi', 'STKaiti', serif;
-  font-size: 15px;
-  font-weight: bold;
-  margin-bottom: 4px;
-}
-.prop-desc {
-  font-size: 12px;
-  color: #4A4A5A;
-  margin-bottom: 10px;
-  line-height: 1.5;
-}
-.prop-buy-btn {
-  padding: 6px 16px;
-  background: var(--accent);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-size: 13px;
-  font-family: 'KaiTi', 'STKaiti', serif;
-  cursor: pointer;
-  transition: all 0.12s;
-}
-.prop-buy-btn:hover { filter: brightness(1.1); }
-.prop-buy-btn:active { transform: scale(0.97); }
-
-/* 皮肤网格 */
-.skin-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 16px;
-}
-.skin-card {
-  background: var(--paper);
-  border: 2px solid rgba(201,162,39,0.4);
-  border-radius: 10px;
-  overflow: hidden;
-  transition: all 0.12s;
-  position: relative;
-}
-.skin-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  border-color: var(--accent);
-}
-.skin-card.owned {
-  border-color: #7FA88A;
-}
-.skin-card.equipped {
-  border-color: var(--accent);
-  border-width: 3px;
-  box-shadow: 0 0 0 2px rgba(201,162,39,0.3);
-}
-
-/* 皮肤图片 */
-.skin-image-wrap {
-  height: 160px;
-  background: radial-gradient(circle at 50% 60%, rgba(201,162,39,0.08), rgba(242,232,213,0.5));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-}
-.skin-image {
-  max-height: 140px;
-  max-width: 140px;
-  object-fit: contain;
-}
-.owned-badge, .equipped-badge {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  padding: 2px 10px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: bold;
-  color: white;
-}
-.owned-badge {
-  background: #7FA88A;
-}
-.equipped-badge {
-  background: var(--accent);
-}
-
-/* 皮肤信息 */
-.skin-info {
-  padding: 10px 12px 6px;
-}
-.skin-name {
-  font-family: 'KaiTi', 'STKaiti', serif;
-  font-size: 16px;
-  font-weight: bold;
-  margin-bottom: 2px;
-}
-.skin-theme {
-  font-size: 12px;
-  color: #8A8577;
-  margin-bottom: 6px;
-}
-.skin-price-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.skin-price {
-  font-family: Georgia, serif;
-  font-size: 16px;
-  font-weight: bold;
-  color: var(--accent);
-}
-.skin-original-price {
-  font-family: Georgia, serif;
-  font-size: 12px;
-  color: #8A8577;
-  text-decoration: line-through;
-}
-.discount-tag {
-  padding: 1px 6px;
-  background: #C0392B;
-  color: white;
-  border-radius: 3px;
-  font-size: 10px;
-  font-weight: bold;
-}
-
-/* 操作按钮 */
-.skin-action {
-  padding: 0 12px 12px;
-}
-.action-btn {
-  display: block;
-  width: 100%;
-  padding: 8px;
-  border: none;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: bold;
-  font-family: 'KaiTi', 'STKaiti', serif;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  transition: all 0.12s;
-}
-.action-btn:hover { filter: brightness(1.1); }
-.action-btn:active { transform: scale(0.97); }
-.action-btn:disabled {
-  cursor: default;
-  filter: none;
-}
-.buy-btn {
-  background: #C0392B;
-  color: white;
-}
-.equip-btn {
-  background: #2E5C8A;
-  color: white;
-}
-.equipped-btn {
-  background: rgba(28,28,36,0.08);
-  color: #8A8577;
-}
-
-/* 空状态 */
-.empty-hint, .loading-hint {
-  text-align: center;
-  padding: 40px 20px;
-  font-size: 14px;
-  color: #8A8577;
-}
-
-/* 弹窗 */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(28,28,36,0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-}
-.modal-content {
-  background: var(--surface);
-  border: 3px solid var(--accent);
-  border-radius: 12px;
-  padding: 24px;
-  min-width: 280px;
-  text-align: center;
-}
-.modal-title {
-  font-family: 'KaiTi', 'STKaiti', serif;
-  font-size: 20px;
-  font-weight: bold;
-  color: var(--accent);
-  margin-bottom: 16px;
-}
-.modal-body {
-  margin-bottom: 16px;
-  line-height: 1.8;
-  font-size: 14px;
-}
-.price-highlight {
-  font-family: Georgia, serif;
-  font-size: 18px;
-  color: #C0392B;
-  font-weight: bold;
-}
-.discount-note {
-  font-size: 12px;
-  color: #8A8577;
-}
-.balance-note {
-  font-size: 12px;
-  color: #8A8577;
-  margin-top: 4px;
-}
-.modal-actions {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-}
-.modal-cancel {
-  padding: 8px 20px;
-  background: transparent;
-  border: 2px solid #8A8577;
-  border-radius: 6px;
-  color: #4A4A5A;
-  font-size: 14px;
-  cursor: pointer;
-  font-family: 'KaiTi', 'STKaiti', serif;
-  transition: all 0.12s;
-}
-.modal-cancel:hover { border-color: #4A4A5A; }
-.modal-confirm {
-  padding: 8px 20px;
-  background: #C0392B;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-size: 14px;
-  cursor: pointer;
-  font-family: 'KaiTi', 'STKaiti', serif;
-  transition: all 0.12s;
-}
-.modal-confirm:hover { filter: brightness(1.1); }
-
-@media (max-width: 640px) {
-  .skin-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-  }
-  .skin-image-wrap { height: 120px; }
-  .skin-image { max-height: 100px; }
-}
+.v3-shop{min-height:100%}.page-header h1{flex-basis:auto}.scroll-body{min-height:100px}.skin-card,.prop-card{display:grid;align-content:start;gap:12px}.skin-image-wrap{position:relative;display:grid;place-items:center;min-height:140px;background:var(--paper-2);border-radius:var(--r-sm);overflow:hidden}.skin-image{display:block;width:100%;height:clamp(154px,18vw,220px);object-fit:contain}.skin-card.equipped{border-color:var(--accent)}.skin-name,.prop-name,.modal-title{font:22px var(--font-title)}.skin-price-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.skin-price{font-weight:600}.skin-original-price{text-decoration:line-through}.discount-tag,.discount-note,.price-highlight{color:var(--seal)}.owned-badge,.equipped-badge{position:absolute;top:8px;right:8px;color:var(--accent);background:var(--surface);padding:3px 8px;border:1px solid var(--line);border-radius:var(--r-sm)}.equipped-badge{background:var(--accent);color:var(--surface)}.skin-action button{width:100%}.empty-hint,.loading-hint,.shop-feedback{padding:15px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md)}.modal-overlay{position:fixed;inset:0;z-index:50;background:#1b302980;display:grid;place-items:center;padding:16px}.modal-content{width:min(100%,420px);max-height:90dvh;overflow:auto;background:var(--surface);padding:clamp(16px,4vw,30px);border-radius:var(--r-md);border:1px solid var(--line);box-shadow:var(--sh-lift)}.modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.skin-image-fallback{color:var(--ink-2)} .skin-image[hidden]{display:none} .skin-image:not([hidden]) + .skin-image-fallback{display:none}
 </style>

@@ -8,7 +8,7 @@
     </div>
 
     <!-- 顶部导航栏 -->
-    <nav class="top-nav">
+    <nav class="top-nav" aria-label="学生导航">
       <div class="nav-inner">
         <div class="nav-left">
           <router-link to="/student" class="nav-brand">墨境</router-link>
@@ -21,6 +21,7 @@
             :key="item.path"
             :to="item.path"
             :class="['nav-link', { active: isActive(item.path) }]"
+            :aria-current="isActive(item.path) ? 'page' : undefined"
           >
             <span class="nav-icon">{{ item.icon }}</span>
             <span class="nav-label">{{ item.label }}</span>
@@ -262,4 +263,24 @@ pointsStore.loadPoints()
   .nav-points { font-size: 12px; }
   .nav-link { padding: 4px 6px; }
 }
+.v3-student-layout { background:var(--paper,#f5f6f3); color:var(--ink,#20342d); font-family:var(--font-body,serif); }
+.ink-bg { display:none; }
+.top-nav { background:var(--surface,#fcfdfa); border-bottom:1px solid var(--line,#dce3da); backdrop-filter:none; }
+.nav-inner { max-width:1240px; padding:12px 24px; display:grid; grid-template-columns:minmax(120px,auto) minmax(0,1fr) auto; gap:16px; }
+.nav-left { min-width:0; display:flex; }
+.nav-brand { font:22px var(--font-title,serif); color:var(--ink,#20342d); border-left:2px solid var(--seal,#87564e); padding-left:10px; }
+.nav-user { max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink-2,#52665b); }
+.nav-center { justify-content:center; gap:2px; min-width:0; }
+.nav-link { flex:0 0 auto; min-height:44px; justify-content:center; padding:4px 9px; color:var(--ink-2,#52665b); border-radius:4px; }
+.nav-link:hover,.nav-link.active { background:var(--accent-soft,#e9efe8); color:var(--accent,#38584a); border-color:var(--line,#dce3da); }
+.nav-label { font:inherit; font-size:12px; }
+.nav-points { color:var(--accent,#38584a); white-space:nowrap; }
+.nav-logout { border-color:var(--line,#dce3da); color:var(--accent,#38584a); min-height:36px; }
+.nav-logout:hover { background:var(--accent-soft,#e9efe8); color:var(--ink,#20342d); }
+.main-content { max-width:1240px; min-width:0; padding:24px; }
+.footer-seal { position:static; display:flex; justify-content:center; padding:8px 0 24px; }
+.seal-stamp { background:transparent; color:var(--seal,#87564e); border:1px solid currentColor; box-shadow:none; transform:none; }
+@media(max-width:1100px){ .nav-center { justify-content:flex-start; } }
+@media(max-width:768px){ .nav-inner { grid-template-columns:minmax(0,1fr) auto; gap:7px 9px; padding:8px 12px; } .nav-center { grid-area:2 / 1 / 3 / -1; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); overflow:visible; } .nav-link { min-width:0; padding:3px 1px; } .nav-label { font-size:11px; } .nav-right { grid-column:2; grid-row:1; } .main-content {padding:14px 10px;} }
+
 </style>

@@ -8,6 +8,7 @@
     </div>
 
     <!-- 顶部：修行者信息 -->
+    <header class="student-intro"><p>墨境 · 学生主页</p><h1>修行手札</h1></header>
     <div class="trainer-card">
       <div class="scroll-frame">
         <div class="scroll-top"></div>
@@ -415,4 +416,23 @@ onMounted(async () => {
   .quick-grid { grid-template-columns: repeat(2, 1fr); }
   .bottom-row { grid-template-columns: 1fr; }
 }
+.v3-dashboard { padding:0; min-height:0; font-family:var(--font-body,serif); color:var(--ink,#20342d); }
+.bg-scene,.scroll-top,.scroll-bottom { display:none; }
+.student-intro { margin:0 0 18px; padding:8px 0 12px; border-bottom:1px solid var(--line,#dce3da); }
+.student-intro p { margin:0; font-size:12px; color:var(--accent,#38584a); letter-spacing:.22em; }
+.student-intro h1 { margin:3px 0 0; font:clamp(28px,3.6vw,44px)/1.25 var(--font-title,serif); letter-spacing:.09em; }
+.scroll-frame,.scroll-body,.quick-card,.fragments-card,.events-card { background:var(--surface,#fcfdfa); border:1px solid var(--line,#dce3da); border-radius:8px; box-shadow:none; }
+.scroll-frame { padding:0; }
+.scroll-body { border:0; padding:20px; }
+.trainer-info { gap:16px; }
+.trainer-text { min-width:0; overflow-wrap:anywhere; }
+.trainer-name,.section-title,.quick-label { color:var(--ink,#20342d); font-family:var(--font-title,serif); }
+.quick-grid { gap:10px; }
+.quick-card { min-width:0; text-decoration:none; }
+.quick-card:hover { background:var(--accent-soft,#e9efe8); border-color:var(--accent,#38584a); transform:none; }
+.quick-value,.points-badge,.frag-count { color:var(--accent,#38584a); }
+.exp-bar { background:var(--accent,#38584a); }
+.section-title { border-color:var(--line,#dce3da); }
+@media(max-width:520px){ .quick-grid {grid-template-columns:repeat(2,minmax(0,1fr));} .bottom-row {grid-template-columns:minmax(0,1fr);} .scroll-body {padding:13px;} .trainer-info {gap:10px;} }
+
 </style>

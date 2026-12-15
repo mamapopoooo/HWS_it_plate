@@ -153,23 +153,23 @@ function back() {
     <header class="sp__head">
       <button class="sp__back" @click="back">← 大厅</button>
       <div class="sp__title">
-        <h1>集市</h1>
-        <p>货郎担上的东西有限，先到先得</p>
+        <p class="ink-eyebrow">墨境 · 百物</p><h1>集市</h1>
+        <p>按正式道具和预览查阅，购买前先核对报价。</p>
       </div>
       <div class="sp__wallet">⛁ 灵石 <b class="num">{{ wallet === null ? '暂不可用' : wallet }}</b></div>
     </header>
 
-    <p class="sp__notice">仅有购买按钮的道具可使用灵石购买；标为暂不出售和预览的商品不扣款。<RouterLink :to="{ name: 'student-shop' }">前往角色皮肤商店</RouterLink></p>
+    <p class="sp__notice sp__intro">仅有购买按钮的道具可使用灵石购买；标为暂不出售和预览的商品不扣款。<RouterLink :to="{ name: 'student-shop' }">前往角色皮肤商店</RouterLink></p>
 
     <p class="sp__notice">购物只扣灵石，不减少课堂累计。<br>学币与灵石不可互换；本店暂未开通学币。</p>
-    <section class="sp__notice" aria-label="正式道具">
+    <section class="sp__catalog" aria-label="正式道具">
       <h2>正式道具</h2>
       <p v-if="purchaseNotice" aria-live="polite">{{ purchaseNotice }}</p>
       <button v-if="pending" :disabled="submitting || wallet === null" @click="submitOrder()">重试同一订单</button>
-      <p v-for="item in previewItems" :key="item.id">{{ item.name }} · 仅展示，暂不出售</p>
-      <div v-for="item in sellable" :key="item.id">
+      <p class="sp__retired" v-for="item in previewItems" :key="item.id">{{ item.name }} · 仅展示，暂不出售</p>
+      <div class="sp__stock" v-for="item in sellable" :key="item.id">
         {{ item.name }} · {{ item.price }} 灵石
-        <button :disabled="submitting || !!pending || wallet === null || wallet < item.price" @click="submitOrder(item)">购买 1 件</button>
+        <button class="market-buy" :disabled="submitting || !!pending || wallet === null || wallet < item.price" @click="submitOrder(item)">购买 1 件</button>
       </div>
     </section>
     <h2 class="sp__notice">预览商品 · 不扣款</h2>
@@ -217,175 +217,23 @@ function back() {
 </template>
 
 <style scoped>
-.sp {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-  padding-bottom: 30px;
-}
+:is(.sp,.v3-shop){--market-pad:clamp(14px,4vw,46px);box-sizing:border-box;width:min(1240px,100%);margin:auto;padding:clamp(20px,4vw,52px) var(--market-pad);color:var(--ink);font-family:var(--font-body)}
+:is(.sp__head,.page-header){display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:0 0 24px;border-bottom:1px solid var(--line);margin-bottom:20px}
+:is(h1,.page-title){font:clamp(32px,5vw,55px)/1.2 var(--font-title);letter-spacing:.12em;margin:0;color:var(--ink)}
+h2{font:clamp(20px,3vw,26px) var(--font-title);margin:.15em 0 .55em;color:var(--ink)}
+:is(.sp__wallet,.points-display){display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-sm);color:var(--ink-2);overflow-wrap:anywhere}
+:is(.sp__wallet b,.points-value){font-size:1.18rem;color:var(--accent);font-variant-numeric:tabular-nums}
+button{font:inherit;min-height:44px;padding:8px 13px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+button:disabled{opacity:.6;cursor:not-allowed}
+:is(.sp__tabs,.tab-bar){display:flex;flex-wrap:wrap;gap:8px;padding:0 0 12px;margin:18px 0 14px;border-bottom:1px solid var(--line)}
+:is(.sp__tabs .is-on,.tab-btn.active,.market-buy,.buy-btn,.modal-confirm){background:var(--accent);border-color:var(--accent);color:var(--surface)}
+:is(.market-buy,.buy-btn,.modal-confirm):hover:not(:disabled){background:var(--ink);color:var(--surface)}
+:is(.sp__grid,.skin-grid,.props-grid){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:14px}
+:is(.goods,.skin-card,.prop-card,.sp__catalog){padding:clamp(12px,2vw,20px);min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-paper)}
+:is(.sp__notice,.points-note,.empty-hint,.loading-hint,.skin-theme,.skin-original-price){color:var(--ink-2)}
+:is(.goods__desc,.sp__notice,.points-note,.shop-feedback){overflow-wrap:anywhere}
+@media(max-width:500px){:is(.sp__head,.page-header){align-items:flex-start;gap:10px;padding-bottom:16px}:is(.sp__wallet,.points-display){margin-right:auto}:is(.sp__grid,.skin-grid,.props-grid){grid-template-columns:1fr}}
 
-.sp__head {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 16px;
-  padding: 14px 20px;
-  border-bottom: 1px solid rgba(28, 28, 36, 0.18);
-  box-shadow: 0 2px 10px rgba(28, 28, 36, 0.07);
-}
-.sp__back {
-  padding: 8px 14px;
-  font-family: var(--font-title);
-  font-size: 13px;
-  color: var(--ink);
-  background: linear-gradient(180deg, var(--paper-light), var(--paper-2));
-  border: 1px solid rgba(28, 28, 36, 0.22);
-  border-radius: var(--r-sm);
-  cursor: pointer;
-}
-.sp__title h1 {
-  margin: 0;
-  font-family: var(--font-title);
-  font-size: 22px;
-  letter-spacing: 0.18em;
-}
-.sp__title p {
-  margin: 2px 0 0;
-  font-size: 12px;
-  color: var(--ink-2);
-}
-.sp__wallet {
-  padding: 6px 14px;
-  font-size: 13px;
-  color: #696969;
-  border: 1px solid rgba(160, 160, 160, 0.45);
-  background: rgba(160, 160, 160, 0.12);
-  border-radius: var(--r-sm);
-  white-space: nowrap;
-}
-
-.sp__tabs {
-  display: flex;
-  gap: 8px;
-  padding: 12px 20px 0;
-}
-.sp__tabs button {
-  padding: 8px 18px;
-  font-family: var(--font-title);
-  font-size: 14px;
-  letter-spacing: 0.08em;
-  color: var(--ink-2);
-  background: linear-gradient(180deg, var(--paper-light), var(--paper-2));
-  border: 1px solid rgba(28, 28, 36, 0.2);
-  border-radius: var(--r-sm);
-  cursor: pointer;
-}
-.sp__tabs button.is-on {
-  color: #f7f7f7;
-  background: linear-gradient(180deg, #2b2b2b, var(--cinnabar-d));
-  border-color: var(--cinnabar-d);
-}
-
-.sp__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
-  padding: 16px 20px;
-}
-
-.goods {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 14px;
-  background: linear-gradient(180deg, var(--paper-light), var(--paper-2));
-  border: 1px solid rgba(28, 28, 36, 0.2);
-  border-radius: var(--r-md);
-  box-shadow: var(--sh-inset), var(--sh-paper);
-}
-.goods__icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  font-family: var(--font-title);
-  font-size: 24px;
-  color: #f7f7f7;
-  background: linear-gradient(160deg, #7b7b7b, #4f4f4f);
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 2px rgba(255, 253, 246, 0.3);
-}
-.goods__name {
-  margin: 2px 0 0;
-  font-family: var(--font-title);
-  font-size: 16px;
-  letter-spacing: 0.08em;
-  color: var(--ink);
-}
-.goods__desc {
-  margin: 0;
-  min-height: 34px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--ink-2);
-}
-
-/* 铜钱价签 */
-.goods__price {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  align-self: flex-start;
-  padding: 3px 10px;
-  color: #696969;
-  background: radial-gradient(circle at 30% 30%, #f5f5f5, #dedede);
-  border: 1px solid rgba(160, 160, 160, 0.55);
-  border-radius: 999px;
-  font-size: 13px;
-}
-.goods__coin {
-  font-size: 12px;
-}
-
-.goods__foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 2px;
-}
-.goods__limit {
-  font-size: 11px;
-  color: var(--ink-3);
-}
-.goods__buy {
-  min-height: 36px;
-  padding: 6px 16px;
-  font-size: 13px;
-}
-
-.sp__foot {
-  padding: 0 20px;
-  font-size: 11px;
-  color: var(--ink-3);
-}
-
-@media (max-width: 720px) {
-  .sp__head {
-    grid-template-columns: auto 1fr;
-    gap: 8px;
-    padding: 10px 12px;
-  }
-  .sp__wallet {
-    grid-column: 1 / -1;
-    justify-self: start;
-  }
-  .sp__grid {
-    grid-template-columns: 1fr;
-    padding: 12px;
-  }
-  .sp__tabs {
-    padding: 10px 12px 0;
-  }
-}
+.sp__back{align-self:flex-start}.sp__title{flex:1 1 230px}.sp__title>p:last-child{color:var(--ink-2);margin:5px 0 0}.sp__intro{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px}.sp__intro a{color:var(--accent);text-underline-offset:4px}.sp__catalog{margin:18px 0 30px}.sp__catalog:not(:has(.sp__stock,.sp__retired,[aria-live])){color:var(--ink-2)}.sp__stock{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.sp__retired{display:inline-block;padding:4px 8px;margin:5px 8px 5px 0;border:1px solid var(--line);border-radius:var(--r-sm);color:var(--ink-2)}.goods{display:flex;flex-direction:column;align-items:flex-start}.goods__icon{color:var(--seal);font:23px var(--font-title)}.goods__desc{color:var(--ink-2);margin:0 0 14px}.goods__price{color:var(--ink-2);margin-top:auto}.goods__foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;width:100%;margin-top:8px}.sp__foot{margin-top:20px;color:var(--ink-2)}
 </style>

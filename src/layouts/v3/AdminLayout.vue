@@ -1,10 +1,5 @@
 <template>
   <div class="v3-admin-layout">
-    <!-- 水墨背景 -->
-    <div class="ink-bg">
-      <div class="ink-mountain"></div>
-    </div>
-
     <!-- 侧边栏 -->
     <aside class="sidebar">
       <div class="sidebar-header">
@@ -82,165 +77,32 @@ pointsStore.loadPoints()
 </script>
 
 <style scoped>
-.v3-admin-layout {
-  display: flex;
-  min-height: 100vh;
-  background: #f2f2f2;
-  font-family: 'Songti SC', 'STSong', serif;
-  color: #111111;
-  position: relative;
-}
-
-.ink-bg {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-}
-.ink-mountain {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 40%;
-  height: 50%;
-  background: linear-gradient(to top, rgba(28,28,36,0.04), transparent);
-  clip-path: polygon(100% 100%, 100% 30%, 80% 55%, 60% 20%, 40% 50%, 20% 10%, 0% 45%, 0% 100%);
-}
-
-/* 侧边栏 */
-.sidebar {
-  width: 200px;
-  background: #e4e4e4;
-  border-right: 2px solid #8a8a8a;
-  display: flex;
-  flex-direction: column;
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 20;
-}
-.sidebar-header {
-  padding: 20px 16px;
-  border-bottom: 1px solid rgba(201,162,39,0.3);
-  text-align: center;
-}
-.sidebar-brand {
-  font-family: 'KaiTi', 'STKaiti', serif;
-  font-size: 20px;
-  font-weight: bold;
-  color: #1f1f1f;
-  letter-spacing: 0.1em;
-}
-.sidebar-subtitle {
-  font-size: 12px;
-  color: #767676;
-  margin-top: 4px;
-}
-.sidebar-nav {
-  flex: 1;
-  padding: 12px 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.sidebar-link {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 6px;
-  text-decoration: none;
-  color: #3a3a3a;
-  font-size: 14px;
-  transition: all 0.15s;
-  border: 1px solid transparent;
-}
-.sidebar-link:hover {
-  background: rgba(201,162,39,0.1);
-  color: #111111;
-}
-.sidebar-link.active {
-  background: #8a8a8a;
-  color: white;
-  border-color: #2b2b2b;
-  font-weight: bold;
-}
-.link-icon { font-size: 18px; }
-.link-label {
-  font-family: 'KaiTi', 'STKaiti', serif;
-  letter-spacing: 0.06em;
-}
-.sidebar-footer {
-  padding: 12px 16px;
-  border-top: 1px solid rgba(201,162,39,0.3);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.footer-user {
-  font-size: 13px;
-  color: #3a3a3a;
-}
-.footer-logout {
-  padding: 4px 10px;
-  background: transparent;
-  border: 1px solid #1f1f1f;
-  border-radius: 4px;
-  color: #1f1f1f;
-  font-size: 12px;
-  cursor: pointer;
-  transition: all 0.12s;
-}
-.footer-logout:hover {
-  background: #1f1f1f;
-  color: white;
-}
-
-/* 主区域 */
-.main-area {
-  flex: 1;
-  margin-left: 200px;
-  position: relative;
-  z-index: 1;
-}
-.top-bar {
-  padding: 12px 24px;
-  background: rgba(232,220,194,0.9);
-  border-bottom: 2px solid #8a8a8a;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  backdrop-filter: blur(8px);
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-.page-title {
-  font-family: 'KaiTi', 'STKaiti', serif;
-  font-size: 20px;
-  font-weight: bold;
-  letter-spacing: 0.06em;
-}
-.points-display {
-  font-family: Georgia, serif;
-  font-size: 16px;
-  font-weight: bold;
-  color: #8a8a8a;
-}
-.main-content {
-  padding: 24px;
-}
-
-@media (max-width: 768px) {
-  .sidebar { width: 60px; }
-  .sidebar-header { padding: 12px 8px; }
-  .sidebar-brand { font-size: 14px; }
-  .sidebar-subtitle { display: none; }
-  .link-label { display: none; }
-  .sidebar-link { justify-content: center; padding: 10px; }
-  .sidebar-footer { flex-direction: column; gap: 8px; }
-  .footer-user { display: none; }
-  .main-area { margin-left: 60px; }
+.v3-admin-layout{display:grid;grid-template-columns:190px minmax(0,1fr);min-height:100dvh;background:var(--paper);color:var(--ink);font-family:var(--font-body)}
+.sidebar{position:sticky;top:0;align-self:start;height:100dvh;display:flex;flex-direction:column;background:var(--surface);border-right:1px solid var(--line)}
+.sidebar-header,.sidebar-footer{padding:18px 16px}
+.sidebar-header{border-bottom:1px solid var(--line)}
+.sidebar-brand{font:24px var(--font-title);letter-spacing:.12em}
+.sidebar-subtitle,.footer-user{color:var(--ink-3);font-size:12px}
+.sidebar-nav{flex:1;overflow:auto;display:flex;flex-direction:column;gap:4px;padding:10px}
+.sidebar-link{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r-sm);border:1px solid transparent;color:var(--ink);text-decoration:none;font-size:14px}
+.sidebar-link:hover,.sidebar-link.active{background:var(--accent-soft);color:var(--accent)}
+.sidebar-link.active{border-color:var(--line);font-weight:700}
+.link-icon{filter:grayscale(1);font-size:13px}
+.sidebar-footer{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.footer-logout{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-sm);padding:5px 10px;cursor:pointer}
+.footer-logout:hover{background:var(--accent-soft)}
+.main-area{min-width:0}
+.top-bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px clamp(14px,3vw,36px);background:var(--surface);border-bottom:1px solid var(--line)}
+.page-title{margin:0;font:19px var(--font-title);letter-spacing:.08em}
+.points-display{font-variant-numeric:tabular-nums;color:var(--accent)}
+.main-content{padding:clamp(14px,3vw,36px)}
+@media(max-width:720px){
+ .v3-admin-layout{grid-template-columns:minmax(0,1fr)}
+ .sidebar{height:auto;position:static;border-right:0;border-bottom:1px solid var(--line)}
+ .sidebar-header{padding:8px 14px;display:flex;align-items:baseline;gap:10px}
+ .sidebar-brand{font-size:19px}
+ .sidebar-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 14px}
+ .sidebar-link{gap:5px;justify-content:center;padding:7px 4px;font-size:13px}
+ .sidebar-footer{padding:6px 14px}
 }
 </style>
