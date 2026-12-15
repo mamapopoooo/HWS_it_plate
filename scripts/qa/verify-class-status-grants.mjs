@@ -73,6 +73,10 @@ try{
  db.exec(schema)
  assert.equal(db.prepare('SELECT count(*) FROM school_class_status_audit').pluck().get(),11)
  const pilot=createStudyPilotFixture(()=>now);
+ const month=createStudyPilotFixture(()=>now,'grade-monthly');
+ const perfect=createStudyPilotFixture(()=>now,'class-perfect');
+ const unscoped=['StudyPilot '+month.issue('teacher','a',11,1),'StudyPilot '+perfect.issue('teacher','a',11,1)];
+ assert(month.parse(unscoped[0]));assert(perfect.parse(unscoped[1]));
  const stale=pilot.issue('teacher','a',9), fresh=pilot.issue('teacher','a',11);
  db.exec("CREATE TABLE qa_read_only_marker(name TEXT PRIMARY KEY,points INTEGER); INSERT INTO qa_read_only_marker VALUES('Synthetic Student',17)");
  db.close();db=new Database(file);
@@ -93,11 +97,16 @@ try{
    const old=await read(stale), current=await read(fresh);
    assert.equal(old.status,enabled?403:404);assert.equal(current.status,enabled?200:404);
    if(enabled){assert.deepEqual(await old.json(),[]);assert.deepEqual(await current.json(),snapshot);}
+   for(const Authorization of unscoped){
+    const reply=await fetch('http://127.0.0.1:'+listener.address().port+'/qa/read',{headers:{Authorization}});
+    assert.equal(reply.status,enabled?403:404);
+    if(enabled)assert.deepEqual(await reply.json(),[]);
+   }
    assert.equal(writes.get(),before);
   }finally{await new Promise(done=>listener.close(done));}
  }
  assert.equal(db.prepare('SELECT points FROM qa_read_only_marker').pluck().get(),17);
- console.log('PASS independent signed read after DB reopen; stale generation denied; zero writes');
+ console.log('PASS independent signed read after DB reopen; stale generation and other audiences denied; disabled 404; zero writes');
 
  console.log('PASS Windows SQLite: explicit grant, minimum DTO, reopen, CAS, departure, revoke, regrant, confirmation withdrawal, audit; no route')
 }finally{db?.close();rmSync(file,{force:true});rmdirSync(folder)}
