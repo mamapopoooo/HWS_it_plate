@@ -1,12 +1,5 @@
 <template>
   <div class="v3-achievements">
-    <!-- 水墨山水背景 -->
-    <div class="bg-scene">
-      <div class="cloud cloud-1"></div>
-      <div class="cloud cloud-2"></div>
-      <div class="mountain"></div>
-    </div>
-
     <!-- 页面标题 -->
     <div class="page-header">
       <h1 class="page-title">功名册</h1>
@@ -32,6 +25,7 @@
         v-for="cat in categories"
         :key="cat.value"
         :class="['cat-btn', { active: activeCategory === cat.value }]"
+        :aria-pressed="activeCategory === cat.value"
         @click="activeCategory = cat.value"
       >{{ cat.label }}</button>
     </div>
@@ -215,346 +209,32 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.v3-achievements {
-  position: relative;
-  min-height: 100vh;
-  padding: 20px;
-  font-family: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
-  color: #1C1C24;
-  background: var(--paper);
-}
-
-/* 水墨山水背景 */
-.bg-scene {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-}
-.mountain {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 40%;
-  background: linear-gradient(to top, rgba(28,28,36,0.06), transparent);
-  clip-path: polygon(0% 100%, 10% 60%, 25% 80%, 40% 40%, 55% 70%, 70% 30%, 85% 65%, 100% 45%, 100% 100%);
-}
-.cloud {
-  position: absolute;
-  width: 200px;
-  height: 60px;
-  background: radial-gradient(ellipse, rgba(28,28,36,0.04) 0%, transparent 70%);
-  border-radius: 50%;
-  animation: drift 30s linear infinite;
-}
-.cloud-1 { top: 15%; left: -200px; animation-delay: 0s; }
-.cloud-2 { top: 30%; left: -200px; animation-delay: 15s; width: 300px; }
-@keyframes drift {
-  from { transform: translateX(0); }
-  to { transform: translateX(calc(100vw + 400px)); }
-}
-
-/* 页面标题 */
-.page-header {
-  position: relative;
-  z-index: 1;
-  margin-bottom: 20px;
-  text-align: center;
-}
-.page-title {
-  font-family: 'KaiTi', 'STKaiti', serif;
-  font-size: 28px;
-  font-weight: bold;
-  letter-spacing: 0.1em;
-  color: #1C1C24;
-  margin: 0;
-}
-.page-subtitle {
-  display: block;
-  font-size: 13px;
-  color: #8A8577;
-  margin-top: 4px;
-  letter-spacing: 0.05em;
-}
-
-/* 统计概览 */
-.stats-bar {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  background: var(--surface);
-  border: 2px solid var(--accent);
-  border-radius: 10px;
-  padding: 14px 20px;
-  margin-bottom: 18px;
-}
-.stat-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  flex: 1;
-}
-.stat-value {
-  font-family: Georgia, serif;
-  font-size: 22px;
-  font-weight: bold;
-  color: var(--accent);
-}
-.stat-label {
-  font-size: 12px;
-  color: #8A8577;
-}
-.stat-divider {
-  width: 1px;
-  height: 32px;
-  background: rgba(201,162,39,0.3);
-}
-
-/* 分类筛选 */
-.category-bar {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-}
-.cat-btn {
-  padding: 5px 14px;
-  border: 1.5px solid #8A8577;
-  border-radius: 20px;
-  background: transparent;
-  color: #4A4A5A;
-  font-size: 13px;
-  font-family: 'KaiTi', 'STKaiti', serif;
-  cursor: pointer;
-  transition: all 0.12s;
-  letter-spacing: 0.04em;
-}
-.cat-btn:hover {
-  border-color: #C0392B;
-  color: #C0392B;
-}
-.cat-btn.active {
-  background: #1C1C24;
-  border-color: #1C1C24;
-  color: var(--paper);
-}
-
-/* 成就网格 */
-.achievement-grid {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-}
-
-/* 成就卡片 */
-.achievement-card {
-  background: var(--surface);
-  border: 2px solid #8A8577;
-  border-radius: 10px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  transition: all 0.15s;
-  position: relative;
-  overflow: hidden;
-}
-.achievement-card.unlocked {
-  border-color: var(--accent);
-  box-shadow: 0 2px 10px rgba(201,162,39,0.15);
-}
-.achievement-card.claimed {
-  border-color: #7FA88A;
-}
-.achievement-card.locked {
-  opacity: 0.55;
-  filter: grayscale(0.4);
-}
-.achievement-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 14px rgba(0,0,0,0.1);
-}
-
-/* 卡片头部 */
-.ach-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.ach-icon-wrap {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: rgba(201,162,39,0.15);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.ach-icon-wrap.icon-locked {
-  background: rgba(138,133,119,0.15);
-}
-.ach-icon {
-  font-size: 20px;
-}
-.ach-title-area { flex: 1; min-width: 0; }
-.ach-name {
-  font-family: 'KaiTi', 'STKaiti', serif;
-  font-size: 15px;
-  font-weight: bold;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.ach-category {
-  font-size: 11px;
-  color: #8A8577;
-  margin-top: 2px;
-}
-
-/* 描述 */
-.ach-desc {
-  font-size: 12px;
-  color: #4A4A5A;
-  line-height: 1.6;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* 奖励 */
-.ach-reward {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.reward-tag {
-  padding: 2px 8px;
-  background: rgba(201,162,39,0.15);
-  border-radius: 4px;
-  font-size: 11px;
-  font-family: Georgia, serif;
-  font-weight: bold;
-  color: var(--accent);
-}
-.reward-tag-exp {
-  background: rgba(127,168,138,0.15);
-  color: #7FA88A;
-}
-
-/* 底部状态区 */
-.ach-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: auto;
-}
-.ach-progress {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.ach-progress-bar-wrap {
-  flex: 1;
-  height: 6px;
-  background: rgba(28,28,36,0.1);
-  border-radius: 3px;
-  overflow: hidden;
-}
-.ach-progress-bar {
-  height: 100%;
-  background: linear-gradient(90deg, var(--accent), var(--jade));
-  border-radius: 3px;
-  transition: width 0.4s ease;
-}
-.ach-progress-text {
-  font-size: 11px;
-  font-family: Georgia, serif;
-  color: #4A4A5A;
-  white-space: nowrap;
-}
-
-.claimed-stamp {
-  padding: 3px 12px;
-  border: 2px solid #7FA88A;
-  color: #7FA88A;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: bold;
-  font-family: 'KaiTi', 'STKaiti', serif;
-  letter-spacing: 0.08em;
-  transform: rotate(-3deg);
-}
-
-.claim-btn {
-  padding: 4px 16px;
-  background: #C0392B;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  font-family: 'KaiTi', 'STKaiti', serif;
-  font-size: 13px;
-  font-weight: bold;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  transition: all 0.12s;
-  box-shadow: 0 2px 6px rgba(192,57,43,0.25);
-}
-.claim-btn:hover:not(:disabled) {
-  filter: brightness(1.1);
-}
-.claim-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.locked-hint {
-  font-size: 12px;
-  color: #8A8577;
-}
-
-/* 空状态 */
-.empty-state {
-  position: relative;
-  z-index: 1;
-  text-align: center;
-  padding: 80px 20px;
-}
-.empty-icon { font-size: 48px; margin-bottom: 12px; }
-.empty-text {
-  font-size: 16px;
-  color: #8A8577;
-  font-family: 'KaiTi', 'STKaiti', serif;
-  letter-spacing: 0.06em;
-}
-
-@media (max-width: 640px) {
-  .v3-achievements { padding: 14px; }
-  .page-title { font-size: 24px; }
-  .achievement-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-  }
-  .achievement-card { padding: 12px; }
-}
-
-@media (max-width: 380px) {
-  .achievement-grid {
-    grid-template-columns: 1fr;
-  }
-}
+.v3-achievements{width:min(100%,1140px);min-width:0;margin-inline:auto;padding:32px clamp(12px,3vw,36px) 44px;color:var(--ink)}
+.page-header{padding-block:0 18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.page-title{margin:0;font:clamp(28px,4vw,42px)/1.3 var(--font-title);letter-spacing:.08em}
+.page-subtitle{display:block;margin-top:.5rem;color:var(--ink-3);font-size:.86rem}
+.stats-bar,.achievement-card,.empty-state{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-paper)}
+.stats-bar{display:flex;align-items:center;padding:12px 0;margin-bottom:16px}
+.stat-item{flex:1;display:grid;justify-items:center;gap:2px}.stat-value{font-size:1.35rem;color:var(--accent);font-variant-numeric:tabular-nums;font-weight:700}
+.stat-label,.ach-category,.locked-hint{color:var(--ink-3);font-size:.8rem}.stat-divider{height:30px;border-left:1px solid var(--line)}
+.category-bar{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}
+.cat-btn{min-height:44px;padding:6px 14px;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);cursor:pointer}
+.cat-btn:hover,.cat-btn.active{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+.cat-btn.active{font-weight:700}
+.achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.achievement-card{min-width:0;display:flex;flex-direction:column;gap:10px;padding:clamp(12px,2vw,18px);overflow-wrap:anywhere}
+.achievement-card.unlocked{border-inline-start:3px solid var(--accent)}
+.ach-header{display:flex;align-items:center;gap:10px}
+.ach-icon-wrap{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-sm);background:var(--accent-soft);font-size:1.1rem}
+.ach-icon-wrap.icon-locked{border:1px solid var(--line);background:var(--paper)}
+.ach-name{font:1.12rem var(--font-title)}.ach-desc{font-size:.87rem;color:var(--ink-2)}
+.ach-reward,.ach-footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.reward-tag,.claim-btn{padding:3px 8px;color:var(--accent);background:var(--accent-soft);border:1px solid var(--line);border-radius:var(--r-sm);font-size:.78rem}
+.ach-footer{margin-top:auto;padding-top:9px;border-top:1px solid var(--line)}
+.ach-progress{flex:1 1 100px;display:flex;align-items:center;gap:6px}
+.ach-progress-bar-wrap{flex:1;min-width:24px;height:6px;background:var(--paper-2);border-radius:4px;overflow:hidden}
+.ach-progress-bar{height:100%;background:var(--accent)}
+.ach-progress-text{font-size:.76rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.claim-btn:disabled{cursor:not-allowed}.empty-state{padding:28px 12px;text-align:center;color:var(--ink-2)}
+@media(max-width:640px){.v3-achievements{padding-top:22px}.achievement-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
