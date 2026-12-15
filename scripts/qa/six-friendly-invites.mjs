@@ -35,6 +35,9 @@ export async function startFriendlyPvp({enabled=false,lookupAccount,lookupTarget
   people.every(actor=>{const current=invites.latestAdmission(actor);return !current||roomFor(current).snapshot(actor).value.outcome!==null})
  })
  for(const saved of invites.listAdmissions())roomFor(saved)
+ const arenaBinding=bound=>({battleId:bound.battle,mapVersion:invites.mapVersion(bound.battle),
+  ...(arena?.shellFor?{displaySpecies:invites.roster(bound.battle)?.ownedV8Species}:{}),
+ })
  const inviteCommands={'/friendly/invite':'send','/friendly/accept':'accept','/friendly/reject':'reject'}
  const pvpCommands={'/pvp/snapshot':'snapshot','/pvp/draft':'draft','/pvp/confirm':'confirm'}
  const server=http.createServer(async(req,res)=>{
@@ -57,15 +60,21 @@ export async function startFriendlyPvp({enabled=false,lookupAccount,lookupTarget
     .replace('const messages={',"const messages={FRIENDLY_ROSTER_REQUIRED:'双方需先回游戏大厅领齐三只灵宠，才能开始。',"):lobbyPage)
    if(req.method==='GET'&&req.url==='/friendly/inbox')return send(200,{invites:invites.inbox(actor),latestBattleId:invites.latestAdmission(actor)?.battle??null})
    if(req.method==='GET'&&req.url==='/pvp'){
-    if(!invites.latestAdmission(actor))return send(404,{code:'FRIENDLY_ROOM_MISSING'})
+    const bound=invites.latestAdmission(actor)
+    if(!bound)return send(404,{code:'FRIENDLY_ROOM_MISSING'})
+    const shell=arena?.shellFor?arena.shellFor(arenaBinding(bound)):arena?.shell??pvpPage.toString()
+    if(!shell)return send(503,{code:'FRIENDLY_DISPLAY_UNAVAILABLE'})
     // Reuse the original human-pvp interface; change only the QA context label and add the return link.
-    return html((arena?.shell??pvpPage.toString()).replace('本机双人 QA · 固定合成阵容 · 不计 Rank 或奖励',
-     '本机友谊赛 · 固定合成阵容 · 不上分、无奖励').replace('<main>','<main><p><a style="color:#ffe2a6" href="/friendly">返回友谊邀请</a></p>'))
+    return html(shell.replace('本机双人 QA · 固定合成阵容 · 不计 Rank 或奖励',
+     arena?.shellFor?'本机友谊赛 · 已选阵容 · 不上分、无奖励':'本机友谊赛 · 固定合成阵容 · 不上分、无奖励').replace('<main>','<main><p><a style="color:#ffe2a6" href="/friendly">返回友谊邀请</a></p>'))
    }
    if(arena&&req.method==='GET'&&req.url==='/pvp/arena'){
     const bound=invites.latestAdmission(actor)
     if(!bound)return send(404,{code:'FRIENDLY_ROOM_MISSING'})
-    return html(arena.boardFor?.({battleId:bound.battle,mapVersion:invites.mapVersion(bound.battle)})??arena.board,true)
+    const resolved=arena.boardFor?.(arenaBinding(bound))
+    const board=arena.shellFor?resolved:resolved??arena.board
+    if(!board)return send(503,{code:'FRIENDLY_DISPLAY_UNAVAILABLE'})
+    return html(board,true)
    }
    if(req.method==='GET'&&(req.url==='/pvp/snapshot'||(arena&&req.url==='/pvp/arena-state'))){
     const accepted=invites.latestAdmission(actor)
