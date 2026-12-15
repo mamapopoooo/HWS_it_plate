@@ -31,3 +31,7 @@
 - `node scripts/qa/verify-windows-mixed-capacity.mjs --sustain`：300 个虚构账号完成登录；50 会话（24 排位、12 学习、8 商店、6 查榜）混合演练 5 分钟，3,390 次业务请求通过（不含初始 300 次登录）。12 间真人房完成，24 份测试 Rank 回执；学币与购买重试不重复入账，旧钱包、课堂积分、正式 Rank 与正式库存无写入。匹配观察 p95 1.051 秒，含 1 秒轮询。第 60 至 240 秒内，每个 30 秒窗口均有 50 个活跃会话。请求起点至少间隔 50 ms，实测最多 1 个 HTTP 请求在途，不是 50 路 HTTP 并发。
 
 本次没有测试正式站、公网或实际运行配置，也不证明友谊赛或镜像承载能力。
+
+### Friendly-room capacity, separate Windows loopback check
+
+On baseline `63ab1db` plus `scripts/qa/verify-friendly-capacity.mjs --run-qa`, 50 synthetic sessions formed 25 distinct invitation-only rooms. The candidate HTTP listener and room service were restarted after drafts; all 50 authenticated again and recovered their original room, team, deadline and private draft. Retrying each confirmation returned the same receipt; each room stored exactly one round. 375 successful requests; accept p95 312 ms, restore 72 ms, confirmation 180 ms. These are loopback request times, not public-network capacity or production pilot approval. The check covers the first round, not complete friendly matches.
