@@ -199,280 +199,33 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.v3-quests {
-  position: relative;
-  min-height: 100vh;
-  padding: 20px;
-  font-family: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
-  color: #1C1C24;
-  background: var(--paper);
-}
-
-/* 水墨山水背景 */
-.bg-scene {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-}
-.mountain {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 40%;
-  background: linear-gradient(to top, rgba(28,28,36,0.06), transparent);
-  clip-path: polygon(0% 100%, 10% 60%, 25% 80%, 40% 40%, 55% 70%, 70% 30%, 85% 65%, 100% 45%, 100% 100%);
-}
-.cloud {
-  position: absolute;
-  width: 200px;
-  height: 60px;
-  background: radial-gradient(ellipse, rgba(28,28,36,0.04) 0%, transparent 70%);
-  border-radius: 50%;
-  animation: drift 30s linear infinite;
-}
-.cloud-1 { top: 15%; left: -200px; animation-delay: 0s; }
-.cloud-2 { top: 30%; left: -200px; animation-delay: 15s; width: 300px; }
-@keyframes drift {
-  from { transform: translateX(0); }
-  to { transform: translateX(calc(100vw + 400px)); }
-}
-
-/* 页面标题 */
-.page-header {
-  position: relative;
-  z-index: 1;
-  margin-bottom: 20px;
-  text-align: center;
-}
-.page-title {
-  font-family: 'KaiTi', 'STKaiti', serif;
-  font-size: 28px;
-  font-weight: bold;
-  letter-spacing: 0.1em;
-  color: #1C1C24;
-  margin: 0;
-}
-.page-subtitle {
-  display: block;
-  font-size: 13px;
-  color: #8A8577;
-  margin-top: 4px;
-  letter-spacing: 0.05em;
-}
-
-/* 标签栏 */
-.tab-bar {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  gap: 0;
-  margin-bottom: 20px;
-  border-bottom: 2px solid rgba(201,162,39,0.3);
-}
-.tab-btn {
-  flex: 1;
-  padding: 10px 0;
-  border: none;
-  background: transparent;
-  font-family: 'KaiTi', 'STKaiti', serif;
-  font-size: 16px;
-  color: #8A8577;
-  cursor: pointer;
-  position: relative;
-  transition: color 0.15s;
-  letter-spacing: 0.06em;
-}
-.tab-btn:hover { color: #4A4A5A; }
-.tab-btn.active {
-  color: #1C1C24;
-  font-weight: bold;
-}
-.tab-btn.active::after {
-  content: '';
-  position: absolute;
-  bottom: -2px;
-  left: 20%;
-  right: 20%;
-  height: 3px;
-  background: #C0392B;
-  border-radius: 2px;
-}
-.tab-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  margin-left: 6px;
-  background: #C0392B;
-  color: white;
-  border-radius: 9px;
-  font-size: 11px;
-  font-family: Georgia, serif;
-  font-weight: bold;
-  vertical-align: middle;
-}
-
-/* 卷轴框架 */
-.scroll-frame {
-  position: relative;
-  z-index: 1;
-  margin-bottom: 16px;
-}
-.scroll-top-bar,
-.scroll-bottom-bar {
-  height: 14px;
-  background: linear-gradient(to bottom, var(--ink-2), var(--accent), var(--ink-2));
-  border-radius: 7px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.15);
-}
-.scroll-body {
-  background: var(--surface);
-  border-left: 3px solid var(--accent);
-  border-right: 3px solid var(--accent);
-  padding: 16px 18px;
-}
-
-/* 任务内容 */
-.quest-content {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.quest-info { display: flex; flex-direction: column; gap: 4px; }
-.quest-name-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.quest-name {
-  font-family: 'KaiTi', 'STKaiti', serif;
-  font-size: 17px;
-  font-weight: bold;
-  letter-spacing: 0.04em;
-}
-.claimed-stamp {
-  display: inline-block;
-  padding: 2px 10px;
-  border: 2px solid #7FA88A;
-  color: #7FA88A;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: bold;
-  font-family: 'KaiTi', 'STKaiti', serif;
-  letter-spacing: 0.08em;
-  transform: rotate(-3deg);
-  opacity: 0.85;
-}
-.quest-desc {
-  font-size: 13px;
-  color: #4A4A5A;
-  line-height: 1.6;
-}
-
-/* 进度条 */
-.progress-section { display: flex; flex-direction: column; gap: 4px; }
-.progress-bar-wrap {
-  height: 12px;
-  background: rgba(28,28,36,0.1);
-  border-radius: 6px;
-  overflow: hidden;
-}
-.progress-bar {
-  height: 100%;
-  background: linear-gradient(90deg, var(--accent), var(--jade));
-  border-radius: 6px;
-  transition: width 0.4s ease;
-  min-width: 0;
-}
-.progress-text {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: #4A4A5A;
-}
-.progress-percent {
-  font-family: Georgia, serif;
-  font-weight: bold;
-  color: var(--accent);
-}
-
-/* 底部：奖励 + 按钮 */
-.quest-bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.reward-info {
-  display: flex;
-  gap: 10px;
-}
-.reward-item {
-  font-size: 13px;
-  font-weight: bold;
-  font-family: Georgia, serif;
-}
-.reward-points { color: var(--accent); }
-.reward-exp { color: #7FA88A; }
-
-.claim-btn {
-  padding: 6px 20px;
-  background: #C0392B;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-family: 'KaiTi', 'STKaiti', serif;
-  font-size: 14px;
-  font-weight: bold;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  transition: all 0.12s;
-  box-shadow: 0 2px 6px rgba(192,57,43,0.3);
-}
-.claim-btn:hover:not(:disabled) {
-  filter: brightness(1.1);
-  transform: translateY(-1px);
-}
-.claim-btn:active:not(:disabled) {
-  transform: translateY(0);
-}
-.claim-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.claimed-hint {
-  font-size: 13px;
-  color: #7FA88A;
-  font-weight: bold;
-}
-.incomplete-hint {
-  font-size: 13px;
-  color: #8A8577;
-}
-
-/* 空状态 */
-.empty-state {
-  position: relative;
-  z-index: 1;
-  text-align: center;
-  padding: 80px 20px;
-}
-.empty-icon { font-size: 48px; margin-bottom: 12px; }
-.empty-text {
-  font-size: 16px;
-  color: #8A8577;
-  font-family: 'KaiTi', 'STKaiti', serif;
-  letter-spacing: 0.06em;
-}
-
-@media (max-width: 640px) {
-  .v3-quests { padding: 14px; }
-  .page-title { font-size: 24px; }
-  .scroll-body { padding: 14px; }
-}
+.v3-quests{width:min(100%,1140px);margin-inline:auto;padding:32px clamp(12px,3vw,36px) 44px;color:var(--ink);min-width:0}
+.bg-scene,.scroll-top,.scroll-bottom,.scroll-top-bar,.scroll-bottom-bar{display:none}
+.page-header{padding-block:0 18px;border-bottom:1px solid var(--line)}
+.page-title{margin:0;font:clamp(28px,4vw,42px)/1.3 var(--font-title);letter-spacing:.08em}
+.page-subtitle{display:block;margin:.5rem 0 0;color:var(--ink-3);font-size:.86rem}
+.tab-bar{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0 14px}
+.tab-btn,.retry-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;min-height:44px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-sm);font:inherit;cursor:pointer}
+.tab-btn:hover,.retry-btn:hover{border-color:var(--accent);background:var(--accent-soft)}
+.tab-btn.active{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);font-weight:700}
+.scroll-frame{min-width:0;border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-paper);background:var(--surface)}
+.scroll-body{padding:clamp(12px,3vw,24px)}
+.state-box,.empty-state{text-align:center;padding:30px 16px;color:var(--ink-2)}
+@media(max-width:640px){.v3-quests{padding-top:22px}.tab-btn{flex-grow:1;padding-inline:9px}}
+.quest-list{display:grid;gap:12px}
+.quest-content,.quest-info,.progress-section{display:grid;gap:7px}
+.quest-content{gap:14px}
+.quest-name-row,.quest-bottom,.reward-info,.progress-text{display:flex;flex-wrap:wrap;gap:7px 12px;align-items:center}
+.quest-name{font:clamp(17px,3vw,23px)/1.25 var(--font-title);overflow-wrap:anywhere}
+.quest-desc,.progress-text,.incomplete-hint{color:var(--ink-2);overflow-wrap:anywhere}
+.progress-text,.quest-bottom{justify-content:space-between}
+.progress-bar-wrap{height:9px;overflow:hidden;border-radius:99px;background:var(--accent-soft)}
+.progress-bar{height:100%;background:var(--accent);border-radius:99px}
+.progress-percent,.reward-points,.claimed-hint{color:var(--accent);font-weight:700}
+.reward-exp{color:var(--ink-2)}
+.tab-badge,.claimed-stamp{padding:2px 7px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--accent-soft);color:var(--accent);font-size:.8rem}
+.claim-btn{max-width:100%;min-height:44px;padding:7px 11px;color:var(--ink-2);font:inherit;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-sm)}
+.claim-btn:disabled{cursor:not-allowed}
+.empty-state{border:1px dashed var(--line);border-radius:var(--r-md);background:var(--surface)}
+@media(max-width:640px){.quest-bottom{align-items:flex-start}.quest-bottom .claim-btn{width:100%}}
 </style>
