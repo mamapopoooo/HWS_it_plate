@@ -89,7 +89,7 @@ export function createFriendlyPvpService({
    if(!permitted(actor))return reply(403,{code:'FRIENDLY_NOT_ALLOWED'})
    if(method==='POST'&&await allowOrigin(context)!==true)return reply(403,{code:'ORIGIN_REJECTED'})
    if(!permitted(actor))return reply(403,{code:'FRIENDLY_NOT_ALLOWED'})
-   if(path==='/inbox')return reply(200,{invites:invites.inbox(actor)})
+   if(path==='/inbox')return reply(200,{invites:invites.inbox(actor),latestBattleId:invites.latestAdmission(actor)?.battle??null})
    if(path==='/invite')return invites.send(actor,body)
    if(path==='/reject')return invites.reject(actor,body)
    if(path==='/accept'){

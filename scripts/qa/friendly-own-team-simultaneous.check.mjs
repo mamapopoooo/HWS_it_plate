@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import { once } from 'node:events'
-import { createServer } from 'node:http'
+import express from 'express'
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, rmdirSync, unlinkSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -11,6 +11,7 @@ import {createRequire} from 'node:module'
 import {createOwnedFriendlyV8Views} from './six-friendly-owned-v8.mjs'
 import {boundFriendlyPath,bindFriendlyShell,friendlySameTabPage} from './six-friendly-same-tab.mjs'
 import Database from 'better-sqlite3'
+import { createFriendlyRouter } from '../../candidates/friendly-pvp/friendly-http-router.mjs'
 import { createFriendlyPvpService } from '../../candidates/friendly-pvp/friendly-pvp-service.mjs'
 import { createFriendlyDatabaseAdapter } from '../../candidates/friendly-pvp/database-adapter.mjs'
 
@@ -93,7 +94,30 @@ if(!phase){
   ...(withDisplay?{approvedDisplay:{catalog,variants,available:id=>!!readPortrait(id)}}:{}) ,
   allowOrigin:req=>req.headers.origin==='http://'+req.headers.host,
  })
- const host=createServer(async(req,res)=>{
+ const hostApp=express()
+ const candidate=createFriendlyRouter({pilotApproved:true,service:flow,capability:adapter.capability})
+ hostApp.use('/friendly',candidate)
+ if(sameTab)hostApp.get('/invite-lobby',(_req,res)=>{
+  const html=readFileSync(new URL('./six-friendly-lobby.html',import.meta.url),'utf8').replace('href="/pvp"','href="/pvp/same-tab"')
+  res.set('Cache-Control','private, no-store').type('html').send(html)
+ })
+ const roomJson=express.json({limit:'4kb'})
+ hostApp.use('/pvp',(req,res,next)=>{
+  if(!sameTab||req.method!=='POST'||!['/draft','/confirm'].includes(req.path)||req.query.battle===undefined)return next()
+  void (async()=>{
+   const current=await flow.handle({method:'GET',path:'/snapshot',context:req})
+   if(current.status!==200)return res.status(current.status).json(current.value)
+   const bound=boundFriendlyPath(new URL(req.originalUrl,'http://127.0.0.1'))
+   if(!bound||bound!==current.value.battleId)return res.status(409).json({code:'FRIENDLY_ROOM_CHANGED'})
+   if(!req.is('application/json'))return res.status(415).json({code:'JSON_REQUIRED'})
+   return roomJson(req,res,error=>{
+    if(error)return next(error)
+    if(req.body?.battleId!==bound)return res.status(409).json({code:'FRIENDLY_ROOM_CHANGED'})
+    return candidate(req,res,next)
+   })
+  })().catch(next)
+ })
+ hostApp.use(async(req,res)=>{
   let raw='';for await(const part of req)raw+=part
   if(sameTab&&req.url.startsWith('/pvp/')){
    const url=new URL(req.url,'http://127.0.0.1')
@@ -149,14 +173,50 @@ if(!phase){
   const answer=await flow.handle({method:req.method,path,context:req,body:raw?JSON.parse(raw):undefined})
   res.writeHead(answer.status,{'Content-Type':'application/json','Cache-Control':'private, no-store'})
   res.end(JSON.stringify(answer.value))
- }).listen(0,'127.0.0.1')
+ })
+ const host=hostApp.listen(0,'127.0.0.1')
  await once(host,'listening')
  const origin='http://127.0.0.1:'+host.address().port
  const call=async(id,path,body)=>{
-  const r=await fetch(origin+path,{headers:{Authorization:id,Origin:origin},...(body?{method:'POST',body:JSON.stringify(body)}:{})})
+  const r=await fetch(origin+'/friendly'+path,{headers:{Authorization:id,Origin:origin,...(body?{'Content-Type':'application/json'}:{})},...(body?{method:'POST',body:JSON.stringify(body)}:{})})
   const value=await r.json()
   assert.doesNotMatch(JSON.stringify(value),/private-/)
   return {status:r.status,value}
+ }
+ async function inviteInWindows(sender,recipient,afterSend){
+  const {chromium}=createRequire(join(process.env.MOJING_PLAYWRIGHT_ROOT,'package.json'))('playwright-core')
+  const browser=await chromium.launch({channel:'msedge',headless:true,args:['--disable-background-networking']})
+  const clients=[]
+  const error=[]
+  try{
+   for(const [i,id] of [sender,recipient].entries()){
+    const context=await browser.newContext({viewport:{width:i?390:1280,height:850},extraHTTPHeaders:{Authorization:id}})
+    await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
+    const page=await context.newPage();page.on('pageerror',e=>error.push(e.message))
+    clients.push(page)
+    await page.goto(origin+'/invite-lobby')
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),i?390:1280)
+   }
+   const [a,b]=clients
+   await a.locator('#code').fill('QA-FRIEND-VISIBLE')
+   const sent=a.waitForResponse(r=>r.url()===origin+'/friendly/invite'&&r.request().method()==='POST')
+   await a.locator('#send button').click()
+   const response=await sent;assert.equal(response.status(),201)
+   const invitation=await response.json()
+   await afterSend(invitation)
+   const accepted=b.waitForResponse(r=>r.url()===origin+'/friendly/accept'&&r.request().method()==='POST')
+   await b.locator('#invites li .buttons button').first().press('Enter')
+   const result=await accepted;assert.equal(result.status(),200)
+   const room=await result.json()
+   for(const page of clients){
+    await page.locator('#enter').waitFor()
+    await page.locator('#enter').click()
+    await page.locator('#room iframe[data-battle="'+room.battleId+'"]').waitFor()
+    assert.equal(new URL(page.url()).pathname,'/pvp/same-tab')
+   }
+   assert.deepEqual(error,[])
+   console.log('PASS Windows Edge 1280/390 invitation lobby: typed code, recipient keyboard acceptance, both enter the same candidate room')
+  }finally{await browser.close()}
  }
  const snap=async id=>{
   const r=await call(id,'/snapshot');assert.equal(r.status,200);return r.value
@@ -238,7 +298,7 @@ if(!phase){
      assert.equal(prev.status,409)
      for(const battle of [old.battleId,a.battleId]){
       const obsolete=await fetch(origin+'/pvp/confirm?battle='+battle,{
-       method:'POST',headers:{Authorization:'A',Origin:origin},
+       method:'POST',headers:{Authorization:'A',Origin:origin,'Content-Type':'application/json'},
        body:JSON.stringify(info(old,{requestId:'second-room-obsolete-confirm'})),
       })
       assert.equal(obsolete.status,409)
@@ -347,14 +407,21 @@ if(!phase){
     assert.equal((await call('A','/invite',invite)).status,409)
     catalog.set('approved-A-0',old)
    }
-   const sent=await call('A','/invite',invite);assert.equal(sent.status,201)
-   const accept={inviteId:sent.value.inviteId}
-   if(withDisplay)catalog.set('approved-A-0',replacement)
-   selected.set('A',a.slice(1,4))
-   selected.set('B',[b[0],b[1],a[0]])
-   assert.equal((await call('B','/accept',accept)).status,409)
-   selected.set('B',b.slice(1,4))
-   assert.equal((await call('B','/accept',accept)).status,200)
+   async function afterSend(sent){
+    const accept={inviteId:sent.inviteId}
+    if(withDisplay)catalog.set('approved-A-0',replacement)
+    selected.set('A',a.slice(1,4))
+    selected.set('B',[b[0],b[1],a[0]])
+    assert.equal((await call('B','/accept',accept)).status,409)
+    selected.set('B',b.slice(1,4))
+    return accept
+   }
+   if(sameTab)await inviteInWindows('A','B',afterSend)
+   else{
+    const sent=await call('A','/invite',invite);assert.equal(sent.status,201)
+    const accept=await afterSend(sent.value)
+    assert.equal((await call('B','/accept',accept)).status,200)
+   }
    selected.set('B',b.slice(0,3))
    const [left,right]=await Promise.all(actors.map(snap))
    assert.equal(left.battleId,right.battleId);assert.equal(left.deadline,right.deadline)
