@@ -9,6 +9,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {createRequire} from 'node:module'
 import {createOwnedFriendlyV8Views} from './six-friendly-owned-v8.mjs'
+import {boundFriendlyPath,bindFriendlyShell,friendlySameTabPage} from './six-friendly-same-tab.mjs'
 import Database from 'better-sqlite3'
 import { createFriendlyPvpService } from '../../candidates/friendly-pvp/friendly-pvp-service.mjs'
 import { createFriendlyDatabaseAdapter } from '../../candidates/friendly-pvp/database-adapter.mjs'
@@ -16,6 +17,8 @@ import { createFriendlyDatabaseAdapter } from '../../candidates/friendly-pvp/dat
 assert.equal(process.platform,'win32')
 const [phase,directory]=process.argv.slice(2)
 const withDisplay=process.env.MOJING_CANDIDATE_OWNED_DISPLAY==='1'
+// An independent opt-in only for two synthetic, room-bound Edge tabs.
+const sameTab=withDisplay&&process.env.MOJING_CANDIDATE_SAME_TAB==='1'
 if(!phase){
  const directory=mkdtempSync(join(tmpdir(),'mojing-own-team-turn-'))
  try{
@@ -80,7 +83,7 @@ if(!phase){
   authenticatedSubject:req=>actors.includes(req.headers.authorization)?{id:req.headers.authorization}:null,
   accountActive:id=>actors.includes(id),
   readClassScope:id=>id==='fixture'?{allowed:true,campusId:'fixture-campus',termId:'fixture-term'}:null,
-  readVisibleContact:({actor,code})=>actor==='A'&&code==='QA-FRIEND-VISIBLE'?'B':null,
+  readVisibleContact:({actor,code})=>code==='QA-FRIEND-VISIBLE'&&(actor==='A'||sameTab&&actor==='B')?(actor==='A'?'B':'A'):null,
   readSelectedOwnedIds:id=>selected.get(id),readApprovedProfile:id=>profiles.get(id),
   readInstallation:()=>({installed:true,ready:true,approved:true}),
  })
@@ -92,6 +95,45 @@ if(!phase){
  })
  const host=createServer(async(req,res)=>{
   let raw='';for await(const part of req)raw+=part
+  if(sameTab&&req.url.startsWith('/pvp/')){
+   const url=new URL(req.url,'http://127.0.0.1')
+   if(url.pathname==='/pvp/same-tab'&&req.method==='GET'){
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store'})
+    return res.end(friendlySameTabPage())
+   }
+   if(url.pathname==='/pvp/binding'||url.searchParams.has('battle')){
+    const reply=(status,value)=>{
+     res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'private, no-store'})
+     return res.end(JSON.stringify(value))
+    }
+    const current=await flow.handle({method:'GET',path:'/snapshot',context:req})
+    if(current.status!==200)return reply(current.status,current.value)
+    const binding=current.value.displayBinding
+    if(req.method==='GET'&&url.pathname==='/pvp/binding')return reply(200,{battleId:binding.battleId})
+    const bound=boundFriendlyPath(url)
+    if(!bound||bound!==binding.battleId)return reply(409,{code:'FRIENDLY_ROOM_CHANGED'})
+    const path=url.pathname.slice(4)
+    if(req.method==='GET'){
+     if(path==='/snapshot')return reply(200,current.value)
+     if(path==='/arena-state'){
+      const frame=arena.project(current.value,binding)
+      return frame?reply(200,{...frame,battleId:bound}):reply(503,{code:'FRIENDLY_DISPLAY_UNAVAILABLE'})
+     }
+     if(path==='/room'||path==='/arena'){
+      const html=path==='/room'?arena.shellFor(binding):arena.boardFor(binding)
+      res.writeHead(html?200:503,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store'})
+      return res.end(html&&path==='/room'?bindFriendlyShell(html,bound):html??'')
+     }
+    }
+    if(req.method==='POST'&&(path==='/draft'||path==='/confirm')){
+     const body=raw?JSON.parse(raw):null
+     if(body?.battleId!==bound)return reply(409,{code:'FRIENDLY_ROOM_CHANGED'})
+     const result=await flow.handle({method:req.method,path,context:req,body})
+     return reply(result.status,result.value)
+    }
+    return reply(404,{code:'FRIENDLY_ROOM_NOT_FOUND'})
+   }
+  }
   if(withDisplay&&req.method==='GET'&&['/pvp','/pvp/arena','/pvp/arena-state'].includes(req.url)){
    const projected=await flow.handle({method:'GET',path:'/snapshot',context:req})
    if(projected.status!==200){res.writeHead(projected.status);return res.end()}
@@ -120,6 +162,110 @@ if(!phase){
   const r=await call(id,'/snapshot');assert.equal(r.status,200);return r.value
  }
  const info=(s,rest)=>({battleId:s.battleId,turn:s.turn,revision:s.own.revision,...rest})
+ async function openSameTab(old){
+  const {chromium}=createRequire(join(process.env.MOJING_PLAYWRIGHT_ROOT,'package.json'))('playwright-core')
+  const browser=await chromium.launch({channel:'msedge',headless:true,args:['--disable-background-networking']})
+  const clients=[]
+  try{
+   for(const [i,id] of actors.entries()){
+    const context=await browser.newContext({viewport:{width:i?390:1280,height:850},extraHTTPHeaders:{Authorization:id}})
+    const page=await context.newPage(), errors=[], consoleErrors=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    page.on('console',msg=>{
+     if(msg.type()!=='error')return
+     const url=msg.location().url
+     if(!url.startsWith(origin+'/pvp/')||!url.endsWith('?battle='+old.battleId)||!msg.text().includes('409'))
+      consoleErrors.push(msg.text())
+    })
+    const c={id,page,errors,consoleErrors,newCalls:0,allowNew:false,holdOld:false}
+    const oldResponse=await fetch(origin+'/pvp/arena-state?battle='+old.battleId,{headers:{Authorization:id}})
+    assert.equal(oldResponse.status,200);const oldFrame=await oldResponse.json()
+    assert.equal(oldFrame.seq,0);assert.equal(oldFrame.turn,1)
+    c.oldFrame=oldFrame
+    await context.route('**/*',async route=>{
+     if(!route.request().url().startsWith(origin+'/'))return route.abort()
+     const url=new URL(route.request().url())
+     if(url.pathname==='/pvp/arena-state'){
+      if(url.searchParams.get('battle')===old.battleId){
+       if(c.holdOld){
+        c.releaseOld??=Promise.withResolvers()
+        await c.releaseOld.promise
+        return route.fulfill({json:oldFrame}).catch(()=>{})
+       }
+      }else{
+       ++c.newCalls
+       if(!c.allowNew)return route.fulfill({json:oldFrame})
+      }
+     }
+     return route.continue()
+    })
+    clients.push(c)
+    await page.goto(origin+'/pvp/same-tab')
+    const board=page.frameLocator('#room iframe').frameLocator('#authoritative-arena')
+    await board.locator('#arena[data-committed-seq="0"]').waitFor()
+    assert.equal(await page.locator('#room iframe').getAttribute('data-battle'),old.battleId)
+    c.holdOld=true
+    for(let attempt=0;attempt<16&&!c.releaseOld;attempt++)await new Promise(ok=>setTimeout(ok,125))
+    assert.ok(c.releaseOld,'old room has one pending response before the switch')
+   }
+   return {
+    async verify(a,b){
+     assert.deepEqual([a.side,b.side],['enemy','player'])
+     assert.ok([a,b].every(s=>s.turn===1&&s.seq===0&&!s.own.locked&&s.own.actions.length===0))
+     assert.notEqual(a.battleId,old.battleId)
+     assert.notDeepEqual(a.displayBinding.displaySpecies,old.displayBinding.displaySpecies)
+     for(const c of clients){
+      const {page}=c
+      await page.locator('#room iframe[data-battle="'+a.battleId+'"]').waitFor()
+      const shell=page.frameLocator('#room iframe'), board=shell.frameLocator('#authoritative-arena')
+      await board.locator('#arena').waitFor({state:'attached'})
+      for(let attempt=0;attempt<16&&!c.newCalls;attempt++)await new Promise(ok=>setTimeout(ok,125))
+      assert.ok(c.newCalls>0&&c.releaseOld,'both the late frame and current-room poll were exercised')
+      c.releaseOld.resolve()
+      assert.equal(await board.locator('#arena[data-committed-seq]').count(),0)
+      c.allowNew=true
+      await board.locator('#arena[data-committed-seq="0"]').waitFor()
+      assert.equal(await board.locator('#arena .pet .standee img').count(),6)
+      assert(await board.locator('#arena .pet .standee img').evaluateAll(async rows=>{await Promise.all(rows.map(x=>x.decode()));return rows.every(x=>x.naturalWidth>100)}))
+      for(const row of a.displayBinding.frozenDisplay)assert((await board.locator('body').innerText()).includes(row.name))
+      assert(!(await board.locator('body').innerText()).includes(old.displayBinding.frozenDisplay[0].name))
+      assert.equal(await shell.locator('#confirm').isDisabled(),true)
+      assert.equal(await board.locator('#arena-picker').isHidden(),true)
+      assert.equal(await board.locator('.side[data-pvp-relation="ally"]').evaluate(n=>n.classList.contains('enemy')),c.id==='A')
+      assert.deepEqual(c.errors,[]);assert.deepEqual(c.consoleErrors,[])
+     }
+     const prev=await fetch(origin+'/pvp/arena-state?battle='+old.battleId,{headers:{Authorization:'A'}})
+     assert.equal(prev.status,409)
+     for(const battle of [old.battleId,a.battleId]){
+      const obsolete=await fetch(origin+'/pvp/confirm?battle='+battle,{
+       method:'POST',headers:{Authorization:'A',Origin:origin},
+       body:JSON.stringify(info(old,{requestId:'second-room-obsolete-confirm'})),
+      })
+      assert.equal(obsolete.status,409)
+     }
+     assert.equal((await snap('A')).seq,0)
+     console.log('PASS Windows Edge same-tab 1280/390: opposite seats, new frozen roster at identical turn 1/seq 0, in-flight old frame and injected old room packet discarded')
+    },
+    async cold(seq){
+     for(const c of clients){
+      await c.page.addInitScript(()=>{
+       window.candidateSawReplay=false
+       new MutationObserver(changes=>{
+        if(changes.some(change=>change.attributeName==='data-fx-stage'))window.candidateSawReplay=true
+       }).observe(document,{subtree:true,attributes:true,attributeFilter:['data-fx-stage']})
+      })
+      await c.page.reload()
+      const board=c.page.frameLocator('#room iframe').frameLocator('#authoritative-arena')
+      await board.locator('#arena[data-committed-seq="'+seq+'"]').waitFor()
+      assert.equal(await board.locator('body').evaluate(()=>window.candidateSawReplay),false)
+      assert.deepEqual(c.errors,[]);assert.deepEqual(c.consoleErrors,[])
+     }
+     console.log('PASS Windows Edge cold reload in second room at seq 1: no old action animation, one durable confirm commit, no page or unexpected console errors')
+    },
+    async close(){for(const c of clients)c.releaseOld?.resolve();await browser.close()}
+   }
+  }catch(e){for(const c of clients)c.releaseOld?.resolve();await browser.close();throw e}
+ }
  const invite={recipientCode:'QA-FRIEND-VISIBLE'}
  const actionFor=s=>s.state.pets.filter(p=>p.side===s.side).map((p,i)=>({
   actor:p.id,move:'hit',target:s.state.pets.filter(q=>q.side!==s.side).at(i).id,
@@ -212,6 +358,9 @@ if(!phase){
    assert.equal(left.own.locked,true);assert.equal(right.own.locked,false)
    assert.equal(left.battleId,right.battleId);assert.equal(left.deadline,right.deadline)
    assert.deepEqual(left.own.actions,actionFor(left));assert.deepEqual(right.own.actions,actionFor(right))
+   let tab
+   if(sameTab)tab=await openSameTab(left)
+   try{
    const first=await call('A','/confirm',info(left,{requestId:'same-round-a'}))
    assert.equal(first.status,200);assert.equal(first.value.seq,0)
    const packet=info(right,{requestId:'same-round-b'})
@@ -237,20 +386,35 @@ if(!phase){
      ended=await snap('A')
     }
     selected.set('A',pets('A').slice(0,3))
-    const next=await call('A','/invite',invite);assert.equal(next.status,201)
-    assert.equal((await call('B','/accept',{inviteId:next.value.inviteId})).status,200)
+    if(sameTab)selected.set('B',pets('B').slice(0,3))
+    const next=await call(sameTab?'B':'A','/invite',invite);assert.equal(next.status,201)
+    assert.equal((await call(sameTab?'A':'B','/accept',{inviteId:next.value.inviteId})).status,200)
     const [a,b]=await Promise.all(actors.map(snap))
     assert.notEqual(a.battleId,left.battleId);assert.deepEqual(a.displayBinding,b.displayBinding)
-    assert.deepEqual(a.displayBinding.frozenDisplay[0],{actor:'player-1',...replacement})
+    const changedSlot=sameTab?'enemy-1':'player-1'
+    assert.deepEqual(a.displayBinding.frozenDisplay.find(x=>x.actor===changedSlot),{actor:changedSlot,...replacement})
+    if(sameTab){
+     await tab.verify(a,b)
+     for(const [id,s] of [['A',a],['B',b]]){
+      assert.equal((await call(id,'/draft',info(s,{actions:actionFor(s)}))).status,200)
+      const ready=await snap(id), packet=info(ready,{requestId:'second-room-'+id})
+      const duplicate=await Promise.all([call(id,'/confirm',packet),call(id,'/confirm',packet)])
+      assert.deepEqual(duplicate[0],duplicate[1]);assert.equal(duplicate[0].status,200)
+     }
+     const room=new Database(join(directory,'room-'+a.battleId+'.sqlite'),{readonly:true,fileMustExist:true})
+     try{assert.equal(room.prepare('SELECT count(*) FROM round_commits').pluck().get(),1)}finally{room.close()}
+     await tab.cold(1)
+    }
     const nextBoards=await Promise.all(actors.map(id=>fetch(origin+'/pvp/arena',{headers:{Authorization:id}}).then(r=>r.text())))
     for(const board of nextBoards){
      assert(board.includes(replacement.name));assert(!board.includes(original.name))
      const sprites=JSON.parse(/^const sprites=(.+);$/m.exec(board)[1])
-     assert.equal(sprites.p1.url,'data:image/webp;base64,'+variants.get(replacement.variant).bytes.toString('base64'))
+     assert.equal(sprites[sameTab?'e1':'p1'].url,'data:image/webp;base64,'+variants.get(replacement.variant).bytes.toString('base64'))
     }
     console.log('PASS Windows cold old room keeps frozen name/art after live catalogue update; new room uses updated immutable variant')
    }
    console.log(JSON.stringify({pid:process.pid,battleId:right.battleId,deadline:right.deadline,seq:settled[0].seq,speedOrder:settled[0].last.events.map(e=>e.actor)}))
+   }finally{await tab?.close()}
   }
  }finally{await new Promise(ok=>host.close(ok));flow.close();db.close()}
 }
