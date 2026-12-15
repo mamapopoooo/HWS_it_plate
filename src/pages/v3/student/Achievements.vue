@@ -7,7 +7,7 @@
     </div>
 
     <!-- 统计概览 -->
-    <div class="stats-bar">
+    <div v-if="!loading && !unavailable" class="stats-bar">
       <div class="stat-item">
         <span class="stat-value">{{ unlockedCount }}</span>
         <span class="stat-label">已解锁</span>
@@ -93,9 +93,10 @@
     </div>
 
     <!-- 空状态 -->
-    <div v-else class="empty-state">
+    <div v-else class="empty-state" role="status">
       <div class="empty-icon">🏅</div>
       <div class="empty-text">{{ loading ? '加载中...' : unavailable ? '成就暂不可用' : '暂无成就' }}</div>
+      <button v-if="unavailable" class="cat-btn" type="button" @click="loadMyAchievements">重新读取成就</button>
     </div>
   </div>
 </template>
@@ -120,7 +121,7 @@ interface Achievement {
 const allAchievements = ref<Achievement[]>([])
 const myAchievementIds = ref<Set<string>>(new Set())
 const unavailable = ref(false)
-const loading = ref(false)
+const loading = ref(true)
 const activeCategory = ref('all')
 
 // 合并成就数据
@@ -189,6 +190,8 @@ function getAchProgress(ach: Achievement): number {
 }
 
 async function loadMyAchievements() {
+  loading.value = true
+  unavailable.value = false
   try {
     const { achievements: rows } = await api.getMyAchievements()
     if (!Array.isArray(rows)) throw new Error('成就数据不可用')
@@ -198,14 +201,12 @@ async function loadMyAchievements() {
       .map((row: Achievement) => row.id))
   } catch {
     unavailable.value = true
+  } finally {
+    loading.value = false
   }
 }
 
-onMounted(async () => {
-  loading.value = true
-  await loadMyAchievements()
-  loading.value = false
-})
+onMounted(loadMyAchievements)
 </script>
 
 <style scoped>
