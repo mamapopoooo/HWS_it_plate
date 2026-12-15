@@ -28,7 +28,7 @@ function planError(state,side,actions) {
 }
 
 // Authoritative storage and rounds. Starter state comes from a trusted host.
-export function openAuthoritativePvpRoom({enabled=false,accounts=[],roomId,state:admitted,filename,turnMs=30000,serverOpponent=null,fallbackState,onTerminal=null}={}){
+export function openAuthoritativePvpRoom({enabled=false,accounts=[],roomId,state:admitted,filename,turnMs=30000,serverOpponent=null,fallbackState,onTerminal=null,requireLockedOnTimeout=false}={}){
  if(enabled!==true)throw Error('human PvP room disabled')
  if(onTerminal!==null&&typeof onTerminal!=='function')throw Error('Invalid room terminal callback')
  if(serverOpponent&&(!admitted||serverOpponent.kind!=='ranked-ai'||typeof serverOpponent.key!=='string'||!serverOpponent.key||typeof serverOpponent.plan!=='function'))
@@ -90,7 +90,11 @@ export function openAuthoritativePvpRoom({enabled=false,accounts=[],roomId,state
  try{initialize.immediate()}catch(error){db.close();throw error}
 
  function advance(room,now,reason){
-  const actions=sides.flatMap(side=>room.options[side].actions)
+  // A friendly draft is not a submitted order until its owner confirms it.
+  const actions=sides.flatMap(side=>{
+   const option=room.options[side]
+   return reason==='timeout'&&requireLockedOnTimeout&&!option.locked?[]:option.actions
+  })
   const chosen=new Set(actions.map(a=>a.actor))
   const skipped=room.state.pets.filter(p=>p.hp>0&&!chosen.has(p.id)).map(p=>p.id)
   if(reason==='confirmed'&&skipped.length)throw Error('incomplete manual confirmation')

@@ -62,7 +62,7 @@ export function createFriendlyPvpService({
    if(!state)throw Error('Trusted friendly roster missing')
    const battle=admission.battle
    const room=openAuthoritativePvpRoom({enabled:true,accounts:[admission.player,admission.opponent],
-    filename:join(directory,'room-'+battle+'.sqlite'),roomId:battle,state:{pets:state.pets,energy:state.energy},
+    filename:join(directory,'room-'+battle+'.sqlite'),roomId:battle,requireLockedOnTimeout:true,state:{pets:state.pets,energy:state.energy},
     onTerminal(){
      // A notification belongs only to the handle that read or committed this terminal state.
      if(rooms.get(battle)!==room)return

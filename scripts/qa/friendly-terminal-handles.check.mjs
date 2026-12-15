@@ -120,6 +120,52 @@ try{
  assert.equal(hash(timeout),timedHash)
  for(const prior of terminal){assert.equal(hash(prior.id),prior.digest);assert.equal(count(prior.id),1)}
  assert.ok(connections.length>total+1)
+ // Fixture gives the unconfirmed side higher speed: its draft would otherwise win.
+ const deadlineDb=new Sqlite(join(dir,'invites.sqlite'))
+ let deadlineRoom
+ try{
+  const sender=[0,1,2].map(i=>({...pet('player',i),side:'player',speed:10-i}))
+  const receiver=[0,1,2].map(i=>({...pet('enemy',i),side:'enemy',speed:100-i}))
+  const state={pets:[...sender,...receiver],energy:{player:100,enemy:100}}
+  const inv=openFriendlyInvites(deadlineDb,{enabled:true,mapVersion,lookupTarget:()=>d,
+   prepareSender:()=>sender,prepareRoster:()=>state})
+  const offer=inv.send(c,{recipientCode:code})
+  assert.equal(offer.status,201)
+  deadlineRoom=inv.accept(d,{inviteId:offer.value.inviteId}).value.battleId
+  assert.ok(deadlineRoom)
+  openAuthoritativePvpRoom({enabled:true,accounts:[c,d],filename:path(deadlineRoom),roomId:deadlineRoom,state,turnMs:1500}).close()
+ }finally{deadlineDb.close()}
+ const makePlan=async actor=>{
+  const view=await snap(actor)
+  assert.equal(view.battleId,deadlineRoom)
+  const mine=view.state.pets.filter(p=>p.side===view.side)
+  const theirs=view.state.pets.filter(p=>p.side!==view.side)
+  const actions=mine.map((p,i)=>({actor:p.id,move:'hit',target:theirs[i].id}))
+  const draft=await call(actor,'/draft',{battleId:deadlineRoom,turn:view.turn,revision:view.own.revision,actions})
+  assert.equal(draft.status,200)
+  return {battleId:deadlineRoom,turn:view.turn,revision:draft.value.revision,requestId:'deadline-'+actor}
+ }
+ const locked=await makePlan(c),draftOnly=await makePlan(d)
+ const waiting=await call(c,'/confirm',locked)
+ assert.equal(waiting.status,200);assert.equal(waiting.value.seq,0)
+ const beforeCutoff=await snap(d)
+ assert.equal(beforeCutoff.own.locked,false);assert.equal(beforeCutoff.own.actions.length,3)
+ assert.equal(beforeCutoff.opponentLocked,true);assert.ok(Date.now()<beforeCutoff.deadline)
+ service.close()
+ await wait(Math.max(0,beforeCutoff.deadline-Date.now()+20))
+ service=createFriendlyPvpService(config)
+ const [settledA,settledB]=await Promise.all([snap(c),snap(d)])
+ assert.equal(settledA.battleId,deadlineRoom)
+ assert.deepEqual([settledA.outcome,settledA.seq,settledA.deadline],['player',1,null])
+ assert.deepEqual(settledA.last,settledB.last)
+ assert.equal(settledA.last.reason,'timeout')
+ assert.deepEqual(settledA.last.skipped,['enemy-1','enemy-2','enemy-3'])
+ assert.deepEqual(settledA.last.events.map(e=>e.actor),['player-1','player-2','player-3'])
+ const timeoutDigest=hash(deadlineRoom)
+ assert.deepEqual(await call(c,'/confirm',locked),waiting)
+ assert.deepEqual(await call(d,'/confirm',draftOnly),{status:409,value:{code:'TURN_CLOSED'}})
+ assert.equal(count(deadlineRoom),1);assert.equal(hash(deadlineRoom),timeoutDigest)
+ console.log('PASS friendly cold reconnect over cutoff: only the confirmed side acts; late confirmation cannot settle again')
  console.log('PASS five authoritative terminal rooms: no handles retained; concurrent live room refresh safe; exact accept/receipt replays; cold latest read; all SQLite files retained byte-for-byte')
  console.log('PASS real restored short live timer committed all 12 timeout rounds without a polling request, then released its handle')
 }finally{
