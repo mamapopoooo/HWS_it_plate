@@ -246,6 +246,71 @@ if(!phase){
      assert.equal((await snap('A')).seq,0)
      console.log('PASS Windows Edge same-tab 1280/390: opposite seats, new frozen roster at identical turn 1/seq 0, in-flight old frame and injected old room packet discarded')
     },
+    async clickRound(a,b){
+     const confirmed=[]
+     for(const [c,snapshot] of [[clients[0],a],[clients[1],b]]){
+      const {id,page}=c, own=snapshot.side==='player'?'left':'right', foe=own==='left'?'right':'left'
+      const shell=page.frameLocator('#room iframe'), board=shell.frameLocator('#authoritative-arena')
+      const figure=alias=>board.locator('#arena .pet[data-public-id="'+alias+'"]')
+      const standee=alias=>figure(alias).locator('.standee')
+      const picker=board.locator('#arena-picker')
+      const responseFor=path=>page.waitForResponse(r=>{
+       const url=new URL(r.url())
+       return r.request().method()==='POST'&&url.pathname==='/pvp/'+path&&url.searchParams.get('battle')===a.battleId
+      },{timeout:7000})
+      for(let i=1;i<=3;i++){
+       const actor=standee(own+'-'+i), target=standee(foe+'-'+i)
+       await actor.waitFor()
+       assert.equal(await target.isDisabled(),true,'foe is not selectable as an actor')
+       if(i===1) {
+        const box=await target.boundingBox()
+        assert.ok(box)
+        await page.mouse.click(box.x+box.width/2,box.y+box.height/2)
+        assert.equal(await picker.isHidden(),true)
+       }
+       await actor.click({timeout:5000})
+       const skill=picker.locator('[data-skill="hit"]')
+       await skill.waitFor({timeout:5000})
+       if(id==='B'&&i===3)await skill.press('Enter')
+       else await skill.click()
+       await figure(foe+'-'+i).and(board.locator('.arena-pick-ready')).waitFor({timeout:5000})
+       assert.equal(await actor.isDisabled(),true,'allied pet is not a valid hit target')
+       const saved=responseFor('draft')
+       if(id==='B'&&i===3)await target.press('Enter')
+       else await target.click({timeout:5000})
+       assert.equal((await saved).status(),200)
+       const draft=await snap(id)
+       assert.deepEqual(draft.own.actions,actionFor(snapshot).slice(0,i))
+      }
+      const ready=await snap(id)
+      assert.equal(ready.turn,1);assert.equal(ready.seq,0)
+      assert.equal(ready.own.locked,false);assert.ok(Date.now()<ready.deadline)
+      const submitting=responseFor('confirm')
+      await shell.locator('#confirm').click({timeout:5000})
+      const submitted=await submitting
+      assert.equal(submitted.status(),200)
+      const packet=submitted.request().postDataJSON(), receipt=await submitted.json()
+      assert.equal(packet.battleId,a.battleId);assert.equal(packet.turn,1)
+      assert.equal(packet.revision,ready.own.revision);assert.equal(receipt.seq,id==='A'?0:1)
+      confirmed.push([id,packet,receipt])
+      if(id==='A'){
+       const [left,right]=await Promise.all(actors.map(snap))
+       assert.ok(left.own.locked&&right.opponentLocked&&!right.own.locked)
+       assert.equal(left.seq,0);assert.equal(right.seq,0);assert.equal(right.last,null)
+       assert.equal(await shell.locator('#confirm').isDisabled(),true)
+      }
+     }
+     for(const [id,packet,receipt] of confirmed){
+      const duplicate=await call(id,'/confirm',packet)
+      assert.deepEqual(duplicate,{status:200,value:receipt})
+     }
+     for(const c of clients){
+      const board=c.page.frameLocator('#room iframe').frameLocator('#authoritative-arena')
+      await board.locator('#arena[data-committed-seq="1"]').waitFor({timeout:7000})
+      assert.deepEqual(c.errors,[]);assert.deepEqual(c.consoleErrors,[])
+     }
+     console.log('PASS Windows Edge second-room UI: 6 own pet clicks, 6 target selections including keyboard, actual A/B confirms (first waits), captured retries stable')
+    },
     async cold(seq){
      for(const c of clients){
       await c.page.addInitScript(()=>{
@@ -395,12 +460,7 @@ if(!phase){
     assert.deepEqual(a.displayBinding.frozenDisplay.find(x=>x.actor===changedSlot),{actor:changedSlot,...replacement})
     if(sameTab){
      await tab.verify(a,b)
-     for(const [id,s] of [['A',a],['B',b]]){
-      assert.equal((await call(id,'/draft',info(s,{actions:actionFor(s)}))).status,200)
-      const ready=await snap(id), packet=info(ready,{requestId:'second-room-'+id})
-      const duplicate=await Promise.all([call(id,'/confirm',packet),call(id,'/confirm',packet)])
-      assert.deepEqual(duplicate[0],duplicate[1]);assert.equal(duplicate[0].status,200)
-     }
+     await tab.clickRound(a,b)
      const room=new Database(join(directory,'room-'+a.battleId+'.sqlite'),{readonly:true,fileMustExist:true})
      try{assert.equal(room.prepare('SELECT count(*) FROM round_commits').pluck().get(),1)}finally{room.close()}
      await tab.cold(1)
