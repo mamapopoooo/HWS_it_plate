@@ -14,6 +14,8 @@
     </div>
 
     <!-- 品阶筛选标签 -->
+    <p class="preview-notice">模板编辑仅在本页预览，刷新后不会保留。</p>
+
     <div class="filter-bar">
       <button
         v-for="tab in tierTabs"
@@ -123,7 +125,7 @@
             <div class="modal-actions">
               <button class="btn btn-ghost" @click="editModal = null">取消</button>
               <button class="btn btn-primary" :disabled="saving" @click="saveEdit">
-                {{ saving ? '保存中…' : '保存修改' }}
+                {{ saving ? '保存中…' : '应用预览' }}
               </button>
             </div>
           </div>
@@ -630,4 +632,27 @@ onMounted(() => {
   .form-grid { grid-template-columns: 1fr; }
   .form-group.full-width { grid-column: 1; }
 }
+
+.admin-pets{min-width:0;padding:clamp(12px,3vw,30px);background:transparent;color:var(--ink)}
+.bg-scene,.scroll-top,.scroll-bottom{display:none}
+.page-header{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-bottom:18px;padding-bottom:15px;border-bottom:1px solid var(--line);text-align:left}
+.page-title{margin:0;color:var(--ink);font:clamp(27px,3vw,39px)/1.4 var(--font-title);letter-spacing:.08em;text-shadow:none}
+.preview-notice{margin:0 0 14px;padding:9px 12px;color:var(--ink-2);border-inline-start:2px solid var(--seal);background:var(--accent-soft);font-size:13px}
+:is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.ink-spinner{animation:none}}
+.modal-scroll .scroll-body,.modal-content{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-lift)}
+.modal-title{color:var(--ink);font:1.4rem var(--font-title)}
+.form-input,.btn-ghost,.modal-close{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn,.retry-btn,.filter-btn,.status-toggle{min-height:44px;border-radius:var(--r-sm)}
+.btn-primary,.btn-primary:hover:not(:disabled){background:var(--accent);color:var(--paper-light);border-color:var(--accent);box-shadow:none}
+.state-box,.scroll-body{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-paper)}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr}.modal-scroll{max-width:calc(100vw - 24px)}}
+.filter-bar{flex-wrap:wrap;gap:8px}
+.filter-btn{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.filter-btn.active,.filter-btn:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.pet-grid{gap:12px}.pet-card{border-color:var(--line);background:var(--surface);border-radius:var(--r-md);box-shadow:var(--sh-paper)}
+.pet-card:hover{border-color:var(--accent);transform:none}
+.pet-name{color:var(--ink);font-family:var(--font-title);overflow-wrap:anywhere}
+.pet-info{min-width:0}.pet-pinyin,.pet-source{overflow-wrap:anywhere}
+@media(max-width:400px){.pet-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,135px),1fr))}.pet-name-row,.pet-meta-row{flex-wrap:wrap}}
 </style>

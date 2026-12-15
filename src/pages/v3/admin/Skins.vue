@@ -14,6 +14,8 @@
     </div>
 
     <!-- 加载 / 错误 / 空态 -->
+    <p class="preview-notice">新增皮肤和状态切换仅在本页预览，刷新后不会保留。</p>
+
     <div v-if="loading" class="state-box">
       <div class="ink-spinner"></div>
       <span>载入皮肤列表…</span>
@@ -130,7 +132,7 @@
             <div class="modal-actions">
               <button class="btn btn-ghost" @click="showCreate = false">取消</button>
               <button class="btn btn-primary" :disabled="creating" @click="createSkin">
-                {{ creating ? '创建中…' : '确认创建' }}
+                {{ creating ? '创建中…' : '应用预览' }}
               </button>
             </div>
           </div>
@@ -599,4 +601,24 @@ onMounted(() => {
   .form-grid { grid-template-columns: 1fr; }
   .form-group.full-width { grid-column: 1; }
 }
+
+.admin-skins{min-width:0;padding:clamp(12px,3vw,30px);background:transparent;color:var(--ink)}
+.bg-scene,.scroll-top,.scroll-bottom{display:none}
+.page-header{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-bottom:18px;padding-bottom:15px;border-bottom:1px solid var(--line);text-align:left}
+.page-title{margin:0;color:var(--ink);font:clamp(27px,3vw,39px)/1.4 var(--font-title);letter-spacing:.08em;text-shadow:none}
+.preview-notice{margin:0 0 14px;padding:9px 12px;color:var(--ink-2);border-inline-start:2px solid var(--seal);background:var(--accent-soft);font-size:13px}
+:is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.ink-spinner{animation:none}}
+.modal-scroll .scroll-body,.modal-content{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-lift)}
+.modal-title{color:var(--ink);font:1.4rem var(--font-title)}
+.form-input,.btn-ghost,.modal-close{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn,.retry-btn,.filter-btn,.status-toggle{min-height:44px;border-radius:var(--r-sm)}
+.btn-primary,.btn-primary:hover:not(:disabled){background:var(--accent);color:var(--paper-light);border-color:var(--accent);box-shadow:none}
+.state-box,.scroll-body{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-paper)}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr}.modal-scroll{max-width:calc(100vw - 24px)}}
+.skin-row{border-color:var(--line)}.skin-row:hover{background:var(--paper)}
+.skin-name{color:var(--ink);font-family:var(--font-title);overflow-wrap:anywhere}
+.skin-thumb{background:var(--paper);border-color:var(--line)}
+.status-toggle.active{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+@media(max-width:640px){.skin-row,.skin-meta-row{flex-wrap:wrap}.skin-meta-row{gap:4px}.skin-actions{width:100%;display:flex;justify-content:flex-end}.skin-info{min-width:115px}}
 </style>

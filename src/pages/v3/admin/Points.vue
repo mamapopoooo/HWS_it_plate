@@ -500,4 +500,23 @@ onMounted(async () => {
 @media (max-width: 768px) {
   .points-layout { grid-template-columns: 1fr; }
 }
+
+.v3-points{min-width:0;padding:clamp(12px,3vw,30px);background:transparent;color:var(--ink)}
+.bg-scene,.scroll-top,.scroll-bottom{display:none}
+.page-header{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-bottom:18px;padding-bottom:15px;border-bottom:1px solid var(--line);text-align:left}
+.page-title{margin:0;color:var(--ink);font:clamp(27px,3vw,39px)/1.4 var(--font-title);letter-spacing:.08em;text-shadow:none}
+.preview-notice{margin:0 0 14px;padding:9px 12px;color:var(--ink-2);border-inline-start:2px solid var(--seal);background:var(--accent-soft);font-size:13px}
+:is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.ink-spinner{animation:none}}
+.v3-points>.page-title{margin-bottom:20px;padding-bottom:15px;border-bottom:1px solid var(--line)}
+.points-layout,.quick-panel,.history-panel{min-width:0}
+.panel-card,.modal-content{border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);box-shadow:var(--sh-paper)}
+.card-title,.modal-title{color:var(--ink);font:1.35rem var(--font-title);border-color:var(--line)}
+.select-input,.points-input,.reason-input,.batch-textarea{border-color:var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+:is(.preset-btn,.apply-btn,.parse-btn,.submit-btn,.cancel-btn,.ok-btn){min-height:44px;border-radius:var(--r-sm)}
+:is(.apply-btn,.submit-btn,.ok-btn){background:var(--accent);color:var(--paper-light);border-color:var(--accent)}
+.preset-btn.positive,.history-item.pos .h-points,.confirm-row .pos{color:var(--accent);border-color:var(--accent)}
+.preset-btn.negative,.history-item.neg .h-points,.confirm-row .neg{color:var(--bad);border-color:var(--seal)}
+.history-item{background:var(--paper);border-color:var(--line)}.h-reason,.confirm-reason{overflow-wrap:anywhere;min-width:0}
+@media(max-width:600px){.custom-row,.history-item,.confirm-row{flex-wrap:wrap}.reason-input{min-width:110px}.modal-content{max-width:calc(100vw - 24px)}}
 </style>
