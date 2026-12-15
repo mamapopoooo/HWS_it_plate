@@ -39,6 +39,7 @@ try{
 const directory=await mkdtemp(join(tmpdir(),'mojing-friendly-api-'))
 const accounts=['fixture-a','fixture-b']
 const eligible=new Set(accounts)
+let pairAllowed=true
 const chosen=new Map(accounts.map(id=>[id,0]))
 const roster=actor=>accounts.includes(actor)?[0,1,2].map((_,i)=>({
  id:actor+'-private-pet-'+chosen.get(actor)+'-'+i,hp:40+chosen.get(actor),max:40+chosen.get(actor),shield:0,speed:60-i,skills:['hit'],
@@ -47,6 +48,7 @@ const sessions=new Map([['Browser A',accounts[0]],['Browser B',accounts[1]]])
 const config={enabled:true,directory,mapVersion:'friendly-map-fixture',
  lookupSubject:req=>sessions.get(req.headers.authorization),
  canPlay:actor=>eligible.has(actor),
+ allowNewRoom:(sender,recipient)=>pairAllowed&&sender===accounts[0]&&recipient===accounts[1],
  lookupContact:(_actor,code)=>code==='QA-FRIEND-XYZ'?accounts[1]:null,
  readOwnRoster:roster,
  allowOrigin:req=>req.headers.origin==='http://'+req.headers.host,
@@ -68,8 +70,9 @@ const capability=({context})=>{
  if(!eligible.has(actor))return {status:403,value:null}
  return {status:200,value:{friendly:true}}
 }
-const api={handle:request=>service.handle(request)}
+const api={get hasPairPolicy(){return service.hasPairPolicy},handle:request=>service.handle(request)}
 hostApp.use('/closed',createFriendlyRouter({service:api,capability}))
+hostApp.use('/no-pair-policy',createFriendlyRouter({pilotApproved:true,service:{handle:api.handle},capability}))
 hostApp.use('/friendly',createFriendlyRouter({pilotApproved:true,service:api,capability}))
 const host=hostApp.listen(0,'127.0.0.1')
 await once(host,'listening')
@@ -83,6 +86,7 @@ try{
  const closed=await fetch(origin+'/closed/availability',{headers:{Authorization:'Browser A'}})
  assert.equal(closed.status,404)
  assert.equal(closed.headers.get('cache-control'),'private, no-store')
+ assert.equal((await fetch(origin+'/no-pair-policy/availability')).status,404)
  assert.equal(capabilityCalls,0)
  assert.equal((await call(null,'/availability')).status,401)
  assert.deepEqual(await call('Browser A','/availability'),{status:200,value:{friendly:true}})
@@ -106,6 +110,12 @@ try{
  chosen.set(accounts[1],9)
  const inbox=await call('Browser B','/inbox')
  assert.equal(inbox.value.invites[0].inviteId,invitation.value.inviteId)
+ pairAllowed=false
+ const removed=await call('Browser B','/accept',{inviteId:invitation.value.inviteId})
+ assert.deepEqual(removed,{status:404,value:{code:'INVITE_UNAVAILABLE'}})
+ assert.deepEqual((await call('Browser B','/inbox')).value.latestBattleId,null)
+ assert.equal((await call('Browser B','/snapshot')).status,404)
+ pairAllowed=true
  const accepted=await call('Browser B','/accept',{inviteId:invitation.value.inviteId})
  assert.equal(accepted.status,200)
  assert.deepEqual([accepted.value.mode,accepted.value.ranked,accepted.value.rewardEnabled],['friendly',false,false])

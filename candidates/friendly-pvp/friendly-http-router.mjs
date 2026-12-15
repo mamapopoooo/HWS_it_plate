@@ -7,7 +7,7 @@ export function createFriendlyRouter({ pilotApproved = false, service, capabilit
   const router = express.Router()
   router.use((_req, res, next) => {
     res.set('Cache-Control', 'private, no-store')
-    if (pilotApproved !== true || typeof service?.handle !== 'function' || typeof capability !== 'function') {
+    if (pilotApproved !== true || service?.hasPairPolicy !== true || typeof service?.handle !== 'function' || typeof capability !== 'function') {
       return res.status(404).json(unavailable)
     }
     next()

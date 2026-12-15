@@ -5,7 +5,7 @@ const response=(status,value)=>({status,value})
 const unavailable=()=>response(404,{code:'INVITE_UNAVAILABLE'})
 export const friendlyMode={mode:'friendly',ranked:false,rewardEnabled:false}
 
-export function openFriendlyInvites(db,{enabled=false,lookupTarget,mapVersion,clock=Date.now,ttlMs=120000,canStart=()=>true,prepareRoster,prepareSender}={}){
+export function openFriendlyInvites(db,{enabled=false,lookupTarget,mapVersion,clock=Date.now,ttlMs=120000,canStart=()=>true,allowNewRoom,prepareRoster,prepareSender}={}){
  if(enabled!==true||typeof mapVersion!=='string'||!mapVersion||typeof lookupTarget!=='function')throw Error('friendly invitations disabled')
  if(!Number.isSafeInteger(ttlMs)||ttlMs<100||ttlMs>600000)throw Error('invalid invite expiry')
  db.exec(`CREATE TABLE IF NOT EXISTS friendly_invites(
@@ -64,6 +64,7 @@ export function openFriendlyInvites(db,{enabled=false,lookupTarget,mapVersion,cl
   if(invite.status==='rejected')return !accepted?response(200,publicView(invite,actor,now)):response(409,{code:'INVITE_REJECTED'})
   if(now>=invite.expires)return response(410,{code:'INVITE_EXPIRED'})
   if(accepted){
+   if(allowNewRoom && allowNewRoom(invite.sender,invite.recipient)!==true)return unavailable()
    if(!canStart(invite.sender,invite.recipient))return response(409,{code:'FRIENDLY_ROOM_ACTIVE'})
 
    const savedSender=senderStore?.read.get(invite.id)

@@ -12,11 +12,12 @@ const reads=new Set(['/inbox','/snapshot'])
 // This factory is not mounted. Its adapters must be provided by the same-origin app.
 // lookupSubject receives host request context; nothing in body can select an actor.
 export function createFriendlyPvpService({
- enabled=false, directory, mapVersion, lookupSubject, canPlay, lookupContact, readOwnRoster, allowOrigin, approvedDisplay=null,
+ enabled=false, directory, mapVersion, lookupSubject, canPlay, lookupContact, readOwnRoster, allowOrigin, allowNewRoom, approvedDisplay=null,
 }={}){
  if(enabled!==true||typeof directory!=='string'||!isAbsolute(directory)||typeof mapVersion!=='string'||!mapVersion||
   [lookupSubject,canPlay,lookupContact,readOwnRoster,allowOrigin].some(fn=>typeof fn!=='function'))
   throw Error('Friendly service not configured')
+ if(allowNewRoom!==undefined&&typeof allowNewRoom!=='function')throw Error('Friendly pair provider is invalid')
  if(approvedDisplay!==null&&(!(approvedDisplay.catalog instanceof Map)||!(approvedDisplay.variants instanceof Map)||typeof approvedDisplay.available!=='function'))
   throw Error('Trusted friendly display catalogue required')
  const idSafe=x=>typeof x==='string'&&/^[a-z0-9_-]{1,64}$/i.test(x)
@@ -75,6 +76,7 @@ export function createFriendlyPvpService({
  try{
   invites=openFriendlyInvites(db,{enabled:true,mapVersion,prepareRoster,prepareSender:actor=>prepareSide(actor,'player'),
    lookupTarget:(actor,code)=>{const target=lookupContact(actor,code);return permitted(target)?target:null},
+   allowNewRoom,
    canStart:(...players)=>players.every(actor=>{
     const current=invites.latestAdmission(actor)
     return permitted(actor)&&(!current||roomFor(current).snapshot(actor).value.outcome!==null)
@@ -82,6 +84,7 @@ export function createFriendlyPvpService({
   })
  }catch(e){db.close();throw e}
  return {
+  hasPairPolicy:typeof allowNewRoom==='function',
   async handle({method,path,context,body}){
    if(!routes.has(path)||(reads.has(path)?method!=='GET':method!=='POST'))return reply(404,{code:'NOT_FOUND'})
    const actor=await lookupSubject(context)

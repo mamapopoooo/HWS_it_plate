@@ -93,6 +93,7 @@ if(!phase){
   enabled:true,directory,mapVersion:withDisplay?'human-pvp-qa-maps-v3':'fixture-map',...adapter,
   ...(withDisplay?{approvedDisplay:{catalog,variants,available:id=>!!readPortrait(id)}}:{}) ,
   allowOrigin:req=>req.headers.origin==='http://'+req.headers.host,
+  allowNewRoom:(sender,recipient)=>adapter.lookupContact(sender,'QA-FRIEND-VISIBLE')===recipient,
  })
  const hostApp=express()
  const candidate=createFriendlyRouter({pilotApproved:true,service:flow,capability:adapter.capability})
