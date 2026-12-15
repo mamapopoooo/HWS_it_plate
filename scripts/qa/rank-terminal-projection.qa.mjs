@@ -54,6 +54,13 @@ export function openRankTerminalProjection({enabled=false,db,directory}={}){
    const admission=JSON.parse(room)
    if(admission.season!==season||admission.opponentKind||admission.player?.role!=='human'||admission.enemy?.role!=='human')continue
    const settled=review.inspect(battle)
+   if(settled.status==='not_enough_participation'&&settled.decision==='void'){
+    if(!/^[a-f0-9]{64}$/.test(settled.digest)||settled.report.decision!=='void'||
+       ![0,1].includes(settled.report.participation))throw Error('Invalid authority void')
+    const payload=JSON.stringify(settled.report)
+    if(captureOne.immediate({battle,digest:settled.digest,payload}))added++
+    continue
+   }
    if(settled.status!=='ranked')continue
    const sides=settled.report.rank.map(r=>({...r,account:admission[r.side].account}))
    if(sides.length!==2||sides[0].account===sides[1].account)throw Error('Invalid authority participants')
@@ -67,6 +74,10 @@ export function openRankTerminalProjection({enabled=false,db,directory}={}){
   const event=JSON.parse(payload)
   if(event.season!==season||db.prepare('SELECT count(*) FROM seasons WHERE id=? AND is_active=1').pluck().get(season)!==1)
    throw Error('RANK_SEASON_CHANGED')
+  if(event.decision==='void'){
+   if(event.reason!=='insufficient_effective_participation'||![0,1].includes(event.participation))throw Error('Invalid queued void')
+   addReceipt.run(battle,digest,payload);return true
+  }
   for(const r of event.rank){
    const matched=rank.get(r.account,season)
    if(matched!==r.before)throw Error('STALE_AUTHORITY_BASELINE')

@@ -49,11 +49,20 @@ export function openRankedSettlementReview({enabled=false,directory,activeSeason
  if(qaRank)audit.exec(`CREATE TABLE IF NOT EXISTS qa_rank_receipts (
   battle TEXT NOT NULL, season TEXT NOT NULL, account TEXT NOT NULL, after_rank INTEGER NOT NULL,
   PRIMARY KEY(battle,account));`)
+ if(qaRank)audit.exec(`CREATE TABLE IF NOT EXISTS qa_ranked_voids(
+  battle TEXT PRIMARY KEY,digest TEXT NOT NULL,payload TEXT NOT NULL);
+  CREATE TRIGGER IF NOT EXISTS qa_ranked_voids_no_edit BEFORE UPDATE ON qa_ranked_voids
+  BEGIN SELECT RAISE(ABORT,'void is immutable'); END;
+  CREATE TRIGGER IF NOT EXISTS qa_ranked_voids_no_delete BEFORE DELETE ON qa_ranked_voids
+  BEGIN SELECT RAISE(ABORT,'void is immutable'); END;`)
+ const findVoid=qaRank&&audit.prepare('SELECT digest,payload FROM qa_ranked_voids WHERE battle=?')
+ const saveVoid=qaRank&&audit.prepare('INSERT INTO qa_ranked_voids VALUES(?,?,?)')
  const lastRank=qaRank&&audit.prepare('SELECT after_rank FROM qa_rank_receipts WHERE season=? AND account=? ORDER BY rowid DESC LIMIT 1')
  const addRank=qaRank&&audit.prepare('INSERT INTO qa_rank_receipts VALUES (?,?,?,?)')
  const find=audit.prepare('SELECT digest,payload FROM qa_ranked_reviews WHERE battle=?')
  const insert=audit.prepare('INSERT INTO qa_ranked_reviews VALUES (?,?,?)')
  const record=audit.transaction((battle,digest,report,admission,isAi)=>{
+  if(qaRank&&findVoid.get(battle))return result('review_conflict')
   const previous=find.get(battle)
   if(previous){
    if(previous.digest!==digest)return result('review_conflict')
@@ -71,6 +80,16 @@ export function openRankedSettlementReview({enabled=false,directory,activeSeason
   }
   insert.run(battle,digest,JSON.stringify(report))
   return result(qaRank?'ranked':'reviewable',{digest,report,replayed:false,rankWritten:qaRank})
+ })
+ const recordVoid=audit.transaction((battle,digest,report)=>{
+  if(find.get(battle))return result('review_conflict')
+  const previous=findVoid.get(battle)
+  if(previous){
+   if(previous.digest!==digest)return result('review_conflict')
+   return result('not_enough_participation',{decision:'void',digest,report:json(previous.payload),replayed:true})
+  }
+  saveVoid.run(battle,digest,JSON.stringify(report))
+  return result('not_enough_participation',{decision:'void',digest,report,replayed:false})
  })
  function inspect(battle,...unexpected){
   if(!id(battle)||unexpected.length)return result('invalid_request')
@@ -135,7 +154,13 @@ export function openRankedSettlementReview({enabled=false,directory,activeSeason
     if(amounts.some(n=>n>0))participation.add(slots.get(e.actor))
    }
   }
-  if(participation.size!==2)return result('not_enough_participation')
+  if(participation.size!==2){
+   if(!qaRank||isAi)return result('not_enough_participation')
+   const report={battleId:battle,season:admission.season,ruleVersion:admission.ruleVersion,
+    outcome:room.outcome,terminalSeq:room.seq,decision:'void',reason:'insufficient_effective_participation',
+    participation:participation.size,baseline:[admission.player.rank,admission.enemy.rank]}
+   return recordVoid.immediate(battle,hash(JSON.stringify([row.room,rounds.map(x=>x.payload),JSON.stringify(report)])),report)
+  }
   const report={battleId:battle,season:admission.season,ruleVersion:admission.ruleVersion,
    outcome:room.outcome,terminalSeq:room.seq,participation:'both'}
   return record.immediate(battle,hash(JSON.stringify([row.room,rounds.map(x=>x.payload),JSON.stringify(report)])),report,admission,isAi)
