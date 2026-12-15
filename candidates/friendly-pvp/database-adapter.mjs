@@ -49,7 +49,7 @@ export function createFriendlyDatabaseAdapter(db,{
    const p=template&&readApprovedProfile(template)
    return p?.approved===true&&Number.isSafeInteger(p.hp)&&p.hp>0&&Number.isSafeInteger(p.speed)&&p.speed>=0&&
      Array.isArray(p.skills)&&p.skills.length&&new Set(p.skills).size===p.skills.length&&p.skills.every(skill=>id(skill)&&resolveSixRound.moveRule(skill))?
-      {id:ownedId,hp:p.hp,max:p.hp,shield:0,speed:p.speed,skills:[...p.skills]}:null
+      {id:ownedId,hp:p.hp,max:p.hp,shield:0,speed:p.speed,skills:[...p.skills],...(typeof p.speciesKey==='string'?{speciesKey:p.speciesKey}:{})}:null
   })
   return pets.every(Boolean)?pets:null
  }

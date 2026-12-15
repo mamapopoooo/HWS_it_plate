@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto'
 import { projectHumanArenaFrame, renderHumanPvpArenaShell, renderHumanPvpBoard } from './six-human-pvp-arena.mjs'
 
 const slots=['p1','p2','p3','e1','e2','e3']
@@ -20,29 +21,37 @@ export function createOwnedFriendlyV8Views({catalog,readPortrait}={}){
  function resolve(binding){
   const ids=binding?.displaySpecies
   if(!Array.isArray(ids)||ids.length!==6||ids.some(id=>typeof id!=='string'||!key.test(id)))return null
-  const rows=ids.map(id=>catalog.get(id))
+  const actors=actorsFor(binding)
+  const rows=binding?.displayActors===undefined?ids.map(id=>catalog.get(id)):binding.frozenDisplay
+  if(!actors||!Array.isArray(rows)||rows.length!==6)return null
+  if(binding?.displayActors!==undefined&&rows.some((r,i)=>r?.actor!==actors[i]||typeof r.variant!=='string'||!/^[a-f0-9]{64}$/.test(r.variant)))return null
   if(rows.some(row=>!row||typeof row.name!=='string'||!label.test(row.name)||typeof row.art!=='string'||!key.test(row.art)))return null
   return rows
  }
+ function actorsFor(binding){
+  const standard=['player-1','player-2','player-3','enemy-1','enemy-2','enemy-3']
+  if(binding?.displayActors===undefined)return slots.map((_,i)=>(i<3?'player':'enemy')+(i%3))
+  return Array.isArray(binding.displayActors)&&binding.displayActors.join()===standard.join()?standard:null
+ }
  function artFor(row){
-  const img=readPortrait(row.art), bytes=img?.bytes, sig=Object.hasOwn(header,img?.kind)?header[img.kind]:null
+  const img=readPortrait(row.variant??row.art), bytes=img?.bytes, sig=Object.hasOwn(header,img?.kind)?header[img.kind]:null
   if(!sig||!Buffer.isBuffer(bytes)||bytes.length<16||bytes.length>2_000_000||
-    !bytes.subarray(0,sig.length).equals(sig)||(img.kind==='webp'&&String(bytes.subarray(8,12))!=='WEBP'))
+    (row.variant&&createHash('sha256').update(bytes).digest('hex')!==row.variant)||!bytes.subarray(0,sig.length).equals(sig)||(img.kind==='webp'&&String(bytes.subarray(8,12))!=='WEBP'))
    return null
   return {url:'data:image/'+img.kind+';base64,'+bytes.toString('base64'),mirror:false,sole:87,hover:2}
  }
  return {
   shellFor(binding){
-   const rows=resolve(binding)
-   if(!rows||rows.some(row=>!artFor(row)))return null
+   const rows=resolve(binding),actors=actorsFor(binding)
+   if(!rows||!actors||rows.some(row=>!artFor(row)))return null
    shell??=renderHumanPvpArenaShell()
-   const names=Object.fromEntries(rows.map(({name},i)=>[(i<3?'player':'enemy')+(i%3),name]))
+   const names=Object.fromEntries(rows.map(({name},i)=>[actors[i],name]))
    return replaceOne(shell,/^function label\(p\)\{[^\n]+\}$/gm,
     'const ownedPetLabels='+JSON.stringify(names)+';\nfunction label(p){return ownedPetLabels[p.id]??""}')
   },
   boardFor(binding){
    const rows=resolve(binding)
-   if(!rows)return null
+   if(!rows||!actorsFor(binding))return null
    const sprites=Object.fromEntries(rows.map((row,i)=>[slots[i],artFor(row)]))
    if(Object.values(sprites).some(art=>!art))return null
    board??=renderHumanPvpBoard()
@@ -50,6 +59,14 @@ export function createOwnedFriendlyV8Views({catalog,readPortrait}={}){
    return replaceOne(replaceOne(board,/const initial=\[[\s\S]*?\];/g,'const initial='+JSON.stringify(initial)+';'),
     /^const sprites=.+;$/gm,'const sprites='+JSON.stringify(sprites)+';')
   },
-  project:projectHumanArenaFrame,
+  project(snapshot,binding){
+   if(binding?.displayActors===undefined)return projectHumanArenaFrame(snapshot,binding)
+   const actors=actorsFor(binding)
+   const rows=resolve(binding)
+   if(!actors||!rows||rows.some(row=>!artFor(row))||binding.battleId!==snapshot.battleId||snapshot.state.pets.length!==6)return null
+   const pets=actors.map((id,i)=>snapshot.state.pets.find(p=>p.id===id&&p.side===(i<3?'player':'enemy')))
+   if(pets.some(p=>!p))return null
+   return projectHumanArenaFrame({...snapshot,state:{...snapshot.state,pets}},binding)
+  }
  }
 }
