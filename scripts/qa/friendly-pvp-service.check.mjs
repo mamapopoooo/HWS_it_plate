@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { createServer } from 'node:http'
+import express from 'express'
 import { spawnSync } from 'node:child_process'
 import { once } from 'node:events'
 import { mkdtemp, readdir, rmdir, unlink } from 'node:fs/promises'
@@ -7,6 +7,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import Sqlite from 'better-sqlite3'
 import { createFriendlyPvpService } from '../../candidates/friendly-pvp/friendly-pvp-service.mjs'
+
+import { createFriendlyRouter } from '../../candidates/friendly-pvp/friendly-http-router.mjs'
 
 const worker = "const [mod,directory,phase,inviteId]=process.argv.slice(1)\nconst {createFriendlyPvpService}=await import(mod)\nconst first=phase==='invite', users=['synthetic-left','synthetic-right']\nconst service=createFriendlyPvpService({\n enabled:true,directory,mapVersion:'fixture',lookupSubject:ctx=>ctx.actor,\n canPlay:id=>users.includes(id), lookupContact:()=>users[1], allowOrigin:()=>true,\n readOwnRoster:actor=>[0,1,2].map(i=>{\n  const max=actor===users[0]?(first?41:71):53\n  return {id:actor+'-inventory-'+i,hp:max,max,shield:0,speed:60-i,skills:['hit']}\n }),\n})\ntry {\n const input=first?{path:'/invite',body:{recipientCode:'QA-FRIEND-XYZ'},actor:users[0]}:\n   {path:'/accept',body:{inviteId},actor:users[1]}\n const result=await service.handle({method:'POST',path:input.path,body:input.body,context:{actor:input.actor}})\n const view=first?null:await service.handle({method:'GET',path:'/snapshot',context:{actor:users[1]}})\n console.log(JSON.stringify({pid:process.pid,result,view}))\n} finally {service.close()}"
 const restartDir=await mkdtemp(join(tmpdir(),'mojing-friendly-invite-restart-'))
@@ -57,22 +59,33 @@ wallet.exec('CREATE TABLE amounts (rank INTEGER, classroom INTEGER, study INTEGE
 const readWallet=()=>wallet.prepare('SELECT * FROM amounts').get()
 const startWallet=readWallet(), walletWrites=()=>wallet.prepare('SELECT total_changes()').pluck().get(), before=walletWrites()
 let service=createFriendlyPvpService(config)
-const host=createServer(async(req,res)=>{
- let raw=''
- for await(const chunk of req)raw+=chunk
- const body=raw?JSON.parse(raw):undefined
- const result=await service.handle({method:req.method,path:req.url,context:req,body})
- res.writeHead(result.status,{'Content-Type':'application/json','Cache-Control':'private, no-store'})
- res.end(JSON.stringify(result.value))
-}).listen(0,'127.0.0.1')
+const hostApp=express()
+let capabilityCalls=0
+const capability=({context})=>{
+ capabilityCalls++
+ const actor=config.lookupSubject(context)
+ if(!actor)return {status:401,value:null}
+ if(!eligible.has(actor))return {status:403,value:null}
+ return {status:200,value:{friendly:true}}
+}
+const api={handle:request=>service.handle(request)}
+hostApp.use('/closed',createFriendlyRouter({service:api,capability}))
+hostApp.use('/friendly',createFriendlyRouter({pilotApproved:true,service:api,capability}))
+const host=hostApp.listen(0,'127.0.0.1')
 await once(host,'listening')
 const origin='http://127.0.0.1:'+host.address().port
 const call=async(actor,path,body)=>{
- const headers={Origin:origin,...(actor?{Authorization:actor}:{})}
- const response=await fetch(origin+path,{headers,...(body?{method:'POST',body:JSON.stringify(body)}:{})})
+ const headers={Origin:origin,...(body?{'Content-Type':'application/json'}:{}),...(actor?{Authorization:actor}:{})}
+ const response=await fetch(origin+'/friendly'+path,{headers,...(body?{method:'POST',body:JSON.stringify(body)}:{})})
  return {status:response.status,value:await response.json()}
 }
 try{
+ const closed=await fetch(origin+'/closed/availability',{headers:{Authorization:'Browser A'}})
+ assert.equal(closed.status,404)
+ assert.equal(closed.headers.get('cache-control'),'private, no-store')
+ assert.equal(capabilityCalls,0)
+ assert.equal((await call(null,'/availability')).status,401)
+ assert.deepEqual(await call('Browser A','/availability'),{status:200,value:{friendly:true}})
  assert.equal((await call(null,'/inbox')).status,401)
  assert.equal((await call('Browser A','/ranked')).status,404)
  const invitation=await call('Browser A','/invite',{recipientCode:'QA-FRIEND-XYZ'})
@@ -119,6 +132,12 @@ try{
   assert.equal(draft.status,200,JSON.stringify(draft.value))
   const confirm=await call(who[i],'/confirm',{battleId:s.battleId,turn:s.turn,revision:draft.value.revision,requestId:'round-1-'+i})
   assert.equal(confirm.status,200)
+  if(i===0){
+   const waiting=await call(who[1],'/snapshot')
+   assert.equal(waiting.status,200)
+   assert.equal(waiting.value.last,null)
+   assert.equal(waiting.value.own.locked,false)
+  }
  }
  const result=await Promise.all(who.map(actor=>call(actor,'/snapshot')))
  assert.equal(result[0].value.last.seq,1)

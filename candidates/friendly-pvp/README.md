@@ -3,3 +3,9 @@
 This directory is outside the Windows release packager's copied roots. Nothing here is mounted by the application. Do not move these files into a shipped tree or wire them into the app without the separate friendly-pilot approval and release review.
 
 Windows local regression: `node scripts/qa/friendly-pvp-service.check.mjs`. The fixture uses fictional students and no app signer, and its results do not authorize deployment or real accounts.
+
+The Express candidate transport (`friendly-http-router.mjs`) only serves requests when the host supplies an approved pilot, the authoritative service, and a per-session capability provider. An unconfigured mount returns 404 and never calls the providers. It sends private, no-store JSON and does not accept a player identity from the request body.
+
+The existing regression runs that transport on Windows loopback: two synthetic users agree to one invitation, save their own commands, and confirm a shared round. First confirmation alone commits no round; the second commits exactly one. Rank, classroom points, and study balance are unchanged. Restart and immutable roster checks use the same candidate service. The normal Web app still reports both modes closed and does not mount this transport.
+
+Before a pilot: do not promote the synthetic providers. The application needs confirmed class/term scope, active account and contact visibility checks, a server-owned selection and approved catalog, a trusted request origin, and a separate approved pilot rollout.
