@@ -19,14 +19,17 @@ const router = useRouter()
 const owned = ref<OwnedMap>({})
 const ownership = ref<'loading' | 'ready' | 'error'>('loading')
 
-onMounted(async () => {
+async function loadOwnership() {
+  ownership.value = 'loading'
   try {
     owned.value = await fetchConfirmedOwned()
     ownership.value = 'ready'
   } catch {
     ownership.value = 'error'
   }
-})
+}
+
+onMounted(loadOwnership)
 
 const activeTier = ref(1)
 
@@ -63,7 +66,7 @@ function tierTotal(tier: number): number {
   return PETS.filter((p) => p.tier === tier).length
 }
 
-const totalOwned = computed(() => Object.keys(owned.value).length)
+const totalOwned = computed(() => PETS.filter((pet) => Boolean(owned.value[pet.id])).length)
 const totalAll = computed(() => PETS.length)
 const percent = computed(() => Math.round((totalOwned.value / totalAll.value) * 100))
 
@@ -95,8 +98,11 @@ function onSelect(pet: PetTemplate) {
       <button class="col__back" @click="back">← 大厅</button>
       <div class="col__title">
         <h1>灵宠图鉴</h1>
-        <p v-if="ownership === 'ready'">共 {{ totalAll }} 只 · 已收集 <b class="num">{{ totalOwned }}</b> 只（{{ percent }}%）</p>
-        <p v-else role="status">{{ ownership === 'loading' ? '正在读取持有状态…' : '持有状态暂不可用。' }}</p>
+        <p role="status">
+          <template v-if="ownership === 'ready'">共 {{ totalAll }} 只 · 已收集 <b class="num">{{ totalOwned }}</b> 只（{{ percent }}%）</template>
+          <template v-else>{{ ownership === 'loading' ? '正在读取持有状态…' : '暂时无法读取持有状态。' }}</template>
+        </p>
+        <button v-if="ownership === 'error'" class="col__retry" type="button" @click="loadOwnership">重新读取</button>
       </div>
       <div v-if="ownership === 'ready'" class="col__bar">
         <i :style="{ width: percent + '%' }" />
@@ -104,11 +110,13 @@ function onSelect(pet: PetTemplate) {
     </header>
 
     <!-- 五阶分卷：由配置生成，不写死卷数 -->
-    <nav class="col__tabs">
+    <nav class="col__tabs" aria-label="图鉴分卷">
       <button
         v-for="(tier, index) in tierList"
         :key="tier.tier"
         class="col__tab"
+        type="button"
+        :aria-pressed="tier.tier === activeTier"
         :class="{ 'is-on': tier.tier === activeTier }"
         @click="activeTier = tier.tier"
       >
@@ -121,11 +129,13 @@ function onSelect(pet: PetTemplate) {
 
     <main class="col__body">
       <!-- 一至四阶：常规宫格 -->
-      <div v-if="activeTier !== 5" class="col__filters">
+      <div v-if="activeTier !== 5 && ownership === 'ready'" class="col__filters" role="group" aria-label="图鉴筛选">
         <button
           v-for="f in STYLE_FILTERS"
           :key="f.key"
           class="col__filter"
+          type="button"
+          :aria-pressed="styleFilter === f.key"
           :class="{ 'is-on': styleFilter === f.key }"
           @click="styleFilter = f.key"
         >
@@ -138,7 +148,11 @@ function onSelect(pet: PetTemplate) {
         <span class="col__count num">{{ list.length }} 只</span>
       </div>
 
-      <div v-if="activeTier !== 5" class="col__grid">
+      <p v-if="activeTier !== 5 && ownership !== 'ready'" class="col__empty">
+        <template v-if="ownership === 'error'">无法确认收集记录时，不会把灵宠标成「未获得」。</template>
+        <template v-else>读取完成后会显示本卷灵宠和收集记录。</template>
+      </p>
+      <div v-else-if="activeTier !== 5 && list.length" class="col__grid">
         <PetCard
           v-for="pet in list"
           :key="pet.id"
@@ -148,6 +162,10 @@ function onSelect(pet: PetTemplate) {
           @select="onSelect"
         />
       </div>
+
+      <p v-else-if="activeTier !== 5" class="col__empty" role="status">
+        {{ onlyOwned ? '这个筛选范围内没有已获得的灵宠。' : '本卷没有符合这个风格的灵宠。' }}
+      </p>
 
       <!-- 五阶：本命位（学生自造） -->
       <div v-else class="col__custom">
@@ -161,7 +179,7 @@ function onSelect(pet: PetTemplate) {
 
       <footer class="col__foot">
         <span>{{ currentTier?.subtitle }}</span>
-        <span v-if="activeTier !== 5" class="col__styles">
+        <span v-if="activeTier !== 5 && ownership === 'ready' && list.length" class="col__styles">
           本卷风格：
           <em v-for="s in styleSummary" :key="s.code" :data-style="s.code">{{ s.name }} {{ s.count }}</em>
         </span>
@@ -197,6 +215,26 @@ function onSelect(pet: PetTemplate) {
   border: 1px solid rgba(28, 28, 36, 0.22);
   border-radius: var(--r-sm);
   cursor: pointer;
+}
+.col__retry {
+  margin-top: 8px;
+  padding: 6px 12px;
+  min-height: 40px;
+  border: 1px solid var(--stone-green);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  background: var(--paper-light);
+  cursor: pointer;
+}
+.col button:focus-visible {
+  outline: 2px solid var(--stone-green);
+  outline-offset: -2px;
+}
+.col__empty {
+  padding: 16px;
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+  border: 1px dashed var(--stone-green);
 }
 .col__back:hover {
   box-shadow: var(--sh-lift);
@@ -373,6 +411,7 @@ function onSelect(pet: PetTemplate) {
 }
 .col__styles {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   color: var(--ink-3);
@@ -399,12 +438,33 @@ function onSelect(pet: PetTemplate) {
 
 @media (max-width: 720px) {
   .col__head {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 10px;
     padding: 10px 12px;
   }
   .col__bar {
     display: none;
+  }
+  .col__tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 8px 12px;
+    overflow: visible;
+  }
+  .col__tab {
+    min-height: 44px;
+    padding: 5px 7px;
+    white-space: normal;
+    border-bottom: 1px solid var(--stone-green);
+    border-radius: var(--r-sm);
+  }
+  .col__tab-name {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .col__filter {
+    min-height: 38px;
   }
   .col__title h1 {
     font-size: 18px;
