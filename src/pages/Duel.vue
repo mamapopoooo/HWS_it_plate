@@ -8,8 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { calcPower, formName, tierName, trigramGlyphs, trigramLabel } from '@/config/gameConfig'
-import { fetchOpponent, reportBattle } from '@/api/adapter'
+import { formName, tierName, trigramGlyphs, trigramLabel } from '@/config/gameConfig'
 import { DEMO_OPPONENT } from '@/api/demo'
 import BattleShieldOrb from '@/components/pet/BattleShieldOrb.vue'
 import { createDuelAudio } from '@/utils/duel-audio'
@@ -117,16 +116,8 @@ async function runEvents(events: DuelEvent[], skillCode: string) {
   }
 }
 
-/** 对手参数：先按占位创建，匹配接口返回后替换 */
-const opponentSpec = ref({
-  petId: DEMO_OPPONENT.petId,
-  level: DEMO_OPPONENT.level,
-  awakenLevel: DEMO_OPPONENT.awakenLevel,
-})
-
 function makeEnemy(): DuelFighter {
-  const s = opponentSpec.value
-  return createFighter(s.petId, s.level, s.awakenLevel) ?? createFighter(DEMO_OPPONENT.petId, 7, 3)!
+  return createFighter(DEMO_OPPONENT.petId, DEMO_OPPONENT.level, DEMO_OPPONENT.awakenLevel)!
 }
 
 function setShowcaseShields() {
@@ -135,25 +126,17 @@ function setShowcaseShields() {
   enemy.value.shield = Math.round(enemy.value.maxHp * 0.08)
 }
 
-onMounted(async () => {
-  if (shieldShowcase) return setShowcaseShields()
-  const myPower = calcPower(player.value.tier, player.value.level, player.value.awaken)
-  const opp = await fetchOpponent(myPower)
-  opponentSpec.value = { petId: opp.petId, level: opp.level, awakenLevel: opp.awakenLevel }
-  enemy.value = makeEnemy()
-})
+onMounted(setShowcaseShields)
 
 function checkOver() {
   if (enemy.value.hp <= 0) {
     over.value = true
     winner.value = 'player'
-    if (!shieldShowcase) void reportBattle({ winner: 'player', turns: turn.value, playerPetId: PLAYER_PET })
     return true
   }
   if (player.value.hp <= 0) {
     over.value = true
     winner.value = 'enemy'
-    if (!shieldShowcase) void reportBattle({ winner: 'enemy', turns: turn.value, playerPetId: PLAYER_PET })
     return true
   }
   return false
@@ -206,6 +189,7 @@ function back() {
     <RouterLink v-if="devPracticeDestination" :to="devPracticeDestination">六宠同段 AI 演练（仅开发）</RouterLink>
 
     <p v-if="shieldShowcase" class="duel__showcase">{{ showcaseLabel }}</p>
+    <RouterLink class="gw-seal duel__lineup-link" to="/student/battle">查看排位与友谊赛状态</RouterLink>
     <header class="duel__head">
       <button class="duel__back" @click="back">← 大厅</button>
       <div class="duel__turn">
@@ -345,6 +329,7 @@ function back() {
 }
 
 
+.duel__lineup-link { display: inline-flex; align-items: center; text-decoration: none; margin-bottom: 8px; }
 .duel__head {
   position: relative;
   z-index: 2;

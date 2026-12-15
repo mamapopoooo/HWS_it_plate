@@ -61,8 +61,10 @@
 
     <component :is="pveTrialEntry" v-if="pveTrialEntry" :port="pveTrialPort" />
     <div class="action-area">
-      <button class="start-btn" type="button" disabled>正式对战尚未开放</button>
-      <p role="status">可浏览自己的宠物并在此页准备阵容。阵容不会提交，不扣积分，不计战绩。</p>
+      <p v-if="availability === 'loading'" role="status">正在查询对战开放状态…</p>
+      <p v-else-if="availability === 'error'" role="status">无法确认对战开放状态，当前不能开始对局。</p>
+      <p v-else role="status">排位赛与友谊赛暂未开放。{{ rosterReady ? '已持有至少三只灵宠。' : '六宠对战需要三只自有灵宠。' }}</p>
+      <p>阵容仅在本页准备，不提交，不扣积分，不计战绩。</p>
       <div class="total-power">
         队伍总战力：<strong>{{ teamTotalPower }}</strong>
       </div>
@@ -75,6 +77,7 @@
 import { ref, computed, onMounted, defineAsyncComponent } from 'vue'
 import { useGameStore, type V3PlayerPet } from '@/stores/game'
 import { getTrigram } from '@/config/gameConfig'
+import { API_ROOT, request } from '@/api'
 
 const pveTrialPort = Number(import.meta.env.VITE_MOJING_PVE_TRIAL_PORT)
 const pveTrialEntry = import.meta.env.DEV && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1' &&
@@ -115,7 +118,22 @@ function removeFromTeam(index: number) {
   team.value.splice(index, 1)
 }
 
+const availability = ref<'loading' | 'closed' | 'error'>('loading')
+const rosterReady = ref(false)
+
+async function loadPvpAvailability() {
+  try {
+    const status = await request<{ rosterReady?: unknown; requiredPets?: unknown; modes?: { ranked?: unknown; friendly?: unknown } }>(API_ROOT + '/v3/pvp/availability', { cache: 'no-store' })
+    if (typeof status.rosterReady !== 'boolean' || status.requiredPets !== 3 || status.modes?.ranked !== 'closed' || status.modes?.friendly !== 'closed') throw Error('Invalid PvP availability')
+    rosterReady.value = status.rosterReady
+    availability.value = 'closed'
+  } catch {
+    availability.value = 'error'
+  }
+}
+
 onMounted(async () => {
+  void loadPvpAvailability()
   await gameStore.loadConfig()
   await gameStore.loadMyPets()
 })
@@ -147,7 +165,6 @@ onMounted(async () => {
 .pool-pet:disabled{opacity:.65;cursor:not-allowed}
 .pool-check{position:absolute;inset:5px 8px auto auto;color:var(--accent);font-weight:700}.pool-empty{color:var(--ink-3);font-size:.9rem}
 .action-area{text-align:center;color:var(--ink-2);font-size:.9rem}
-.start-btn{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper-2);color:var(--ink-2);font:inherit;cursor:not-allowed}
 .total-power strong{color:var(--accent);font-variant-numeric:tabular-nums}
 @media(max-width:640px){.v3-battle{padding-top:22px}.slot-pet{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}.slot-remove{grid-area:auto;margin:0 auto}.team-slot{text-align:center}}
 </style>

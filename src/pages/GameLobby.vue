@@ -417,6 +417,7 @@ onUnmounted(() => {
           <template v-if="hasPets">旧版练习</template>
           <template v-else>阵容准备</template>
         </button>
+      <RouterLink v-if="hasPets" class="gw-seal" to="/student/battle">对战状态</RouterLink>
       <button class="gw-seal" @click="goGacha">求签<span class="gw-seal__hint">查看报价</span></button>
       <button class="gw-seal" @click="() => router.push('/ranking')">封神榜</button>
     </footer>

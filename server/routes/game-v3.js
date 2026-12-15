@@ -16,6 +16,16 @@ import { createAwakenRoute } from '../utils/awakenRoute.js'
 
 const router = Router()
 
+// Readiness is not permission to start a match.
+router.get('/pvp/availability', authMiddleware, (req, res) => {
+  res.set('Cache-Control', 'private, no-store')
+  const user = db.prepare('SELECT role, is_guest FROM users WHERE id = ?').get(req.userId)
+  if (!user) return res.status(401).json({ code: 'SESSION_UNAVAILABLE' })
+  if (user.role !== 'student' || user.is_guest) return res.status(403).json({ code: 'STUDENT_REQUIRED' })
+  const { count } = db.prepare('SELECT COUNT(*) AS count FROM player_pets WHERE user_id = ?').get(req.userId)
+  res.json({ rosterReady: count >= 3, requiredPets: 3, modes: { ranked: 'closed', friendly: 'closed' } })
+})
+
 // ========== 配置接口（前端启动时一次性拉取缓存） ==========
 
 // GET /config — 一次返回 tiers/trigrams/forms/economy
