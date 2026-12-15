@@ -37,7 +37,15 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.ev { max-width: 50rem; margin: auto; padding: 1.5rem; }
-.ev__head { margin-bottom: 1.25rem; }
-.ev article { margin-bottom: 1rem; padding: 1rem; border: 1px solid currentColor; border-radius: .75rem; }
+.ev{width:min(100%,860px);min-width:0;margin-inline:auto;padding:32px clamp(12px,3vw,36px) 44px;color:var(--ink)}
+.ev__head{margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+h1{margin:0;font:clamp(28px,4vw,42px)/1.3 var(--font-title);letter-spacing:.08em}
+.ev__head p{margin:8px 0 0;color:var(--ink-3);font-size:.86rem}
+h2{margin:0;font:1.15rem var(--font-title)}
+.ev a{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;color:var(--accent);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);text-decoration:none}
+.ev a:hover{background:var(--accent-soft);border-color:var(--accent)}
+@media(max-width:640px){.ev{padding-top:22px}}
+.ev article,.ev > [role=status]{margin:0 0 12px;padding:clamp(12px,3vw,22px);border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);box-shadow:var(--sh-paper);overflow-wrap:anywhere}
+.ev article p{margin:8px 0 0;color:var(--ink-2)}
+.ev article p:empty{display:none}
 </style>
