@@ -28,6 +28,8 @@ export function renderHumanPvpBoard(scene){
  board=onceReplace(board,'<title>',`<style>.hud-bottom,#timeline{display:none!important}#arena:not([data-committed-seq]){visibility:hidden}#authoritative-side{font-size:12px}
  .game #arena .pet .identity.pvp-nameplate{display:flex;flex-direction:column;align-items:stretch;gap:2px;height:auto;min-height:0;
  width:clamp(54px,12vw,89px);padding:2px 3px;border:1px solid #9eb29478;background:#102723e8;border-radius:5px}
+ .game #arena .side[data-pvp-relation=ally] .identity.pvp-nameplate{background:#0e3227ee;border-color:#67cc8a}
+ .game #arena .side[data-pvp-relation=enemy] .identity.pvp-nameplate{background:#392020ee;border-color:#e98781}
  .game #arena .pet .pvp-nameplate-stack{display:flex;flex-direction:column;align-items:stretch;gap:1px}
  .game #arena .pet .pvp-nameplate-stack b{font-size:clamp(10px,2.65vw,13px);line-height:12px}
  .game #arena .pet .pvp-nameplate-stack progress{width:100%;height:5px;margin:0}
@@ -91,7 +93,8 @@ export function renderHumanPvpArenaShell(){
   '<iframe id="authoritative-arena" title="六宠权威战场" sandbox="allow-scripts" allow="autoplay" src="/pvp/arena"></iframe>' +
   '<small>点我方灵宠选技能，再点蓝色目标确认；红标是已确认目标。战场内音效可切换。</small></section>'
  shell=onceReplace(shell,'<section class="panel" aria-label="阵容和行动">',board+'<section class="panel" aria-label="阵容和行动">')
- shell=onceReplace(shell,'</style>',raw('./mojing-battle-picker.css')+`main{max-width:1160px}.teams{display:none}
+ shell=onceReplace(shell,'</style>',raw('./mojing-battle-picker.css')+`main{width:100%;max-width:none;min-width:0}.teams{display:none}
+ #arena-panel{min-width:0}
  #authoritative-arena{display:block;border:0;width:100%;height:clamp(325px,54vh,515px)}
  .pvp-pet-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
  .pvp-pet-card{min-height:62px;text-align:left;padding:6px;font-size:.88rem;overflow-wrap:anywhere}
@@ -103,10 +106,8 @@ export function renderHumanPvpArenaShell(){
  .pvp-action-buttons button[data-skill-kind="heal"]:not(:disabled){background:#ccecbf}
  .pvp-own-order{border-top:1px solid #635a49;margin-top:8px;padding-top:6px}.pvp-own-order ol{margin:3px 0 4px;padding-left:1.45em}.pvp-own-order p,.pvp-own-order small{font-size:.85rem}.pvp-own-order [data-unsaved]{color:#ffdb98}
  #controls h3{font-size:1rem;margin:8px 0 3px}#controls p{font-size:.92rem;margin:3px 0}
- @media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0 10px}
- main>h1,main>p,#queue,main>section[aria-label="回合与倒计时"]{grid-column:1/-1}
- #arena-panel,main>section[aria-label="阵容和行动"],main>section[aria-label="上轮结果"]{grid-column:1/-1}}
- @media(max-width:899px){main{padding-bottom:70px}#confirm{position:fixed;z-index:5;right:12px;bottom:max(12px,env(safe-area-inset-bottom));min-width:104px}}
+ @media(min-width:900px){#authoritative-arena{height:clamp(440px,66vh,760px)}}
+ main{padding-bottom:70px}#confirm{position:fixed;z-index:5;right:12px;bottom:max(12px,env(safe-area-inset-bottom));min-width:104px}
  </style>`)
  return onceReplace(shell,scriptEnd,scriptEnd+relay)
 }

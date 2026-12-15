@@ -129,6 +129,8 @@
    attachNameplate(figure)
   }
   const left=arena.querySelector('.side:not(.enemy)'), right=arena.querySelector('.side.enemy')
+  left.dataset.pvpRelation=packet.viewer==='player'?'ally':'enemy'
+  right.dataset.pvpRelation=packet.viewer==='enemy'?'ally':'enemy'
   left.setAttribute('aria-label',packet.viewer==='player'?'左侧我方':'左侧对方')
   right.setAttribute('aria-label',packet.viewer==='enemy'?'右侧我方':'右侧对方')
   orient.textContent=packet.viewer==='player'?'左侧我方 · 右侧对方':'左侧对方 · 右侧我方'

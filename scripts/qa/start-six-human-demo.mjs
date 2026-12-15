@@ -51,10 +51,19 @@ try{
   args:['--disable-background-networking','--disable-component-update','--disable-sync','--disable-extensions']})
  const pages=[]
  for(const session of sessions.keys()){
-  const context=await browser.newContext({serviceWorkers:'block',viewport:{width:850,height:680}})
+  const context=await browser.newContext({serviceWorkers:'block',viewport:checking?{width:850,height:680}:null})
   await context.addCookies([{name:'pvp_qa',value:session,url:server.origin,httpOnly:true,sameSite:'Strict'}])
   await context.route('**/*',route=>new URL(route.request().url()).origin===server.origin?route.continue():route.abort())
   const page=await context.newPage();pages.push(page)
+  if(!checking&&sessions.size===2){
+   let cdp
+   try{
+    cdp=await context.newCDPSession(page)
+    const {windowId}=await cdp.send('Browser.getWindowForTarget')
+    const {width,height,left,top}=await page.evaluate(()=>({width:screen.availWidth,height:screen.availHeight,left:screen.availLeft??0,top:screen.availTop??0}))
+    if(width>=1280&&height>=600){const slot=Math.floor(width/2);await cdp.send('Browser.setWindowBounds',{windowId,bounds:{windowState:'normal'}});await cdp.send('Browser.setWindowBounds',{windowId,bounds:{left:left+(pages.length-1)*slot,top,width:slot,height}})}
+   }catch{}finally{await cdp?.detach().catch(()=>{})}
+  }
   await page.goto(server.origin+(mode==='friendly'?'/friendly':'/pvp'))
  }
  if(checking){

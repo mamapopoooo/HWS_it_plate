@@ -51,7 +51,7 @@ const makeState=()=>{
 }
 try {
  const viewports=process.argv.includes('--compact')?[[320,520]]:
-  process.argv.includes('--narrow')?[[390,844]]:[[1280,800],[390,844],[320,520]]
+  process.argv.includes('--narrow')?[[390,844]]:[[1920,960],[1280,800],[390,844],[320,520]]
  for(const [width,height] of viewports){
   const folder=mkdtempSync(join(tmpdir(),'mojing-authority-arena-'))
   const file=join(folder,'fixture.sqlite')
@@ -83,10 +83,18 @@ try {
     assert.equal(await page.locator('iframe').getAttribute('sandbox'),'allow-scripts')
     assert.equal(await page.frameLocator('iframe').locator('#arena .pet:visible img').count(),6)
     await assertNameplates(page)
+    const arenaFrame=page.frameLocator('iframe')
+    const allySide=arenaFrame.locator('#arena .side[data-pvp-relation=ally]')
+    const enemySide=arenaFrame.locator('#arena .side[data-pvp-relation=enemy]')
+    assert.equal(await allySide.getAttribute('aria-label'),side===0?'左侧我方':'右侧我方')
+    assert.equal(await enemySide.getAttribute('aria-label'),side===0?'右侧对方':'左侧对方')
+    assert.deepEqual(await allySide.locator('.pvp-nameplate').evaluateAll(ps=>ps.map(p=>getComputedStyle(p).borderTopColor)),Array(3).fill('rgb(103, 204, 138)'))
+    assert.deepEqual(await enemySide.locator('.pvp-nameplate').evaluateAll(ps=>ps.map(p=>getComputedStyle(p).borderTopColor)),Array(3).fill('rgb(233, 135, 129)'))
+    if(width>=1900){const frameBounds=await page.locator('iframe').boundingBox();assert.ok(frameBounds&&frameBounds.width>=width-70)}
     assert.ok(await page.frameLocator('iframe').locator('#step').isHidden())
     assert.ok(await page.frameLocator('iframe').locator('#timeline').isHidden())
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth))
-    if(width<900){const button=await page.getByRole('button',{name:'确认本轮'}).boundingBox();assert.ok(button&&button.y+button.height<=height)}
+    {const button=await page.getByRole('button',{name:'确认本轮'}).boundingBox();assert.ok(button&&button.x>=0&&button.y>=0&&button.x+button.width<=width&&button.y+button.height<=height)}
     const frame=page.frames().find(x=>x!==page.mainFrame())
     await frame.evaluate(()=>{
      window.__testFx=new Set()
