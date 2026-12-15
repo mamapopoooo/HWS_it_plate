@@ -59,8 +59,16 @@ export function createFriendlyPvpService({
    if(!/^[a-f0-9-]{36}$/.test(admission.battle))throw Error('Invalid friendly room identity')
    const state=invites.roster(admission.battle)
    if(!state)throw Error('Trusted friendly roster missing')
-   rooms.set(admission.battle,openAuthoritativePvpRoom({enabled:true,accounts:[admission.player,admission.opponent],
-    filename:join(directory,'room-'+admission.battle+'.sqlite'),roomId:admission.battle,state:{pets:state.pets,energy:state.energy}}))
+   const battle=admission.battle
+   const room=openAuthoritativePvpRoom({enabled:true,accounts:[admission.player,admission.opponent],
+    filename:join(directory,'room-'+battle+'.sqlite'),roomId:battle,state:{pets:state.pets,energy:state.energy},
+    onTerminal(){
+     // A notification belongs only to the handle that read or committed this terminal state.
+     if(rooms.get(battle)!==room)return
+     room.close()
+     rooms.delete(battle)
+    }})
+   rooms.set(battle,room)
   }
   return rooms.get(admission.battle)
  }
@@ -110,6 +118,6 @@ export function createFriendlyPvpService({
    }
    return path==='/draft'?room.draft(actor,body):room.confirm(actor,body)
   },
-  close(){for(const room of rooms.values())room.close();db.close()},
+  close(){for(const room of rooms.values())room.close();rooms.clear();db.close()},
  }
 }

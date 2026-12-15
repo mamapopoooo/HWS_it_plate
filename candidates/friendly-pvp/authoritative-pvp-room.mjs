@@ -28,8 +28,9 @@ function planError(state,side,actions) {
 }
 
 // Authoritative storage and rounds. Starter state comes from a trusted host.
-export function openAuthoritativePvpRoom({enabled=false,accounts=[],roomId,state:admitted,filename,turnMs=30000,serverOpponent=null,fallbackState}={}){
+export function openAuthoritativePvpRoom({enabled=false,accounts=[],roomId,state:admitted,filename,turnMs=30000,serverOpponent=null,fallbackState,onTerminal=null}={}){
  if(enabled!==true)throw Error('human PvP room disabled')
+ if(onTerminal!==null&&typeof onTerminal!=='function')throw Error('Invalid room terminal callback')
  if(serverOpponent&&(!admitted||serverOpponent.kind!=='ranked-ai'||typeof serverOpponent.key!=='string'||!serverOpponent.key||typeof serverOpponent.plan!=='function'))
   throw Error('Invalid QA opponent')
  const humans=serverOpponent?1:2
@@ -161,10 +162,18 @@ export function openAuthoritativePvpRoom({enabled=false,accounts=[],roomId,state
   return reply(200,{revision:option.revision})
  })
 
- let timer,closed=false
+ let timer,closed=false,terminalNotified=false
  function schedule(deadline){
   clearTimeout(timer)
-  if(closed||deadline===null)return
+  if(closed)return
+  if(deadline===null){
+   if(onTerminal&&!terminalNotified){
+    terminalNotified=true
+    // schedule() runs after SQLite returns, including when reopening a terminal room.
+    queueMicrotask(()=>{if(!closed)onTerminal()})
+   }
+   return
+  }
   timer=setTimeout(()=>{
    try{
     const tick=run.immediate(null,'timer')
