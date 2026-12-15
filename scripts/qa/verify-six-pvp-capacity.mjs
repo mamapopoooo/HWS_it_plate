@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { startPvpQaLobby } from './six-pvp-qa-lobby.mjs'
 
 assert.equal(process.platform,'win32')
 assert.notEqual(process.env.NODE_ENV,'production','QA must not use a production environment')
 process.env.NODE_ENV='development'
-const playBattles=process.argv.includes('--battles')
+const humanPriority=process.argv.includes('--human-priority')
+const playBattles=humanPriority||process.argv.includes('--battles')
 const accounts=Array.from({length:300},(_,i)=>'synthetic-capacity-'+i)
 const cookies=new Map(accounts.map(a=>[a,'qa_capacity='+randomUUID()]))
 const byCookie=new Map(accounts.map(a=>[cookies.get(a),a]))
@@ -21,14 +22,15 @@ const lookup=(account,team)=>byAccount.has(account)&&team.length===3&&team.every
 const byAccount=new Set(accounts)
 const summarize=samples=>{
  const sorted=samples.toSorted((a,b)=>a-b)
- return {requests:sorted.length,p95Ms:Math.round(sorted[Math.ceil(sorted.length*.95)-1]),maxMs:Math.round(sorted.at(-1))}
+ return {requests:sorted.length,p50Ms:Math.round(sorted[Math.ceil(sorted.length*.5)-1]),p95Ms:Math.round(sorted[Math.ceil(sorted.length*.95)-1]),maxMs:Math.round(sorted.at(-1))}
 }
 
 async function wave(count){
  const directory=await mkdtemp(join(tmpdir(),'mojing-pvp-capacity-'))
- let app
+ let app, mirrorSelections=0
  const listen=()=>startPvpQaLobby({enabled:true,accounts,lookupAccount:cookie=>byCookie.get(cookie)??null,
-   lookup,ownTeam,lookupTarget:()=>null,readOwnContactCode:()=>null,directory,maxWaitMs:90_000})
+   lookup,ownTeam,lookupTarget:()=>null,readOwnContactCode:()=>null,directory,maxWaitMs:humanPriority?20_000:90_000,
+   ...(humanPriority?{deadlineMirror:{waitMs:20000,select:p=>{mirrorSelections++;return {...p,approved:true,pets:ownTeam("synthetic-mirror").map(id=>({id,template:"qa-template-0",profileVersion:"v1",hp:37,speed:60,skills:["hit"]}))}}}}:{})})
  try{
   app=await listen()
   assert.equal(new URL(app.origin).hostname,'127.0.0.1')
@@ -71,12 +73,13 @@ async function wave(count){
   for(let i=0;i<peers.length;i++){
    assert.equal(snapshots[i].battleId,peers[i].id)
    assert.equal(snapshots[i].side,peers[i].side)
+   if(humanPriority){assert.notEqual(snapshots[i].opponentKind,'ranked-ai');assert.notEqual(snapshots[i].mirror,true)}
   }
   const repeated=await Promise.all(peers.map(peer=>call('repeatJoin',peer.actor,'/pvp/queue',{teamPetIds:ownTeam(peer.actor)})))
   for(let i=0;i<peers.length;i++)assert.equal(repeated[i].battleId,peers[i].id)
 
   let played=0, terminal=0, live=snapshots, resumed=0
-  if(playBattles)for(let round=0;round<12;round++){
+  if(playBattles)for(let round=0;round<(humanPriority?2:12);round++){
    const batch=peers.flatMap((peer,i)=>live[i].outcome?[]:[{peer,i,view:live[i]}])
    if(!batch.length)break
    const drafts=await Promise.all(batch.map(async({peer,i,view})=>{
@@ -119,17 +122,21 @@ async function wave(count){
     assert.deepEqual([room[0].seq,room[0].outcome,room[0].last],[room[1].seq,room[1].outcome,room[1].last])
    }
   }
-  if(playBattles){
+  if(humanPriority){assert.equal(played,50);assert.equal(resumed,50);assert.equal(mirrorSelections,0)}
+  if(playBattles&&!humanPriority){
    terminal=[...rooms.keys()].filter(id=>live.filter(s=>s.battleId===id).every(s=>s.outcome)).length
    assert.equal(terminal,rooms.size,'every synthetic match completed')
   }
 
-  return {registered:accounts.length,sessions:count,rooms:rooms.size,unmatched:waiting.length,rounds:played,terminal,resumed,
+  return {registered:accounts.length,sessions:count,rooms:rooms.size,unmatched:waiting.length,rounds:played,terminal,resumed,mirrorSelections,errors:0,
    durationMs:Math.round(performance.now()-waveStart),http:Object.fromEntries(Object.entries(timings).map(([k,v])=>[k,summarize(v)]))}
  }finally{
   if(app)await app.close()
-  await rm(directory,{recursive:true,force:true})
+  const resolved=await realpath(directory)
+  assert.equal(dirname(resolved),await realpath(tmpdir()))
+  assert.match(basename(resolved),/^mojing-pvp-capacity-/)
+  await rm(resolved,{recursive:true,force:true})
  }
 }
 
-for(const count of [50,75])console.log(JSON.stringify(await wave(count)))
+for(const count of (humanPriority?[50]:[50,75]))console.log(JSON.stringify(await wave(count)))
