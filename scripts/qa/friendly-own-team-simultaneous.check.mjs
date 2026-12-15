@@ -346,6 +346,9 @@ if(!phase){
       const ready=await snap(id)
       assert.equal(ready.turn,1);assert.equal(ready.seq,0)
       assert.equal(ready.own.locked,false);assert.ok(Date.now()<ready.deadline)
+      await shell.locator('#locks').filter({hasText:'我方草稿已保存，尚未确认'}).waitFor()
+      await shell.locator('#round-rules').filter({hasText:'未确认的一方待命'}).waitFor()
+      assert.equal(await shell.locator('#submission-help').textContent(),'选技能和目标只会保存草稿。选好所有存活灵宠后，点「确认本轮」才算提交。')
       const submitting=responseFor('confirm')
       await shell.locator('#confirm').click({timeout:5000})
       const submitted=await submitting
@@ -358,6 +361,8 @@ if(!phase){
        const [left,right]=await Promise.all(actors.map(snap))
        assert.ok(left.own.locked&&right.opponentLocked&&!right.own.locked)
        assert.equal(left.seq,0);assert.equal(right.seq,0);assert.equal(right.last,null)
+       await shell.locator('#locks').filter({hasText:'我方已确认 · 等待对方确认'}).waitFor()
+       assert.equal(await shell.locator('#confirm').textContent(),'本轮已确认')
        assert.equal(await shell.locator('#confirm').isDisabled(),true)
       }
      }

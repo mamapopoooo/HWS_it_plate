@@ -91,7 +91,7 @@ export function renderHumanPvpArenaShell(){
  shell=onceReplace(shell,'<form id="controls"></form>','<details id="pvp-action-fallback"><summary>键盘操作列表与出手顺序</summary><form id="controls"></form></details>')
  const board='<section id="arena-panel" class="panel" aria-label="权威战场">' +
   '<iframe id="authoritative-arena" title="六宠权威战场" sandbox="allow-scripts" allow="autoplay" src="/pvp/arena"></iframe>' +
-  '<small>点我方灵宠选技能，再点蓝色目标确认；红标是已确认目标。战场内音效可切换。</small></section>'
+  '<small>点我方灵宠选技能，再点蓝色目标确认；红标是已选目标，提交本轮请点「确认本轮」。战场内音效可切换。</small></section>'
  shell=onceReplace(shell,'<section class="panel" aria-label="阵容和行动">',board+'<section class="panel" aria-label="阵容和行动">')
  shell=onceReplace(shell,'</style>',raw('./mojing-battle-picker.css')+`main{width:100%;max-width:none;min-width:0}.teams{display:none}
  #arena-panel{min-width:0}

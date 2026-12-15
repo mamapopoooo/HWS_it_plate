@@ -19,7 +19,7 @@ small{display:block;color:#d1d8c9}.tag{color:#ffdf9b}#notice{min-height:1.4em}
 <main>
  <h1>六宠真人对战</h1>
  <p class="tag" id="mode">本机双人 QA · 固定合成阵容 · 不计 Rank 或奖励</p>
- <p>双方各操控三只灵宠。确认后不能改；双方确认立即执行。时间到，未选的存活灵宠待命，不会交给 AI。</p>
+ <p id="round-rules">双方各操控三只灵宠。确认后不能改；双方确认立即执行。时间到，未选的存活灵宠待命，不会交给 AI。</p>
  <section id="queue" class="panel" aria-label="真人匹配" hidden>
   <p id="queue-status" role="status">尚未排队</p>
   <p id="queue-clock" aria-label="排位等待倒计时" hidden></p>
@@ -38,8 +38,8 @@ small{display:block;color:#d1d8c9}.tag{color:#ffdf9b}#notice{min-height:1.4em}
   <h2>我方行动</h2>
   <p id="energy"></p>
   <form id="controls"></form>
-  <button type="button" id="confirm" disabled>确认本轮</button>
-  <small>手动确认须给每只存活灵宠选好行动；截止时，已保存的合法动作才会执行。</small>
+  <button type="button" id="confirm" aria-describedby="submission-help" disabled>确认本轮</button>
+  <small id="submission-help">手动确认须给每只存活灵宠选好行动；截止时，已保存的合法动作才会执行。</small>
  </section>
  <section class="panel" aria-label="上轮结果"><h2>上轮结果</h2><p id="last">暂无已执行回合。</p></section>
 </main>
@@ -63,8 +63,12 @@ function renderQueueClock(){
 }
 function timer(){
  renderQueueClock()
- el('timer').textContent=!view?'':view.outcome?'已结束':Math.ceil(remaining()/1000)+' 秒'
- if(!remaining())el('confirm').disabled=true
+ const left=remaining(),friendly=view?.mode==='friendly'
+ el('timer').textContent=!view?'':view.outcome?'已结束':friendly&&!left?'时间到，等待结算':Math.ceil(left/1000)+' 秒'
+ if(!left)el('confirm').disabled=true
+ const buttonText=friendly&&view.outcome?'对战已结束':friendly&&!left?'等待结算':
+  friendly&&view.own.locked?'本轮已确认':'确认本轮'
+ if(el('confirm').textContent!==buttonText)el('confirm').textContent=buttonText
 }
 function element(tag,text){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node}
 function options(select,entries,current){
@@ -85,7 +89,15 @@ function render(){
  if(!receipt.hidden&&receipt.textContent!==summary)receipt.textContent=summary
  if(isAI)el('mode').textContent='本机排位测试 · '+opponentTitle+' · 暂不计 Rank 或奖励'
  if(view.qaRank)el('mode').textContent='本机排位候选 · '+(isAI?opponentTitle:'真人对战')+' · 仅计测试 Rank'
- const locks=(view.own.locked?'我方已确认':'我方未确认')+' · '+(isAI?'AI 已准备':view.opponentLocked?'对方已确认':'对方未确认')
+ const friendly=view.mode==='friendly'
+ const own=view.own.locked?'我方已确认':friendly&&view.own.actions.length?'我方草稿已保存，尚未确认':'我方未确认'
+ const locks=friendly&&view.outcome?'本局已结算':own+' · '+(isAI?'AI 已准备':view.opponentLocked?'对方已确认':friendly&&view.own.locked?'等待对方确认':'对方未确认')
+ if(friendly){
+  const instructions='双方各操控三只灵宠，双方确认即执行。到时只执行已确认的一方，未确认的一方待命。'
+  const help='选技能和目标只会保存草稿。选好所有存活灵宠后，点「确认本轮」才算提交。'
+  if(el('round-rules').textContent!==instructions)el('round-rules').textContent=instructions
+  if(el('submission-help').textContent!==help)el('submission-help').textContent=help
+ }
  if(el('locks').textContent!==locks)el('locks').textContent=locks
  const owned=view.state.pets.filter(p=>p.side===view.side&&p.hp>0)
  el('confirm').disabled=busy||!remaining()||view.outcome!==null||view.own.locked||view.own.actions.length!==owned.length
@@ -121,7 +133,7 @@ function render(){
  }))
  if(view.last){
   const standby=view.last.skipped.map(id=>label(view.state.pets.find(p=>p.id===id))).join('、')
-  el('last').textContent='第 '+view.last.turn+' 回合 · '+(view.last.reason==='timeout'?'到时执行':isAI?'我方确认 · AI 已锁定':'双方确认')+
+  el('last').textContent='第 '+view.last.turn+' 回合 · '+(view.last.reason==='timeout'?(friendly?'超时结算（未确认的一方待命）':'到时执行'):isAI?'我方确认 · AI 已锁定':'双方确认')+
    ' · 已结算一次（序号 '+view.last.seq+'）'+(standby?' · 待命：'+standby:'')
  }
 }
