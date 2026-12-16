@@ -168,7 +168,7 @@ try{
    }
   }
   await a.getByRole('button',{name:'确认本轮',exact:true}).click()
-  await b.getByText('我方未确认 · 对方已确认',{exact:true}).waitFor()
+  await b.getByText('我方草稿已保存，尚未确认 · 对方已确认',{exact:true}).waitFor()
   await b.getByRole('button',{name:'确认本轮',exact:true}).click()
   await Promise.all(pages.map(p=>p.getByText(new RegExp('第 '+turn+' 回合 · 双方确认 · 已结算一次')).waitFor()))
   terminal=await same()
