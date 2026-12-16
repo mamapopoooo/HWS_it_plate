@@ -83,18 +83,21 @@
                 v-for="(skill, idx) in item.skills"
                 :key="idx"
                 class="skill-chip"
-              >{{ typeof skill === 'object' ? skill.name : skill }}</span>
+              >{{ skill.name }}</span>
             </div>
 
             <!-- 战力点数 -->
             <div class="power-row">
               <span class="power-label">消耗点数</span>
-              <span class="power-value">{{ item.power_points ?? '—' }}</span>
+              <span class="power-value">{{ item.power_points ?? '待核对' }} / {{ CUSTOM_BUDGET }}</span>
             </div>
           </div>
         </div>
 
         <!-- 审核操作区 -->
+        <p v-if="item.status === 'pending' && !skillBudgetVerified(item)" class="review-budget-warning" role="status">
+          技能明细或消耗未核对，或已超出上限；暂不能通过。
+        </p>
         <fieldset v-if="item.status === 'pending'" class="review-checks">
           <legend>内容合规检查（全部核对后才能通过）</legend>
           <label v-for="(check, index) in safetyChecks" :key="check">
@@ -137,6 +140,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { v3Admin } from '@/api/v3'
 import { getTrigram } from '@/config/gameConfig'
+import { CUSTOM_BUDGET, CUSTOM_SKILL_COUNT, SKILL_EFFECTS } from '@/config/contentConfig'
 
 // ========== 类型 ==========
 interface PendingPet {
@@ -145,8 +149,8 @@ interface PendingPet {
   name: string
   trigram?: string
   image?: string
-  skills?: Array<{ name: string } | string>
-  power_points?: number
+  skills: Array<{ name: string; cost: number | null }>
+  power_points: number | null
   status: 'pending' | 'approved' | 'rejected'
   created_at?: string
   review_note?: string
@@ -163,7 +167,22 @@ const imageReady = reactive<Record<string, boolean>>({})
 const imageFailed = reactive<Record<string, boolean>>({})
 const safetyChecks = ['不含色情或性暗示', '不含血腥或暴力', '不含惊悚或恐怖画面', '不含个人隐私']
 const canDisplayImage = (item: PendingPet) => Boolean(item.image?.startsWith('/pet-garden/'))
-const canApprove = (item: PendingPet) => canDisplayImage(item) && imageReady[item.id] === true &&
+const effectCatalog = new Map(SKILL_EFFECTS.map(effect => [effect.code, effect]))
+function readReviewSkills(value: unknown): PendingPet['skills'] {
+  if (!Array.isArray(value)) return []
+  return value.map(row => {
+    const code = row && typeof row.effect_code === 'string' ? row.effect_code : ''
+    const effect = effectCatalog.get(code)
+    return effect && Number.isSafeInteger(effect.cost) && effect.cost >= 0
+      ? { name: effect.name, cost: effect.cost } : { name: '未知技能', cost: null }
+  })
+}
+function skillBudgetVerified(item: PendingPet): boolean {
+  if (item.power_points === null || item.power_points > CUSTOM_BUDGET ||
+      !item.skills.length || item.skills.length > CUSTOM_SKILL_COUNT || item.skills.some(skill => skill.cost === null)) return false
+  return item.skills.reduce((sum, skill) => sum + (skill.cost ?? 0), 0) === item.power_points
+}
+const canApprove = (item: PendingPet) => skillBudgetVerified(item) && canDisplayImage(item) && imageReady[item.id] === true &&
   checks[item.id]?.length === safetyChecks.length && checks[item.id].every(Boolean)
 
 // ========== 辅助函数 ==========
@@ -225,8 +244,8 @@ async function loadData() {
       name: p.name || '未命名',
       trigram: p.trigram || p.element || '',
       image: p.image || p.image_url || '',
-      skills: p.skills || [],
-      power_points: p.power_points ?? p.powerPoints ?? null,
+      skills: readReviewSkills(p.skills),
+      power_points: Number.isSafeInteger(p.power_points_used) && p.power_points_used >= 0 ? p.power_points_used : null,
       status: p.status || 'pending',
       created_at: p.created_at || p.createdAt || '',
       review_note: p.review_note || '',
