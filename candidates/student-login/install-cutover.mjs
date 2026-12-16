@@ -47,6 +47,7 @@ export function installStudentCutover(app, db, { approved = false, origin, fixtu
     if(req.method==='POST')return rate(req,res,next)
     next()
   })
+  app.get('/api/auth/student/capability',(_req,res)=>res.json({mode:'password-activation'}))
   const send=(handler)=>(req,res)=>{
     const {status,body}=handler(req.body)
     res.status(status).json(body)

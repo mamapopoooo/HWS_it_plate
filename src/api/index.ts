@@ -13,9 +13,9 @@ export function getToken(): string | null {
 export async function request<T = any>(
   url: string,
   options: RequestInit = {},
-  loginCall = false
+  loginCall = false,
+  token = getToken()
 ): Promise<T> {
-  const token = getToken()
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(options.headers as Record<string, string>)
@@ -67,14 +67,33 @@ const auth = {
     request<T>(`${API_ROOT}${path}`, { method: 'POST', body: JSON.stringify(body) }, path.endsWith('/login')),
 }
 
+export type StudentSignInResult =
+  | { code: 'PASSWORD_CHANGE_REQUIRED'; activation: string }
+  | { code: 'SIGNED_IN'; session: string; nickname: string; expiresAt: number }
+
+const studentAuthCall = <T>(path: string, body?: object) =>
+  request<T>(`${API_ROOT}/auth/student/${path}`, {
+    method: body ? 'POST' : 'GET',
+    ...(body ? { body: JSON.stringify(body) } : {}),
+    cache: 'no-store',
+    signal: AbortSignal.timeout(10000),
+  }, true, null)
+
 export const api = {
   get: <T = any>(path: string) => request<T>(`${V2}${path}`, { method: 'GET' }),
   post: <T = any>(path: string, body?: any) =>
     request<T>(`${V2}${path}`, { method: 'POST', body: JSON.stringify(body) }),
 
   // 认证（/api/auth/*）
-  studentLogin: (studentNo: string, realName: string) =>
-    auth.post('/auth/student/login', { studentNo, realName }),
+  studentCapability: () => studentAuthCall<{ mode: string }>('capability'),
+  studentSignIn: (studentNo: string, proof: string) =>
+    studentAuthCall<StudentSignInResult>('sign-in', { studentNo, proof }),
+  studentActivate: (activation: string, password: string, nickname: string) =>
+    studentAuthCall<StudentSignInResult>('activate', { activation, password, nickname }),
+  getStudentMe: (session: string) =>
+    request(`${API_ROOT}/auth/me`, { method: 'GET', cache: 'no-store', signal: AbortSignal.timeout(10000) }, true, session),
+  studentLogout: (session: string) =>
+    request(`${API_ROOT}/auth/student/logout`, { method: 'POST', signal: AbortSignal.timeout(10000) }, true, session),
   adminLogin: (username: string, password: string) =>
     auth.post('/auth/admin/login', { username, password }),
   getMe: () => auth.get('/auth/me'),

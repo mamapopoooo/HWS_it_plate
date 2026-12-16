@@ -58,9 +58,14 @@ describe('名单请求与认证错误', () => {
   })
   it('错误登录401显示原因，不清除已有会话或强刷登录页', async () => {
     localStorage.setItem('token', 'existing-demo')
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{"error":"姓名和学号对不上"}', { status: 401 })))
+    const fetcher = vi.fn().mockResolvedValue(new Response('{"code":"INVALID_SIGN_IN"}', { status: 401 }))
+    vi.stubGlobal('fetch', fetcher)
     const { api } = await import('./index')
-    await expect(api.studentLogin('0001', '错误姓名')).rejects.toThrow('姓名和学号对不上')
+    await expect(api.studentSignIn('0001', 'fixture-proof')).rejects.toMatchObject({ code: 'INVALID_SIGN_IN', status: 401 })
+    expect(fetcher).toHaveBeenCalledWith('/api/auth/student/sign-in', expect.objectContaining({
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ studentNo: '0001', proof: 'fixture-proof' }),
+    }))
     expect(localStorage.getItem('token')).toBe('existing-demo')
   })
 })

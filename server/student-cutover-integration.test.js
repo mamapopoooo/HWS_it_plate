@@ -38,6 +38,8 @@ it('checks production wallet and ranking middleware with the staged student logi
   const [{code}]=cutover.prepare(['0001'],{preview:false}).issued
   const v2=(await import('./routes/game-v2.js')).default
   const v3=(await import('./routes/game-v3.js')).default
+  const authRoutes=(await import('./routes/auth.js')).default
+  app.use('/api/auth',authRoutes)
   app.use('/api/v2',v2)
   app.use('/api/v3',v3)
   server=app.listen(0,'127.0.0.1');await once(server,'listening')
@@ -46,6 +48,16 @@ it('checks production wallet and ranking middleware with the staged student logi
    headers:{Origin:origin,...(secure?{'X-Fixture-Secure':'yes'}:{}),...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})},
    body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(4000)
   })
+  const capabilityPath='/api/auth/student/capability'
+  const capability=await call(capabilityPath)
+  expect(capability.status).toBe(200)
+  expect(capability.headers.get('Cache-Control')).toBe('private, no-store')
+  expect(await capability.json()).toEqual({mode:'password-activation'})
+  for(const opts of [{secure:false},{origin:'https://other.invalid'}]){
+   const rejected=await call(capabilityPath,opts)
+   expect(rejected.status).toBe(403)
+   expect(await rejected.json()).toEqual({code:'SECURE_CONNECTION_REQUIRED'})
+  }
   const attempt={studentNo:'0001',proof:code}
   expect((await call('/api/auth/student/sign-in',{body:attempt,secure:false})).status).toBe(403)
   expect((await call('/api/auth/student/sign-in',{body:attempt,origin:'https://other.invalid'})).status).toBe(403)
@@ -58,6 +70,10 @@ it('checks production wallet and ranking middleware with the staged student logi
   const changed=await (await call('/api/auth/student/activate',{body:{activation:step.activation,password:'Fixture-forest-1209',nickname:'清荷_12'}})).json()
   expect(changed.code).toBe('SIGNED_IN')
   expect((await (await call('/api/v2/wallet',{token:changed.session})).json()).points).toBe(81)
+  const profile=await call('/api/auth/me',{token:changed.session})
+  expect(profile.status).toBe(200)
+  expect(await profile.json()).toEqual({user:{id:'fake-a',role:'student',nickname:'清荷_12',grade:6,gamePoints:81}})
+
   const ranking=await (await call('/api/v3/rankings/points',{token:changed.session})).json()
   expect(ranking).toEqual({rankings:[{rank:1,value:81,isMe:true,nickname:'清荷_12'},{rank:2,value:70,isMe:false}]})
   expect((await call('/api/v3/rankings/points?grade=7',{token:changed.session})).status).toBe(403)
@@ -65,6 +81,28 @@ it('checks production wallet and ranking middleware with the staged student logi
   expect((await call('/api/auth/student/logout',{token:changed.session,body:{}})).status).toBe(204)
   expect((await call('/api/v2/wallet',{token:changed.session})).status).toBe(401)
   expect(db.prepare("SELECT game_points FROM users WHERE id='fake-a'").pluck().get()).toBe(81)
+ }finally{
+  if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve))}
+  db.close()
+ }
+})
+
+it('does not advertise a disabled cutover or trust forwarding headers by default',async()=>{
+ const app=express(), db=new Database(':memory:')
+ const path='/api/auth/student/capability'
+ let server
+ try{
+  server=app.listen(0,'127.0.0.1');await once(server,'listening')
+  const call=()=>fetch('http://127.0.0.1:'+server.address().port+path,{
+   headers:{Origin:domain,'X-Forwarded-Proto':'https'},signal:AbortSignal.timeout(4000)
+  })
+  expect(()=>installStudentCutover(app,db,{origin:domain})).toThrow()
+  expect((await call()).status).toBe(404)
+  db.exec('CREATE TABLE users(id TEXT PRIMARY KEY,username TEXT,role TEXT,is_guest INTEGER,class_id_ref TEXT,grade INT,game_points INT); CREATE TABLE students(student_no TEXT,class_id TEXT,name TEXT,name_en TEXT); CREATE TABLE classes(id TEXT PRIMARY KEY);')
+  installStudentCutover(app,db,{approved:true,origin:domain})
+  const insecure=await call()
+  expect(insecure.status).toBe(403)
+  expect(await insecure.json()).toEqual({code:'SECURE_CONNECTION_REQUIRED'})
  }finally{
   if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve))}
   db.close()

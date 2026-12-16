@@ -92,6 +92,13 @@ router.get('/me', authMiddleware, (req, res) => {
   if (!user) {
     return res.status(404).json({ error: '用户不存在' })
   }
+  if (req.app?.locals?.studentCutover && user.role === 'student') {
+    const profile=req.app.locals.studentCutover.publicName(user.id)
+    if (!profile) return res.status(401).json({ code:'STUDENT_SIGN_IN_REQUIRED' })
+    res.set('Cache-Control','private, no-store')
+    return res.json({ user: { id:user.id, role:'student', nickname:profile.nickname,
+      grade:user.grade ?? null, gamePoints:user.game_points ?? 0 } })
+  }
   res.json({ user: toPublicUser(user) })
 })
 
