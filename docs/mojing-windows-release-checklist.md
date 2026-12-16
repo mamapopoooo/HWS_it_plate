@@ -86,3 +86,10 @@
 
 - A: b5f00ef (manifest 82D954FE84F4F97547FF0F5A2B5CCB68FD5E7158B59BBC47B04E8371D6D4D170, 1,400 files / 365 public responses). B: 38bcd50 isolation slot (manifest C5B1DA5D7C2119999A9A9772A14CC11104544851B4FA9A394ABCB10A07E1CF16, 1,399 files / 362 public responses).
 - Verified the entire disk trees and public responses, switched to B, forced a localhost 503, and restored A with a full repeat verification. Final test pointer A; two separate synthetic databases. No authenticated shared-wallet or signer rollback established by this test.
+
+
+### 2026-12-16 shared synthetic shop ledger through rollback
+
+The actual Windows staged server route files from 38bcd50 and b5f00ef were exercised using the shop restart harness's scoped test identity and one newly generated SQLite database, with strictly serial child processes. On 38bcd50 a dropped purchase response and replay charged once, a distinct order charged once, and an archived paid skin was still wearable. b5f00ef was checked read-only: balance, ownership ID and equipped skin were retained, and both the receipt/ledger and entitlement snapshots remained exact. Switching back to 38bcd50 returned the first receipt without a new debit.
+
+Do not reopen purchases on b5f00ef as a transparent rollback: the archived-skin detail field is absent there, and inspection found that this old purchase handler predates the current order-receipt guard. Old-package purchase writes were neither exercised nor approved. Deployed authentication/signing and live data were out of scope.
