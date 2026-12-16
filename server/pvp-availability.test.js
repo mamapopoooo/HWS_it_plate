@@ -10,6 +10,8 @@ vi.mock('./utils/token.js', () => ({
   verifyToken: (token) => ['one', 'three', 'teacher', 'missing'].includes(token) ? { userId: token } : null,
 }))
 import game from './routes/game-v3.js'
+import { openFriendlyApprovedTerm } from './utils/friendly-approved-term.mjs'
+import { openFriendlyApprovedContact } from '../candidates/friendly-pvp/approved-contact.mjs'
 
 let db, server, origin
 beforeAll(async () => {
@@ -49,4 +51,31 @@ it.each([[undefined, 401], ['missing', 401], ['guest', 403], ['teacher', 403]])(
   const response = await read(token)
   expect(response.status).toBe(status)
   expect(await response.json()).not.toHaveProperty('modes')
+})
+
+
+it('keeps formal availability closed even with a fully approved isolated preview', async () => {
+  db.exec(
+    'CREATE TABLE school_friendly_release_terms(campus_id TEXT,term_id TEXT,starts_at INTEGER,ends_at INTEGER,approved INTEGER);'+
+    'CREATE TABLE school_friendly_release_classes(campus_id TEXT,term_id TEXT,class_id TEXT,approved INTEGER);'+
+    'CREATE TABLE school_friendly_contact_codes(campus_id TEXT,term_id TEXT,issued_code TEXT,target_id TEXT,enabled INTEGER,expires_at INTEGER);'+
+    'CREATE TABLE school_friendly_contact_pairs(campus_id TEXT,term_id TEXT,account_a TEXT,account_b TEXT,consent_a INTEGER,consent_b INTEGER,starts_at INTEGER,expires_at INTEGER,revoked_at INTEGER);'
+  )
+  db.exec("INSERT INTO school_friendly_release_terms VALUES ('qa-campus','qa-term',1000,1400,1);"+
+    "INSERT INTO school_friendly_release_classes VALUES ('qa-campus','qa-term','qa-class',1);"+
+    "INSERT INTO school_friendly_contact_codes VALUES ('qa-campus','qa-term','QA-FRIEND-01','three',1,1350);"+
+    "INSERT INTO school_friendly_contact_pairs VALUES ('qa-campus','qa-term','one','three',1,1,1050,1350,NULL);")
+  const options = { campusId: 'qa-campus', termId: 'qa-term', clock: () => 1200 }
+  const readApprovedTerm = openFriendlyApprovedTerm(db, options)
+  const preview = openFriendlyApprovedContact(db, { ...options, readApprovedTerm })
+  const before = db.prepare('SELECT total_changes()').pluck().get()
+  db.pragma('query_only=ON')
+  try {
+    expect(preview.readVisibleContact({ ...options, actor: 'one', code: 'QA-FRIEND-01' })).toBe('three')
+    expect(preview.allowNewRoom('one', 'three')).toBe(true)
+    const response = await read('three')
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ rosterReady:true, requiredPets:3, modes:{ ranked:'closed', friendly:'closed' } })
+    expect(db.prepare('SELECT total_changes()').pluck().get()).toBe(before)
+  } finally { db.pragma('query_only=OFF') }
 })

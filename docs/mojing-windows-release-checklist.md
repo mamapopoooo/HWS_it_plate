@@ -100,3 +100,11 @@ Do not reopen purchases on b5f00ef as a transparent rollback: the archived-skin 
 An isolated loopback host using the previous b5f00ef routes loaded the QA-only rollback middleware before routing or parsing request bodies. Only the exact authenticated GET paths for wallet and character shop continued to the old handlers. Eight ordinary requests covering item purchase/replay, skin purchase/equip, other methods and non-allowlisted reads received 503, without changing either wallet, receipt, item or ownership state. The current slot resumed the original receipt without a second debit.
 
 Production remains out of scope: before a live pointer switch, any equivalent outer fence must be enabled and verified before traffic reaches the old process. Keep the old listener inaccessible except through that fence. Do not reopen writes until a compatible package is active and checked.
+
+
+## 好友邀请试玩与正式版边界（2026-12-16）
+
+- 隔离试玩仅使用预设合成账号。当前学期和班级有效、两人均授权，才能接受邀请创建友谊房。发出后撤回，在本机 Edge 双窗不建房；在合成环境恢复后可打完一局，不发积分、学币或 Rank 分（623be09）。
+- 正式学生页：拥有三只宠物只表示阵容准备好。即使隔离试玩的同学期、班级、接收码和双方授权齐备，正式状态接口仍返回两种模式关闭。
+- 当前正式包不应包含好友授权读取模块、试玩接入代码或授权表标记。发版检查会拒绝漏带；不把标记扫描当成网络或签名验收。
+- 真正试开前，需确认学校、学期、班级范围、双方授权来源及撤回后的入口行为。没有用户的单独批准，不创建正式授权记录或挂载正式入口。
