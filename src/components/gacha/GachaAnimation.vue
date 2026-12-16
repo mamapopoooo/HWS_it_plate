@@ -18,7 +18,7 @@ onMounted(()=>{previousOverflow=document.body.style.overflow;previousFocus=docum
 onUnmounted(()=>{window.removeEventListener('keydown',onKey);document.body.style.overflow=previousOverflow;previousFocus?.focus()})
 </script>
 <template>
-  <Teleport to="body"><section ref="dialog" class="summon card-viewer" data-phase="reveal" role="dialog" aria-modal="true" :aria-label="`${tierName} · ${name}`" tabindex="-1">
+  <Teleport to="body"><section ref="dialog" class="summon card-viewer" data-phase="reveal" :data-tier="tier" role="dialog" aria-modal="true" :aria-label="`${tierName} · ${name}`" tabindex="-1">
     <button class="summon-skip" @click="finish">返回卡包 →</button>
     <div class="card-viewer__card"><SpiritCard v-if="pet" :pet="pet" :is-new="isNew" :fragments="fragments"/><p v-else>{{name}} · {{pinyin}}</p></div>
   </section></Teleport>
@@ -29,4 +29,14 @@ onUnmounted(()=>{window.removeEventListener('keydown',onKey);document.body.style
 .summon-skip{position:absolute;right:24px;top:24px;background:transparent;color:inherit;border:1px solid #c3cec480;border-radius:24px;padding:10px 18px;cursor:pointer;}
 .summon-skip:focus-visible{outline:2px solid var(--paper-light);outline-offset:4px;}
 .card-viewer__card :deep(.spirit-card:hover){transform:none;}
+
+.card-viewer{isolation:isolate;color:#faf5df;--arrival:#ffbe65;background:#211309;}
+.card-viewer[data-tier="4"]{--arrival:#fffaff;background:#080910;}
+.card-viewer::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,#d6773155,transparent 56%),radial-gradient(ellipse at 50% 37%,#f1b54877,transparent 58%);animation:gacha-atmosphere 460ms ease-out both}
+.card-viewer[data-tier="4"]::before{background:radial-gradient(ellipse at 62% 55%,#fdf5ffdc,transparent 43%),radial-gradient(ellipse at 31% 75%,#5061a36e,transparent 49%),radial-gradient(circle at 27% 28%,white 1px,transparent 2px) 0 0/41px 61px,radial-gradient(circle at 70% 60%,#d4c0ff 1px,transparent 2px) 0 0/67px 93px,linear-gradient(105deg,#05060e 39%,#393454 70%,#1b1c34);}
+.card-viewer__card{animation:gacha-arrival 430ms cubic-bezier(.18,.7,.24,1) both;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--arrival) 63%,transparent));}
+@keyframes gacha-atmosphere{from{opacity:.25;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
+@keyframes gacha-arrival{from{transform:translateY(13px) scale(.91);opacity:.37}62%{transform:translateY(0) scale(1.035);opacity:1}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.card-viewer::before,.card-viewer__card{animation:none}}
+
 </style>

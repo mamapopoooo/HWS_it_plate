@@ -64,6 +64,14 @@ function endRare() {
   })
 }
 
+function skipMotion() {
+  if (phase.value !== 'ready' || activeCard.value || complete.value) return
+  timers.forEach(clearTimeout)
+  timers.length = 0
+  opened.value = new Set(props.cards.map((_, index) => index))
+  busy.value = false
+  focusNext()
+}
 function finish() { if (complete.value) emit('done') }
 function onKey(event: KeyboardEvent) {
   if (activeCard.value) return
@@ -112,7 +120,7 @@ onUnmounted(() => {
           <span class="pack-number">{{ String(index + 1).padStart(2, '0') }}</span>
         </button>
       </div>
-      <footer v-if="phase !== 'sealed'" class="pack-footer"><p>逐张翻开灵契 · 可放大查看高阶卡面</p><button class="pack-done" :disabled="!complete" @click="finish">{{ complete ? '收下全部灵契' : '等待逐张开启' }} →</button></footer>
+      <footer v-if="phase !== 'sealed'" class="pack-footer"><p>逐张翻开灵契 · 可放大查看高阶卡面</p><button v-if="!complete" type="button" class="pack-skip-motion" @click="skipMotion">跳过动画，查看全部</button><button class="pack-done" :disabled="!complete" @click="finish">{{ complete ? '收下全部灵契' : '等待逐张开启' }} →</button></footer>
     </section>
     <GachaAnimation v-if="activeCard" :key="activeIndex!" :tier="activeCard.tier" :tier-name="tierName(activeCard.tier)" :accent="getTier(activeCard.tier)?.bezelColor ?? 'var(--jade)'" :name="activeCard.pet.name" :pinyin="activeCard.pet.pinyin" :pet-id="activeCard.pet.id" :is-new="activeCard.isNew" :fragments="activeCard.fragments" @revealed="markRevealed" @done="endRare" />
   </Teleport>
@@ -144,8 +152,21 @@ onUnmounted(() => {
 .pack-footer { text-align:center; padding:24px 0 12px; }
 .pack-footer p { font-size:11px; color:var(--ink-3); }
 .pack-done { padding:12px 28px; color:var(--paper-light); background:var(--accent); border:0; cursor:pointer; }
-.pack-done:disabled { opacity:.4; cursor:default; }
+.pack-skip-motion { margin-right:10px; padding:10px 12px; background:none; border:1px solid currentColor; color:inherit; cursor:pointer; } .pack-skip-motion:focus-visible { outline:3px solid var(--cinnabar); outline-offset:3px; } .pack-done:disabled { opacity:.4; cursor:default; }
 
 @media(max-width:700px) { .pack{padding:24px 18px;} .pack-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;} .pack-grid--single{grid-template-columns:minmax(0,240px);} .pack-seal{width:210px;} }
 @media(prefers-reduced-motion:reduce) { .pack-flip{transition:none;} }
+
+.pack-grid {animation: gacha-prepare 240ms cubic-bezier(.2,.7,.2,1) both}
+.pack-card {--ritual-glow:#88c8aa}
+.pack-card[data-revealed-tier="2"] {--ritual-glow:#9e78e0}
+.pack-card[data-revealed-tier="3"] {--ritual-glow:#e5a141}
+.pack-card[data-revealed-tier="4"] {--ritual-glow:#f2f2ff}
+.pack-card.is-open .pack-front :deep(.spirit-card) {animation:gacha-face-pop 240ms 210ms cubic-bezier(.2,.8,.3,1) both}
+.pack-card.is-open::after {content:'';position:absolute;inset:0 0 22px;border-radius:12px;pointer-events:none;box-shadow:inset 0 0 17px var(--ritual-glow),0 0 18px var(--ritual-glow);animation:gacha-card-halo 520ms both}
+@keyframes gacha-prepare {from{transform:translateY(8px);opacity:.45}to{transform:translateY(0);opacity:1}}
+@keyframes gacha-face-pop {from{transform:scale(.93)}55%{transform:scale(1.025)}to{transform:scale(1)}}
+@keyframes gacha-card-halo {0%,38%{opacity:0}64%{opacity:.8}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce) {.pack-grid,.pack-card.is-open .pack-front :deep(.spirit-card),.pack-card.is-open::after{animation:none}.pack-card.is-open::after{opacity:0}}
+
 </style>
