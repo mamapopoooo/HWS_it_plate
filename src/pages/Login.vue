@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '@/api'
 import { useAuthStore } from '@/stores/auth'
@@ -85,7 +85,7 @@ async function submit() {
       if (result.code === 'PASSWORD_CHANGE_REQUIRED') {
         if (!result.activation || !dialog.value) throw new Error('Invalid activation response')
         activation.value = result.activation
-        dialog.value.showModal()
+        // The fields are enabled and focusable only after loading has cleared.
       } else {
         await router.push('/lobby')
       }
@@ -109,6 +109,12 @@ async function submit() {
     visible.value['student-proof'] = false
     visible.value['teacher-password'] = false
     loading.value = false
+  }
+  if (activation.value && !disposed) {
+    await nextTick()
+    if (disposed || !activation.value || !dialog.value) return
+    dialog.value.showModal()
+    dialog.value.querySelector<HTMLInputElement>('#new-password')?.focus()
   }
 }
 
