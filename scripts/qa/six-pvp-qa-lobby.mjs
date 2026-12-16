@@ -31,7 +31,7 @@ export function readQaLaunchCommit(cwd=new URL('../../',import.meta.url)){
 }
 
 export async function startPvpQaLobby({enabled=false,accounts,lookupAccount,lookup,ownTeam,lookupTarget,readOwnContactCode,
- directory,turnMs,maxWaitMs,fallback,deadlineMirror,supportLoadout,starter,lookupFriendly,qaRankSeason=null,singleMap=false}={}){
+ directory,turnMs,maxWaitMs,fallback,deadlineMirror,supportLoadout,starter,lookupFriendly,allowFriendlyRoom,qaRankSeason=null,singleMap=false}={}){
  if(!enabled||process.env.NODE_ENV!=='development'||!Array.isArray(accounts)||
     new Set(accounts).size!==accounts.length||typeof lookupAccount!=='function')throw Error('QA lobby disabled')
  const launchCommit=readQaLaunchCommit()
@@ -53,7 +53,7 @@ export async function startPvpQaLobby({enabled=false,accounts,lookupAccount,look
    return {id:side+slot,side,hp,max:hp,shield:0,speed,skills}
   })),energy:{player:45,enemy:45}}
  }:undefined
- const friendServer=await startFriendlyPvp({enabled:true,lookupAccount:inspectCookie('friendly'),lookupTarget,directory:friendRoot,arena:view,turnMs,prepareRoster})
+ const friendServer=await startFriendlyPvp({enabled:true,lookupAccount:inspectCookie('friendly'),lookupTarget,directory:friendRoot,arena:view,turnMs,prepareRoster,allowNewRoom:allowFriendlyRoom})
  const origins={ranked:rankServer.origin,friendly:friendServer.origin}
  const invites=new Sqlite(join(friendRoot,'invites.sqlite'),{readonly:true,fileMustExist:true})
  const choices=new Map()

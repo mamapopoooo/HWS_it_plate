@@ -15,7 +15,7 @@ export function createFriendlyInvites(db,options={}){
  return openFriendlyInvites(db,{...options,mapVersion:HUMAN_PVP_MAP_V3})
 }
 
-export async function startFriendlyPvp({enabled=false,lookupAccount,lookupTarget,directory,ttlMs,turnMs=30000,clock,arena=null,prepareRoster}={}){
+export async function startFriendlyPvp({enabled=false,lookupAccount,lookupTarget,directory,ttlMs,turnMs=30000,clock,arena=null,prepareRoster,allowNewRoom}={}){
  if(!enabled||process.env.NODE_ENV!=='development'||typeof lookupAccount!=='function'||typeof directory!=='string')throw Error('friendly PvP QA disabled')
  const db=new Sqlite(join(directory,'invites.sqlite'))
  const rooms=new Map()
@@ -31,7 +31,7 @@ export async function startFriendlyPvp({enabled=false,lookupAccount,lookupTarget
   }
   return rooms.get(a.battle)
  }
- const invites=createFriendlyInvites(db,{enabled,lookupTarget,ttlMs,clock,prepareRoster,canStart:(...people)=>
+ const invites=createFriendlyInvites(db,{enabled,lookupTarget,ttlMs,clock,prepareRoster,allowNewRoom,canStart:(...people)=>
   people.every(actor=>{const current=invites.latestAdmission(actor);return !current||roomFor(current).snapshot(actor).value.outcome!==null})
  })
  for(const saved of invites.listAdmissions())roomFor(saved)

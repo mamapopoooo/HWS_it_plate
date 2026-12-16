@@ -6,6 +6,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createRequire } from 'node:module'
 import Sqlite from 'better-sqlite3'
+import { openFriendlyApprovedContact } from '../../candidates/friendly-pvp/approved-contact.mjs'
+import { openFriendlyApprovedTerm } from '../../server/utils/friendly-approved-term.mjs'
 import { createHumanAdmissionLookup } from './six-human-account-lookup.mjs'
 import { startPvpQaLobby } from './six-pvp-qa-lobby.mjs'
 
@@ -52,12 +54,23 @@ const policy={ruleVersion:'synthetic-starter-v1',profiles:new Map(
 const lookup=createHumanAdmissionLookup(db,{policy}), lookupFriendly=createHumanAdmissionLookup(db,{policy,mode:'friendly'})
 const ownTeam=actor=>owned.all(actor).map(p=>p.id)
 const byCookie=cookie=>accounts[cookies.indexOf(cookie)]??null
-const lookupTarget=(actor,code)=>accounts.find((a,i)=>a!==actor&&codes[i]===code)??null
+const scope={campusId:'qa-campus',termId:'qa-term',clock:()=>1200}
+db.exec('CREATE TABLE school_friendly_release_terms(campus_id TEXT,term_id TEXT,starts_at INTEGER,ends_at INTEGER,approved INTEGER);'+
+ 'CREATE TABLE school_friendly_release_classes(campus_id TEXT,term_id TEXT,class_id TEXT,approved INTEGER);'+
+ 'CREATE TABLE school_friendly_contact_codes(campus_id TEXT,term_id TEXT,issued_code TEXT,target_id TEXT,enabled INTEGER,expires_at INTEGER);'+
+ 'CREATE TABLE school_friendly_contact_pairs(campus_id TEXT,term_id TEXT,account_a TEXT,account_b TEXT,consent_a INTEGER,consent_b INTEGER,starts_at INTEGER,expires_at INTEGER,revoked_at INTEGER);')
+db.prepare('INSERT INTO school_friendly_release_terms VALUES (?,?,1000,2000,1)').run(scope.campusId,scope.termId)
+db.prepare('INSERT INTO school_friendly_release_classes VALUES (?,?,?,1)').run(scope.campusId,scope.termId,'qa-class')
+for(const [i,actor] of accounts.entries())db.prepare('INSERT INTO school_friendly_contact_codes VALUES (?,?,?,?,1,1600)').run(scope.campusId,scope.termId,codes[i],actor)
+db.prepare('INSERT INTO school_friendly_contact_pairs VALUES (?,?,?,?,1,1,1000,1800,NULL)').run(scope.campusId,scope.termId,...accounts.slice().sort())
+const contact=openFriendlyApprovedContact(db,{...scope,readApprovedTerm:openFriendlyApprovedTerm(db,scope)})
+const lookupTarget=(actor,code)=>contact.readVisibleContact({...scope,actor,code})
+const revoke=db.prepare('UPDATE school_friendly_contact_pairs SET revoked_at=?')
 const browser=await chromium.launch({channel:'msedge',headless:!manual,args:['--disable-background-networking','--disable-component-update','--disable-sync','--disable-extensions']})
 let app
 try{
  app=await startPvpQaLobby({enabled:true,accounts,lookupAccount:byCookie,lookup,ownTeam,lookupTarget,
-  readOwnContactCode:actor=>codes[accounts.indexOf(actor)],directory:root,starter,lookupFriendly})
+  readOwnContactCode:actor=>codes[accounts.indexOf(actor)],directory:root,starter,lookupFriendly,allowFriendlyRoom:contact.allowNewRoom})
  const errors=[],external=[]
  const pages=await Promise.all(accounts.map(async(_,i)=>{
   const ctx=await browser.newContext({viewport:manual?null:i===0?{width:390,height:844}:{width:1280,height:800},reducedMotion:'reduce',serviceWorkers:'block'})
@@ -132,7 +145,15 @@ try{
  assert.equal(db.prepare('SELECT COUNT(*) FROM starter_claims WHERE user_id=?').pluck().get(accounts[0]),1)
  await a.reload();await prepared(a).waitFor()
  assert.equal(await a.getByRole('button',{name:'领取三只试玩灵宠',exact:true}).count(),0)
- await enterFriend(a);await accept()
+ await enterFriend(a)
+ revoke.run(1200)
+ const withdrawn=a.waitForResponse(r=>new URL(r.url()).pathname==='/friendly/accept')
+ await accept()
+ assert.equal((await withdrawn).status(),404)
+ await a.getByText('接收码或邀请不可用。',{exact:true}).waitFor()
+ for(const i of [0,1])assert.equal((await api(i,'/pvp/snapshot')).status,404)
+ revoke.run(null)
+ await accept()
  await Promise.all(pages.map(p=>p.getByRole('link',{name:'进入当前友谊赛'}).click()))
  for(const p of pages)await p.frameLocator('iframe').locator('#arena[data-committed-seq="0"]').waitFor()
  const same=async()=>{
