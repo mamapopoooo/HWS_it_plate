@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>墨境 · 学生登录预览</title>
+<style>
+:root{color-scheme:light;color:#23382f;background:#eeece3;font-family:system-ui,"Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}body{margin:0;padding:2rem 1rem}main,dialog{width:min(100%,410px);border:1px solid #a5ac9e;background:#faf8ef;border-radius:.75rem;padding:1.35rem;margin-inline:auto}dialog{max-width:calc(100vw - 2rem)}dialog::backdrop{background:#23382fcc}h1,h2{margin:.16rem 0 .6rem}label{display:grid;gap:.35rem;margin:.85rem 0}input,button{width:100%;min-height:44px;font:inherit;border-radius:.4rem}input{padding:.5rem .65rem;border:1px solid #839386;background:#fff}button{padding:.6rem;border:0;color:white;background:#254838;cursor:pointer}button:disabled{opacity:.65}small{display:block;color:#42564a}[role=alert]{color:#91342b;min-height:1.4em}input:focus,button:focus{outline:2px solid #6c5624;outline-offset:2px}
+</style>
+<main>
+ <h1>墨境</h1>
+ <p>学生登录 · 本机预览</p>
+ <form id="login">
+  <label>学号<input id="student" inputmode="numeric" autocomplete="username" required></label>
+  <label>密码或启用码<input id="proof" type="password" autocomplete="current-password" required></label>
+  <p role="alert" id="login-error"></p><button>登录</button>
+ </form>
+ <p hidden id="welcome" role="status"></p>
+ <button hidden id="again" type="button">返回登录</button>
+</main>
+<dialog id="activation" aria-labelledby="activation-title">
+ <h2 id="activation-title">首次登录：设置密码和昵称</h2>
+ <p>完成后才可进入。排行榜只显示昵称。</p>
+ <form id="change">
+  <label>新密码<input id="new" type="password" minlength="12" maxlength="128" autocomplete="new-password" required autofocus></label>
+  <label>确认新密码<input id="confirm" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+  <label>排行榜昵称<input id="nickname" autocomplete="off" minlength="2" maxlength="16" required></label>
+  <small>2–16 字，以文字开头，不要使用真实姓名或学号。</small>
+  <p role="alert" id="activation-error"></p><button>保存并登录</button>
+ </form>
+</dialog>
+<script>
+const by=id=>document.getElementById(id)
+const login=by('login'), change=by('change'), modal=by('activation'), again=by('again')
+const errors={INVALID_SIGN_IN:'登录凭证无效或已过期，请重新登录。',WEAK_PASSWORD:'请选择至少 12 个字符且不易猜到的新密码。',INVALID_NICKNAME:'昵称须为 2–16 字，以文字开头。',NICKNAME_UNAVAILABLE:'这个昵称不能使用，请换一个。'}
+let activation=null
+async function post(path,body){
+ const res=await fetch(path,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ const data=await res.json()
+ return data
+}
+function showSignedIn(nickname){
+ activation=null
+ if(modal.open)modal.close()
+ login.reset();change.reset();login.hidden=true
+ const welcome=by('welcome')
+ welcome.hidden=false;welcome.textContent='登录成功 · 排行榜昵称：'+nickname
+ again.hidden=false
+}
+modal.addEventListener('cancel',event=>event.preventDefault())
+again.onclick=()=>{login.hidden=false;by('welcome').hidden=true;again.hidden=true;by('student').focus()}
+login.addEventListener('submit',async event=>{
+ event.preventDefault()
+ by('login-error').textContent=''
+ const button=login.querySelector('button');button.disabled=true
+ try{
+  const result=await post('/student/login',{studentNo:by('student').value.trim(),proof:by('proof').value})
+  by('proof').value=''
+  if(result.code==='PASSWORD_CHANGE_REQUIRED'){
+   activation=result.activation;change.reset();by('activation-error').textContent='';modal.showModal()
+  }else if(result.code==='SIGNED_IN')showSignedIn(result.nickname)
+  else by('login-error').textContent=errors[result.code]||'暂时无法登录。'
+ }catch{by('login-error').textContent='暂时无法登录。'}finally{button.disabled=false}
+})
+change.addEventListener('submit',async event=>{
+ event.preventDefault()
+ const output=by('activation-error'), password=by('new').value
+ if(password!==by('confirm').value){output.textContent='两次输入的密码不一致。';return}
+ const button=change.querySelector('button');button.disabled=true;output.textContent=''
+ try{
+  const result=await post('/student/activate',{activation,password,nickname:by('nickname').value})
+  if(result.code==='SIGNED_IN')showSignedIn(result.nickname)
+  else if(result.code==='INVALID_SIGN_IN'){activation=null;modal.close();change.reset();by('login-error').textContent=errors.INVALID_SIGN_IN}
+  else output.textContent=errors[result.code]||'暂时无法保存。'
+ }catch{output.textContent='暂时无法保存。'}finally{button.disabled=false}
+})
+</script>
+</html>
