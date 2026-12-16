@@ -60,7 +60,7 @@
               <!-- 皮肤图片 -->
               <div class="skin-image-wrap">
                 <img
-                  v-if="skin.image" :src="skin.image"
+                  v-if="skin.image" :src="skin.image" loading="lazy" decoding="async"
                   :alt="skin.name"
                   class="skin-image"
                   @error="(e: Event) => (e.target as HTMLImageElement).hidden = true"
