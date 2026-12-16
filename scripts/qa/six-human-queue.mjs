@@ -27,8 +27,12 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
       battle TEXT PRIMARY KEY, started INTEGER NOT NULL, room TEXT NOT NULL
     );
   `)
+  db.transaction(() => {
+    if (!db.prepare('PRAGMA table_info(six_human_queue)').all().some(c=>c.name==='season'))
+      db.exec('ALTER TABLE six_human_queue ADD COLUMN season TEXT')
+  }).immediate()
   const get = db.prepare('SELECT * FROM six_human_queue WHERE account=?')
-  const put = db.prepare('INSERT INTO six_human_queue(account,team,expires,side) VALUES(?,?,?,?)')
+  const put = db.prepare('INSERT INTO six_human_queue(account,team,expires,side,season) VALUES(?,?,?,?,?)')
   const remove = db.prepare('DELETE FROM six_human_queue WHERE account=? AND battle IS NULL')
   const update = db.prepare('UPDATE six_human_queue SET battle=?,side=? WHERE account=? AND battle IS NULL')
   const candidates = db.prepare('SELECT * FROM six_human_queue WHERE battle IS NULL AND account<>? AND expires>? ORDER BY sequence')
@@ -61,7 +65,7 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
   const matchHuman = (account,profile,now) => {
     for (const other of candidates.all(account,now)) {
       const opponent = live(other.account, JSON.parse(other.team))
-      if (!opponent) { remove.run(other.account); continue }
+      if (!opponent || other.season!==opponent.season) { remove.run(other.account); continue }
       if (profile.season !== opponent.season || profile.ruleVersion !== opponent.ruleVersion ||
           profile.band !== opponent.band || Math.abs(profile.rank - opponent.rank) > scoreWindow ||
           new Set([...profile.pets,...opponent.pets].map(p=>p.id)).size !== 6) continue
@@ -87,10 +91,11 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
     if (current?.battle) return view(current)
     const profile = live(account, team)
     if (!profile) { remove.run(account); return error('ADMISSION_UNAVAILABLE') }
+    if (current && current.season!==profile.season) { remove.run(account); return error('SEASON_CHANGED') }
     const serialized = JSON.stringify(team)
     if (current && current.team !== serialized) return error('CANCEL_BEFORE_CHANGING_TEAM')
     if (!current) {
-      put.run(account, serialized, now + maxWaitMs,deadlineMirror?'mirror-pending':null)
+      put.run(account, serialized, now + maxWaitMs,deadlineMirror?'mirror-pending':null, profile.season)
       current = get.get(account)
     }
     return matchHuman(account,profile,now) || view(current)
@@ -105,6 +110,7 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
     if(current.expires<=now&&!atMirror)return {ok:true,status:'no-match',reason:'QUEUE_EXPIRED'}
     const profile=live(account,JSON.parse(current.team))
     if(!profile){remove.run(account);return error('ADMISSION_UNAVAILABLE')}
+    if(current.season!==profile.season){remove.run(account);return error('SEASON_CHANGED')}
     const human=atMirror?null:matchHuman(account,profile,now)
     if(human)return human
     if(!atMirror&&(!fallback||now<=current.expires-maxWaitMs+fallback.afterMs))return view(current)
@@ -146,7 +152,11 @@ export function createHumanPvpQueue(db, { lookup, clock = Date.now, scoreWindow 
       const row = get.get(account)
       if (!row) return { ok:true, status:'idle' }
       const now=safeNow()
-      if(row.battle||row.expires>now||(deadlineMirror&&row.side==='mirror-pending'))return view(row)
+      if(row.battle)return view(row)
+      const profile=live(account,JSON.parse(row.team))
+      if(!profile)return {ok:true,status:'idle',reason:'ADMISSION_UNAVAILABLE'}
+      if(row.season!==profile.season)return {ok:true,status:'idle',reason:'SEASON_CHANGED'}
+      if(row.expires>now||(deadlineMirror&&row.side==='mirror-pending'))return view(row)
       if(deadlineMirror&&row.side==='mirror-no-match'&&now-row.expires<expiredNoticeMs)
         return {ok:true,status:'idle',reason:'NO_EQUIVALENT_AI'}
       return {ok:true,status:'idle',...(now-row.expires<expiredNoticeMs?{reason:'QUEUE_EXPIRED'}:{})}
