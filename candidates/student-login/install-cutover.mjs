@@ -4,12 +4,24 @@ import { openStudentActivation } from './activation.mjs'
 import { openStudentSessionBoundary } from './session-boundary.mjs'
 
 // Must be attached by a release owner before route registration; never enabled by import.
-export function installStudentCutover(app, db, { approved = false, origin, fixtureTransport } = {}) {
+export function installStudentCutover(app, db, { approved = false, origin, fixtureTransport, reissueApproved = false, verifyStaffToken, prepareReissueAudit } = {}) {
   if (approved !== true || typeof origin !== 'string' || new URL(origin).origin !== origin ||
       !origin.startsWith('https://') || app.locals.studentCutover ||
       (fixtureTransport !== undefined && (process.env.NODE_ENV !== 'test' || typeof fixtureTransport !== 'function')))
     throw Error('Secure student login cutover is not approved or transport is invalid')
-  const activation=openStudentActivation(db,{enabled:true,initializeProfiles(userId, stamp) {
+  if (reissueApproved === true && (typeof verifyStaffToken !== 'function' || typeof prepareReissueAudit !== 'function'))
+    throw Error('Staff reissue requires a trusted verifier and audit')
+  const ownedClass = reissueApproved === true ? db.prepare(`
+    SELECT 1 FROM users staff
+    JOIN classes c ON c.user_id=staff.id
+    JOIN users pupil ON pupil.class_id_ref=c.id
+    WHERE staff.id=? AND staff.is_guest=0 AND staff.role IN ('teacher','admin')
+      AND pupil.id=?
+  `) : null
+  const appendReissueAudit = reissueApproved === true ? prepareReissueAudit(db) : undefined
+  if (reissueApproved === true && typeof appendReissueAudit !== 'function')
+    throw Error('Reissue audit writer unavailable')
+  const activation=openStudentActivation(db,{enabled:true,appendReissueAudit,authorizeReissue:(staffId,userId)=>!!ownedClass?.get(staffId,userId),initializeProfiles(userId, stamp) {
     db.prepare('INSERT INTO trainers(user_id) VALUES (?) ON CONFLICT(user_id) DO NOTHING').run(userId)
     db.prepare(`INSERT INTO characters(id,user_id,gender,created_at,updated_at)
       SELECT ?,u.id,CASE WHEN s.gender IN ('female','\u5973') THEN 'female' ELSE 'male' END,?,?
@@ -61,6 +73,18 @@ export function installStudentCutover(app, db, { approved = false, origin, fixtu
   }
   const json=express.json({limit:'2kb'})
   app.post('/api/auth/student/sign-in',json,send(session.login))
+  if(reissueApproved === true) app.post('/api/auth/staff/student-reissue',json,(req,res)=>{
+    if(req.get('Origin')!==origin) return res.status(403).json({code:'SAME_ORIGIN_REQUIRED'})
+    const authorization=req.get('Authorization')
+    if(!authorization?.startsWith('Bearer ') || authorization.slice(7).startsWith('mjs1_')) return res.status(401).json({code:'STAFF_SIGN_IN_REQUIRED'})
+    const claims=boundary.resolve(req,authorization.slice(7),verifyStaffToken)
+    if(!claims) return res.status(401).json({code:'STAFF_SIGN_IN_REQUIRED'})
+    let result
+    try { result=activation.reissue(claims.userId,req.body?.studentNo) }
+    catch { return res.status(503).json({code:'REISSUE_UNAVAILABLE'}) }
+    if(result.status!==200) return res.status(403).json({code:'REISSUE_NOT_ALLOWED'})
+    res.json({code:result.code,setupCode:result.setupCode,expiresAt:result.expiresAt})
+  })
   app.post('/api/auth/student/activate',json,send(session.change))
   app.post('/api/auth/student/logout',(req,res)=>{
     const value=req.get('Authorization')

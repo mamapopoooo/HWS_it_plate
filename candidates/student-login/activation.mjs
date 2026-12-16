@@ -25,7 +25,7 @@ function compare(value, encoded) {
 const invalid = () => ({ status: 401, code: 'INVALID_SIGN_IN' })
 
 // Candidate only; no HTTP route or schema mount in the release app.
-export function openStudentActivation(db, { enabled = false, clock = Date.now, initializeProfiles = () => {} } = {}) {
+export function openStudentActivation(db, { enabled = false, clock = Date.now, initializeProfiles = () => {}, authorizeReissue = () => false, appendReissueAudit } = {}) {
   if (enabled !== true) throw Error('Student activation candidate disabled')
   if (!db || typeof clock !== 'function' || typeof initializeProfiles !== 'function') throw Error('Student activation configuration required')
   db.exec(`CREATE TABLE IF NOT EXISTS student_login_credentials (
@@ -45,6 +45,8 @@ export function openStudentActivation(db, { enabled = false, clock = Date.now, i
     WHERE u.username=? AND u.role='student' AND COALESCE(u.is_guest,0)=0 AND u.class_id_ref=c.id LIMIT 2`)
   const secret = db.prepare('SELECT * FROM student_login_credentials WHERE user_id=?')
   const enroll = db.prepare('INSERT INTO student_login_credentials (user_id,setup_verifier,setup_expires) VALUES (?,?,?)')
+  const rotatePending = db.prepare(`UPDATE student_login_credentials SET setup_verifier=?,setup_expires=?,ticket_hash=NULL,ticket_expires=NULL
+    WHERE user_id=? AND password_verifier IS NULL AND setup_verifier IS NOT NULL`)
   const disable = db.prepare('SELECT 1 FROM users WHERE username=?')
   const failed = db.prepare('UPDATE student_login_credentials SET failures=?,locked_until=? WHERE user_id=?')
   const ticket = db.prepare('UPDATE student_login_credentials SET ticket_hash=?,ticket_expires=?,failures=0,locked_until=0 WHERE user_id=?')
@@ -91,6 +93,27 @@ export function openStudentActivation(db, { enabled = false, clock = Date.now, i
       }),
     }
   })
+  // No caller is authorized unless a trusted synchronous staff-scope checker is supplied.
+  if (appendReissueAudit !== undefined && typeof appendReissueAudit !== 'function') throw Error('Invalid reissue audit writer')
+  const reissue = db.transaction((staffId, no) => {
+    if (typeof staffId !== 'string' || !staffId || !studentId(no)) return invalid()
+    const user = match(no)
+    if (!user) return invalid()
+    const stamp = now()
+    const record = outcome => {
+      if (appendReissueAudit && appendReissueAudit({ staffId, subjectId: user, atUtcMs: stamp, outcome }) !== true)
+        throw Error('Reissue audit unavailable')
+    }
+    const denied = () => { record('denied'); return invalid() }
+    if (authorizeReissue(staffId, user) !== true) return denied()
+    const row = secret.get(user)
+    if (!row || row.password_verifier !== null || !row.setup_verifier) return denied()
+    const code = randomBytes(16).toString('base64url')
+    const expiresAt = stamp + minutes(1440)
+    if (rotatePending.run(makeHash(code), expiresAt, user).changes !== 1) return invalid()
+    record('issued')
+    return { status: 200, code: 'CODE_REISSUED', setupCode: code, expiresAt }
+  })
   const signIn = db.transaction((no, proof) => {
     if (!studentId(no) || typeof proof !== 'string' || !proof || Buffer.byteLength(proof)>128) return invalid()
     const stamp = now()
@@ -132,6 +155,7 @@ export function openStudentActivation(db, { enabled = false, clock = Date.now, i
     return { status:200, code:'SIGNED_IN',userId:row.user_id,nickname }
   })
   return { prepare: (numbers,{ preview = true } = {}) => prepare.immediate(numbers,preview),
+    reissue:(staffId,no)=>reissue.immediate(staffId,no),
     signIn:(no,proof)=>signIn.immediate(no,proof), change:(activation,password,nickname)=>change.immediate(activation,password,nickname),
     publicName:(id)=>{const no=username.get(id);const name=no&&match(no)===id?secret.get(id)?.nickname:null;return name?{nickname:name}:null} }
 }
