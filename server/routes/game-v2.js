@@ -5,10 +5,10 @@ import { trainerTitleState } from '../utils/titles.js'
 import { Router } from 'express'
 import { v4 as uuidv4 } from 'uuid'
 import { db } from '../db.js'
-import { authMiddleware, privateSchoolMiddleware } from '../middleware/auth.js'
+import { authMiddleware, isLegacyStaffAccount, privateSchoolMiddleware, retiredStudentLogin } from '../middleware/auth.js'
 import { generateToken } from '../utils/token.js'
 import { hashPassword, verifyPassword } from '../utils/password.js'
-import { createStudentLogin, toPublicUser } from '../utils/studentLogin.js'
+import { toPublicUser } from '../utils/studentLogin.js'
 
 import { routePrice, readEconomy, debit } from '../utils/economy.js'
 import { createGachaRoute } from '../utils/gachaRoute.js'
@@ -55,11 +55,8 @@ router.post('/battle/pve/result', authMiddleware, (_req, res) => {
 
 // ========== 认证接口 ==========
 
-// 学生登录：学号 + 姓名（中文名或英文名任一匹配），名单是唯一准入依据
-//
-// 不再自动建号：以前任何学号都能登录，名单形同虚设，还会以 grade=6 兜底写脏数据。
-// 英文名重名率很高（同一个英文名在名单里能有好几个），所以姓名不能当标识符，必须先按学号定位再验名。
-router.post('/auth/student/login', createStudentLogin(db))
+// Retired together with the /api/auth student alias.
+router.post('/auth/student/login', retiredStudentLogin)
 
 // 管理员登录（账号+密码）
 router.post('/auth/admin/login', (req, res) => {
@@ -69,7 +66,7 @@ router.post('/auth/admin/login', (req, res) => {
   }
 
   const user = db.prepare('SELECT * FROM users WHERE username = ? AND role = ?').get(username, 'admin')
-  if (!user || !verifyPassword(password, user.password_hash)) {
+  if (!isLegacyStaffAccount(user) || !verifyPassword(password, user.password_hash)) {
     return res.status(401).json({ error: '账号或密码错误' })
   }
 
@@ -94,6 +91,13 @@ router.get('/auth/me', authMiddleware, (req, res) => {
   if (!user) {
     return res.status(404).json({ error: '用户不存在' })
   }
+  if (req.app?.locals?.studentCutover && user.role === 'student') {
+    const profile = req.app.locals.studentCutover.publicName(user.id)
+    if (!profile) return res.status(401).json({ code: 'STUDENT_SIGN_IN_REQUIRED' })
+    res.set('Cache-Control', 'private, no-store')
+    return res.json({ user: { id: user.id, role: 'student', nickname: profile.nickname,
+      grade: user.grade ?? null, gamePoints: user.game_points ?? 0 } })
+  }
   res.json({ user: toPublicUser(db, user) })
 })
 
@@ -105,7 +109,7 @@ router.get('/auth/me', authMiddleware, (req, res) => {
 router.get('/trainer/me', authMiddleware, (req, res) => {
   const todayStart = new Date().setHours(0, 0, 0, 0)
   const trainer = db.prepare(`
-    SELECT t.*, u.username, u.real_name, u.name_en, u.grade, u.game_points,
+    SELECT t.*, u.role, u.username, u.real_name, u.name_en, u.grade, u.game_points,
       (SELECT nickname FROM characters WHERE user_id = t.user_id LIMIT 1) AS character_nickname,
       (SELECT name FROM classes WHERE id = u.class_id_ref) AS class_name,
       (SELECT gender FROM students WHERE student_no = u.username LIMIT 1) AS roster_gender,
@@ -123,7 +127,21 @@ router.get('/trainer/me', authMiddleware, (req, res) => {
     return res.status(404).json({ error: '训练师信息不存在' })
   }
 
-  res.json({ trainer: { ...trainer, lifetime_points: lifetimePoints(db, req.userId) } })
+  const cutover = req.app?.locals?.studentCutover
+  if (cutover && trainer.role === 'student') {
+    const profile = cutover.publicName(req.userId)
+    if (!profile) return res.status(401).json({ code: 'STUDENT_SIGN_IN_REQUIRED' })
+    const { user_id, grade, class_name, title, level, game_points, today_points,
+      today_battles, fragment_total } = trainer
+    const gender = (trainer.roster_gender ? trainer.roster_gender === '\u7537' : trainer.gender === 'male')
+      ? 'male' : 'female'
+    res.set('Cache-Control', 'private, no-store')
+    return res.json({ trainer: { user_id, character_nickname: profile.nickname, grade, class_name, title,
+      level, game_points, today_points, today_battles, fragment_total, gender,
+      lifetime_points: lifetimePoints(db, req.userId) } })
+  }
+  const { role: _role, ...legacyTrainer } = trainer
+  res.json({ trainer: { ...legacyTrainer, lifetime_points: lifetimePoints(db, req.userId) } })
 })
 
 // 训练师升级

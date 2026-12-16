@@ -1,91 +1,113 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-const mocks = vi.hoisted(() => ({ fetchTitleStatus: vi.fn(), saveTitle: vi.fn(), fetchGachaWallet: vi.fn() }))
-vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn() }) }))
-vi.mock('@/api/adapter', () => ({
-  fetchCharacter: async () => ({ nickname: '模拟', realName: '', gender: 'female', skinId: 'skin_base_f', ownedSkinIds: ['skin_base_f'] }),
-  saveSkin: vi.fn(),
-  ...mocks,
+
+const mocks = vi.hoisted(() => ({
+  fetchTitleStatus: vi.fn(), saveTitle: vi.fn(), getMe: vi.fn(), fetchGachaWallet: vi.fn(),
 }))
+vi.mock('@/api/adapter', () => mocks)
+vi.mock('@/api/v3', () => ({ v3Character: { getMe: mocks.getMe } }))
 import Character from './Character.vue'
 
-const state = (points: number | null = 300) => ({
-  current: '', lifetimePoints: points, realmKey: points === null ? null : 'jindan',
+const state = (points: number | null = 300, current = '') => ({
+  current, lifetimePoints: points, realmKey: points === null ? null : points === 0 ? 'lianqi' : 'jindan',
   titles: [
     { id: 'allowed', name: '可用称号', desc: '模拟解锁', unlocked: true },
     { id: 'locked', name: '锁定称号', desc: '模拟锁定', unlocked: false },
+    { id: 'previous', name: '原有称号', desc: '原有', unlocked: true },
   ],
 })
-beforeEach(() => mocks.fetchGachaWallet.mockResolvedValue({ points: 50 }))
+beforeEach(() => mocks.getMe.mockResolvedValue({ character: {
+  nickname: '模拟', currentSkin: { name: '试用立绘', image: '/pet-garden/fixture.webp' },
+} }))
 afterEach(() => vi.resetAllMocks())
 
-it.each([null, 0, 300])('累计 %s 与余额50分别呈现，未知保持未定', async (points) => {
-  const status = state(points)
-  if (points === 0) status.realmKey = 'lianqi'
-  mocks.fetchTitleStatus.mockResolvedValue(status)
-  const wrapper = mount(Character)
+const mountPage = () => mount(Character, { global: { stubs: { RouterLink: true } } })
+const titles = (w: ReturnType<typeof mountPage>) => w.get('[aria-label="称号与境界"]')
+const button = (w: ReturnType<typeof mountPage>, name: string) =>
+  titles(w).findAll('button').find(b => b.text() === name)!
+
+it.each([[null, '未定'], [0, '练气'], [300, '金丹']] as const)('根据服务端累计 %s 展示境界 %s，余额不在资料页推导', async (points, realm) => {
+  mocks.fetchTitleStatus.mockResolvedValue(state(points))
+  const w = mountPage()
   try {
     await flushPromises()
-    expect(wrapper.get('.chr__wallet').text()).toContain('50')
-    expect(wrapper.get('[aria-label="称号与境界"]').text()).toContain(points === null ? '未定' : points === 0 ? '练气' : '金丹')
-  } finally { wrapper.unmount() }
+    const status = titles(w).get('em')
+    expect(status.text()).toBe(realm)
+    expect(status.element.parentElement?.title).toContain(points == null ? '暂无证据' : String(points))
+    expect(mocks.fetchGachaWallet).not.toHaveBeenCalled()
+  } finally { w.unmount() }
 })
 
-it('仅允许服务端解锁项，403拒绝保留原称号并提示', async () => {
-  mocks.fetchTitleStatus.mockResolvedValue(state())
+it('锁定称号不提交，403 拒绝保留已确认称号并要求重新读取', async () => {
+  mocks.fetchTitleStatus.mockResolvedValue(state(300, '原有称号'))
   mocks.saveTitle.mockRejectedValue({ response: { status: 403 } })
-  const wrapper = mount(Character)
+  const w = mountPage()
   try {
     await flushPromises()
-    const buttons = wrapper.findAll('.chr__title-option')
-    expect(buttons[1].attributes('disabled')).toBeDefined()
-    await buttons[1].trigger('click')
+    const locked = button(w, '锁定称号 · 未解锁')
+    expect(locked.attributes('disabled')).toBeDefined()
+    await locked.trigger('click')
     expect(mocks.saveTitle).not.toHaveBeenCalled()
-    await buttons[0].trigger('click')
+    await button(w, '可用称号').trigger('click')
     await flushPromises()
-    expect(wrapper.get('[role="alert"]').text()).toContain('服务端拒绝')
-    expect(buttons[0].attributes('aria-pressed')).toBe('false')
-    expect(mocks.saveTitle).toHaveBeenCalledTimes(1)
-  } finally { wrapper.unmount() }
+    expect(titles(w).get('[role="status"]').text()).toContain('服务端拒绝')
+    expect(button(w, '原有称号').attributes('aria-pressed')).toBe('true')
+    expect(button(w, '可用称号').attributes('aria-pressed')).toBe('false')
+    expect(button(w, '可用称号').attributes('disabled')).toBeDefined()
+    expect(mocks.saveTitle).toHaveBeenCalledExactlyOnceWith('可用称号')
+    await button(w, '重新读取称号').trigger('click')
+    await flushPromises()
+    expect(button(w, '可用称号').attributes('disabled')).toBeUndefined()
+    expect(mocks.fetchTitleStatus).toHaveBeenCalledTimes(2)
+  } finally { w.unmount() }
 })
 
-it('成功后才更新，显式空串取消佩戴', async () => {
+it('成功回执后才更新，显式空串取消佩戴', async () => {
   mocks.fetchTitleStatus.mockResolvedValue(state())
-  mocks.saveTitle.mockResolvedValue(undefined)
-  const wrapper = mount(Character)
+  let confirm!: () => void
+  mocks.saveTitle.mockImplementationOnce(() => new Promise<void>(resolve => { confirm = resolve }))
+    .mockResolvedValue(undefined)
+  const w = mountPage()
   try {
     await flushPromises()
-    const buttons = wrapper.findAll('.chr__title-option')
-    await buttons[0].trigger('click')
+    expect(button(w, '取消佩戴').attributes('disabled')).toBeDefined()
+    await button(w, '可用称号').trigger('click')
+    expect(button(w, '可用称号').attributes('aria-pressed')).toBe('false')
+    confirm()
     await flushPromises()
-    expect(buttons[0].attributes('aria-pressed')).toBe('true')
-    await buttons[2].trigger('click')
+    expect(button(w, '可用称号').attributes('aria-pressed')).toBe('true')
+    await button(w, '取消佩戴').trigger('click')
     await flushPromises()
     expect(mocks.saveTitle.mock.calls.map(([name]) => name)).toEqual(['可用称号', ''])
-    expect(buttons[0].attributes('aria-pressed')).toBe('false')
-  } finally { wrapper.unmount() }
+    expect(button(w, '可用称号').attributes('aria-pressed')).toBe('false')
+  } finally { w.unmount() }
 })
 
-it('接口失败不本地推导解锁', async () => {
-  mocks.fetchTitleStatus.mockRejectedValue(new Error('offline'))
-  const wrapper = mount(Character)
+it('称号接口失败时不推导等级或暴露任何称号操作，允许重新读取', async () => {
+  mocks.fetchTitleStatus.mockRejectedValueOnce(new Error('offline')).mockResolvedValue(state())
+  const w = mountPage()
   try {
     await flushPromises()
-    expect(wrapper.get('[role="alert"]').text()).toContain('未获取')
-    expect(wrapper.findAll('.chr__title-option')).toHaveLength(0)
-    expect(wrapper.get('[aria-label="称号与境界"]').text()).toContain('未定')
-  } finally { wrapper.unmount() }
+    expect(titles(w).get('[role="status"]').text()).toContain('暂时无法读取称号')
+    expect(titles(w).find('em').exists()).toBe(false)
+    expect(titles(w).findAll('button').map(b => b.text())).toEqual(['重新读取称号'])
+    await button(w, '重新读取称号').trigger('click')
+    await flushPromises()
+    expect(titles(w).get('em').text()).toBe('金丹')
+  } finally { w.unmount() }
 })
 
-it('钱包读取失败显示未获取，禁止用演示余额购买未持有皮肤', async () => {
-  mocks.fetchTitleStatus.mockResolvedValue(state())
-  mocks.fetchGachaWallet.mockRejectedValue(new Error('offline'))
-  const wrapper = mount(Character)
+it('请求超时不假报保存；待读取真实状态，不自动再提交', async () => {
+  mocks.fetchTitleStatus.mockResolvedValue(state(300, '原有称号'))
+  mocks.saveTitle.mockRejectedValue(new Error('timeout'))
+  const w = mountPage()
   try {
     await flushPromises()
-    expect(wrapper.get('.chr__wallet').text()).toContain('未获取')
-    const unowned = wrapper.findAll('.skin').filter(button => !button.classes().includes('is-owned'))
-    expect(unowned.length).toBeGreaterThan(0)
-    for (const button of unowned) expect(button.attributes('disabled')).toBeDefined()
-  } finally { wrapper.unmount() }
+    await button(w, '可用称号').trigger('click')
+    await flushPromises()
+    expect(titles(w).get('[role="status"]').text()).toContain('未收到保存确认')
+    expect(titles(w).find('button[aria-pressed]').exists()).toBe(false)
+    expect(mocks.saveTitle).toHaveBeenCalledOnce()
+    expect(mocks.fetchTitleStatus).toHaveBeenCalledOnce()
+  } finally { w.unmount() }
 })

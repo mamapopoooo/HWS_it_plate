@@ -16,7 +16,7 @@ import { EVENTS } from '@/config/contentConfig'
 import type { EventDef } from '@/config/contentConfig'
 import {
   DEMO_ACHIEVEMENTS,
-  DEMO_CHARACTER,
+
   DEMO_CLASSES,
   DEMO_EVALUATIONS,
   DEMO_OPPONENT,
@@ -119,7 +119,7 @@ function pickProfile(data: unknown): Profile | null {
   const rosterGender = str(t.roster_gender, '')
   return {
     userId: str(t.user_id),
-    displayName: nickname && nickname !== realName ? `${nickname} · ${realName}` : realName || nickname || '同学们',
+    displayName: nickname && realName && nickname !== realName ? `${nickname} · ${realName}` : realName || nickname || '同学们',
     nickname: nickname || realName || '同学们',
     realName,
     grade: num(t.grade, 6) === 7 ? 7 : 6,
@@ -265,13 +265,13 @@ function pickCharacter(data: unknown): CharacterState | null {
     nickname: str(t.nickname, '同学们'),
     realName: str(t.real_name, ''),
     gender: (str(t.gender, 'female') === 'male' ? 'male' : 'female') as Gender,
-    skinId: str(t.skin_id, 'skin_base_f'),
+    skinId: str(t.current_skin_id, '') || (t.gender === 'male' ? 'skin_base_m' : 'skin_base_f'),
     ownedSkinIds: asArray(t.owned_skin_ids)?.map((x) => str(x)) ?? [],
   }
 }
 
-export async function fetchCharacter(): Promise<CharacterState> {
-  return tryGet('/v2/character/me', pickCharacter, DEMO_CHARACTER)
+export async function fetchCharacter(): Promise<CharacterState | null> {
+  return tryGet<CharacterState | null>('/v3/character/me', pickCharacter, null)
 }
 
 export async function saveSkin(skinId: string): Promise<boolean> {

@@ -1,4 +1,5 @@
 import express from 'express'
+import { randomUUID } from 'node:crypto'
 import { openStudentActivation } from './activation.mjs'
 import { openStudentSessionBoundary } from './session-boundary.mjs'
 
@@ -8,7 +9,13 @@ export function installStudentCutover(app, db, { approved = false, origin, fixtu
       !origin.startsWith('https://') || app.locals.studentCutover ||
       (fixtureTransport !== undefined && (process.env.NODE_ENV !== 'test' || typeof fixtureTransport !== 'function')))
     throw Error('Secure student login cutover is not approved or transport is invalid')
-  const activation=openStudentActivation(db,{enabled:true})
+  const activation=openStudentActivation(db,{enabled:true,initializeProfiles(userId, stamp) {
+    db.prepare('INSERT INTO trainers(user_id) VALUES (?) ON CONFLICT(user_id) DO NOTHING').run(userId)
+    db.prepare(`INSERT INTO characters(id,user_id,gender,created_at,updated_at)
+      SELECT ?,u.id,CASE WHEN s.gender IN ('female','\u5973') THEN 'female' ELSE 'male' END,?,?
+      FROM users u JOIN students s ON s.student_no=u.username AND s.class_id=u.class_id_ref
+      WHERE u.id=? ON CONFLICT(user_id) DO NOTHING`).run(randomUUID(),stamp,stamp,userId)
+  }})
   const session=openStudentSessionBoundary(db,{enabled:true,activation})
   const legacyRole=db.prepare('SELECT role,is_guest FROM users WHERE id=?')
   const secure=req=> (fixtureTransport ? fixtureTransport(req) === true : req.secure === true) &&

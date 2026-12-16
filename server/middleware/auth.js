@@ -1,9 +1,22 @@
 import { verifyToken } from '../utils/token.js'
 import { db } from '../db.js'
 
+export function isLegacyStaffAccount(account) {
+  return account?.is_guest === 0 && ['admin', 'teacher'].includes(account.role)
+}
+
+export function retiredStudentLogin(_req, res) {
+  res.set('Cache-Control', 'private, no-store')
+  return res.status(404).json({ code: 'RETIRED_LOGIN' })
+}
+
 function resolveToken(req, token) {
   const cutover=req.app?.locals?.studentCutover
-  return cutover ? cutover.resolve(req,token,verifyToken) : verifyToken(token)
+  if (cutover) return cutover.resolve(req,token,verifyToken)
+  const claims=verifyToken(token)
+  if (!claims?.userId) return null
+  const account=db.prepare('SELECT role, is_guest FROM users WHERE id = ?').get(claims.userId)
+  return isLegacyStaffAccount(account) ? claims : null
 }
 
 export function authMiddleware(req, res, next) {

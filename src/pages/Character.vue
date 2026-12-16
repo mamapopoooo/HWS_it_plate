@@ -49,16 +49,21 @@ async function loadTitles() {
 
 async function pickTitle(name: string) {
   const status = titleStatus.value
-  if (!status || titleSaving.value || titleLoading.value || status.current === name ||
+  if (!status || titleSaving.value || titleLoading.value || titleError.value || status.current === name ||
       (name !== '' && !status.titles.some(title => title.name === name && title.unlocked))) return
   titleSaving.value = true
   titleError.value = ''
   try {
     await saveTitle(name)
     status.current = name
-  } catch {
-    titleStatus.value = null
-    titleError.value = '未收到保存确认，请重新读取称号。不会自动重试。'
+  } catch (error) {
+    const response = (error as { response?: { status?: number } } | null)?.response
+    if (response?.status === 403) {
+      titleError.value = '服务端拒绝更换称号，原称号未更改。请重新读取称号。'
+    } else {
+      titleStatus.value = null
+      titleError.value = '未收到保存确认，请重新读取称号。不会自动重试。'
+    }
   } finally {
     titleSaving.value = false
   }
@@ -93,9 +98,9 @@ onMounted(() => { void loadProfile(); void loadTitles() })
           <p><RealmStatus :realm-key="titleStatus.realmKey" :lifetime-points="titleStatus.lifetimePoints" /> · 当前称号 {{ activeTitle || '未佩戴' }}</p>
           <div class="chr__options">
             <button v-for="title in titleStatus.titles" :key="title.id" type="button" class="gw-seal"
-              :disabled="titleSaving || !title.unlocked" :aria-pressed="title.name === activeTitle"
+              :disabled="titleSaving || !!titleError || !title.unlocked" :aria-pressed="title.name === activeTitle"
               :title="title.desc" @click="pickTitle(title.name)">{{ title.name }}{{ title.unlocked ? '' : ' · 未解锁' }}</button>
-            <button type="button" class="gw-seal" :disabled="titleSaving || !titleStatus.current" @click="pickTitle('')">取消佩戴</button>
+            <button type="button" class="gw-seal" :disabled="titleSaving || !!titleError || !titleStatus.current" @click="pickTitle('')">取消佩戴</button>
           </div>
         </template>
         <p v-if="titleError" role="status">{{ titleError }}</p>

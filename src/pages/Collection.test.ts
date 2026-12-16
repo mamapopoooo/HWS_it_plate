@@ -14,9 +14,14 @@ it('does not pretend to own demo pets while the account request is pending or fa
     expect(w.findAll('.card img')).toHaveLength(0)
     reject(new Error('fixture unavailable'))
     await flushPromises()
-    expect(w.text()).toContain('持有状态暂不可用')
+    expect(w.get('[role="status"]').text()).toContain('暂时无法读取持有状态')
     expect(w.findAll('.card__lv')).toHaveLength(0)
-    expect(w.get('input[type="checkbox"]').attributes('disabled')).toBeDefined()
+    expect(w.find('input[type="checkbox"]').exists()).toBe(false)
+    api.fetchConfirmedOwned.mockResolvedValue({ pet_huan: 2 })
+    await w.get('.col__retry').trigger('click')
+    await flushPromises()
+    expect(w.get('[role="status"]').text()).toContain('已收集 1 只')
+    expect(w.get('input[type="checkbox"]').attributes('disabled')).toBeUndefined()
   } finally { w.unmount() }
 })
 

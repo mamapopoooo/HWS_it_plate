@@ -25,9 +25,9 @@ function compare(value, encoded) {
 const invalid = () => ({ status: 401, code: 'INVALID_SIGN_IN' })
 
 // Candidate only; no HTTP route or schema mount in the release app.
-export function openStudentActivation(db, { enabled = false, clock = Date.now } = {}) {
+export function openStudentActivation(db, { enabled = false, clock = Date.now, initializeProfiles = () => {} } = {}) {
   if (enabled !== true) throw Error('Student activation candidate disabled')
-  if (!db || typeof clock !== 'function') throw Error('Student activation configuration required')
+  if (!db || typeof clock !== 'function' || typeof initializeProfiles !== 'function') throw Error('Student activation configuration required')
   db.exec(`CREATE TABLE IF NOT EXISTS student_login_credentials (
     user_id TEXT PRIMARY KEY REFERENCES users(id), password_verifier TEXT, setup_verifier TEXT,
     setup_expires INTEGER, ticket_hash TEXT UNIQUE, ticket_expires INTEGER,
@@ -117,7 +117,8 @@ export function openStudentActivation(db, { enabled = false, clock = Date.now } 
   const change = db.transaction((activation, password, chosenNickname) => {
     if (!ticketShape(activation)) return invalid()
     const digest = tokenHash(activation)
-    const row = byTicket.get(digest,now())
+    const stamp = now()
+    const row = byTicket.get(digest,stamp)
     if (!row || match(username.get(row.user_id)) !== row.user_id) return invalid()
     if (!safePassword(password)) return { status:400, code:'WEAK_PASSWORD' }
     if (password === username.get(row.user_id) || compare(password,row.setup_verifier)) return { status:400, code:'WEAK_PASSWORD' }
@@ -126,7 +127,9 @@ export function openStudentActivation(db, { enabled = false, clock = Date.now } 
     if(nicknameTaken.get(key)||rosterNames.all().some(r=>[r.name,r.name_en].some(real=>real&&keyFor(real)===key)))
       return {status:409,code:'NICKNAME_UNAVAILABLE'}
     const result = finish.run(makeHash(password),nickname,key,row.user_id,digest)
-    return result.changes === 1 ? { status:200, code:'SIGNED_IN',userId:row.user_id,nickname } : invalid()
+    if (result.changes !== 1) return invalid()
+    initializeProfiles(row.user_id, stamp)
+    return { status:200, code:'SIGNED_IN',userId:row.user_id,nickname }
   })
   return { prepare: (numbers,{ preview = true } = {}) => prepare.immediate(numbers,preview),
     signIn:(no,proof)=>signIn.immediate(no,proof), change:(activation,password,nickname)=>change.immediate(activation,password,nickname),

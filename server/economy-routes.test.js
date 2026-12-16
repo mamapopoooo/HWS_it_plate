@@ -1,12 +1,24 @@
 // @vitest-environment node
-import { beforeAll, beforeEach, afterAll, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, afterEach, afterAll, describe, expect, it, vi } from 'vitest'
 import Database from 'better-sqlite3'
 import express from 'express'
 import { randomUUID } from 'node:crypto'
-import { generateToken } from './utils/token.js'
+import { installStudentCutover } from '../candidates/student-login/install-cutover.mjs'
 import { readFileSync } from 'node:fs'
 
-let db, server, base
+const domain = 'https://fixture.school.invalid'
+const fixturePassword = 'Fixture-forest-1209'
+const transportHeaders = { Origin: domain, 'X-Fixture-Secure': 'yes' }
+const studentSessions = new Map()
+const fixtureStaffToken = id => 'qa-staff:' + id
+
+// Only the legacy staff signer is mocked; student sessions come from the real cutover.
+vi.mock('./utils/token.js', () => ({
+  generateToken: id => 'qa-staff:' + id,
+  verifyToken: value => value?.startsWith('qa-staff:') ? { userId: value.slice(9) } : null,
+}))
+
+let db, server, base, cutover
 const luwuImage = '/pet-garden/pets/luwu/form1.webp?v=fixture'
 beforeAll(async () => {
   db = new Database(':memory:')
@@ -25,8 +37,12 @@ beforeAll(async () => {
     petsData.pets.find((pet) => pet.id === 'pet_luwu').formImages = { '1': luwuImage }
     ;(await import('./game/import-seeds.js')).importSeeds({ petsData })
   } finally { log.mockRestore() }
+})
+
+beforeEach(async () => {
   const app = express()
   app.use(express.json())
+  cutover=installStudentCutover(app,db,{approved:true,origin:domain,fixtureTransport:req=>req.get('X-Fixture-Secure')==='yes'})
   app.use('/api/auth', (await import('./routes/auth.js')).default)
   app.use('/api/custom-pets', (await import('./routes/custom-pets.js')).default)
   app.use('/api/classes', (await import('./routes/classes.js')).default)
@@ -37,12 +53,11 @@ beforeAll(async () => {
   server = app.listen(0, '127.0.0.1')
   await new Promise(resolve => server.once('listening', resolve))
   base = `http://127.0.0.1:${server.address().port}`
-})
-beforeEach(() => {
-  db.exec(`DELETE FROM player_pets; DELETE FROM player_items; DELETE FROM player_skins; DELETE FROM player_character_skins;
+  studentSessions.clear()
+  db.exec(`DELETE FROM student_login_sessions; DELETE FROM student_login_credentials; DELETE FROM player_pets; DELETE FROM player_items; DELETE FROM player_skins; DELETE FROM player_character_skins;
     DELETE FROM player_fragments; DELETE FROM gacha_records; DELETE FROM gacha_pity; DELETE FROM exchange_records; DELETE FROM item_purchase_orders;
     DELETE FROM game_points_records; DELETE FROM trainers; DELETE FROM characters; DELETE FROM users; DELETE FROM students; DELETE FROM classes;
-    INSERT INTO users(id,username,role,grade,game_points) VALUES('demo-user','0001','student',7,1000),('demo-teacher','demo-teacher','admin',6,0);
+    INSERT INTO users(id,username,role,grade,game_points,class_id_ref) VALUES('demo-user','0001','student',7,1000,'c7'),('demo-teacher','demo-teacher','admin',6,0,NULL);
     INSERT INTO classes(id,name) VALUES('c6','六年级示例班'),('c7','七年级示例班');
     INSERT INTO students(id,student_no,name,name_en,grade,class_id,course) VALUES('s1','0001','示例学生','Demo Name',7,'c7','信息技术 G7');
     INSERT INTO trainers(user_id) VALUES('demo-user');
@@ -51,11 +66,42 @@ beforeEach(() => {
     INSERT OR REPLACE INTO skins_template(id,name,pet_template_id,type,price,css_class) VALUES('demo-skin','示例皮肤','pet_qinglong','test',6,'demo');
     INSERT OR REPLACE INTO character_skins(id,name,theme,gender,price) VALUES('demo-character-skin','示例角色','test','male',6);
     INSERT INTO player_pets(id,user_id,template_id,level,awakening_level) VALUES('demo-pet','demo-user','pet_qinglong',1,0);`)
+  await enrollStudent('0001','demo-user','InkFox')
 })
-afterAll(async () => { if (server) await new Promise(resolve => server.close(resolve)); db?.close(); vi.doUnmock('./db.js') })
+afterEach(async () => {
+  if (server) {
+    server.closeAllConnections()
+    await new Promise(resolve => server.close(resolve))
+    server=null
+  }
+})
+afterAll(() => { db?.close(); vi.doUnmock('./db.js') })
+
+async function studentAuth(action, body) {
+  const response=await fetch(base+'/api/auth/student/'+action,{
+    method:'POST',headers:{...transportHeaders,'Content-Type':'application/json'},
+    body:JSON.stringify(body),signal:AbortSignal.timeout(4000),
+  })
+  return {status:response.status,data:await response.json()}
+}
+
+async function enrollStudent(studentNo, id, nickname) {
+  const [{code}]=cutover.prepare([studentNo],{preview:false}).issued
+  const {status,data}=await studentAuth('sign-in',{studentNo,proof:code})
+  expect({status,data}).toMatchObject({status:200,data:{code:'PASSWORD_CHANGE_REQUIRED'}})
+  const completed=await studentAuth('activate',{activation:data.activation,password:fixturePassword,nickname})
+  expect(completed).toMatchObject({status:200,data:{code:'SIGNED_IN',nickname}})
+  expect(completed.data.session).toMatch(/^mjs1_/)
+  studentSessions.set(id,completed.data.session)
+}
+
+function authorization(id) {
+  return {...transportHeaders,Authorization:'Bearer '+(studentSessions.get(id)??fixtureStaffToken(id))}
+}
+
 async function call(path, body, id = 'demo-user', method) {
   const response = await fetch(base + path, { method: method || (body === undefined ? 'GET' : 'POST'),
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${generateToken(id)}` },
+    headers: { 'Content-Type': 'application/json', ...authorization(id) },
     body: body === undefined ? undefined : JSON.stringify(body) })
   return { status: response.status, data: await response.json() }
 }
@@ -63,7 +109,7 @@ const points = () => db.prepare("SELECT game_points FROM users WHERE id='demo-us
 
 it('管理员无训练师档案时钱包仍返回真实零余额与价格，不造游戏档案', async () => {
   db.prepare("INSERT INTO users(id,username,role,grade,game_points) VALUES('mock-admin-wallet','mock-admin-wallet','admin',6,0)").run()
-  const res = await fetch(base + '/api/v2/wallet', { headers: { Authorization: `Bearer ${generateToken('mock-admin-wallet')}` } })
+  const res = await fetch(base + '/api/v2/wallet', { headers: authorization('mock-admin-wallet') })
   expect(res.status).toBe(200)
   expect(await res.json()).toMatchObject({ points: 0, shards: 0, prices: { single: 5, ten: 45 } })
   expect(db.prepare('SELECT * FROM trainers WHERE user_id=?').get('mock-admin-wallet')).toBeUndefined()
@@ -90,7 +136,7 @@ describe('年级榜参数与分组', () => {
     const r=await call('/api/v3/rankings/test-grade?grade=7')
     expect(r.status).toBe(200)
     expect(r.data.rankings).toHaveLength(1)
-    expect(r.data.rankings[0]).toEqual({ rank:1,isMe:true,value: { points:1000,power:0,collection_rate:1 }[metric] })
+    expect(r.data.rankings[0]).toEqual({ rank:1,isMe:true,nickname:'InkFox',value: { points:1000,power:0,collection_rate:1 }[metric] })
     expect((await call('/api/v3/rankings/test-grade?grade=6')).status).toBe(403)
   })
   it.each(['abc','0','','6%20OR%201=1','6&grade=7'])('拒绝非法年级%s而非SQL报错', async grade => {
@@ -181,9 +227,7 @@ describe('教师持久事件与事务', () => {
 describe('V3皮肤商店发布关', () => {
   const catalog = '/api/v3/character/shop', buy = '/api/v3/character/buy-skin', equip = '/api/v3/character/equip-skin'
   const id = 'demo-character-skin'
-  const character = () => db.prepare("INSERT INTO characters(id,user_id) VALUES('fixture-character','demo-user')").run()
   it('权威报价、购买、穿戴后重新请求仍返回所有权、余额与当前皮肤', async () => {
-    character()
     expect(await call(catalog)).toMatchObject({status:200,data:{balance:1000,owned:[],equippedSkinId:'',hasCharacter:true}})
     expect((await call(catalog)).data.skins.find(s => s.id===id)).toMatchObject({price:4,basePrice:6})
     expect((await call(equip,{skinId:id})).status).toBe(400)
@@ -192,7 +236,6 @@ describe('V3皮肤商店发布关', () => {
     expect((await call(catalog)).data).toMatchObject({balance:996,owned:[id],equippedSkinId:id})
   })
   it('仅扣一次，陈旧报价、余额不足和下架不扣也不发', async () => {
-    character()
     expect(await call(buy,{skinId:id,expectedPrice:6})).toMatchObject({status:409,data:{code:'PRICE_CHANGED',price:4}})
     expect(points()).toBe(1000)
     db.exec("UPDATE users SET game_points=3 WHERE id='demo-user'")
@@ -208,7 +251,6 @@ describe('V3皮肤商店发布关', () => {
     expect((await call(catalog)).data.owned).toEqual([id])
   })
   it('真实种子按主题读取经济价，限定奖励不会买到', async () => {
-    character();
     const r=await call(catalog);
     expect(r.status).toBe(200);
     const school=r.data.skins.find(s=>s.id==='skin_school_m');
@@ -219,6 +261,7 @@ describe('V3皮肤商店发布关', () => {
   })
   it('未登录不能读个人商店；拥有但无角色不能声称穿戴成功', async () => {
     expect((await fetch(base + catalog)).status).toBe(401)
+    expect(db.prepare("DELETE FROM characters WHERE user_id='demo-user'").run().changes).toBe(1)
     expect((await call(catalog)).data.hasCharacter).toBe(false)
     expect((await call(buy,{skinId:id,expectedPrice:4})).status).toBe(200)
     expect((await call(equip,{skinId:id})).status).toBe(404)
@@ -322,22 +365,27 @@ describe('真实挂载消费接口', () => {
   })
 })
 
-it('名单全链路：预演不写库、提交、英文登录、改学号、转班、再次登录和HUD真值', async () => {
+it('roster preview, provisioning, number and class changes preserve the activated wallet and HUD', async () => {
   const rows = [{ studentNo: '0099', name: '示例新生', nameEn: 'New Demo', class: '六年级示例班' }]
   const preview = await call('/api/v3/roster/import', { rows, dryRun: true }, 'demo-teacher')
   expect(preview.data.rowPlans[0].action).toBe('create')
   expect(db.prepare("SELECT id FROM students WHERE student_no='0099'").get()).toBeUndefined()
   expect((await call('/api/v3/roster/import', { rows }, 'demo-teacher')).data.created).toBe(1)
   const student = db.prepare("SELECT id FROM students WHERE student_no='0099'").get()
-  const login = await call('/api/auth/student/login', { studentNo: '0099', realName: ' new DEMO ' })
-  expect(login.status).toBe(200)
-  const userId = login.data.user.id
+  const userId=db.prepare("SELECT id FROM users WHERE username='0099'").pluck().get()
+  expect(userId).toEqual(expect.any(String))
+  // Economy needs an existing trainer profile; activation no longer provisions game profiles.
+  db.prepare('INSERT OR IGNORE INTO trainers(user_id) VALUES (?)').run(userId)
+  await enrollStudent('0099',userId,'InkRobin')
+  expect(await call('/api/auth/me',undefined,userId)).toMatchObject({status:200,data:{user:{id:userId,grade:6,nickname:'InkRobin'}}})
   db.prepare('UPDATE users SET game_points=73 WHERE id=?').run(userId)
   expect((await call(`/api/v3/roster/students/${student.id}`, { studentNo: '0100' }, 'demo-teacher', 'PUT')).status).toBe(200)
-  expect((await call('/api/auth/student/login', { studentNo: '0099', realName: 'New Demo' })).status).toBe(401)
+  expect(await studentAuth('sign-in',{studentNo:'0099',proof:fixturePassword})).toMatchObject({status:401,data:{code:'INVALID_SIGN_IN'}})
   expect((await call('/api/v3/roster/bulk', { action: 'move', ids: [student.id], classId: 'c7' }, 'demo-teacher')).status).toBe(200)
-  const again = await call('/api/v2/auth/student/login', { studentNo: '0100', realName: '示例新生' })
-  expect(again.data.user).toMatchObject({ id: userId, grade: 7, gamePoints: 73, className: '七年级示例班' })
+  const again=await studentAuth('sign-in',{studentNo:'0100',proof:fixturePassword})
+  expect(again).toMatchObject({status:200,data:{code:'SIGNED_IN',nickname:'InkRobin'}})
+  studentSessions.set(userId,again.data.session)
+  expect(await call('/api/auth/me',undefined,userId)).toMatchObject({status:200,data:{user:{id:userId,grade:7,gamePoints:73,nickname:'InkRobin'}}})
   const hud = await call('/api/v2/trainer/me', undefined, userId)
   expect(hud).toMatchObject({ status: 200, data: { trainer: { user_id: userId, game_points: 73, grade: 7, class_name: '七年级示例班' } } })
   const teacherView = await call('/api/classes/c7/students', undefined, 'demo-teacher')
@@ -347,8 +395,7 @@ it('名单全链路：预演不写库、提交、英文登录、改学号、转�
 
 
 it('候选整站闭环：登录、老师入账、扣费、称号、装扮及匿名榜单共用同一身份', async () => {
-  const login = await call('/api/v2/auth/student/login', { studentNo:'0001', realName:'Demo Name' })
-  expect(login).toMatchObject({status:200,data:{user:{id:'demo-user',grade:7}}})
+  expect(await call('/api/auth/me')).toMatchObject({status:200,data:{user:{id:'demo-user',grade:7,nickname:'InkFox'}}})
   const entry = {version:2,studentId:'s1',userId:'demo-user',eventId:crypto.randomUUID(),studentNo:'0001',amount:300,reason:'示例课堂'}
   const award = () => call('/api/v2/teacher/sync-points',{records:[entry],expectedTeacherId:'demo-teacher'},'demo-teacher')
   expect((await award()).status).toBe(200)
@@ -357,13 +404,15 @@ it('候选整站闭环：登录、老师入账、扣费、称号、装扮及匿�
   expect((await call('/api/v2/gacha/draw',{kind:'single'}))).toMatchObject({status:200,data:{cost:3,newPoints:1297}})
   expect((await call('/api/v2/trainer/titles'))).toMatchObject({status:200,data:{lifetimePoints:300,realmKey:'jindan'}})
   expect((await call('/api/v2/trainer/update-title',{title:'照影'})).status).toBe(200)
+  // This case exercises fitting an owned skin to an existing avatar.
+  db.prepare("INSERT OR IGNORE INTO characters(id,user_id) VALUES('qa-avatar','demo-user')").run()
   const quote=(await call('/api/v3/character/shop')).data.skins.find(x=>x.id==='skin_school_m')
   expect(quote.price).toBe(36)
   expect((await call('/api/v3/character/buy-skin',{skinId:quote.id,expectedPrice:quote.price}))).toMatchObject({status:200,data:{cost:36,newPoints:1261}})
   expect((await call('/api/v3/character/equip-skin',{skinId:quote.id})).status).toBe(200)
   expect((await call('/api/v3/character/me'))).toMatchObject({status:200,data:{character:{currentSkin:{id:quote.id}}}})
   expect((await call('/api/v2/trainer/me'))).toMatchObject({status:200,data:{trainer:{title:'照影',game_points:1261,lifetime_points:300}}})
-  expect((await call('/api/v3/rankings/points')).data.rankings).toEqual([{rank:1,value:1261,isMe:true}])
+  expect((await call('/api/v3/rankings/points')).data.rankings).toEqual([{rank:1,value:1261,isMe:true,nickname:'InkFox'}])
   expect(db.prepare('SELECT COUNT(*) n FROM game_points_records WHERE category=?').get('teacher_sync').n).toBe(1)
 })
 
@@ -434,7 +483,7 @@ it('legacy achievement claims cannot write wallet or history while rewards are p
 it('my creation preview is authenticated and never cacheable', async () => {
   const url = base + '/api/v3/custom-pets/my'
   expect((await fetch(url)).status).toBe(401)
-  const response = await fetch(url, { headers: { Authorization: 'Bearer ' + generateToken('demo-user') } })
+  const response = await fetch(url, { headers: authorization('demo-user') })
   expect(response.status).toBe(200)
   expect(response.headers.get('cache-control')).toBe('private, no-store')
   expect(await response.json()).toEqual({ pet: null })
@@ -540,7 +589,7 @@ it('retains a retired owned character skin privately and permits refitting witho
     INSERT INTO character_skins(id,name,theme,gender,image,price,is_active) VALUES
       ('retired-owned','Synthetic Retired','school','male','/fixture.webp',10,0),
       ('retired-other','Synthetic Other','school','male','/other.webp',10,0);
-    INSERT INTO characters(user_id,nickname,gender,current_skin_id) VALUES('demo-user','QA','male','retired-owned');
+    UPDATE characters SET nickname='QA',gender='male',current_skin_id='retired-owned' WHERE user_id='demo-user';
     INSERT INTO player_character_skins(id,user_id,skin_id) VALUES
       ('qa-retired-owner','demo-user','retired-owned'),('qa-active-owner','demo-user','demo-character-skin'),
       ('qa-retired-other','demo-teacher','retired-other');
@@ -563,7 +612,7 @@ it('retains a retired owned character skin privately and permits refitting witho
 
 it('keeps the signed pet wardrobe tied to an owned instance and its pet template', async () => {
   db.exec("UPDATE skins_template SET is_active=0 WHERE id='demo-skin'; INSERT INTO player_skins(id,user_id,skin_id) VALUES('owned-appearance','demo-user','demo-skin'); INSERT INTO player_pets(id,user_id,template_id,level,awakening_level) VALUES('second-pet','demo-user','pet_luwu',1,0)")
-  const headers = { Authorization: `Bearer ${generateToken('demo-user')}` }
+  const headers = authorization('demo-user')
   const otherBefore = db.prepare("SELECT * FROM player_pets WHERE id='second-pet'").get()
   const withoutAppearance = id => db.prepare('SELECT level,exp,awakening_level,form,power FROM player_pets WHERE id=?').get(id)
   const petBefore = withoutAppearance('demo-pet')

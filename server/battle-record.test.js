@@ -2,14 +2,23 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import Database from 'better-sqlite3'
 import express from 'express'
-import { generateToken } from './utils/token.js'
+import { installStudentCutover } from '../candidates/student-login/install-cutover.mjs'
+
+vi.mock('./utils/token.js', () => ({
+  verifyToken: () => null,
+  generateToken: () => { throw new Error('Legacy signing is not part of this fixture') },
+}))
+
+const fixtureOrigin = 'https://fixture.school.invalid'
+const secureHeaders = { Origin: fixtureOrigin, 'X-Fixture-Secure': 'yes' }
+const sessions = new Map()
 
 let db, server, base
 
 async function post(path, body, userId = 'player-demo') {
   const response = await fetch(base + path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(userId ? { Authorization: `Bearer ${generateToken(userId)}` } : {}) },
+    headers: { ...secureHeaders, 'Content-Type': 'application/json', ...(userId ? { Authorization: `Bearer ${sessions.get(userId)}` } : {}) },
     body: JSON.stringify(body),
   })
   const text = await response.text()
@@ -20,15 +29,20 @@ async function post(path, body, userId = 'player-demo') {
 
 beforeAll(async () => {
   db = new Database(':memory:')
-  db.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, username TEXT, password_hash TEXT, is_guest INTEGER, created_at INTEGER, name_en TEXT);
+  db.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, username TEXT, password_hash TEXT, is_guest INTEGER, created_at INTEGER, name_en TEXT, role TEXT);
     CREATE TABLE classes (id TEXT PRIMARY KEY, name TEXT);
-    CREATE TABLE students (id TEXT PRIMARY KEY, student_no TEXT, gender TEXT);`)
+    CREATE TABLE students (id TEXT PRIMARY KEY, student_no TEXT, gender TEXT, class_id TEXT, name TEXT, name_en TEXT);`)
   vi.doMock('./db.js', () => ({ db }))
   const { migrateV2 } = await import('./game/migrate-v2.js')
   migrateV2()
   const { migrateV3 } = await import('./game/migrate-v3.js')
   migrateV3()
-  db.prepare(`INSERT INTO users (id, username, grade) VALUES ('player-demo', 'demo', 7), ('opponent-demo', 'opponent', 7)`).run()
+  const studentNos = ['001', '002']
+  db.exec(`INSERT INTO classes (id,name) VALUES ('fixture-class', 'Fixture Class');
+    INSERT INTO students (id,student_no,class_id,name,name_en) VALUES
+      ('roster-a','001','fixture-class','RosterOne','FictionOne'), ('roster-b','002','fixture-class','RosterTwo','FictionTwo');
+    INSERT INTO users (id,username,grade,role,is_guest,class_id_ref) VALUES
+      ('player-demo','001',7,'student',0,'fixture-class'), ('opponent-demo','002',7,'student',0,'fixture-class');`)
   db.prepare(`INSERT INTO pets_template (id, name, element, role, skills_json)
     VALUES ('pet_fire_fox', '示例宠物', 'fire', 'speed', '[]')`).run()
   db.prepare(`INSERT INTO player_pets (id, user_id, template_id, level, exp, equipped_skills)
@@ -38,12 +52,34 @@ beforeAll(async () => {
   const game = (await import('./routes/game.js')).default
   const gameV2 = (await import('./routes/game-v2.js')).default
   const app = express()
+  const cutover = installStudentCutover(app, db, {
+    approved: true, origin: fixtureOrigin, fixtureTransport: req => req.get('X-Fixture-Secure') === 'yes',
+  })
+  const { issued } = cutover.prepare(studentNos, { preview: false })
   app.use(express.json())
   app.use('/api/game', game)
   app.use('/api/v2', gameV2)
   server = app.listen(0, '127.0.0.1')
   await new Promise(resolve => server.once('listening', resolve))
   base = `http://127.0.0.1:${server.address().port}`
+  for (const [index, actor] of ['player-demo', 'opponent-demo'].entries()) {
+    const issue = issued[index]
+    const call = (operation, body) => fetch(base + '/api/auth/student/' + operation, {
+      method: 'POST', headers: { ...secureHeaders, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body), signal: AbortSignal.timeout(5000),
+    })
+    const signIn = await call('sign-in', { studentNo: studentNos[index], proof: issue.code })
+    expect(signIn.status).toBe(200)
+    const challenge = await signIn.json()
+    expect(challenge.code).toBe('PASSWORD_CHANGE_REQUIRED')
+    const activate = await call('activate', {
+      activation: challenge.activation, password: 'Fixture-forest-1209', nickname: 'BattleFox' + index,
+    })
+    expect(activate.status).toBe(200)
+    const result = await activate.json()
+    expect(result.code).toBe('SIGNED_IN')
+    sessions.set(actor, result.session)
+  }
 })
 
 beforeEach(() => {
@@ -119,7 +155,7 @@ describe('战斗记录适配启动实际表结构', () => {
       VALUES ('unrelated-demo', 'pve', 'other-demo', 'ai_opponent', 'ai_opponent', 2, '[]', ?)`).run(now)
 
     for (const userId of ['player-demo', 'opponent-demo']) {
-      const response = await fetch(`${base}/api/v2/trainer/me`, { headers: { Authorization: `Bearer ${generateToken(userId)}` } })
+      const response = await fetch(`${base}/api/v2/trainer/me`, { headers: { ...secureHeaders, Authorization: `Bearer ${sessions.get(userId)}` } })
       const text = await response.text()
       if (response.status !== 200) throw new Error(text)
       const data = JSON.parse(text)
@@ -153,7 +189,7 @@ describe('战斗记录适配启动实际表结构', () => {
     expect(started.status).toBe(200)
     expect((await post(`/api/game/battle/${started.data.battleId}/action`, { skillId: 'fire_fox_s1' }, 'opponent-demo')).status).toBe(403)
     const state = await fetch(`${base}/api/game/battle/${started.data.battleId}/state`, {
-      headers: { Authorization: `Bearer ${generateToken('opponent-demo')}` },
+      headers: { ...secureHeaders, Authorization: `Bearer ${sessions.get('opponent-demo')}` },
     })
     expect(state.status).toBe(403)
     expect(db.prepare('SELECT COUNT(*) AS n FROM battle_records').get().n).toBe(0)

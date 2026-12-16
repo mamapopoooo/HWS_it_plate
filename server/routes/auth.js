@@ -1,12 +1,11 @@
 import { Router } from 'express'
-import { v4 as uuidv4 } from 'uuid'
 import { db } from '../db.js'
-import { hashPassword, verifyPassword } from '../utils/password.js'
+import { verifyPassword } from '../utils/password.js'
 import { generateToken } from '../utils/token.js'
-import { authMiddleware } from '../middleware/auth.js'
+import { authMiddleware, isLegacyStaffAccount, retiredStudentLogin } from '../middleware/auth.js'
 import { ensureUserColumns } from '../utils/userSchema.js'
 
-import { createStudentLogin, toPublicUser as publicUser } from '../utils/studentLogin.js'
+import { toPublicUser as publicUser } from '../utils/studentLogin.js'
 
 const router = Router()
 
@@ -16,32 +15,10 @@ ensureUserColumns()
 /** 统一的用户返回结构，字段名与前端 src/api/types.ts 对齐 */
 function toPublicUser(row) { return publicUser(db, row) }
 
-// 注册（教师自助注册，注册出来就是管理员）
-router.post('/register', (req, res) => {
-  const { username, password } = req.body
-
-  if (!username || !password) {
-    return res.status(400).json({ error: '用户名和密码不能为空' })
-  }
-  if (username.length < 3 || username.length > 20) {
-    return res.status(400).json({ error: '用户名长度3-20字符' })
-  }
-  if (password.length < 6) {
-    return res.status(400).json({ error: '密码至少6位' })
-  }
-
-  const existingUser = db.prepare('SELECT id FROM users WHERE username = ?').get(username)
-  if (existingUser) {
-    return res.status(400).json({ error: '用户名已存在' })
-  }
-
-  const userId = uuidv4()
-  db.prepare(
-    'INSERT INTO users (id, username, password_hash, is_guest, role, real_name, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-  ).run(userId, username, hashPassword(password), 0, 'admin', username, Date.now())
-
-  const row = db.prepare('SELECT * FROM users WHERE id = ?').get(userId)
-  res.json({ success: true, token: generateToken(userId), user: toPublicUser(row) })
+// Public admin registration is retired. Initial provisioning stays in bootstrapAdmin.
+router.post('/register', (_req, res) => {
+  res.set('Cache-Control', 'private, no-store')
+  return res.status(404).json({ code: 'RETIRED_LOGIN' })
 })
 
 /**
@@ -58,18 +35,15 @@ router.post('/admin/login', (req, res) => {
   if (!user || !verifyPassword(password, user.password_hash)) {
     return res.status(401).json({ error: '账号或密码错误' })
   }
-  if ((user.role || 'admin') !== 'admin') {
+  if (!isLegacyStaffAccount(user) || user.role !== 'admin') {
     return res.status(403).json({ error: '这是学生账号，请用学号在「学生登录」进入' })
   }
 
   res.json({ success: true, token: generateToken(user.id), user: toPublicUser(user) })
 })
 
-/**
- * 学生登录（前端 POST /api/auth/student/login）
- * 学号 + 姓名免密：匹配 students 表，首次登录自动为其建一条 users 记录。
- */
-router.post('/student/login', createStudentLogin(db))
+// Students never receive a legacy session from name-only sign-in.
+router.post('/student/login', retiredStudentLogin)
 
 // 旧登录入口（兼容 v1 页面调用）
 router.post('/login', (req, res) => {
@@ -79,7 +53,7 @@ router.post('/login', (req, res) => {
   }
 
   const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username)
-  if (!user || !verifyPassword(password, user.password_hash)) {
+  if (!isLegacyStaffAccount(user) || !verifyPassword(password, user.password_hash)) {
     return res.status(401).json({ error: '用户名或密码错误' })
   }
 

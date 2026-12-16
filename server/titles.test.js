@@ -1,11 +1,21 @@
 // @vitest-environment node
-import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import express from 'express'
-import { generateToken } from './utils/token.js'
+import { installStudentCutover } from '../candidates/student-login/install-cutover.mjs'
+
+vi.mock('./utils/token.js', () => ({
+  verifyToken: () => null,
+  generateToken: () => { throw new Error('Legacy signing is not part of this fixture') },
+}))
+
+const fixtureOrigin = 'https://fixture.school.invalid'
+const secureHeaders = { Origin: fixtureOrigin, 'X-Fixture-Secure': 'yes' }
+const sessions = new Map()
 
 let db, http, base
 const userId = 'fixture-title-student'
 const otherId = 'fixture-title-other'
+const studentWithoutTrainer = 'fixture-title-no-trainer'
 
 beforeAll(async () => {
   process.env.PET_GARDEN_DB = ':memory:'
@@ -18,20 +28,49 @@ beforeAll(async () => {
   ;(await import('./game/migrate-roster.js')).migrateRoster()
   ;(await import('./game/import-seeds.js')).importSeeds()
   ;(await import('./utils/userSchema.js')).ensureUserColumns()
+  const studentNos = ['001', '002']
+  db.exec(`INSERT INTO classes (id,name) VALUES ('fixture-class','Fixture Class');
+    INSERT INTO students (id,student_no,class_id,name,name_en) VALUES
+     ('roster-a','001','fixture-class','RosterOne','FictionOne'), ('roster-b','002','fixture-class','RosterTwo','FictionTwo');`)
+  const addUser = db.prepare(`INSERT INTO users(id,username,password_hash,role,is_guest,grade,game_points,class_id_ref)
+    VALUES(?, ?, '', ?, 0, 7, 1000, ?)`)
+  addUser.run(userId, studentNos[0], 'student', 'fixture-class')
+  addUser.run(studentWithoutTrainer, studentNos[1], 'student', 'fixture-class')
+  addUser.run(otherId, 'staff-fixture', 'admin', null)
   const app = express()
+  const cutover = installStudentCutover(app, db, {
+    approved: true, origin: fixtureOrigin, fixtureTransport: req => req.get('X-Fixture-Secure') === 'yes',
+  })
+  const { issued } = cutover.prepare(studentNos, { preview: false })
   app.use(express.json())
   app.use('/api/v2', (await import('./routes/game-v2.js')).default)
   http = app.listen(0, '127.0.0.1')
   await new Promise(resolve => http.once('listening', resolve))
-  base = `http://127.0.0.1:${http.address().port}/api/v2`
+  const origin = `http://127.0.0.1:${http.address().port}`
+  base = origin + '/api/v2'
+  for (const [index, actor] of [userId, studentWithoutTrainer].entries()) {
+    const issue = issued[index]
+    const call = (operation, body) => fetch(origin + '/api/auth/student/' + operation, {
+      method: 'POST', headers: { ...secureHeaders, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body), signal: AbortSignal.timeout(5000),
+    })
+    const signIn = await call('sign-in', { studentNo: studentNos[index], proof: issue.code })
+    expect(signIn.status).toBe(200)
+    const challenge = await signIn.json()
+    expect(challenge.code).toBe('PASSWORD_CHANGE_REQUIRED')
+    const activate = await call('activate', {
+      activation: challenge.activation, password: 'Fixture-forest-1209', nickname: 'TitleFox' + index,
+    })
+    expect(activate.status).toBe(200)
+    const result = await activate.json()
+    expect(result.code).toBe('SIGNED_IN')
+    sessions.set(actor, result.session)
+  }
 })
 
 beforeEach(() => {
   db.exec(`DELETE FROM gacha_records; DELETE FROM gacha_pity; DELETE FROM player_pets;
-    DELETE FROM player_fragments; DELETE FROM game_points_records; DELETE FROM trainers; DELETE FROM users;`)
-  const addUser = db.prepare("INSERT INTO users(id, username, password_hash, role, grade, game_points) VALUES(?, ?, '', ?, 7, 1000)")
-  addUser.run(userId, '模拟学员甲', 'student')
-  addUser.run(otherId, '模拟管理员', 'admin')
+    DELETE FROM player_fragments; DELETE FROM game_points_records; DELETE FROM trainers; UPDATE users SET game_points=1000;`)
   const addTrainer = db.prepare('INSERT INTO trainers(user_id, title) VALUES(?, ?)')
   addTrainer.run(userId, '模拟历史称号')
   addTrainer.run(otherId, '另一位的称号')
@@ -43,8 +82,8 @@ afterAll(async () => {
 })
 
 async function call(path, body, id = userId) {
-  const headers = { 'Content-Type': 'application/json' }
-  if (id) headers.Authorization = `Bearer ${generateToken(id)}`
+  const headers = { ...secureHeaders, 'Content-Type': 'application/json' }
+  if (id) headers.Authorization = `Bearer ${sessions.get(id)}`
   const response = await fetch(base + path, {
     method: body === undefined ? 'GET' : 'POST', headers,
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -126,7 +165,7 @@ it('缺字段或非字符串拒绝且零写入，明确空串才清空，提交�
   }
   expect((await equip(' ')).status).toBe(403)
   expect((await call('/trainer/update-title',{title:''},null)).status).toBe(401)
-  expect((await call('/trainer/update-title',{title:''},'fixture-missing')).status).toBe(404)
+  expect((await call('/trainer/update-title',{title:''},studentWithoutTrainer)).status).toBe(404)
   expect(title(userId)).toBe('模拟历史称号')
   expect((await call('/trainer/update-title',{title:'初入山门',userId:otherId})).status).toBe(200)
   expect(title(userId)).toBe('初入山门')

@@ -15,19 +15,29 @@ const domain='https://fixture.school.invalid'
 it('checks production wallet and ranking middleware with the staged student login',async()=>{
  const db=fixture.db=new Database(':memory:')
  db.exec(`
-  CREATE TABLE classes(id TEXT PRIMARY KEY);
+  CREATE TABLE classes(id TEXT PRIMARY KEY,name TEXT);
   CREATE TABLE users(id TEXT PRIMARY KEY,username TEXT UNIQUE,role TEXT,is_guest INTEGER,class_id_ref TEXT,grade INT,game_points INT);
-  CREATE TABLE students(student_no TEXT,class_id TEXT,name TEXT,name_en TEXT);
+  CREATE TABLE students(student_no TEXT,class_id TEXT,name TEXT,name_en TEXT,gender TEXT);
+  CREATE TABLE trainers(user_id TEXT PRIMARY KEY, title TEXT, level INT, avatar TEXT);
+  CREATE TABLE characters(id TEXT PRIMARY KEY,user_id TEXT NOT NULL UNIQUE,gender TEXT,
+    nickname TEXT,created_at INTEGER,updated_at INTEGER);
+  CREATE TABLE game_points_records(user_id TEXT,amount INT,created_at INT);
+  CREATE TABLE battle_records(player_a_id TEXT,player_b_id TEXT,created_at INT);
   CREATE TABLE player_fragments(user_id TEXT,count INTEGER);
   CREATE TABLE player_pets(user_id TEXT,template_id TEXT,power INT);
   CREATE TABLE economy_config(key TEXT,value_json TEXT);
   CREATE TABLE ranking_config(id TEXT,metric TEXT,scope TEXT,is_active INT);
-  INSERT INTO classes VALUES ('six'),('seven');
+  INSERT INTO classes VALUES ('six','Fixture 6'),('seven','Fixture 7');
+  INSERT INTO trainers VALUES ('fake-a','Fixture title',4,'test-avatar'),('fixture-teacher','Staff title',1,'staff-avatar');
+  INSERT INTO characters(id,user_id,nickname) VALUES ('fixture-a-character','fake-a','Untrusted Avatar Label');
+  INSERT INTO game_points_records VALUES ('fake-a',12,${Date.now()});
  `)
  db.exec(`
   INSERT INTO users VALUES ('fake-a','0001','student',0,'six',6,81),('fake-b','0002','student',0,'six',6,70),
      ('fake-c','0003','student',0,'seven',7,100),('fixture-teacher','teacher','teacher',0,NULL,NULL,0);
-  INSERT INTO students VALUES ('0001','six','虚构姓名','Fiction A'),('0002','six','另一位','Fiction B'),('0003','seven','另一班','Fiction C');
+  INSERT INTO students(student_no,class_id,name,name_en) VALUES ('0001','six','虚构姓名','Fiction A'),('0002','six','另一位','Fiction B'),('0003','seven','另一班','Fiction C');
+  UPDATE students SET gender='\u7537' WHERE student_no='0001';
+  ALTER TABLE users ADD COLUMN name_en TEXT;
   INSERT INTO ranking_config VALUES ('points','points','grade',1);
  `)
  let server
@@ -73,6 +83,28 @@ it('checks production wallet and ranking middleware with the staged student logi
   const profile=await call('/api/auth/me',{token:changed.session})
   expect(profile.status).toBe(200)
   expect(await profile.json()).toEqual({user:{id:'fake-a',role:'student',nickname:'清荷_12',grade:6,gamePoints:81}})
+
+  const v2profile=await call('/api/v2/auth/me',{token:changed.session})
+  expect(v2profile.status).toBe(200)
+  expect(v2profile.headers.get('Cache-Control')).toBe('private, no-store')
+  const expectedProfile=await call('/api/auth/me',{token:changed.session})
+  expect(await v2profile.json()).toEqual(await expectedProfile.json())
+  const teacherProfile=await call('/api/v2/auth/me',{token:'teacher-token'})
+  expect(teacherProfile.status).toBe(200)
+  expect((await teacherProfile.json()).user).toMatchObject({id:'fixture-teacher',role:'teacher',username:'teacher'})
+  expect((await call('/api/v2/auth/me')).status).toBe(401)
+
+  const trainerResponse=await call('/api/v2/trainer/me',{token:changed.session})
+  expect(trainerResponse.status).toBe(200)
+  expect(trainerResponse.headers.get('Cache-Control')).toBe('private, no-store')
+  const {trainer}=await trainerResponse.json()
+  const {user}=await (await call('/api/auth/me',{token:changed.session})).json()
+  expect(trainer).toEqual({user_id:'fake-a',character_nickname:user.nickname,grade:6,class_name:'Fixture 6',
+    title:'Fixture title',level:4,game_points:81,today_points:12,today_battles:0,fragment_total:0,
+    gender:'male',lifetime_points:12})
+  const staffTrainer=await (await call('/api/v2/trainer/me',{token:'teacher-token'})).json()
+  expect(staffTrainer.trainer).toMatchObject({username:'teacher',avatar:'staff-avatar',title:'Staff title'})
+  expect(staffTrainer.trainer).not.toHaveProperty('role')
 
   const ranking=await (await call('/api/v3/rankings/points',{token:changed.session})).json()
   expect(ranking).toEqual({rankings:[{rank:1,value:81,isMe:true,nickname:'清荷_12'},{rank:2,value:70,isMe:false}]})
