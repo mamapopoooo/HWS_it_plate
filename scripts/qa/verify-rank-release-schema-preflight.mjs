@@ -9,14 +9,14 @@ const profile=process.argv[2]
 if(!profile){
  const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>/^(?:systemroot|windir|comspec|path|TEMP|TMP)$/i.test(k)))
  Object.assign(env,{NODE_ENV:'development',PET_GARDEN_DB:':memory:'})
- for(const shape of ['fresh','legacy','wrong-season','wrong-key']){
+ for(const shape of ['fresh','legacy','wrong-season','ambiguous-season','wrong-key']){
   const child=spawnSync(process.execPath,[fileURLToPath(import.meta.url),shape],{env,stdio:'inherit',windowsHide:true,timeout:20000})
   if(child.error)throw child.error
   assert.equal(child.status,0)
  }
- console.log('PASS Windows rank release schema: fresh, legacy migration collision, no active season, and wrong composite key; all probes zero write')
+ console.log('PASS Windows rank release schema: fresh, legacy migration collision, no active season, multiple active seasons, and wrong composite key; all probes zero write')
 }else{
- assert(['fresh','legacy','wrong-season','wrong-key'].includes(profile))
+ assert(['fresh','legacy','wrong-season','ambiguous-season','wrong-key'].includes(profile))
  Object.assign(process.env,{NODE_ENV:'development',PET_GARDEN_DB:':memory:'})
  const {db,initDb}=await import('../../server/db.js')
  try{
@@ -28,6 +28,7 @@ if(!profile){
    assert.throws(migrateV2,/seasons has no column named start_date/)
   } else migrateV2()
   if(profile==='wrong-season')db.prepare('UPDATE seasons SET is_active=0').run()
+  if(profile==='ambiguous-season')db.prepare("INSERT INTO seasons(id,name,start_date,end_date,is_active,reward_json) SELECT 'synthetic-overlap',name,start_date,end_date,is_active,reward_json FROM seasons WHERE is_active=1").run()
   if(profile==='wrong-key'){
    db.exec('ALTER TABLE pvp_rankings RENAME TO backup_ranks; CREATE TABLE pvp_rankings AS SELECT * FROM backup_ranks;')
   }
@@ -47,6 +48,10 @@ if(!profile){
    assert(report.tables.battle_records.missing.includes('log_json'))
   }
   if(profile==='wrong-season')assert.equal(report.status,'blocked_season')
+  if(profile==='ambiguous-season'){
+   assert.equal(report.activeSeasons,2)
+   assert.equal(report.status,'blocked_season')
+  }
   if(profile==='wrong-key')assert.equal(report.tables.pvp_rankings.primaryKeyMatches,false)
   assert.deepEqual(fingerprint(),before)
   console.log(JSON.stringify({profile,...report,readOnly:true}))
