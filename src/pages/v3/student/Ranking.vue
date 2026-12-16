@@ -59,7 +59,7 @@
               :class="['podium-item', 'podium-' + entry.rank]"
             >
               <div class="podium-badge">{{ rankBadge(entry.rank) }}</div>
-              <div class="podium-name">{{ entry.isMe ? '我' : '榜友 ' + (idx + 1) }}</div>
+              <div class="podium-name">{{ rankingLabel(entry, idx) }}</div>
               <div class="podium-value">{{ formatValue(entry.value) }}</div>
             </div>
           </div>
@@ -84,7 +84,7 @@
               </div>
               <div class="rank-info">
                 <span class="rank-name">
-                  {{ entry.isMe ? '我' : '榜友 ' + (idx + 1) }}
+                  {{ rankingLabel(entry, idx) }}
                 </span>
               </div>
               <div class="rank-value">{{ formatValue(entry.value) }}</div>
@@ -114,7 +114,11 @@ const tabs = [
 const activeTab = ref('points')
 const loading = ref(false)
 const error = ref('')
-type RankingEntry = { value: number, rank: number, isMe: boolean }
+type RankingEntry = { value: number, rank: number, isMe: boolean, nickname?: string }
+
+function rankingLabel(entry: RankingEntry, index: number) {
+  return entry.nickname || (entry.isMe ? '我' : '榜友 ' + (index + 1))
+}
 const rankingList = ref<RankingEntry[]>([])
 
 // --- 计算 ---

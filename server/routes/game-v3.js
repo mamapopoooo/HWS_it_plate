@@ -459,7 +459,10 @@ router.get('/rankings/:id', authMiddleware, (req, res) => {
       FROM users u LEFT JOIN player_pets pp ON pp.user_id=u.id
       WHERE u.role='student' AND COALESCE(u.is_guest,0) = 0 ${filterGrade ? 'AND u.grade=?' : ''} GROUP BY u.id)
     ORDER BY value DESC,id LIMIT 100`).all(...(filterGrade ? [viewer.grade] : []))
-    .map(({id,value,rank}) => ({ value, rank, isMe: id === req.userId }))
+    .map(({id,value,rank}) => {
+      const nickname=req.app?.locals?.studentCutover?.publicName(id)?.nickname
+      return { value, rank, isMe: id === req.userId, ...(nickname ? {nickname} : {}) }
+    })
   res.set('Cache-Control', 'private, no-store')
   res.json({ rankings })
 })

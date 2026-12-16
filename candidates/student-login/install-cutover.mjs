@@ -1,0 +1,63 @@
+import express from 'express'
+import { openStudentActivation } from './activation.mjs'
+import { openStudentSessionBoundary } from './session-boundary.mjs'
+
+// Must be attached by a release owner before route registration; never enabled by import.
+export function installStudentCutover(app, db, { approved = false, origin, fixtureTransport } = {}) {
+  if (approved !== true || typeof origin !== 'string' || new URL(origin).origin !== origin ||
+      !origin.startsWith('https://') || app.locals.studentCutover ||
+      (fixtureTransport !== undefined && (process.env.NODE_ENV !== 'test' || typeof fixtureTransport !== 'function')))
+    throw Error('Secure student login cutover is not approved or transport is invalid')
+  const activation=openStudentActivation(db,{enabled:true})
+  const session=openStudentSessionBoundary(db,{enabled:true,activation})
+  const legacyRole=db.prepare('SELECT role,is_guest FROM users WHERE id=?')
+  const secure=req=> (fixtureTransport ? fixtureTransport(req) === true : req.secure === true) &&
+    (!req.get('Origin') || req.get('Origin')===origin)
+  const boundary={
+    resolve(req, token, legacyVerify) {
+      if(!secure(req))return null
+      const current=session.studentSession(token)
+      if(current)return {userId:current.id,nickname:current.nickname}
+      if(typeof token !== 'string' || token.startsWith('mjs1_'))return null
+      const claims=legacyVerify(token)
+      const user=claims&&legacyRole.get(claims.userId)
+      return user&&!user.is_guest&&['admin','teacher'].includes(user.role)?claims:null
+    },
+    isSecure:secure,
+    publicName:activation.publicName,
+  }
+  app.locals.studentCutover=boundary
+  const throttle=new Map()
+  let slice=0, total=0
+  const rate=(req,res,next)=>{
+    const now=Math.floor(Date.now()/10_000)
+    if(now!==slice){slice=now;total=0;throttle.clear()}
+    const address=req.ip??'unknown', seen=throttle.get(address)??0
+    if(seen>=30||total>=90)return res.status(429).json({code:'LOGIN_RETRY_LATER'})
+    throttle.set(address,seen+1);total++;next()
+  }
+  app.use((req,res,next)=>{
+    if(session.retired(req.path)) {
+      res.set('Cache-Control','private, no-store')
+      return res.status(404).json({code:'RETIRED_LOGIN'})
+    }
+    if(!/^\/api\/(?:v2\/)?auth(?:\/|$)/i.test(req.path))return next()
+    res.set('Cache-Control','private, no-store')
+    if(!secure(req))return res.status(403).json({code:'SECURE_CONNECTION_REQUIRED'})
+    if(req.method==='POST')return rate(req,res,next)
+    next()
+  })
+  const send=(handler)=>(req,res)=>{
+    const {status,body}=handler(req.body)
+    res.status(status).json(body)
+  }
+  const json=express.json({limit:'2kb'})
+  app.post('/api/auth/student/sign-in',json,send(session.login))
+  app.post('/api/auth/student/activate',json,send(session.change))
+  app.post('/api/auth/student/logout',(req,res)=>{
+    const value=req.get('Authorization')
+    if(value?.startsWith('Bearer '))session.logout(value.slice(7))
+    res.status(204).end()
+  })
+  return { prepare:activation.prepare, revokeStudent:session.revokeStudent }
+}

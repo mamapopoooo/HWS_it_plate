@@ -1,0 +1,72 @@
+// @vitest-environment node
+import { once } from 'node:events'
+import Database from 'better-sqlite3'
+import express from 'express'
+import { it, expect, vi } from 'vitest'
+
+const fixture=vi.hoisted(()=>({db:null}))
+vi.mock('./db.js',()=>({get db(){return fixture.db}}))
+vi.mock('./utils/token.js',()=>({
+ verifyToken:value=>value==='legacy-student'?{userId:'fake-a'}:value==='teacher-token'?{userId:'fixture-teacher'}:null,
+ generateToken:()=> 'fixture-admin-token',
+}))
+const {installStudentCutover}=await import('../candidates/student-login/install-cutover.mjs')
+const domain='https://fixture.school.invalid'
+it('checks production wallet and ranking middleware with the staged student login',async()=>{
+ const db=fixture.db=new Database(':memory:')
+ db.exec(`
+  CREATE TABLE classes(id TEXT PRIMARY KEY);
+  CREATE TABLE users(id TEXT PRIMARY KEY,username TEXT UNIQUE,role TEXT,is_guest INTEGER,class_id_ref TEXT,grade INT,game_points INT);
+  CREATE TABLE students(student_no TEXT,class_id TEXT,name TEXT,name_en TEXT);
+  CREATE TABLE player_fragments(user_id TEXT,count INTEGER);
+  CREATE TABLE player_pets(user_id TEXT,template_id TEXT,power INT);
+  CREATE TABLE economy_config(key TEXT,value_json TEXT);
+  CREATE TABLE ranking_config(id TEXT,metric TEXT,scope TEXT,is_active INT);
+  INSERT INTO classes VALUES ('six'),('seven');
+ `)
+ db.exec(`
+  INSERT INTO users VALUES ('fake-a','0001','student',0,'six',6,81),('fake-b','0002','student',0,'six',6,70),
+     ('fake-c','0003','student',0,'seven',7,100),('fixture-teacher','teacher','teacher',0,NULL,NULL,0);
+  INSERT INTO students VALUES ('0001','six','虚构姓名','Fiction A'),('0002','six','另一位','Fiction B'),('0003','seven','另一班','Fiction C');
+  INSERT INTO ranking_config VALUES ('points','points','grade',1);
+ `)
+ let server
+ try{
+  const app=express()
+  // Test transport adapter only; install rejects supplying one outside NODE_ENV=test.
+  const cutover=installStudentCutover(app,db,{approved:true,origin:domain,fixtureTransport:req=>req.get('X-Fixture-Secure')==='yes'})
+  const [{code}]=cutover.prepare(['0001'],{preview:false}).issued
+  const v2=(await import('./routes/game-v2.js')).default
+  const v3=(await import('./routes/game-v3.js')).default
+  app.use('/api/v2',v2)
+  app.use('/api/v3',v3)
+  server=app.listen(0,'127.0.0.1');await once(server,'listening')
+  const call=(path,{body,token,secure=true,origin=domain}={})=>fetch('http://127.0.0.1:'+server.address().port+path,{
+   method:body===undefined?'GET':'POST',
+   headers:{Origin:origin,...(secure?{'X-Fixture-Secure':'yes'}:{}),...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})},
+   body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(4000)
+  })
+  const attempt={studentNo:'0001',proof:code}
+  expect((await call('/api/auth/student/sign-in',{body:attempt,secure:false})).status).toBe(403)
+  expect((await call('/api/auth/student/sign-in',{body:attempt,origin:'https://other.invalid'})).status).toBe(403)
+  expect((await call('/api/v2/auth/student/login',{body:{studentNo:'0001',realName:'虚构姓名'}})).status).toBe(404)
+  expect((await call('/api/v2/wallet',{token:'legacy-student'})).status).toBe(401)
+  expect((await call('/api/v2/wallet',{token:'teacher-token'})).status).toBe(200)
+  const step=await (await call('/api/auth/student/sign-in',{body:attempt})).json()
+  expect(Object.keys(step).sort()).toEqual(['activation','code'])
+  expect((await call('/api/v2/wallet',{token:step.activation})).status).toBe(401)
+  const changed=await (await call('/api/auth/student/activate',{body:{activation:step.activation,password:'Fixture-forest-1209',nickname:'清荷_12'}})).json()
+  expect(changed.code).toBe('SIGNED_IN')
+  expect((await (await call('/api/v2/wallet',{token:changed.session})).json()).points).toBe(81)
+  const ranking=await (await call('/api/v3/rankings/points',{token:changed.session})).json()
+  expect(ranking).toEqual({rankings:[{rank:1,value:81,isMe:true,nickname:'清荷_12'},{rank:2,value:70,isMe:false}]})
+  expect((await call('/api/v3/rankings/points?grade=7',{token:changed.session})).status).toBe(403)
+  expect((await call('/api/v2/wallet',{token:changed.session,secure:false})).status).toBe(401)
+  expect((await call('/api/auth/student/logout',{token:changed.session,body:{}})).status).toBe(204)
+  expect((await call('/api/v2/wallet',{token:changed.session})).status).toBe(401)
+  expect(db.prepare("SELECT game_points FROM users WHERE id='fake-a'").pluck().get()).toBe(81)
+ }finally{
+  if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve))}
+  db.close()
+ }
+})

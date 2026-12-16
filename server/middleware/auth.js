@@ -1,11 +1,16 @@
 import { verifyToken } from '../utils/token.js'
 import { db } from '../db.js'
 
+function resolveToken(req, token) {
+  const cutover=req.app?.locals?.studentCutover
+  return cutover ? cutover.resolve(req,token,verifyToken) : verifyToken(token)
+}
+
 export function authMiddleware(req, res, next) {
   const token = req.headers.authorization?.replace('Bearer ', '')
 
   // 支持游客 token
-  if (token === 'guest') {
+  if (token === 'guest' && !req.app?.locals?.studentCutover) {
     const guestUser = db.prepare('SELECT id FROM users WHERE username = ? AND is_guest = 1').get('guest')
     if (guestUser) {
       req.userId = guestUser.id
@@ -14,7 +19,7 @@ export function authMiddleware(req, res, next) {
     return res.status(401).json({ error: '游客用户不存在' })
   }
 
-  const payload = verifyToken(token)
+  const payload = resolveToken(req,token)
 
   if (!payload) {
     return res.status(401).json({ error: '未登录或登录已过期' })
@@ -28,7 +33,7 @@ export function optionalAuthMiddleware(req, res, next) {
   const token = req.headers.authorization?.replace('Bearer ', '')
 
   // 支持游客 token
-  if (token === 'guest') {
+  if (token === 'guest' && !req.app?.locals?.studentCutover) {
     const guestUser = db.prepare('SELECT id FROM users WHERE username = ? AND is_guest = 1').get('guest')
     if (guestUser) {
       req.userId = guestUser.id
@@ -36,7 +41,7 @@ export function optionalAuthMiddleware(req, res, next) {
     return next()
   }
 
-  const payload = verifyToken(token)
+  const payload = resolveToken(req,token)
 
   if (payload) {
     req.userId = payload.userId
@@ -47,7 +52,7 @@ export function optionalAuthMiddleware(req, res, next) {
 
 // 教师端接口守卫：只认 users.role 里的管理角色，不认 v1 的 classes.user_id 归属
 export function teacherMiddleware(req, res, next) {
-  const payload = verifyToken(req.headers.authorization?.replace('Bearer ', ''))
+  const payload = resolveToken(req,req.headers.authorization?.replace('Bearer ', ''))
   if (!payload) {
     return res.status(401).json({ error: '未登录或登录已过期' })
   }
