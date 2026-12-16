@@ -62,7 +62,10 @@
     <component :is="pveTrialEntry" v-if="pveTrialEntry" :port="pveTrialPort" />
     <div class="action-area">
       <p v-if="availability === 'loading'" role="status">正在查询对战开放状态…</p>
-      <p v-else-if="availability === 'error'" role="status">无法确认对战开放状态，当前不能开始对局。</p>
+      <template v-else-if="availability === 'error'">
+        <p role="status">无法确认对战开放状态，当前不能开始对局。</p>
+        <button type="button" class="availability-retry" @click="loadPvpAvailability">重新查询开放状态</button>
+      </template>
       <p v-else role="status">排位赛与友谊赛暂未开放。{{ rosterReady ? '已持有至少三只灵宠。' : '六宠对战需要三只自有灵宠。' }}</p>
       <p>阵容仅在本页准备，不提交，不扣积分，不计战绩。</p>
       <div class="total-power">
@@ -122,6 +125,7 @@ const availability = ref<'loading' | 'closed' | 'error'>('loading')
 const rosterReady = ref(false)
 
 async function loadPvpAvailability() {
+  availability.value = 'loading'
   try {
     const status = await request<{ rosterReady?: unknown; requiredPets?: unknown; modes?: { ranked?: unknown; friendly?: unknown } }>(API_ROOT + '/v3/pvp/availability', { cache: 'no-store' })
     if (typeof status.rosterReady !== 'boolean' || status.requiredPets !== 3 || status.modes?.ranked !== 'closed' || status.modes?.friendly !== 'closed') throw Error('Invalid PvP availability')
@@ -165,6 +169,7 @@ onMounted(async () => {
 .pool-pet:disabled{opacity:.65;cursor:not-allowed}
 .pool-check{position:absolute;inset:5px 8px auto auto;color:var(--accent);font-weight:700}.pool-empty{color:var(--ink-3);font-size:.9rem}
 .action-area{text-align:center;color:var(--ink-2);font-size:.9rem}
+.availability-retry{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);color:var(--accent);font:inherit;cursor:pointer}
 .total-power strong{color:var(--accent);font-variant-numeric:tabular-nums}
 @media(max-width:640px){.v3-battle{padding-top:22px}.slot-pet{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}.slot-remove{grid-area:auto;margin:0 auto}.team-slot{text-align:center}}
 </style>
