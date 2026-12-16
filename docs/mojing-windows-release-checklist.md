@@ -81,3 +81,8 @@
 - The shop restart harness passed against isolated Windows source. A committed V2 buy with a dropped response replayed the same receipt after restart without another debit; a distinct order charged once; insufficient funds and preview items made no writes.
 - A V3 archived skin rejected an old quote without a debit. The paid owner could still equip it, and ownership and equip survived restart.
 - Synthetic accounts, SQLite and a test identity adapter only. Not production signing or a two-version package rollback.
+
+### 2026-12-16 actual Windows package switch and recovery
+
+- A: b5f00ef (manifest 82D954FE84F4F97547FF0F5A2B5CCB68FD5E7158B59BBC47B04E8371D6D4D170, 1,400 files / 365 public responses). B: 38bcd50 isolation slot (manifest C5B1DA5D7C2119999A9A9772A14CC11104544851B4FA9A394ABCB10A07E1CF16, 1,399 files / 362 public responses).
+- Verified the entire disk trees and public responses, switched to B, forced a localhost 503, and restored A with a full repeat verification. Final test pointer A; two separate synthetic databases. No authenticated shared-wallet or signer rollback established by this test.
