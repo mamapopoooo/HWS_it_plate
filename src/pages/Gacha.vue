@@ -6,10 +6,11 @@
  * 不本地随机、不预扣钱包、失败不回落、不自动重试（Codex 2026-11-13 指令）。
  * 失败或超时会提示"待核对"——因为请求可能已在服务端生效。
  */
-import { computed, nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import SpiritCard from '@/components/gacha/SpiritCard.vue';
 import GachaPack from '@/components/gacha/GachaPack.vue';
+import { rareNoticePackOpen } from '@/components/gacha/pack-state';
 import { ECONOMY, PETS, getPet, tierName, type PetTemplate } from '@/config/gameConfig';
 import { pityProgress, rateTable } from '@/utils/gacha';
 import { drawWithReceipt, fetchOwned, fetchGachaWallet } from '@/api/adapter';
@@ -51,6 +52,7 @@ onMounted(async () => {
 });
 const results = ref<Shown[]>([]);
 const playing = ref<Shown[] | null>(null);
+watch(playing, value=>{rareNoticePackOpen.value=Boolean(value)},{flush:'sync'}); onUnmounted(()=>{rareNoticePackOpen.value=false});
 let drawTrigger: HTMLButtonElement | null = null;
 const featured = computed(() => PETS.filter(p => p.tier === 3).slice(0, 4));
 const pity = computed(() => pityProgress(pulls.value ?? 0));
