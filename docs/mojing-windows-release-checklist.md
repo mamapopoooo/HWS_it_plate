@@ -93,3 +93,10 @@
 The actual Windows staged server route files from 38bcd50 and b5f00ef were exercised using the shop restart harness's scoped test identity and one newly generated SQLite database, with strictly serial child processes. On 38bcd50 a dropped purchase response and replay charged once, a distinct order charged once, and an archived paid skin was still wearable. b5f00ef was checked read-only: balance, ownership ID and equipped skin were retained, and both the receipt/ledger and entitlement snapshots remained exact. Switching back to 38bcd50 returned the first receipt without a new debit.
 
 Do not reopen purchases on b5f00ef as a transparent rollback: the archived-skin detail field is absent there, and inspection found that this old purchase handler predates the current order-receipt guard. Old-package purchase writes were neither exercised nor approved. Deployed authentication/signing and live data were out of scope.
+
+
+### 2026-12-16 rollback transaction fence rehearsal
+
+An isolated loopback host using the previous b5f00ef routes loaded the QA-only rollback middleware before routing or parsing request bodies. Only the exact authenticated GET paths for wallet and character shop continued to the old handlers. Eight ordinary requests covering item purchase/replay, skin purchase/equip, other methods and non-allowlisted reads received 503, without changing either wallet, receipt, item or ownership state. The current slot resumed the original receipt without a second debit.
+
+Production remains out of scope: before a live pointer switch, any equivalent outer fence must be enabled and verified before traffic reaches the old process. Keep the old listener inaccessible except through that fence. Do not reopen writes until a compatible package is active and checked.
