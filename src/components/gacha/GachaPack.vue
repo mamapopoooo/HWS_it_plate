@@ -11,6 +11,7 @@ const emit = defineEmits<{ (e: 'done'): void }>()
 const phase = ref<'sealed' | 'ready'>('sealed')
 const opened = ref(new Set<number>())
 const busy = ref(false)
+const auto = ref(false)
 const activeIndex = ref<number | null>(null)
 const dialog = ref<HTMLElement | null>(null)
 const activeCard = computed(() => activeIndex.value === null ? null : props.cards[activeIndex.value])
@@ -24,7 +25,11 @@ let lastIndex = 0
 function openPack() {
   if (phase.value !== 'sealed') return
   phase.value = 'ready'
-  void nextTick(() => dialog.value?.querySelector<HTMLButtonElement>('.pack-card')?.focus())
+  if (props.cards.length === 1) {
+    dialog.value?.focus()
+    timers.push(setTimeout(() => reveal(0), reduced ? 0 : 90))
+  }
+  else void nextTick(() => dialog.value?.querySelector<HTMLButtonElement>('.pack-card')?.focus())
 }
 
 function reveal(index: number) {
@@ -33,11 +38,26 @@ function reveal(index: number) {
   busy.value = true
   opened.value.add(index)
   timers.push(setTimeout(() => {
-    if (props.cards[index].tier >= 3) activeIndex.value = index
-    else { busy.value = false; focusNext() }
+    if (props.cards[index].tier >= 3) {
+      activeIndex.value = index
+      if (auto.value) timers.push(setTimeout(() => { if (auto.value && activeIndex.value === index) endRare() }, 680))
+    } else { busy.value = false; advanceAuto() }
   }, reduced ? 0 : 520))
 }
 
+function advanceAuto() {
+  if (!auto.value) { focusNext(); return }
+  const index = props.cards.findIndex((_, i) => !opened.value.has(i))
+  if (index < 0) { auto.value = false; focusNext(); return }
+  timers.push(setTimeout(() => { if (auto.value && !busy.value) reveal(index) }, 110))
+}
+function openAll() {
+  if (props.cards.length < 2 || phase.value !== 'ready' || auto.value || busy.value || complete.value) return
+  if (reduced) { skipMotion(); return }
+  auto.value = true
+  dialog.value?.focus()
+  advanceAuto()
+}
 function markRevealed() {
   if (activeIndex.value !== null) opened.value.add(activeIndex.value)
 }
@@ -55,6 +75,7 @@ function endRare() {
   markRevealed()
   activeIndex.value = null
   busy.value = false
+  if (auto.value) { advanceAuto(); return }
   void nextTick(() => {
     // 返回刚开启的卡旁边，余下卡背保持未开启。
     const nextIndex = props.cards.findIndex((_, index) => index > lastIndex && !opened.value.has(index))
@@ -66,6 +87,7 @@ function endRare() {
 
 function skipMotion() {
   if (phase.value !== 'ready' || activeCard.value || complete.value) return
+  auto.value = false
   timers.forEach(clearTimeout)
   timers.length = 0
   opened.value = new Set(props.cards.map((_, index) => index))
@@ -107,12 +129,12 @@ onUnmounted(() => {
 <template>
   <Teleport to="body">
     <section ref="dialog" class="pack" :data-phase="phase" role="dialog" :aria-modal="activeCard ? undefined : true" :inert="!!activeCard" :aria-hidden="activeCard ? true : undefined" aria-label="开启灵契卡包" tabindex="-1">
-      <header class="pack-head"><span>墨境 · 山海灵契</span><h2>{{ phase === 'sealed' ? '一包山海，静候启封' : '点开一张，赴一场相逢' }}</h2><p aria-live="polite">{{ phase === 'sealed' ? `本包包含 ${cards.length} 张灵契` : `已开启 ${opened.size} / ${cards.length} · 点击卡背逐张揭晓` }}</p></header>
+      <header class="pack-head"><span>墨境 · 山海灵契</span><h2>{{ phase === 'sealed' ? (cards.length === 1 ? '一张灵契，静候翻开' : '一包山海，静候启封') : '点开一张，赴一场相逢' }}</h2><p aria-live="polite">{{ phase === 'sealed' ? `本包包含 ${cards.length} 张灵契` : `已开启 ${opened.size} / ${cards.length} · 点击卡背逐张揭晓` }}</p></header>
       <button v-if="phase === 'sealed'" class="pack-seal" aria-label="开启整合卡包" @click="openPack">
         <CardBack /><span class="pack-ribbon">启 封</span><span class="pack-size">{{ cards.length }} 张灵契 · 点击开包</span>
       </button>
       <div v-else class="pack-grid" :class="{ 'pack-grid--single': cards.length === 1 }" :aria-busy="busy">
-        <button v-for="(card, index) in cards" :key="index" class="pack-card" :class="{ 'is-open': opened.has(index) }" :data-revealed-tier="opened.has(index) ? card.tier : undefined" :disabled="phase !== 'ready' || busy || opened.has(index)" :aria-label="opened.has(index) ? `第${index + 1}张：${card.pet.name}，${tierName(card.tier)}` : `开启第${index + 1}张卡`" @click="reveal(index)">
+        <button v-for="(card, index) in cards" :key="index" class="pack-card" :class="{ 'is-open': opened.has(index) }" :data-revealed-tier="opened.has(index) ? card.tier : undefined" :style="opened.has(index) ? undefined : { '--sealed-aura': ['#9edec27a', '#aa94edbd', '#ffc55ce8', '#f6f1ffe6'][card.tier - 1] || '#9edec27a' }" :disabled="phase !== 'ready' || busy || auto || opened.has(index)" :aria-label="opened.has(index) ? `第${index + 1}张：${card.pet.name}，${tierName(card.tier)}` : `开启第${index + 1}张卡`" @click="reveal(index)">
           <div class="pack-flip">
             <div class="pack-face pack-back" :aria-hidden="opened.has(index)"><CardBack /></div>
             <div v-if="opened.has(index)" class="pack-face pack-front" :aria-hidden="!opened.has(index)"><SpiritCard :pet="card.pet" :is-new="card.isNew" :fragments="card.fragments" /></div>
@@ -120,7 +142,7 @@ onUnmounted(() => {
           <span class="pack-number">{{ String(index + 1).padStart(2, '0') }}</span>
         </button>
       </div>
-      <footer v-if="phase !== 'sealed'" class="pack-footer"><p>逐张翻开灵契 · 可放大查看高阶卡面</p><button v-if="!complete" type="button" class="pack-skip-motion" @click="skipMotion">跳过动画，查看全部</button><button class="pack-done" :disabled="!complete" @click="finish">{{ complete ? '收下全部灵契' : '等待逐张开启' }} →</button></footer>
+      <footer v-if="phase !== 'sealed'" class="pack-footer"><p>逐张翻开灵契 · 可放大查看高阶卡面</p><button v-if="cards.length > 1 && !complete && !auto" type="button" class="pack-skip-motion pack-open-all" :disabled="busy" @click="openAll">一键全开</button><button v-if="!complete" type="button" class="pack-skip-motion" @click="skipMotion">跳过动画，查看全部</button><button class="pack-done" :disabled="!complete" @click="finish">{{ complete ? '收下全部灵契' : '等待逐张开启' }} →</button></footer>
     </section>
     <GachaAnimation v-if="activeCard" :key="activeIndex!" :tier="activeCard.tier" :tier-name="tierName(activeCard.tier)" :accent="getTier(activeCard.tier)?.bezelColor ?? 'var(--jade)'" :name="activeCard.pet.name" :pinyin="activeCard.pet.pinyin" :pet-id="activeCard.pet.id" :is-new="activeCard.isNew" :fragments="activeCard.fragments" @revealed="markRevealed" @done="endRare" />
   </Teleport>
@@ -169,4 +191,6 @@ onUnmounted(() => {
 @keyframes gacha-card-halo {0%,38%{opacity:0}64%{opacity:.8}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce) {.pack-grid,.pack-card.is-open .pack-front :deep(.spirit-card),.pack-card.is-open::after{animation:none}.pack-card.is-open::after{opacity:0}}
 
+.pack-card:not(.is-open):is(:hover,:focus-visible) .pack-back {outline:2px solid var(--sealed-aura);box-shadow:0 0 20px var(--sealed-aura);border-radius:10px}
+.pack-open-all:disabled{opacity:.45}
 </style>
