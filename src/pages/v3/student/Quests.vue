@@ -89,7 +89,7 @@
 
     <!-- 空状态 -->
     <div v-else class="empty-state">
-      <div class="empty-icon">📜</div>
+      <div v-if="!loading" class="empty-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" aria-hidden="true" focusable="false" style="width:72px;height:48px;margin:0 auto 5px;display:block"><ellipse cx="48" cy="55" rx="34" ry="3" fill="#708675" opacity=".24"/><path d="M18 47 33 29l10 11 14-17 21 24" fill="none" stroke="#768d7e" stroke-width="1.2" opacity=".55"/><path d="M28 15h39l-5 8v22H29V20Z" fill="#f6edd6" stroke="#47685d" stroke-width="1.8"/><path d="M29 15c-7 0-7 8 0 8h32M30 44c0 7-9 7-9 0s9-7 9 0h36c0 6-5 8-9 8H26" fill="none" stroke="#47685d" stroke-width="1.6"/><path d="M36 28h17m-17 5h21m-21 5h12" stroke="#557569" stroke-width="1.2" opacity=".8"/><path d="M57 34h8v8h-8z" fill="#a65345"/><path d="M59 36h4m-2-1v6" stroke="#f6edd6" stroke-width=".7"/></svg></div>
       <div class="empty-text">{{ loading ? '加载中...' : '暂无任务' }}</div>
     </div>
   </div>

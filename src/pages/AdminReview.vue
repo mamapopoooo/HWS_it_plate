@@ -167,7 +167,7 @@ const STATUS_NAME: Record<ReviewStatus, string> = {
           <span class="entry__time">{{ s.submittedAt }}</span>
         </button>
 
-        <p v-if="list.length === 0" class="rv__empty">这个分类下没有记录。</p>
+        <p v-if="list.length === 0" class="rv__empty"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 52" aria-hidden="true" focusable="false" style="width:58px;height:42px;display:block;margin:0 auto 7px"><path d="M17 15h32l8 8v20H17z" fill="#f5ead6" stroke="#587468" stroke-width="1.5"/><path d="M20 15V9h26l9 8v6M49 15v9h8M23 25h20m-20 5h14m-14 5h17" fill="none" stroke="#587468" stroke-width="1.4"/><path d="M43 29h14v14H43z" fill="#a65345" transform="rotate(-10 50 36)"/><path d="m46 36 3 3 6-6" fill="none" stroke="#fff1d7" stroke-width="1.4"/><path d="M11 46h51" stroke="#789287" opacity=".55"/></svg>这个分类下没有记录。</p>
       </aside>
 
       <!-- 详情 -->
