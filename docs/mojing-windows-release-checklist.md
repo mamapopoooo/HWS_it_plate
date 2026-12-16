@@ -75,3 +75,9 @@
 - Windows 回环用包外新合成库独立启动，健康、配置和商品目录读取通过。复制脚本完整 HTTP 回执未收回，不把本轮算作全站浏览器、登录、签名轮换或回退验收。
 
 仅本机校验，产物未上传或部署。正式放行仍需独立签名、回退、整局验收和授权。
+
+### 2026-12-16 Windows shop restart replay (source 38bcd50)
+
+- The shop restart harness passed against isolated Windows source. A committed V2 buy with a dropped response replayed the same receipt after restart without another debit; a distinct order charged once; insufficient funds and preview items made no writes.
+- A V3 archived skin rejected an old quote without a debit. The paid owner could still equip it, and ownership and equip survived restart.
+- Synthetic accounts, SQLite and a test identity adapter only. Not production signing or a two-version package rollback.
