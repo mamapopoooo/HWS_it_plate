@@ -49,7 +49,7 @@
         <div class="quick-value">{{ myPetsCount }} 只</div>
       </router-link>
       <router-link to="/student/gacha" class="quick-card">
-        <div class="quick-icon">🎋</div>
+        <div class="quick-icon"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M8 14h16l-2.5 13h-11z" fill="#e7dfbf" stroke="#374a41" stroke-width="2"/><path d="M11 14 8.6 6.1 12 5.1l2.5 8.9m2 0V4h3.7v10m.4 0 3-6.7 3.4 1.5-2.7 5.2" stroke="#374a41" stroke-width="1.9"/><path d="M14 20h4m-2-2v4" stroke="#9a4d38" stroke-width="2.1"/><path d="M6 14h20" stroke="#374a41" stroke-width="2"/></svg></div>
         <div class="quick-label">求签</div>
         <div class="quick-value">保底 {{ pityRemain }} 抽</div>
       </router-link>
