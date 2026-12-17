@@ -138,6 +138,32 @@
   orient.textContent+=' · '+humanArenaMaps[packet.scene]
   skinPicker()
  }
+ // Read-only recap: only the latest validated and committed packet, not the animation queue.
+ function updateRoundReceipt(packet,ids){
+  let panel=document.querySelector('#pvp-round-receipt')
+  if(!panel){
+   panel=document.createElement('details');panel.id='pvp-round-receipt';panel.hidden=true
+   const heading=document.createElement('summary'),list=document.createElement('ul')
+   panel.append(heading,list);arena.parentElement.querySelector('.hud-top').append(panel)
+  }
+  const [heading,list]=panel.children
+  const items=[]
+  for(const e of packet.last?.events??[]){
+   const pet=spriteFigure(ids.get(e.target))?.querySelector('.pet-name')?.textContent?.trim() || pick(ids.get(e.target))?.name
+   if(!pet)continue
+   let label,text
+   if(e.kind==='heal'){label='治疗';text='回复 '+e.amount+' 点生命'}
+   if(e.kind==='shield'){label='护盾';text='获得 '+e.amount+' 点护盾'}
+   if(e.kind==='damage'&&e.loss===0&&e.absorbed>0){label='全额吸收';text='护盾吸收 '+e.absorbed+' 点，未扣生命'}
+   if(e.kind==='damage'&&e.loss===0&&!e.absorbed){label='未扣生命';text='原因未确认'}
+   if(e.kind==='damage'&&e.loss>0){label='命中';text='失去 '+e.loss+' 点生命'+(e.absorbed?'，护盾另吸收 '+e.absorbed+' 点':'')}
+   if(!label)continue
+   const row=document.createElement('li'),tag=document.createElement('strong')
+   tag.textContent=label;row.append(tag,document.createTextNode(' · '+pet+' '+text));items.push(row)
+  }
+  heading.textContent='上回合战斗回执（'+items.length+'）'
+  list.replaceChildren(...items);panel.hidden=!items.length
+ }
  function settle(packet){
   const ids=mapFor(packet)
   for(const p of packet.pets)Object.assign(pick(ids.get(p.id)),{hp:p.hp,max:p.max,shield:p.shield})
@@ -145,6 +171,7 @@
   result=packet.outcome===null?'':packet.outcome==='draw'?'平局':packet.outcome===packet.viewer?'我方获胜':'对方获胜'
   effects={};now=null;render();layout(packet);delete arena.dataset.fxStage
   byId('round').textContent='已同步回合 '+packet.seq+' · '+(result||'正在准备第 '+turn+' 回合')
+  updateRoundReceipt(packet,ids)
   arena.dataset.committedSeq=String(packet.seq)
   arena.dataset.outcome=packet.outcome??''
   current=packet
@@ -404,7 +431,10 @@
    while(latest){
     const next=latest;latest=null
     if(compatible(next)&&next.seq<=current.seq)continue
-    if(compatible(next)&&next.seq===current.seq+1&&safeReplay(next))await replay(next)
+    if(compatible(next)&&next.seq===current.seq+1&&safeReplay(next)){
+     parent.postMessage({type:'mojing-replay-progress',seq:next.seq,playing:true},'*')
+     try{await replay(next)}finally{parent.postMessage({type:'mojing-replay-progress',seq:next.seq,playing:false},'*')}
+    }
     else log=[] // cold load or skipped round: show exact authoritative HP, never replay missing history
     settle(next)
    }

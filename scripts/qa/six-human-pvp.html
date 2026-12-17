@@ -28,7 +28,8 @@ small{display:block;color:#d1d8c9}.tag{color:#ffdf9b}#notice{min-height:1.4em}
  </section>
  <section class="panel" aria-label="回合与倒计时">
   <strong id="turn">等待连接</strong> · <span id="timer" aria-label="策略倒计时"></span>
-  <p id="locks" role="status"></p>
+  <p id="locks"></p>
+  <p id="round-feedback" role="status" aria-live="polite" aria-atomic="true" style="min-height:1.5em;font-weight:700;overflow-wrap:anywhere"></p>
   <p id="notice" role="status"></p>
   <p id="rank-receipt" class="tag" role="status" hidden></p>
   <button type="button" id="leave" hidden disabled>离开本局</button>
@@ -75,6 +76,30 @@ function options(select,entries,current){
  for(const [value,text] of entries){const option=element('option',text);option.value=value;select.append(option)}
  select.value=current
 }
+let replayingSeq=null
+function paintRoundFeedback(){
+ const marker=el('round-feedback')
+ let state='idle',text=''
+ if(view){
+  if(replayingSeq!==null&&replayingSeq===view.last?.seq){state='replaying';text='正在回放本轮行动'}
+  else if(view.outcome!==null){state='finished';text='对局已结束'}
+  else if(checkingConfirm?.turn===view.turn&&!view.own.locked){state='checking';text='正在核对确认结果'}
+  else if(view.own.locked){state='own-locked';text='你已确认，等待对方确认'}
+  else if(view.opponentLocked){state='peer-locked';text='对方已确认，轮到你确认'}
+  else if(!remaining()){state='deadline';text='回合已到时，等待更新'}
+  else if(view.last){state='next';text='上一轮已结算，可准备下一轮'}
+  else{state='waiting';text='等待双方确认'}
+ }
+ marker.dataset.state=state
+ if(marker.textContent!==text)marker.textContent=text
+}
+window.addEventListener('message',e=>{
+ const arena=el('authoritative-arena'),v=e.data
+ if(!arena||e.source!==arena.contentWindow||v?.type!=='mojing-replay-progress'||!Number.isSafeInteger(v.seq)||v.seq<1||typeof v.playing!=='boolean')return
+ if(v.playing)replayingSeq=v.seq
+ else if(replayingSeq===v.seq)replayingSeq=null
+ paintRoundFeedback()
+})
 function render(){
  if(!view)return
  el('leave').hidden=view.canLeave!==true
@@ -100,6 +125,7 @@ function render(){
  }
  if(el('locks').textContent!==locks)el('locks').textContent=locks
  const owned=view.state.pets.filter(p=>p.side===view.side&&p.hp>0)
+ paintRoundFeedback()
  el('confirm').disabled=busy||!remaining()||view.outcome!==null||view.own.locked||view.own.actions.length!==owned.length
  timer()
  const nowKey=JSON.stringify([view.turn,view.seq,view.own,busy,view.outcome])

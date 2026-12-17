@@ -139,6 +139,17 @@ try{
  const a=await snap(0),b=await snap(1);assert.deepEqual(a.last,b.last);assert.equal(a.seq,1);
  assert.equal(a.mode,'friendly');assert.equal(a.ranked,false);assert.equal(a.rewardEnabled,false);
  assert(a.last.events.some(e=>e.kind==='heal'&&e.actor==='player2'&&e.target==='player1'&&e.amount>0));
+ for(const [i,page] of pages.entries()){
+  const el=page.frameLocator('iframe').locator('#pvp-round-receipt')
+  const rec=await el.locator('summary').textContent();
+  assert(rec.includes('回执'));assert.equal(await el.getAttribute('open'),null)
+  await el.locator('summary').click()
+  assert((await el.locator('li').allTextContents()).some(x=>x.includes('全额吸收')&&x.includes('12')))
+  assert((await el.locator('li').allTextContents()).some(x=>x.includes('护盾')&&x.includes('28')))
+  assert((await el.locator('li').allTextContents()).some(x=>x.startsWith('治疗')))
+  assert(await el.evaluate(n=>n.getBoundingClientRect().right<=innerWidth))
+  await el.locator('summary').click()
+ }
  const wave=a.last.events.filter(e=>e.kind==='damage'&&e.move==='wave');
  if(luwuQA){assert.equal(wave.length,0);assert(a.last.events.some(e=>e.actor==='player0'&&e.target==='player0'&&e.kind==='shield'&&e.amount===28));}else{
  assert.equal(wave.length,3);assert.deepEqual(wave.map(e=>e.target).sort(),['enemy0','enemy1','enemy2']);

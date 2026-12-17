@@ -80,7 +80,7 @@ try{
  const {chromium}=createRequire('D:/工作/codex-tools/package.json')('playwright-core')
  const browser=await chromium.launch({channel:'msedge'})
  try{
- const pages=await Promise.all([browser.newPage(),browser.newPage()])
+ const pages=await Promise.all([browser.newPage({viewport:{width:1920,height:880},reducedMotion:'reduce'}),browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'})])
  const press=async(p,id,value)=>{
    if(value!==undefined)await p.locator('#input').fill(value)
    await p.locator('#out').evaluate(e=>e.textContent='')
@@ -103,6 +103,7 @@ try{
  async function read(p){
   return p.evaluate(async()=>await (await fetch('/pvp/snapshot')).json())
  }
+ for(const p of pages)await p.locator('#round-feedback[data-state="waiting"]').waitFor()
  let count=0,lastRequest
  for(let n=0;n<12;n++){
    for(const [i,p] of pages.entries()){
@@ -121,6 +122,18 @@ try{
      await p.locator('#confirm').click()
      const r=await response;assert.equal(r.status(),200);lastRequest=r.request().postDataJSON()
      assert.equal((await read(p)).last?.seq??0,i===0?n:n+1)
+     if(n===0&&i===0){
+      await p.locator('#round-feedback[data-state="own-locked"]').waitFor()
+      assert.equal(await p.locator('#confirm').isDisabled(),true)
+      await pages[1].locator('#round-feedback[data-state="peer-locked"]').waitFor()
+     }
+     if(n===0&&i===1){
+      await Promise.all(pages.map(async client=>{
+       await client.locator('#round-feedback[data-state="replaying"]').waitFor()
+       await client.locator('#round-feedback[data-state="next"]').waitFor()
+       assert.equal(await client.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
+      }))
+     }
    }
    count++
    const s=await read(pages[0])
