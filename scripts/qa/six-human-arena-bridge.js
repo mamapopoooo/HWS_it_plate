@@ -214,6 +214,34 @@
    if(!reduced) horn.animate([{opacity:.95},{opacity:0}],{duration:205}).finished.then(()=>horn.remove(),()=>horn.remove())
   })
  }
+ function playYingzhaoImpact(step){
+  if(step.move!=='hit'||!window.mojingYingzhaoSlots?.includes(step.actor))return
+  const hit=step.events.find(e=>e.kind==='damage'&&e.actor===step.actor&&e.loss>0)
+  const from=spriteFigure(step.actor)?.querySelector('.standee'),onto=hit&&spriteFigure(hit.target)?.querySelector('.standee')
+  if(!from||!onto)return
+  const dir=team(step.actor)==='e'?-1:1
+  if(!reduced){
+   from.querySelector('img')?.animate([{translate:'0 0'},{translate:dir*11+'px -10px',rotate:dir*-7+'deg',offset:.44},{translate:'0 0',rotate:'0deg'}],{duration:230})
+   const wind=document.createElement('span');wind.dataset.yingzhaoWind='feather'
+   wind.setAttribute('aria-hidden','true')
+   wind.style.cssText='position:absolute;inset:23% 17%;pointer-events:none;color:#b0e0c7;z-index:3'
+   wind.style.scale=dir+' 1'
+   wind.innerHTML='<svg viewBox="0 0 60 60"><path d="M2 48Q21 9 42 17l16 14M5 53Q23 18 40 22l14 13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'
+   from.append(wind)
+   wind.animate([{opacity:.85},{opacity:0}],{duration:220})
+   setTimeout(()=>wind.remove(),235)
+  }
+  requestAnimationFrame(()=>{
+   if(!onto.isConnected)return
+   const seal=document.createElement('span');seal.dataset.yingzhaoSeal=reduced?'static':'ink'
+   seal.setAttribute('aria-hidden','true')
+   seal.style.cssText='position:absolute;inset:25% 21%;pointer-events:none;color:#f4d895;z-index:3'
+   seal.innerHTML='<svg viewBox="0 0 64 64"><path d="M32 6l26 26-26 26L6 32zM32 12l20 20-20 20-20-20zM24 36q6-14 17-14-2 12-17 14z" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>'
+   onto.append(seal)
+   if(!reduced)seal.animate([{opacity:0},{opacity:1,offset:.23},{opacity:0}],{duration:235})
+   setTimeout(()=>seal.remove(),reduced?105:250)
+  })
+ }
  async function replay(packet){
   const ids=mapFor(packet)
   turn=packet.last.turn
@@ -307,6 +335,7 @@
      }
    if(hits.length)showImpact(hits,step.actor,step.move,attackStyle(step.actor,step.move),reduced)
    playZhengImpact(step)
+   playYingzhaoImpact(step)
    await frameDelay(hits.length?(reduced?130:275):kind==='heal'?(reduced?240:640):kind==='shield'?(reduced?180:420):40)
   }
  }

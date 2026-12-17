@@ -20,8 +20,10 @@ for(const n of ['V2','V3','Roster'])(await import('../../server/game/migrate-'+n
 const luwuQA=process.env.MOJING_LUWU_QA==='1';
 const bifangQA=process.env.MOJING_BIFANG_QA==='1';
 const zhengQA=process.env.MOJING_ZHENG_QA==='1';
+const yingzhaoQA=process.env.MOJING_YINGZHAO_QA==='1';
+const specialty=yingzhaoQA?'pet_yingzhao':'pet_zheng';
 const people=['qa-owned-vfx-a','qa-owned-vfx-b']
-const old=['pet_luwu','pet_baihu','pet_chiru','pet_yangyu',zhengQA?'pet_zheng':bifangQA?'pet_bifang':'pet_qinglong','pet_zhuque','pet_xuanwu','pet_yinyu']
+const old=['pet_luwu','pet_baihu','pet_chiru','pet_yangyu',zhengQA||yingzhaoQA?specialty:bifangQA?'pet_bifang':'pet_qinglong','pet_zhuque','pet_xuanwu','pet_yinyu']
 const added=['qa_owned_violet_wave_v1','qa_owned_gold_ward_v1']
 const testNames=['\u7d2b\u7535\u6f6e\u7075 \u00b7 \u6d4b\u8bd5','\u91d1\u76fe\u5b88\u7075 \u00b7 \u6d4b\u8bd5']
 const pickByAccount=people.map((_,i)=>[...old.slice(i*4,i*4+4),added[i]])
@@ -33,7 +35,7 @@ image.set('pet_chiru',{kind:'webp',bytes:readFileSync(new URL('../../scripts/qa/
 if(luwuQA)image.set('pet_luwu',{kind:'webp',bytes:readFileSync(new URL('../../public/pets/luwu/form1.webp',import.meta.url))})
 image.set('pet_baihu',{kind:'png',bytes:readFileSync(new URL('../../public/pets/baihu/form1.png',import.meta.url))})
 if(bifangQA)image.set('pet_bifang',{kind:'webp',bytes:readFileSync(new URL('./pve-art/pet-bifang-form1.webp',import.meta.url))})
-else if(zhengQA){image.set('pet_zheng',{kind:'webp',bytes:readFileSync(new URL('../../public/pets/zheng/form1.webp',import.meta.url))});if(!db.prepare("SELECT 1 FROM pets_template WHERE id='pet_zheng'").get())db.prepare("INSERT INTO pets_template(id,name,element,role,description,skills_json,image_prefix,sort_order,is_active) VALUES ('pet_zheng','Zheng','qa','qa','isolated','[]','',1000,1)").run()}
+else if(zhengQA||yingzhaoQA){image.set(specialty,{kind:'webp',bytes:readFileSync(new URL('../../public/pets/'+(yingzhaoQA?'yingzhao':'zheng')+'/form1.webp',import.meta.url))});if(!db.prepare('SELECT 1 FROM pets_template WHERE id=?').get(specialty))db.prepare("INSERT INTO pets_template(id,name,element,role,description,skills_json,image_prefix,sort_order,is_active) VALUES (?,?,'qa','qa','isolated','[]','',1000,1)").run(specialty,specialty)}
 else image.set('pet_qinglong',{kind:'png',bytes:readFileSync(new URL('../../public/pets/qinglong/form1.png',import.meta.url))})
 image.set('pet_zhuque',{kind:'png',bytes:readFileSync(new URL('../../public/pets/zhuque/form1.png',import.meta.url))})
 image.set('pet_xuanwu',{kind:'png',bytes:readFileSync(new URL('../../public/pets/xuanwu/form1.png',import.meta.url))})
@@ -115,7 +117,7 @@ try{
   await page.frameLocator('iframe').locator('#arena').evaluate(el=>{
    window.qaBifangAdds=0;window.qaZhengHorns=[]
    const observer=new MutationObserver(records=>{
-    for(const r of records)for(const node of r.addedNodes){if(node instanceof HTMLElement&&node.dataset.zhengHorn)window.qaZhengHorns.push([node.dataset.zhengHorn,node.closest('[data-public-id]')?.dataset.publicId,r.target.isConnected]);if(node instanceof HTMLElement&&node.dataset.bifangEmber==='stamp'){window.qaBifangAdds++;window.qaBifangActor=node.closest('[data-public-id]')?.dataset.publicId}}
+    for(const r of records)for(const node of r.addedNodes){if(node instanceof HTMLElement&&(node.dataset.zhengHorn||node.dataset.yingzhaoSeal))window.qaZhengHorns.push([node.dataset.zhengHorn||node.dataset.yingzhaoSeal,node.closest('[data-public-id]')?.dataset.publicId,r.target.isConnected]);if(node instanceof HTMLElement&&node.dataset.bifangEmber==='stamp'){window.qaBifangAdds++;window.qaBifangActor=node.closest('[data-public-id]')?.dataset.publicId}}
    })
    observer.observe(el,{childList:true,subtree:true})
   })
@@ -150,7 +152,7 @@ try{
  assert.equal(await pages[0].frameLocator('iframe').locator('#arena').getAttribute('data-chiru-motion-count'),'1');assert.equal(await pages[1].frameLocator('iframe').locator('#arena').getAttribute('data-chiru-motion-count'),null)
 
  assert(a.last.events.some(e=>e.kind==='damage'&&e.actor==='enemy2'&&e.loss>0))
- assert.equal(await pages[0].frameLocator('iframe').locator('#arena').getAttribute('data-qinglong-motion-count'),bifangQA||zhengQA?null:'1')
+ assert.equal(await pages[0].frameLocator('iframe').locator('#arena').getAttribute('data-qinglong-motion-count'),bifangQA||zhengQA||yingzhaoQA?null:'1')
  assert.equal(await pages[1].frameLocator('iframe').locator('#arena').getAttribute('data-qinglong-motion-count'),null)
  assert.equal(await pages[0].frameLocator('iframe').locator('#arena').getAttribute('data-luwu-motion-count'),luwuQA?'1':null)
  assert.equal(await pages[1].frameLocator('iframe').locator('#arena').getAttribute('data-luwu-motion-count'),null)
@@ -163,13 +165,13 @@ try{
   if(expected)assert.equal(await arena.evaluate(()=>window.qaBifangActor),'right-3')
   await frame.locator('[data-bifang-ember]').waitFor({state:'detached'});
   const horns=await arena.evaluate(()=>window.qaZhengHorns);
-  if(zhengQA){assert.equal(horns.length,1);assert.deepEqual(horns[0].slice(0,2),[i?'static':'ink','left-3']);await frame.locator('[data-zheng-horn]').waitFor({state:'detached'})}else assert.deepEqual(horns,[])
+  if(zhengQA||yingzhaoQA){assert.equal(horns.length,1);assert.deepEqual(horns[0].slice(0,2),[i?'static':'ink','left-3']);await frame.locator('[data-zheng-horn],[data-yingzhao-seal],[data-yingzhao-wind]').waitFor({state:'detached'})}else assert.deepEqual(horns,[])
  }
   await browser.close();browser=null;await host.close();host=await boot();
  const resumed=await snap(0);assert.equal(resumed.battleId,a.battleId);assert.deepEqual(resumed.last,a.last);
  assert.deepEqual(resumed.state.pets.map(p=>[p.id,p.skills]),a.state.pets.map(p=>[p.id,p.skills]));
  assert.deepEqual(before(),stable);assert.equal(db.prepare('SELECT total_changes()').pluck().get(),changes);
- console.log(zhengQA?'PASS Zheng: two real Windows Edge confirms and one authoritative hit, ink/static impact only after confirm, right actor to left-3, cleanup and no DB writes':bifangQA?'PASS Bifang historical art: authority-bound single-foot stamp, one ignited ember and idle cleanup / reduced motion no stamp; shared receipt unchanged':luwuQA?'PASS Luwu real portrait: authoritative own ward, nine-tail fan 1920 / static 390, other five motions and receipts preserved':'PASS Windows selected owned QA templates only: 1920/390 Edge both own palettes, six true art, owned and plain traits, both UI confirmations, ward 28 and wave x3 incl. absorb 12, reopen retains skills, zero rewards/roster DB writes')
+ console.log(yingzhaoQA?'PASS Yingzhao: two Edge confirms, authoritative hit, ink vs static seal, target and cleanup, no DB writes':zhengQA?'PASS Zheng: two real Windows Edge confirms and one authoritative hit, ink/static impact only after confirm, right actor to left-3, cleanup and no DB writes':bifangQA?'PASS Bifang historical art: authority-bound single-foot stamp, one ignited ember and idle cleanup / reduced motion no stamp; shared receipt unchanged':luwuQA?'PASS Luwu real portrait: authoritative own ward, nine-tail fan 1920 / static 390, other five motions and receipts preserved':'PASS Windows selected owned QA templates only: 1920/390 Edge both own palettes, six true art, owned and plain traits, both UI confirmations, ward 28 and wave x3 incl. absorb 12, reopen retains skills, zero rewards/roster DB writes')
 }finally{
  await browser?.close();await host?.close();db.close();
  for(const f of readdirSync(directory)){assert.match(f,/^(invites|room-[a-f0-9-]{36})\.sqlite(?:-(journal|wal|shm))?$/);unlinkSync(join(directory,f))}
