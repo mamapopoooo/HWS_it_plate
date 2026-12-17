@@ -3,7 +3,7 @@ import DB from 'better-sqlite3'
 import {randomBytes,constants,publicEncrypt,privateDecrypt,createCipheriv,createDecipheriv} from 'node:crypto'
 import {readdirSync,lstatSync,mkdirSync,readFileSync,writeFileSync,statSync} from 'node:fs'
 import {basename,isAbsolute,join} from 'node:path'
-const id='mojing-beta-cold-v1', aad=Buffer.from(id)
+const id='mojing-beta-cold-v1', aad=Buffer.from(id), done='.restore-complete'
 const limit=32*1024*1024, accounts='mojing-beta.sqlite', invites='invites.sqlite'
 const room=/^room-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.sqlite$/
 const rsa=key=>({key,padding:constants.RSA_PKCS1_OAEP_PADDING,oaepHash:'sha256',oaepLabel:aad})
@@ -29,7 +29,9 @@ export function archiveBetaCold({source,archive,publicKey,stopped=false}){
  checkDir(source)
  const dir=lstatSync(source)
  if(!dir.isDirectory()||dir.isSymbolicLink())throw Error('Unexpected beta directory')
- const entries=readdirSync(source,{withFileTypes:true})
+ const stored=readdirSync(source,{withFileTypes:true})
+ if(stored.some(e=>e.name===done))verifyBetaRestore(source)
+ const entries=stored.filter(e=>e.name!==done)
  if(entries.some(e=>!e.isFile()||e.isSymbolicLink()))throw Error('Unexpected beta source entry')
  checkNames(entries.map(e=>e.name))
  let size=0
@@ -75,6 +77,22 @@ export function restoreBetaCold({archive,target,privateKey}){
   mkdirSync(target,{mode:0o700})
   for(const [name,bytes] of ready)writeFileSync(join(target,name),bytes,{flag:'wx',mode:0o600})
   // Restore consumers must require this marker to avoid opening an interrupted publication.
-  writeFileSync(join(target,'.restore-complete'),id,{flag:'wx',mode:0o600})
+  writeFileSync(join(target,done),id,{flag:'wx',mode:0o600})
  }finally{key.fill(0);raw?.fill(0)}
+}
+
+export function verifyBetaRestore(directory){
+ checkDir(directory)
+ const folder=lstatSync(directory)
+ if(!folder.isDirectory()||folder.isSymbolicLink())throw Error('Unexpected beta directory')
+ const entries=readdirSync(directory,{withFileTypes:true})
+ if(entries.some(e=>!e.isFile()||e.isSymbolicLink()))throw Error('Unexpected beta restore entry')
+ const names=entries.map(e=>e.name).filter(n=>n!==done)
+ checkNames(names)
+ if(!entries.some(e=>e.name===done)||readFileSync(join(directory,done),'utf8')!==id)throw Error('Beta restore incomplete')
+ for(const name of names){
+  const db=new DB(join(directory,name),{readonly:true,fileMustExist:true})
+  try{checkSchema(db,name)}finally{db.close()}
+ }
+ return names.length
 }

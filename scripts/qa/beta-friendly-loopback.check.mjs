@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {generateKeyPairSync} from 'node:crypto'
 import {openBetaCollectibles} from '../../candidates/beta/beta-collectibles.mjs'
-import {archiveBetaCold,restoreBetaCold} from '../../candidates/beta/beta-cold-snapshot.mjs'
+import {archiveBetaCold,restoreBetaCold,verifyBetaRestore} from '../../candidates/beta/beta-cold-snapshot.mjs'
 import {createRequire} from 'node:module'
 import {once} from 'node:events'
 import {mkdtemp,readdir,unlink,rmdir,mkdir,readFile,writeFile} from 'node:fs/promises'
@@ -20,7 +20,7 @@ const base=await mkdtemp(join(tmpdir(),'mojing-beta-cold-fixture-'))
 const dir=join(base,'mojing-beta-data')
 await mkdir(dir)
 const restoreParent=join(base,'recovery'),target=join(restoreParent,'mojing-beta-data')
-const archive=join(base,'cold.mjenc'),bad=join(base,'bad.mjenc')
+const archive=join(base,'cold.mjenc'),bad=join(base,'bad.mjenc'),next=join(base,'next.mjenc')
 let accounts=openBetaAccounts({file:join(dir,'mojing-beta.sqlite'),enabled:true})
 const app=express()
 let origin, host,service
@@ -107,6 +107,14 @@ try{
  restoreBetaCold({archive,target,privateKey})
  assert.throws(()=>restoreBetaCold({archive,target,privateKey}),{code:'EEXIST'})
  assert.match(await readFile(join(target,'.restore-complete'),'utf8'),/^mojing-beta-cold-v1$/)
+ const marker=join(target,'.restore-complete')
+ await unlink(marker)
+ assert.throws(()=>verifyBetaRestore(target),/incomplete/)
+ await writeFile(marker,'invalid',{flag:'wx'})
+ assert.throws(()=>verifyBetaRestore(target),/incomplete/)
+ await writeFile(marker,'mojing-beta-cold-v1')
+ assert.equal(verifyBetaRestore(target),3)
+ archiveBetaCold({source:target,archive:next,publicKey,stopped:true})
  const restored=openBetaAccounts({file:join(target,'mojing-beta.sqlite'),enabled:true})
  try{assert.equal(restored.read(tokens[0]),null)}finally{restored.close()}
  const store=(name,sql)=>{
@@ -135,5 +143,5 @@ try{
   }
   await rmdir(path).catch(error=>{if(error.code!=='ENOENT')throw error})
  }
- for(const path of [archive,bad])await unlink(path).catch(error=>{if(error.code!=='ENOENT')throw error})
+ for(const path of [archive,bad,next])await unlink(path).catch(error=>{if(error.code!=='ENOENT')throw error})
  for(const path of [restoreParent,base])await rmdir(path).catch(error=>{if(error.code!=='ENOENT')throw error})}
