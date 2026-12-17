@@ -13,7 +13,7 @@ const fromRoot=path=>import(pathToFileURL(join(root,path)).href)
 const {openBetaAccounts}=await fromRoot('candidates/beta/beta-accounts.mjs')
 const {createFriendlyPvpService}=await fromRoot('candidates/friendly-pvp/friendly-pvp-service.mjs')
 const {createFriendlyRouter}=await fromRoot('candidates/friendly-pvp/friendly-http-router.mjs')
-const {renderHumanPvpBoard,projectHumanArenaFrame}=await fromRoot('scripts/qa/six-human-pvp-arena.mjs')
+const {renderHumanPvpBoard,projectHumanArenaFrame,renderHumanPvpArenaShell}=await fromRoot('scripts/qa/six-human-pvp-arena.mjs')
 const dir=await mkdtemp(join(tmpdir(),'mojing-beta-loopback-data-'))
 const accounts=openBetaAccounts({file:join(dir,'mojing-beta.sqlite'),enabled:true})
 const app=express()
@@ -61,6 +61,19 @@ try{
   if(snap.status!==200)return res.sendStatus(snap.status)
   return res.json(projectHumanArenaFrame(snap.value,{mapVersion:'human-pvp-qa-maps-v3'}))
  })
+
+ app.get('/battle',(_req,res)=>{
+  const injection="<script>(()=>{const f=window.fetch.bind(window); window.fetch=(path,opts={})=>typeof path==='string'&&path.startsWith('/pvp/')?f(path,{...opts,headers:{...(opts.headers||{}), Authorization:'Bearer '+(sessionStorage.getItem('beta')||'')}}):f(path,opts)})();</script>"
+  res.type('html').send(renderHumanPvpArenaShell().replace('<script>',injection+'<script>'))
+ })
+ app.get('/pvp/arena',(_req,res)=>res.type('html').send(renderHumanPvpBoard()))
+ app.get('/pvp/arena-state',async(req,res)=>{
+  res.set('Cache-Control','private,no-store')
+  const snap=await service.handle({method:'GET',path:'/snapshot',context:req})
+  if(snap.status!==200)return res.sendStatus(snap.status)
+  return res.json(projectHumanArenaFrame(snap.value,{mapVersion:'human-pvp-qa-maps-v3'}))
+ })
+ app.use('/pvp',createFriendlyRouter({pilotApproved:true,service,capability:({context})=>subject(context)?{status:200,value:{friendly:true}}:{status:401,value:null}}))
  host=app.listen(0,'127.0.0.1')
  await once(host,'listening')
  origin='http://127.0.0.1:'+host.address().port
@@ -83,38 +96,47 @@ try{
  const [code,room]=await press(pages[1],'accept',inv.inviteId)
  assert.equal(code,200)
  assert.deepEqual([room.ranked,room.rewardEnabled],[false,false])
- for(const [i,p] of pages.entries()){
-  await press(p,'view')
-  const arena=p.frameLocator('#rich').locator('#arena[data-committed-seq]')
-  await arena.waitFor({state:'visible'})
-  assert.equal(await arena.locator('.pet').count(),6)
-  assert.equal(await arena.locator('.side[data-pvp-relation=ally]').count(),1)
+
+ const battle=pages.map(p=>p.frameLocator('#authoritative-arena'))
+ await Promise.all(pages.map(p=>p.goto(origin+'/battle')))
+ for(const f of battle)await f.locator('#arena[data-committed-seq]').waitFor({state:'visible'})
+ async function read(p){
+  return p.evaluate(async()=>await (await fetch('/pvp/snapshot')).json())
  }
- console.log('PASS nickname entry to existing rich six-pet arena, backed by per-session live authoritative display frames')
- let count=0
+ let count=0,lastRequest
  for(let n=0;n<12;n++){
    for(const [i,p] of pages.entries()){
-     assert.equal((await press(p,'draft'))[0],200)
-     assert.equal((await press(p,'confirm'))[0],200)
-     const snap=(await press(p,'view'))[1]
-     assert.equal(snap.last?.seq??0,i===0?n:n+1)
+     const f=battle[i], side=await read(p)
+     const alive=side.state.pets.filter(x=>x.side===side.side&&x.hp>0).length
+     const own=side.side==='player'?'left':'right'
+     const actors=side.state.pets.filter(x=>x.side===side.side).map((x,j)=>[x,j+1]).filter(([x])=>x.hp>0)
+     for(const [j,[,position]] of actors.entries()){
+      await f.locator('[data-public-id="'+own+'-'+position+'"] .standee').click()
+      await f.locator('[data-skill="hit"]').click()
+      await f.locator('.side[data-pvp-relation=enemy] .standee:not(:disabled)').first().click()
+      await p.waitForFunction(async size=>(await (await fetch('/pvp/snapshot')).json()).own.actions.length===size,j+1)
+     }
+     assert.ok(alive)
+     const response=p.waitForResponse(r=>r.url().endsWith('/pvp/confirm')&&r.request().method()==='POST')
+     await p.locator('#confirm').click()
+     const r=await response;assert.equal(r.status(),200);lastRequest=r.request().postDataJSON()
+     assert.equal((await read(p)).last?.seq??0,i===0?n:n+1)
    }
    count++
-   const s=(await press(pages[0],'view'))[1]
+   const s=await read(pages[0])
    if(!s.outcome)continue
    await pages[0].reload()
-   const again=(await press(pages[0],'view'))[1]
-   assert.deepEqual(again.last,s.last)
-   assert.equal(again.outcome,s.outcome)
-   const other=(await press(pages[1],'view'))[1]
-   assert.deepEqual(other.last,s.last)
-   assert.equal((await press(pages[1],'confirm'))[0],200)
+   await battle[0].locator('#arena[data-committed-seq]').waitFor({state:'visible'})
+   assert.deepEqual((await read(pages[0])).last,s.last)
+   assert.deepEqual((await read(pages[1])).last,s.last)
+   assert.equal(await pages[1].evaluate(async payload=>(await fetch('/pvp/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})).status,lastRequest),200)
    const stored=new Sqlite(join(dir,'room-'+room.battleId+'.sqlite'),{readonly:true,fileMustExist:true})
    try{assert.equal(stored.prepare('SELECT COUNT(*) FROM round_commits').pluck().get(),count)}finally{stored.close()}
-   console.log('PASS Windows Edge two contexts, terminal, reload, repeat, '+count+' durable rounds')
+   assert.equal(count,6)
+   console.log('PASS rich arena pet, attack, target and round confirm clicks, reload and '+count+' durable receipts')
    break
  }
- assert.ok((await press(pages[0],'view'))[1].outcome)
+ assert.ok((await read(pages[0])).outcome)
  }finally{await browser.close()}}finally{
  if(host)await new Promise(resolve=>host.close(resolve))
  service?.close();accounts.close()
