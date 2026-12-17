@@ -106,6 +106,23 @@ it('checks production wallet and ranking middleware with the staged student logi
   expect(staffTrainer.trainer).toMatchObject({username:'teacher',avatar:'staff-avatar',title:'Staff title'})
   expect(staffTrainer.trainer).not.toHaveProperty('role')
 
+  const beforeLegacy=db.prepare('SELECT total_changes()').pluck().get()
+  for(const token of [undefined,changed.session]){
+   for(const [path,body] of [['/api/v2/ranking/pvp',undefined],['/api/v2/battle/pvp/match',{}]]){
+    const retired=await call(path,{token,body})
+    expect(retired.status).toBe(410)
+    expect(retired.headers.get('Cache-Control')).toBe('private, no-store')
+    expect(await retired.json()).toEqual({code:'LEGACY_PVP_RETIRED',error:'旧版排位入口已停用'})
+   }
+  }
+  expect(db.prepare('SELECT total_changes()').pluck().get()).toBe(beforeLegacy)
+  const legacyPoints=await call('/api/v2/ranking/points',{token:changed.session})
+  expect(legacyPoints.status).toBe(200)
+  expect((await legacyPoints.json()).rankings.map(x=>x.points)).toEqual([81,70])
+  const legacyClasses=await call('/api/v2/ranking/class',{token:changed.session})
+  expect(legacyClasses.status).toBe(200)
+  expect((await legacyClasses.json()).rankings).toEqual([{total_points:151,rank:1,is_me:true}])
+
   const ranking=await (await call('/api/v3/rankings/points',{token:changed.session})).json()
   expect(ranking).toEqual({rankings:[{rank:1,value:81,isMe:true,nickname:'清荷_12'},{rank:2,value:70,isMe:false}]})
   expect((await call('/api/v3/rankings/points?grade=7',{token:changed.session})).status).toBe(403)

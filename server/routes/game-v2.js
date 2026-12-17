@@ -18,6 +18,11 @@ import { createAwakenRoute } from '../utils/awakenRoute.js'
 import { createRankedAiMatchRoute, createRankedPracticeRosterCheck } from '../utils/rankedAiMatch.js'
 
 const router = Router()
+
+// Retire legacy PvP endpoints before the approved ranked host is available.
+const retiredLegacyPvp = (_req,res) => res.set('Cache-Control','private, no-store').status(410).json({
+  code:'LEGACY_PVP_RETIRED', error:'旧版排位入口已停用',
+})
 // DEV-only: fixed roster, never writes official scores, rewards or results.
 if (process.env.NODE_ENV !== 'production' && process.env.PET_GARDEN_RANKED_PRACTICE === '1') {
   const practiceTeam = ['pet_qinglong','pet_zhuque','pet_yinyu']
@@ -366,39 +371,7 @@ router.post('/battle/pve/start', authMiddleware, (req, res) => {
 })
 
 // 开始PVP匹配
-router.post('/battle/pvp/match', authMiddleware, (req, res) => {
-  const season = db.prepare('SELECT * FROM seasons WHERE is_active = 1').get()
-  if (!season) {
-    return res.status(400).json({ error: '当前无活跃赛季' })
-  }
-
-  const playerRank = db.prepare('SELECT * FROM pvp_rankings WHERE user_id = ? AND season_id = ?').get(req.userId, season.id)
-  if (!playerRank) {
-    return res.status(400).json({ error: '未参加本赛季PVP' })
-  }
-
-  // 查找匹配对手（±200分）
-  const candidates = db.prepare(`
-    SELECT * FROM pvp_rankings
-    WHERE season_id = ? AND user_id != ?
-    AND ABS(points - ?) <= 200
-    ORDER BY RANDOM()
-    LIMIT 1
-  `).all(season.id, req.userId, playerRank.points)
-
-  if (candidates.length === 0) {
-    return res.status(404).json({ error: '未找到匹配对手' })
-  }
-
-  const opponent = candidates[0]
-  res.json({
-    opponent: {
-      userId: opponent.user_id,
-      points: opponent.points,
-      tier: opponent.tier
-    }
-  })
-})
+router.post('/battle/pvp/match', retiredLegacyPvp)
 
 // 班级战信息
 router.get('/battle/class/info', authMiddleware, (req, res) => {
@@ -757,20 +730,7 @@ router.get('/ranking/points', authMiddleware, (req, res) => {
   res.json({ rankings })
 })
 
-router.get('/ranking/pvp', authMiddleware, (req, res) => {
-  const viewer = legacyRankingViewer(req, res)
-  if (!viewer) return
-  const season = db.prepare('SELECT id,name FROM seasons WHERE is_active = 1').get()
-  if (!season) return res.json({ rankings: [] })
-  const rankings = db.prepare(`
-    SELECT u.id, pr.points, pr.tier, pr.wins, pr.losses,
-           RANK() OVER (ORDER BY pr.points DESC) AS rank
-    FROM pvp_rankings pr JOIN users u ON pr.user_id = u.id
-    WHERE pr.season_id = ? AND u.role = 'student' AND COALESCE(u.is_guest,0) = 0 AND u.grade = ?
-    ORDER BY pr.points DESC,u.id LIMIT 100
-  `).all(season.id,viewer.grade).map(({id,points,tier,wins,losses,rank}) => ({ points,tier,wins,losses,rank,is_me: id === req.userId }))
-  res.json({ rankings, season: season.name })
-})
+router.get('/ranking/pvp', retiredLegacyPvp)
 
 router.get('/ranking/class', authMiddleware, (req, res) => {
   const viewer = legacyRankingViewer(req, res)
