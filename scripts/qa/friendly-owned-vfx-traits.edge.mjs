@@ -28,6 +28,7 @@ const original=[...old,...added].map((id,i)=>{const ids=['p3','p1','e1','p2','e2
 const image=new Map(original.map(([id,k])=>{const [,kind,text]=sprites[k].url.match(/^data:image\/(png|webp);base64,(.+)$/);return [id,{kind,bytes:Buffer.from(text,'base64')}] }))
 image.set('pet_baihu',{kind:'png',bytes:readFileSync(new URL('../../public/pets/baihu/form1.png',import.meta.url))})
 image.set('pet_zhuque',{kind:'png',bytes:readFileSync(new URL('../../public/pets/zhuque/form1.png',import.meta.url))})
+image.set('pet_xuanwu',{kind:'png',bytes:readFileSync(new URL('../../public/pets/xuanwu/form1.png',import.meta.url))})
 for(const [i,id] of added.entries()){
  db.prepare("INSERT INTO pets_template(id,name,element,role,description,skills_json,image_prefix,sort_order,is_active) VALUES (?,?,'qa','qa','isolated synthetic only','[]','',1000,1)").run(id,testNames[i])
 }
@@ -42,17 +43,17 @@ const catalog=new Map([...image.keys()].map(t=>[t,{name:db.prepare('SELECT name 
 const before=()=>['users','pets_template','player_pets','pvp_rankings','game_points_records'].map(t=>db.prepare('SELECT * FROM '+t+' ORDER BY rowid').all())
 const stable=before(),changes=db.prepare('SELECT total_changes()').pluck().get()
 const policy={ruleVersion:'local-qa-owned-vfx-v1',profiles:new Map([
- ...old.map((t,i)=>[t,{approved:true,version:'local-hit-fixture',hp:41+i,speed:50+i,skills:['hit']}]),
+ ...old.map((t,i)=>[t,{approved:true,version:'local-hit-fixture',hp:t==='pet_xuanwu'?45:41+i,speed:t==='pet_xuanwu'?52:50+i,skills:t==='pet_xuanwu'?['hit','ward']:['hit']}]),
  ...added.map((t,i)=>[t,{approved:true,version:'local-fx-fixture',hp:45,speed:52,skills:['hit',i?'ward':'wave']}]),
 ])}
 const lookup=createHumanAdmissionLookup(db,{mode:'friendly',policy})
 const team=(i,list)=>list.map(n=>people[i]+'-'+n)
-const picked=[team(0,[4,1,2]),team(1,[4,1,2])]
+const picked=[team(0,[4,1,2]),team(1,[2,1,0])]
 assert.equal(lookup(people[0],[picked[1][0],...picked[0].slice(1)]),null)
 assert.equal(lookup(people[1],[picked[0][0],...picked[1].slice(1)]),null)
 for(let i=0;i<2;i++){
- assert(lookup(people[i],team(i,[0,1,2])).pets.every(p=>p.skills.join()==='hit'))
- const admitted=lookup(people[i],picked[i]);assert.equal(admitted.pets[0].template,added[i]);assert.deepEqual(admitted.pets[0].skills,['hit',i?'ward':'wave'])
+ assert(lookup(people[i],team(i,i?[0,1,3]:[0,1,2])).pets.every(p=>p.skills.join()==='hit'))
+ const admitted=lookup(people[i],picked[i]);assert.equal(admitted.pets[0].template,i?'pet_xuanwu':added[i]);assert.deepEqual(admitted.pets[0].skills,['hit',i?'ward':'wave'])
  assert(admitted.pets.slice(1).every(p=>p.skills.join()==='hit'))
 }
 // Same authoritative roster lookup for both participants; no client selects a skill catalogue.
@@ -127,6 +128,8 @@ try{
  assert.equal(await pages[1].frameLocator('iframe').locator('#arena').getAttribute('data-baihu-motion-count'),null)
  assert.equal(await pages[0].frameLocator('iframe').locator('#arena').getAttribute('data-zhuque-motion-count'),'1')
  assert.equal(await pages[1].frameLocator('iframe').locator('#arena').getAttribute('data-zhuque-motion-count'),null)
+ assert.equal(await pages[0].frameLocator('iframe').locator('#arena').getAttribute('data-xuanwu-motion-count'),'1')
+ assert.equal(await pages[1].frameLocator('iframe').locator('#arena').getAttribute('data-xuanwu-motion-count'),null)
  await browser.close();browser=null;await host.close();host=await boot();
  const resumed=await snap(0);assert.equal(resumed.battleId,a.battleId);assert.deepEqual(resumed.last,a.last);
  assert.deepEqual(resumed.state.pets.map(p=>[p.id,p.skills]),a.state.pets.map(p=>[p.id,p.skills]));

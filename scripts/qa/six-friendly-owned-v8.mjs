@@ -70,7 +70,7 @@ export function createOwnedFriendlyV8Views({catalog,readPortrait}={}){
    }
    const baihuSlots=slots.filter((_,i)=>binding.displaySpecies[i]==='pet_baihu')
    board=replaceOne(board,/^\/\/ Runs only in the isolated V8 replay document\.[^\n]*$/gm,
-    'window.mojingBaihuSlots='+JSON.stringify(baihuSlots)+';window.mojingZhuqueSlots='+JSON.stringify(slots.filter((_,i)=>binding.displaySpecies[i]==='pet_zhuque'))+';')
+    'window.mojingBaihuSlots='+JSON.stringify(baihuSlots)+';window.mojingZhuqueSlots='+JSON.stringify(slots.filter((_,i)=>binding.displaySpecies[i]==='pet_zhuque'))+';window.mojingXuanwuSlots='+JSON.stringify(slots.filter((_,i)=>binding.displaySpecies[i]==='pet_xuanwu'))+';')
    const initial=rows.map(({name},i)=>[slots[i],name,80,80,40,'#E5DFC9','cat'])
    return replaceOne(replaceOne(board,/const initial=\[[\s\S]*?\];/g,'const initial='+JSON.stringify(initial)+';'),
     /^const sprites=.+;$/gm,'const sprites='+JSON.stringify(sprites)+';')

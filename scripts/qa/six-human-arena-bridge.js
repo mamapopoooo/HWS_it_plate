@@ -216,6 +216,13 @@
      arena.dataset.zhuqueMotionCount=String(Number(arena.dataset.zhuqueMotionCount||0)+1)
     }
    }
+   if(!reduced&&window.mojingXuanwuSlots?.includes(step.actor)&&step.events.some(e=>e.kind==='shield'&&e.actor===step.actor&&e.target===step.actor)){
+    const img=spriteFigure(step.actor)?.querySelector('.standee img')
+    if(typeof img?.animate==='function'){
+     img.animate([{scale:'1',translate:'0 0',filter:'none'},{scale:'1.09 .82',translate:'0 8px',filter:'drop-shadow(0 7px 4px #275852)'},{scale:'1.04 .93',translate:'0 4px',filter:'drop-shadow(0 9px 10px #67c5b2)'},{scale:'1',translate:'0 0',filter:'none'}],{duration:375,easing:'steps(3,end)'})
+     arena.dataset.xuanwuMotionCount=String(Number(arena.dataset.xuanwuMotionCount||0)+1)
+    }
+   }
    if(hits.length)showImpact(hits,step.actor,step.move,attackStyle(step.actor,step.move),reduced)
    await frameDelay(hits.length?(reduced?130:275):kind==='heal'?(reduced?240:640):kind==='shield'?(reduced?180:420):40)
   }
