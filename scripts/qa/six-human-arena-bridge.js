@@ -223,6 +223,22 @@
      arena.dataset.xuanwuMotionCount=String(Number(arena.dataset.xuanwuMotionCount||0)+1)
     }
    }
+   if(!reduced&&window.mojingChiruSlots?.includes(step.actor)){
+    const img=spriteFigure(step.actor)?.querySelector('.standee img')
+    const healed=[...new Set(step.events.filter(e=>e.kind==='heal'&&e.actor===step.actor&&e.amount>0).map(e=>e.target))]
+    if(healed.length&&typeof img?.animate==='function'){
+     img.animate([{transform:'translateY(0) rotate(0deg)'},{transform:'translateY(-12px) rotate(-9deg)'},{transform:'translateY(-5px) rotate(11deg)'},{transform:'translateY(0) rotate(0deg)'}],{duration:570,easing:'ease-in-out'})
+     for(const id of healed){
+      const target=spriteFigure(id)?.querySelector('.standee')
+      if(!target)continue
+      const ring=document.createElement('span')
+      ring.style.cssText='position:absolute;left:50%;bottom:8%;width:62%;height:17%;border:2px solid #7df1ab;border-radius:50%;box-shadow:0 0 12px #46cf88;pointer-events:none;z-index:3'
+      target.append(ring)
+      ring.animate([{transform:'translate(-50%,0) scale(.65)',opacity:.25},{transform:'translate(-50%,-28px) scale(1.15)',opacity:.9},{transform:'translate(-50%,-48px) scale(1.4)',opacity:0}],{duration:520}).finished.then(()=>ring.remove(),()=>ring.remove())
+     }
+     arena.dataset.chiruMotionCount=String(Number(arena.dataset.chiruMotionCount||0)+1)
+    }
+   }
    if(hits.length)showImpact(hits,step.actor,step.move,attackStyle(step.actor,step.move),reduced)
    await frameDelay(hits.length?(reduced?130:275):kind==='heal'?(reduced?240:640):kind==='shield'?(reduced?180:420):40)
   }
