@@ -26,6 +26,7 @@ const v8=readFileSync(new URL('../../docs/previews/mojing-six-tactics-v8.html',i
 const sprites=JSON.parse(v8.match(/^const sprites=(.+);$/m)[1])
 const original=[...old,...added].map((id,i)=>{const ids=['p3','p1','e1','p2','e2','e2','p3','e3','p2','e3'];return [id,ids[i]]})
 const image=new Map(original.map(([id,k])=>{const [,kind,text]=sprites[k].url.match(/^data:image\/(png|webp);base64,(.+)$/);return [id,{kind,bytes:Buffer.from(text,'base64')}] }))
+image.set('pet_baihu',{kind:'png',bytes:readFileSync(new URL('../../public/pets/baihu/form1.png',import.meta.url))})
 for(const [i,id] of added.entries()){
  db.prepare("INSERT INTO pets_template(id,name,element,role,description,skills_json,image_prefix,sort_order,is_active) VALUES (?,?,'qa','qa','isolated synthetic only','[]','',1000,1)").run(id,testNames[i])
 }
@@ -121,6 +122,8 @@ try{
  assert(wave.some(e=>e.target==='enemy0'&&e.loss===0&&e.absorbed===12));
  assert(a.last.events.some(e=>e.actor==='enemy0'&&e.target==='enemy0'&&e.kind==='shield'&&e.amount===28));
  for(const page of pages)await page.frameLocator('iframe').locator('#arena[data-committed-seq="1"]').waitFor();
+ assert.equal(await pages[0].frameLocator('iframe').locator('#arena').getAttribute('data-baihu-motion-count'),'1')
+ assert.equal(await pages[1].frameLocator('iframe').locator('#arena').getAttribute('data-baihu-motion-count'),null)
  await browser.close();browser=null;await host.close();host=await boot();
  const resumed=await snap(0);assert.equal(resumed.battleId,a.battleId);assert.deepEqual(resumed.last,a.last);
  assert.deepEqual(resumed.state.pets.map(p=>[p.id,p.skills]),a.state.pets.map(p=>[p.id,p.skills]));

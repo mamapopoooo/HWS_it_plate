@@ -174,6 +174,22 @@
    return expected.hp===p.hp&&expected.max===p.max&&(expected.shield===p.shield||packet.outcome===null&&p.shield===0)
   })
  }
+
+ function playBaihuPose(actor){
+  const figure=spriteFigure(actor)
+  const image=figure?.querySelector('.standee img')
+  if(reduced||!Image.prototype.decode||typeof image?.animate!=='function'||!window.mojingBaihuSlots?.includes(actor))return
+  const d=actor.startsWith('p')?1:-1
+  image.animate([
+   {translate:'0 0',rotate:'0deg',scale:'1 1'},
+   {translate:(d*17)+'px -4px',rotate:(d*6)+'deg',scale:'1.07 .95'},
+   {translate:(d*24)+'px -12px',rotate:(-d*13)+'deg',scale:'.96 1.05'},
+   {translate:(d*34)+'px 1px',rotate:(d*13)+'deg',scale:'1.12 .93'},
+   {translate:(d*12)+'px 0',rotate:(d*5)+'deg',scale:'.98 1'},
+   {translate:'0 0',rotate:'0deg',scale:'1 1'}
+  ],{duration:255,easing:'steps(5,end)'})
+  arena.dataset.baihuMotionCount=String(Number(arena.dataset.baihuMotionCount||0)+1)
+ }
  async function replay(packet){
   const ids=mapFor(packet)
   turn=packet.last.turn
@@ -191,6 +207,7 @@
    const hits=step.events.filter(e=>e.kind==='damage').map(e=>e.target)
    const kind=step.events[0].kind
    arena.dataset.fxStage=hits.length?'impact':'resolve'
+   if(hits.length&&step.move==='hit')playBaihuPose(step.actor)
    if(hits.length)showImpact(hits,step.actor,step.move,attackStyle(step.actor,step.move),reduced)
    await frameDelay(hits.length?(reduced?130:275):kind==='heal'?(reduced?240:640):kind==='shield'?(reduced?180:420):40)
   }
