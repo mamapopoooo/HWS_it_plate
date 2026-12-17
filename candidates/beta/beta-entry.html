@@ -1,14 +1,46 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>墨境 · 班级内测</title><style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#e9e5da;color:#292d29;font:17px system-ui,sans-serif;padding:1rem}main{width:min(28rem,100%);padding:clamp(1.2rem,5vw,2.4rem);background:#f9f5ec;border:1px solid #c5c1b1;border-radius:1rem}h1{font-family:serif}small{color:#4d6257}label,input,button{display:block;width:100%;margin:.6rem 0}input,button{font:inherit;padding:.7rem;border:1px solid #607468;border-radius:.45rem}button{background:#356655;color:#fff}a{color:#284f42}#notice{min-height:1.5em;color:#963c30}
-</style><main><small>墨境 · 班级内测</small><h1>起个昵称，来切磋</h1><p>不用学号或密码。昵称会显示给同学，请不要填写真实姓名。</p><form id="join-form"><label for="nickname">你的昵称</label><input id="nickname" required maxlength="18" autocomplete="off" aria-describedby="hint"><small id="hint">2–18 个字，可用汉字、字母、数字、短横线或下划线。</small><button type="submit">开始体验</button></form><p id="notice" role="status"></p><a href="/friendly-preview">返回本浏览器的对战预览</a></main><script>
+</style><main><small>墨境 · 班级内测</small><h1>起个昵称，来切磋</h1><p>不用学号或密码。昵称会显示给同学，请不要填写真实姓名。</p><section id="current" hidden><p>正在使用：<strong id="current-name"></strong></p><a href="/friendly-preview">继续体验</a><button type="button" id="sign-out" aria-describedby="logout-note">退出本机内测</button><p id="logout-note"><small>换人前请先退出。退出后宠物和皮肤仍会保留，但目前不能用相同昵称重新登录。</small></p></section><form id="join-form" hidden><label for="nickname">你的昵称</label><input id="nickname" required maxlength="18" autocomplete="off" aria-describedby="hint"><small id="hint">2–18 个字，可用汉字、字母、数字、短横线或下划线。</small><button type="submit">开始体验</button></form><p id="notice" role="status"></p></main><script>
 const form=document.querySelector('form'),notice=document.querySelector('#notice'),input=document.querySelector('#nickname'),button=form.querySelector('button')
 form.addEventListener('submit',async e=>{
- e.preventDefault();button.disabled=true;notice.textContent='正在进入……'
+ e.preventDefault();if(sessionStorage.getItem('beta')){await checkSession();return}button.disabled=true;notice.textContent='正在进入……'
  try{
   const res=await fetch('/beta/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nickname:input.value})})
   const data=await res.json().catch(()=>null)
   if(res.status===201&&typeof data?.token==='string'){sessionStorage.setItem('beta',data.token);location.assign('/friendly-preview');return}
   notice.textContent=data?.code==='NICKNAME_UNAVAILABLE'?'这个昵称已经有人用了，换一个试试。':data?.code==='INVALID_NICKNAME'?'昵称格式不对，请参考上面的说明。':'暂时不能进入。请检查内测是否开放。'
  }catch{notice.textContent='连接失败，请稍后重试。'}finally{button.disabled=false}
+})
+const current=document.querySelector('#current'), currentName=document.querySelector('#current-name'), logout=document.querySelector('#sign-out')
+const bearer=token=>({Authorization:'Bearer '+token})
+let expectation=0
+async function checkSession(){
+ const check=++expectation,token=sessionStorage.getItem('beta')
+ current.hidden=true;form.hidden=Boolean(token)
+ if(!token)return
+ try{
+  const res=await fetch('/beta/me',{headers:bearer(token),cache:'no-store'})
+  if(res.status===401&&check===expectation&&sessionStorage.getItem('beta')===token){
+   sessionStorage.removeItem('beta');form.hidden=false;return
+  }
+  if(!res.ok)throw Error()
+  const {account}=await res.json()
+  if(check!==expectation||sessionStorage.getItem('beta')!==token)return
+  if(typeof account?.nickname!=='string')throw Error()
+  currentName.textContent=account.nickname;current.hidden=false;notice.textContent=''
+ }catch{if(check===expectation)notice.textContent='暂时无法确认身份，请刷新重试。换人前请退出。'}
+}
+window.addEventListener('pageshow',checkSession)
+logout.addEventListener('click',async()=>{
+ const token=sessionStorage.getItem('beta')
+ if(!token){await checkSession();return}
+ logout.disabled=true
+ try{
+  const res=await fetch('/beta/logout',{method:'POST',headers:bearer(token),cache:'no-store'})
+  if(res.status!==204)throw Error()
+  ++expectation
+  if(sessionStorage.getItem('beta')===token)sessionStorage.removeItem('beta')
+  location.replace('/')
+ }catch{notice.textContent='未能退出。换人前请重试。'}finally{logout.disabled=false}
 })
 </script></html>

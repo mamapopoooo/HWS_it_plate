@@ -18,6 +18,7 @@ export function openBetaAccounts({file,enabled=false,now=Date.now}={}){
     })()
     const insert=db.prepare('INSERT INTO beta_account VALUES (?,?,?,?,?)')
     const lookup=db.prepare('SELECT id,nickname,expires_at FROM beta_account WHERE session_hash=?')
+    const revoke=db.prepare('UPDATE beta_account SET session_hash=? WHERE session_hash=? AND expires_at>?')
     return {
       close:()=>db.close(),
       join(input){
@@ -28,6 +29,10 @@ export function openBetaAccounts({file,enabled=false,now=Date.now}={}){
         try{insert.run(id,nickname,nickname.toLowerCase(),digest(token),expiresAt)}
         catch(error){if(error.code==='SQLITE_CONSTRAINT_UNIQUE'&&error.message.includes('beta_account.nickname_key'))return {code:'NICKNAME_UNAVAILABLE'};throw error}
         return {account:{id,nickname},token,expiresAt}
+      },
+      signOut(token){
+        if(typeof token!=='string'||!/^mb1_[A-Za-z0-9_-]{43}$/.test(token))return false
+        return revoke.run(digest(randomBytes(32).toString('base64url')),digest(token),now()).changes===1
       },
       read(token){
         if(typeof token!=='string'||!/^mb1_[A-Za-z0-9_-]{43}$/.test(token))return null
