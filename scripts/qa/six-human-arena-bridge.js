@@ -208,6 +208,14 @@
    const kind=step.events[0].kind
    arena.dataset.fxStage=hits.length?'impact':'resolve'
    if(hits.length&&step.move==='hit')playBaihuPose(step.actor)
+   if(hits.length&&step.move==='hit'&&!reduced&&window.mojingZhuqueSlots?.includes(step.actor)){
+    const img=spriteFigure(step.actor)?.querySelector('.standee img')
+    const d=step.actor.startsWith('p')?1:-1
+    if(typeof img?.animate==='function'){
+     img.animate([{translate:'0 0',filter:'none',rotate:'0deg',scale:'1'},{translate:'0 -17px',rotate:(-d*15)+'deg',scale:'1.2 1.1',filter:'drop-shadow(0 0 6px #f8b248)'},{translate:d*31+'px -3px',rotate:d*29+'deg',scale:'.88 1.14',filter:'drop-shadow('+(-d*13)+'px -5px 6px #ec5022) drop-shadow(0 0 8px #ffb336)'},{translate:'0 0',filter:'none',rotate:'0deg',scale:'1'}],{duration:265,easing:'steps(4,end)'})
+     arena.dataset.zhuqueMotionCount=String(Number(arena.dataset.zhuqueMotionCount||0)+1)
+    }
+   }
    if(hits.length)showImpact(hits,step.actor,step.move,attackStyle(step.actor,step.move),reduced)
    await frameDelay(hits.length?(reduced?130:275):kind==='heal'?(reduced?240:640):kind==='shield'?(reduced?180:420):40)
   }
