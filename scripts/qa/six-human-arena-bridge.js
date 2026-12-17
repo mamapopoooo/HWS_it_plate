@@ -190,6 +190,30 @@
   ],{duration:255,easing:'steps(5,end)'})
   arena.dataset.baihuMotionCount=String(Number(arena.dataset.baihuMotionCount||0)+1)
  }
+ function playZhengImpact(step){
+  if(step.move!=='hit'||!window.mojingZhengSlots?.includes(step.actor))return
+  const hit=step.events.find(e=>e.kind==='damage'&&e.actor===step.actor&&e.loss>0)
+  const source=spriteFigure(step.actor)?.querySelector('.standee'),target=hit&&spriteFigure(hit.target)?.querySelector('.standee')
+  if(!source||!target)return
+  if(!reduced){
+   const braid=document.createElement('span')
+   braid.style.cssText='position:absolute;inset:25% 22%;color:#e8c991;pointer-events:none;z-index:3'
+   braid.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M2 10Q25 4 58 36M2 20Q25 10 58 36M2 31Q25 21 58 36M2 42Q25 32 58 36M2 53Q25 43 58 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+   source.append(braid)
+   setTimeout(()=>braid.remove(),220)
+   braid.animate([{opacity:.65},{opacity:0}],{duration:205}).finished.then(()=>braid.remove(),()=>braid.remove())
+  }
+  requestAnimationFrame(()=>{
+   if(!target.isConnected)return
+   const horn=document.createElement('span');horn.dataset.zhengHorn=reduced?'static':'ink';horn.setAttribute('aria-hidden','true')
+   horn.style.cssText='position:absolute;inset:24% 21%;pointer-events:none;z-index:3;color:#ffdb91'
+   horn.innerHTML='<svg viewBox="0 0 64 64"><path d="M8 14Q27 21 58 32Q25 41 8 50L24 32Z" stroke="currentColor" stroke-width="3" fill="#aa553c"/></svg>'
+   if(team(step.actor)==='e')horn.style.scale='-1 1'
+   target.append(horn)
+   setTimeout(()=>horn.remove(),reduced?105:220)
+   if(!reduced) horn.animate([{opacity:.95},{opacity:0}],{duration:205}).finished.then(()=>horn.remove(),()=>horn.remove())
+  })
+ }
  async function replay(packet){
   const ids=mapFor(packet)
   turn=packet.last.turn
@@ -282,6 +306,7 @@
       }
      }
    if(hits.length)showImpact(hits,step.actor,step.move,attackStyle(step.actor,step.move),reduced)
+   playZhengImpact(step)
    await frameDelay(hits.length?(reduced?130:275):kind==='heal'?(reduced?240:640):kind==='shield'?(reduced?180:420):40)
   }
  }
