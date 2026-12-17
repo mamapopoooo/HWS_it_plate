@@ -12,12 +12,13 @@ const reads=new Set(['/inbox','/snapshot'])
 // This factory is not mounted. Its adapters must be provided by the same-origin app.
 // lookupSubject receives host request context; nothing in body can select an actor.
 export function createFriendlyPvpService({
- enabled=false, directory, mapVersion, lookupSubject, canPlay, lookupContact, readOwnRoster, allowOrigin, allowNewRoom, approvedDisplay=null,
+ enabled=false, directory, mapVersion, lookupSubject, canPlay, lookupContact, readOwnRoster, allowOrigin, allowNewRoom, approvedDisplay=null, allowNewAction,
 }={}){
  if(enabled!==true||typeof directory!=='string'||!isAbsolute(directory)||typeof mapVersion!=='string'||!mapVersion||
   [lookupSubject,canPlay,lookupContact,readOwnRoster,allowOrigin].some(fn=>typeof fn!=='function'))
   throw Error('Friendly service not configured')
  if(allowNewRoom!==undefined&&typeof allowNewRoom!=='function')throw Error('Friendly pair provider is invalid')
+ if(allowNewAction!==undefined&&typeof allowNewAction!=='function')throw Error('Friendly action policy is invalid')
  if(approvedDisplay!==null&&(!(approvedDisplay.catalog instanceof Map)||!(approvedDisplay.variants instanceof Map)||typeof approvedDisplay.available!=='function'))
   throw Error('Trusted friendly display catalogue required')
  const idSafe=x=>typeof x==='string'&&/^[a-z0-9_-]{1,64}$/i.test(x)
@@ -92,6 +93,9 @@ export function createFriendlyPvpService({
    if(!permitted(actor))return reply(403,{code:'FRIENDLY_NOT_ALLOWED'})
    if(method==='POST'&&await allowOrigin(context)!==true)return reply(403,{code:'ORIGIN_REJECTED'})
    if(!permitted(actor))return reply(403,{code:'FRIENDLY_NOT_ALLOWED'})
+   // After authentication/origin awaits, immediately before synchronous service dispatch.
+   if(method==='POST'&&allowNewAction!==undefined&&allowNewAction(actor)!==true)
+    return reply(403,{code:'MOJING_CLASS_CLOSED'})
    if(path==='/inbox')return reply(200,{invites:invites.inbox(actor),latestBattleId:invites.latestAdmission(actor)?.battle??null})
    if(path==='/invite')return invites.send(actor,body)
    if(path==='/reject')return invites.reject(actor,body)
