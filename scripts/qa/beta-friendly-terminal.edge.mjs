@@ -122,6 +122,18 @@ try{
      await p.locator('#confirm').click()
      const r=await response;assert.equal(r.status(),200);lastRequest=r.request().postDataJSON()
      assert.equal((await read(p)).last?.seq??0,i===0?n:n+1)
+     if(n===1&&i===0){
+      const before=await read(p), peerBefore=await read(pages[1])
+      assert.equal(before.own.locked,true);assert.equal(peerBefore.opponentLocked,true)
+      await p.reload()
+      await f.locator('#arena[data-committed-seq="1"]').waitFor({state:'visible'})
+      await p.locator('#round-feedback[data-state="own-locked"]').waitFor()
+      assert.equal(await p.locator('#confirm').isDisabled(),true)
+      const after=await read(p),peerAfter=await read(pages[1])
+      assert.deepEqual([after.battleId,after.turn,after.last,after.state,after.own],[before.battleId,before.turn,before.last,before.state,before.own])
+      assert.deepEqual([peerAfter.turn,peerAfter.last,peerAfter.opponentLocked],[peerBefore.turn,peerBefore.last,true])
+      console.log('PASS round two reload preserves locked choices and first receipt; peer still sees same round')
+     }
      if(n===0&&i===0){
       await p.locator('#round-feedback[data-state="own-locked"]').waitFor()
       assert.equal(await p.locator('#confirm').isDisabled(),true)
