@@ -159,11 +159,13 @@ async function read(){
  }catch{el('notice').textContent=checkingConfirm?confirmUnknown:'连接中断，正在重连。'}
  finally{polling=false}
 }
+const seasonChangedNotice='赛季已切换，原排队已结束。请重新确认阵容后排队。'
 async function readQueue(){
  const response=await fetch('/pvp/queue');if(!response.ok)return
  const data=await response.json();queuedTeam=data.teamPetIds??[]
  const validClock=Number.isSafeInteger(data.expiresAt)&&Number.isSafeInteger(data.serverNow)
  const noBot=data.reason==='NO_EQUIVALENT_AI'
+ const seasonChanged=data.reason==='SEASON_CHANGED'
  const waiting=data.status==='waiting'||(noBot&&validClock&&data.expiresAt>data.serverNow)
  el('queue').hidden=false
  if(waiting&&validClock){
@@ -176,6 +178,7 @@ async function readQueue(){
  el('cancel').hidden=!waiting;el('cancel').disabled=queueBusy
  const statusText=waiting?(noBot?'正在等待同段真人，目前没有对等 AI。':data.mirrorEnabled?'正在等待同段真人，到点可由同段玩家镜像补位。':data.fallbackEnabled?'正在等待同段真人。仅高 Rank 且有对等 AI 时才可能补位。':'正在等待同段真人，不会补 AI。'):
   data.status==='matched'?'匹配成功，正在进入房间。':
+  seasonChanged?seasonChangedNotice:
   data.reason==='QUEUE_EXPIRED'||noBot?'匹配已超时，未找到同段对手。可重新排队。':'尚未排队'
  if(el('queue-status').textContent!==statusText)el('queue-status').textContent=statusText
 }
@@ -184,7 +187,8 @@ async function queueChange(cancel){
  queueBusy=true;el('join').disabled=true;el('cancel').disabled=true
  try {
   const response=await fetch(cancel?'/pvp/queue/cancel':'/pvp/queue',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cancel?{}:{teamPetIds:queuedTeam})})
-  el('notice').textContent=response.ok?(cancel?'已取消排队。':''):'暂时不能匹配，请核对可用阵容。'
+  const result=response.ok?null:await response.json().catch(()=>null)
+  el('notice').textContent=response.ok?(cancel?'已取消排队。':''):result?.code==='SEASON_CHANGED'?seasonChangedNotice:'暂时不能匹配，请核对可用阵容。'
  }catch{el('notice').textContent='连接中断，正在重连。'}
  finally {queueBusy=false;await read()}
 }
