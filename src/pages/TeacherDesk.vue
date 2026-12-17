@@ -896,4 +896,27 @@ function back() {
     padding: 12px;
   }
 }
+/* Paper hierarchy and compact, touch-friendly classroom controls. */
+.td__head { margin: 16px clamp(12px,3vw,32px) 0; padding: clamp(14px,2.5vw,25px); border: 1px solid var(--line); border-top: 2px solid var(--cinnabar); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-paper); }
+.td__title { min-width: 0; overflow-wrap: anywhere; }
+.td__title h1 { font-size: clamp(24px,3.5vw,34px); line-height: 1.3; }
+.td__title p { margin-top: 5px; font-size: 13px; }
+.td__stats { flex-wrap: wrap; flex: 1 0 100%; margin-left: 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.td__stat { border-color: var(--line); min-width: 0; max-width: 100%; white-space: normal; }
+.td__class,.td__head button { min-height: 40px; }
+.td__classes { padding: 14px clamp(12px,3vw,32px) 0; }
+.td__class.is-on { background: var(--cinnabar-d); }
+.td__grid { padding-inline: clamp(12px,3vw,32px); }
+.stu { min-width: 0; border-color: var(--line); background: var(--surface); box-shadow: var(--sh-paper); }
+.stu__name,.flow__reason,.flow__name { overflow-wrap: anywhere; }
+.stu__btn { min-width: 0; min-height: 40px; }
+.import textarea { box-sizing: border-box; }
+.import__ops { flex-wrap: wrap; }
+.td button:focus-visible,.td textarea:focus-visible,.td input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 420px) {
+ .td__head { gap: 10px; }
+ .td__stats { gap: 6px; }
+ .td__class,.td__head button,.stu__btn { min-height: 44px; }
+ .td__grid { grid-template-columns: minmax(0,1fr); }
+}
 </style>
