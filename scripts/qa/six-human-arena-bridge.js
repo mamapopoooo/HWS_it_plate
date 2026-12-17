@@ -239,6 +239,19 @@
      arena.dataset.chiruMotionCount=String(Number(arena.dataset.chiruMotionCount||0)+1)
     }
    }
+   if(hits.length&&step.move==='hit'&&!reduced&&window.mojingQinglongSlots?.includes(step.actor)){
+    const standee=spriteFigure(step.actor)?.querySelector('.standee')
+    const img=standee?.querySelector('img')
+    const d=step.actor.startsWith('p')?1:-1
+    if(typeof img?.animate==='function'){
+     img.animate([{translate:'0 0'},{translate:-d*8+'px -5px',rotate:-d*12+'deg',scale:'.82 1.12'},{translate:d*14+'px -11px',rotate:d*8+'deg',scale:'1.12 .92'},{translate:'0 0'}],{duration:255})
+     const cloud=document.createElement('span')
+     cloud.style.cssText='position:absolute;left:50%;top:43%;width:55%;height:22%;border-radius:50%;background:radial-gradient(ellipse,#d8eee0,#78c7a8 31%,#4e8d77 56%,transparent 74%);pointer-events:none;z-index:3'
+     standee.append(cloud)
+     cloud.animate([{translate:'0 0',opacity:0},{translate:'0 0',opacity:0,offset:.38},{translate:d*42+'px -12px',opacity:.8,offset:.73},{translate:d*63+'px -15px',opacity:0}],{duration:255}).finished.then(()=>cloud.remove(),()=>cloud.remove())
+     arena.dataset.qinglongMotionCount=String(Number(arena.dataset.qinglongMotionCount||0)+1)
+    }
+   }
    if(hits.length)showImpact(hits,step.actor,step.move,attackStyle(step.actor,step.move),reduced)
    await frameDelay(hits.length?(reduced?130:275):kind==='heal'?(reduced?240:640):kind==='shield'?(reduced?180:420):40)
   }

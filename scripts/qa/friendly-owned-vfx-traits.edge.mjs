@@ -18,7 +18,7 @@ for(const n of ['V2','V3','Roster'])(await import('../../server/game/migrate-'+n
 ;(await import('../../server/game/import-seeds.js')).importSeeds()
 ;(await import('../../server/utils/userSchema.js')).ensureUserColumns()
 const people=['qa-owned-vfx-a','qa-owned-vfx-b']
-const old=['pet_luwu','pet_baihu','pet_chiru','pet_yangyu','pet_zheng','pet_zhuque','pet_xuanwu','pet_yinyu']
+const old=['pet_luwu','pet_baihu','pet_chiru','pet_yangyu','pet_qinglong','pet_zhuque','pet_xuanwu','pet_yinyu']
 const added=['qa_owned_violet_wave_v1','qa_owned_gold_ward_v1']
 const testNames=['\u7d2b\u7535\u6f6e\u7075 \u00b7 \u6d4b\u8bd5','\u91d1\u76fe\u5b88\u7075 \u00b7 \u6d4b\u8bd5']
 const pickByAccount=people.map((_,i)=>[...old.slice(i*4,i*4+4),added[i]])
@@ -28,6 +28,7 @@ const original=[...old,...added].map((id,i)=>{const ids=['p3','p1','e1','p2','e2
 const image=new Map(original.map(([id,k])=>{const [,kind,text]=sprites[k].url.match(/^data:image\/(png|webp);base64,(.+)$/);return [id,{kind,bytes:Buffer.from(text,'base64')}] }))
 image.set('pet_chiru',{kind:'webp',bytes:readFileSync(new URL('../../scripts/qa/pve-art/pet-chiru-form1.webp',import.meta.url))}); if(!db.prepare("SELECT 1 FROM pets_template WHERE id='pet_chiru'").get())db.prepare("INSERT INTO pets_template(id,name,element,role,description,skills_json,image_prefix,sort_order,is_active) VALUES ('pet_chiru','Chiru','qa','qa','isolated','[]','',1000,1)").run();
 image.set('pet_baihu',{kind:'png',bytes:readFileSync(new URL('../../public/pets/baihu/form1.png',import.meta.url))})
+image.set('pet_qinglong',{kind:'png',bytes:readFileSync(new URL('../../public/pets/qinglong/form1.png',import.meta.url))})
 image.set('pet_zhuque',{kind:'png',bytes:readFileSync(new URL('../../public/pets/zhuque/form1.png',import.meta.url))})
 image.set('pet_xuanwu',{kind:'png',bytes:readFileSync(new URL('../../public/pets/xuanwu/form1.png',import.meta.url))})
 for(const [i,id] of added.entries()){
@@ -133,7 +134,11 @@ try{
  assert.equal(await pages[0].frameLocator('iframe').locator('#arena').getAttribute('data-xuanwu-motion-count'),'1')
  assert.equal(await pages[1].frameLocator('iframe').locator('#arena').getAttribute('data-xuanwu-motion-count'),null)
  assert.equal(await pages[0].frameLocator('iframe').locator('#arena').getAttribute('data-chiru-motion-count'),'1');assert.equal(await pages[1].frameLocator('iframe').locator('#arena').getAttribute('data-chiru-motion-count'),null)
- await browser.close();browser=null;await host.close();host=await boot();
+
+ assert(a.last.events.some(e=>e.kind==='damage'&&e.actor==='enemy2'&&e.loss>0))
+ assert.equal(await pages[0].frameLocator('iframe').locator('#arena').getAttribute('data-qinglong-motion-count'),'1')
+ assert.equal(await pages[1].frameLocator('iframe').locator('#arena').getAttribute('data-qinglong-motion-count'),null)
+  await browser.close();browser=null;await host.close();host=await boot();
  const resumed=await snap(0);assert.equal(resumed.battleId,a.battleId);assert.deepEqual(resumed.last,a.last);
  assert.deepEqual(resumed.state.pets.map(p=>[p.id,p.skills]),a.state.pets.map(p=>[p.id,p.skills]));
  assert.deepEqual(before(),stable);assert.equal(db.prepare('SELECT total_changes()').pluck().get(),changes);

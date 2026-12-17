@@ -28,7 +28,7 @@ input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #ffdb
 <script>
 'use strict'
 const el=id=>document.getElementById(id)
-const messages={INVITE_UNAVAILABLE:'接收码或邀请不可用。',INVITE_ALREADY_RECEIVED:'你已收到对方的邀请。',INVITE_LIMIT:'邀请太频繁，请稍后再试。',INVITE_EXPIRED:'邀请已过期，不会开房。',INVITE_REJECTED:'邀请已被拒绝。',FRIENDLY_ROOM_ACTIVE:'双方中有人正在进行友谊赛。'}
+const messages={MOJING_CLASS_CLOSED:'\u8001\u5e08\u5df2\u6682\u505c\u672c\u73ed\u58a8\u5883\uff0c\u6682\u4e0d\u80fd\u53d1\u8d77\u6216\u63a5\u53d7\u65b0\u5bf9\u6218\u3002\u5df2\u5b8c\u6210\u7684\u5bf9\u6218\u8bb0\u5f55\u4ecd\u53ef\u67e5\u770b\u3002',INVITE_UNAVAILABLE:'接收码或邀请不可用。',INVITE_ALREADY_RECEIVED:'你已收到对方的邀请。',INVITE_LIMIT:'邀请太频繁，请稍后再试。',INVITE_EXPIRED:'邀请已过期，不会开房。',INVITE_REJECTED:'邀请已被拒绝。',FRIENDLY_ROOM_ACTIVE:'双方中有人正在进行友谊赛。'}
 const modes={pending:'待处理',accepted:'已接受',rejected:'已拒绝',expired:'已过期'}
 let busy=false,loading=false,previous=''
 const node=(name,text)=>{const n=document.createElement(name);n.textContent=text;return n}
