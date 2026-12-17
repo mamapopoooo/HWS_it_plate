@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {once} from 'node:events'
-import {mkdtemp,readdir,unlink,rmdir} from 'node:fs/promises'
+import {mkdtemp,readdir,unlink,rmdir,readFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {pathToFileURL,fileURLToPath} from 'node:url'
@@ -18,7 +18,7 @@ const accounts=openBetaAccounts({file:join(dir,'mojing-beta.sqlite'),enabled:tru
 const app=express()
 let origin, host,service
 const ids=new Map()
-app.get('/',(_req,res)=>res.type('html').send('<meta charset=utf-8><input id=input><button id=join>Join</button><button id=invite>Invite</button><button id=accept>Accept</button><button id=draft>Draft</button><button id=confirm>Confirm</button><button id=view>View</button><pre id=out></pre><script>'+String(frontend)+'</script><script>frontend()</script>'))
+const entry=await readFile(new URL('../../candidates/beta/beta-entry.html',import.meta.url),'utf8'); app.get('/',(_req,res)=>res.type('html').send(entry)); app.get('/friendly-preview',(_req,res)=>res.type('html').send('<meta charset=utf-8><input id=input><button id=join>Join</button><button id=invite>Invite</button><button id=accept>Accept</button><button id=draft>Draft</button><button id=confirm>Confirm</button><button id=view>View</button><pre id=out></pre><script>'+String(frontend)+'</script><script>frontend()</script>'))
 function frontend(){
  let draft
  const input=document.querySelector('#input'),out=document.querySelector('#out')
@@ -69,7 +69,7 @@ try{
  }
  for(const [i,p] of pages.entries()){
    await p.goto(origin)
-   assert.equal((await press(p,'join',['BetaFirst','BetaSecond'][i]))[0],201)
+   await p.locator('#nickname').fill(['BetaFirst','BetaSecond'][i]); await p.locator('button[type=submit]').click(); await p.waitForURL('**/friendly-preview'); assert.ok(await p.evaluate(()=>sessionStorage.getItem('beta')))
  }
  const inv=(await press(pages[0],'invite','BETA-FRIEND-SECOND'))[1]
  const [code,room]=await press(pages[1],'accept',inv.inviteId)
