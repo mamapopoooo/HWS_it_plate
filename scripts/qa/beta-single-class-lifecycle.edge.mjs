@@ -32,8 +32,9 @@ if(dataArg){
     actual.toLowerCase()!==expected.toLowerCase()||
     !process.argv[4]||(await readFile(join(actualBase,'.synthetic-lifecycle-qa'),'utf8'))!==process.argv[4])throw Error('Only a fresh generated QA data directory is allowed')
  if(process.argv[3]==='restored')assert.equal(verifyBetaRestore(dataArg),3)
+ let teacherActive=true
  const teacher=randomUUID(),ids=new Map(),gateDb=new DB(':memory:')
- const gate=openClassGameSwitch(gateDb,{enabled:true,readTeacherControl:(id,c)=>id===teacher&&c==='A'?scope:null,readStudentScope:id=>[...ids.values()].includes(id)?scope:null})
+ const gate=openClassGameSwitch(gateDb,{enabled:true,readTeacherControl:(id,c)=>teacherActive&&id===teacher&&c==='A'?scope:null,readStudentScope:id=>[...ids.values()].includes(id)?scope:null})
  const file=join(dataArg,'mojing-beta.sqlite')
  const accounts=openBetaAccounts({file,enabled:true})
  const items=openBetaCollectibles({file,enabled:true,catalog})
@@ -72,6 +73,7 @@ if(dataArg){
  const server=app.listen(0,'127.0.0.1');await once(server,'listening')
  origin='http://127.0.0.1:'+server.address().port
  process.on('message',async message=>{
+  if(message==='fixture-revoke-teacher'){teacherActive=false;process.send({kind:'fixture-revoked'});return}
   if(message!=='stop')return
   await new Promise(resolve=>server.close(resolve))
   service.close();items.close();accounts.close();gateDb.close()
@@ -98,7 +100,7 @@ if(dataArg){
    const r=await fetch(origin+path,{method,headers:h,...(body?{body:JSON.stringify(body)}:{})})
    return [r.status,await r.json().catch(()=>null)]
   }
-  return {origin,call,pid,teacher,set:(open,supplied=teacher,classId='A')=>call('/beta/teacher/'+classId,supplied,{open},'PUT'),stop:async()=>{
+  return {origin,call,pid,teacher,revokeTeacher:async()=>{const response=once(child,'message');child.send('fixture-revoke-teacher');assert.deepEqual((await response)[0],{kind:'fixture-revoked'})},set:(open,supplied=teacher,classId='A')=>call('/beta/teacher/'+classId,supplied,{open},'PUT'),stop:async()=>{
    child.send('stop');assert.deepEqual(await exited,[0,null]);live.delete(child)
   }}
  }
@@ -116,7 +118,87 @@ if(dataArg){
   await p.locator('#check').click();await p.waitForFunction(t=>document.querySelector('#state').textContent===t,text)
  }
  const browser=await chromium.launch({channel:'msedge'})
+ async function runCloseOrder(order) {
+  const trial = await mkdtemp(join(tmpdir(),'mojing-beta-single-entry-lifecycle-'))
+  await writeFile(join(trial,'.synthetic-lifecycle-qa'),marker,{flag:'wx'})
+  const dir = join(trial,'mojing-beta-data')
+  await mkdir(dir)
+  const host = await launch(dir,'original')
+  const post = (path,t,b) => host.call('/beta/friendly'+path,t,b)
+  try {
+    const joined = await Promise.all(names.slice(0,3).map(nickname =>
+      host.call('/beta/join',null,{nickname})))
+    assert.deepEqual(joined.map(([status])=>status),[201,201,201])
+    const [left,right,outsider] = joined.map(([,x])=>x.token)
+    assert.equal((await host.set(true,left))[0],403)
+    assert.equal((await host.set(true,host.teacher,'not-class-A'))[0],403)
+    assert.equal((await host.set(true))[0],200)
+    const [invStatus,invite]=await post('/invite',left,{recipientCode:'LIFECYCLE-FRIEND-BRAVO'})
+    assert.equal(invStatus,201)
+    const [roomStatus,room]=await post('/accept',right,{inviteId:invite.inviteId})
+    assert.equal(roomStatus,200)
+    assert.deepEqual([room.ranked,room.rewardEnabled],[false,false])
+    const commands=[]
+    for(const [i,t] of [left,right].entries()) {
+      const [s,view]=await post('/snapshot',t)
+      assert.equal(s,200); assert.equal(view.last,null)
+      const target=view.state.pets.find(p=>p.side!==view.side).id
+      const actions=view.state.pets.filter(p=>p.side===view.side).map(p=>({actor:p.id,move:'hit',target}))
+      const [draftStatus,next]=await post('/draft',t,{battleId:view.battleId,turn:view.turn,revision:view.own.revision,actions})
+      assert.equal(draftStatus,200)
+      commands.push({battleId:view.battleId,turn:view.turn,revision:next.revision,requestId:'qa-close-race-'+i})
+    }
+    assert.equal((await post('/confirm',left,commands[0]))[0],200)
+    assert.equal((await post('/snapshot',left))[1].last,null)
+    assert.deepEqual(roomRows(dir,room.battleId),[])
+    let accepted
+    const before = (await post('/snapshot',left))[1]
+    if(order==='close-first') {
+      assert.equal((await host.set(false))[0],200) // deterministic server response barrier
+      assert.equal((await post('/confirm',right,commands[1]))[0],403)
+      accepted = null
+    } else {
+      assert.equal(order,'confirm-first')
+      assert.equal((await post('/confirm',right,commands[1]))[0],200) // deterministic barrier
+      accepted=(await post('/snapshot',right))[1].last
+      assert.equal(accepted.seq,1)
+      assert.equal((await host.set(false))[0],200)
+    }
+    await host.revokeTeacher()
+    assert.equal((await host.set(true))[0],403)
+    assert.equal((await host.set(true,host.teacher,'not-class-A'))[0],403)
+    assert.equal((await host.set(true,left))[0],403)
+    assert.equal((await host.call('/beta/status',left))[1].open,false)
+    for(const [i,t] of [left,right].entries()) {
+      const [readStatus,readBody]=await post('/snapshot',t)
+      assert.equal(readStatus,200);assert.deepEqual(readBody.last,accepted)
+      if(order==='close-first'){assert.equal(readBody.turn,before.turn);assert.deepEqual(readBody.state,before.state)}
+      assert.equal((await post('/confirm',t,commands[i]))[0],403)
+      // Each host.call is independent fetch; new auth/request transport (no old UI state),
+      // not proof of physical-device reconnection or post-restore owner recovery.
+      const [repeatStatus,repeatBody]=await post('/snapshot',t)
+      assert.equal(repeatStatus,200);assert.deepEqual(repeatBody.last,accepted)
+    }
+    const fresh=await bind(browser,host.origin,right)
+    try {
+      await check(fresh,'Closed')
+      const snap=await fresh.evaluate(async()=>{
+        const r=await fetch('/beta/friendly/snapshot',{cache:'no-store',headers:{Authorization:'Bearer '+sessionStorage.getItem('beta')}})
+        return [r.status,(await r.json()).last]
+      })
+      assert.deepEqual(snap,[200,accepted])
+    } finally { await fresh.close() }
+    assert.equal((await post('/snapshot',null))[0],401)
+    const [outsiderStatus,outsiderResult]=await post('/snapshot',outsider)
+    assert.ok([403,404,409].includes(outsiderStatus))
+    assert.ok(!JSON.stringify(outsiderResult).includes(room.battleId))
+    assert.deepEqual(roomRows(dir,room.battleId),accepted?[accepted]:[])
+    console.log('PASS '+order+': durable receipt count '+(accepted?1:0)+', closed mutations denied, only participants read')
+  } finally { await host.stop() }
+}
  try{
+  await runCloseOrder('close-first')
+  await runCloseOrder('confirm-first')
   const a=await launch(aDir,'original')
   const created=await Promise.all(names.slice(0,2).map(nickname=>a.call('/beta/join',null,{nickname})))
   assert.deepEqual(created.map(([s])=>s),[201,201])
