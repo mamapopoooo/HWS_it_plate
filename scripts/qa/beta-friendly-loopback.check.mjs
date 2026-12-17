@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
+import {generateKeyPairSync} from 'node:crypto'
+import {archiveBetaCold,restoreBetaCold} from '../../candidates/beta/beta-cold-snapshot.mjs'
 import {createRequire} from 'node:module'
 import {once} from 'node:events'
-import {mkdtemp,readdir,unlink,rmdir} from 'node:fs/promises'
+import {mkdtemp,readdir,unlink,rmdir,mkdir,readFile,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {pathToFileURL,fileURLToPath} from 'node:url'
@@ -13,8 +15,12 @@ const fromRoot=path=>import(pathToFileURL(join(root,path)).href)
 const {openBetaAccounts}=await fromRoot('candidates/beta/beta-accounts.mjs')
 const {createFriendlyPvpService}=await fromRoot('candidates/friendly-pvp/friendly-pvp-service.mjs')
 const {createFriendlyRouter}=await fromRoot('candidates/friendly-pvp/friendly-http-router.mjs')
-const dir=await mkdtemp(join(tmpdir(),'mojing-beta-loopback-data-'))
-const accounts=openBetaAccounts({file:join(dir,'mojing-beta.sqlite'),enabled:true})
+const base=await mkdtemp(join(tmpdir(),'mojing-beta-cold-fixture-'))
+const dir=join(base,'mojing-beta-data')
+await mkdir(dir)
+const restoreParent=join(base,'recovery'),target=join(restoreParent,'mojing-beta-data')
+const archive=join(base,'cold.mjenc'),bad=join(base,'bad.mjenc')
+let accounts=openBetaAccounts({file:join(dir,'mojing-beta.sqlite'),enabled:true})
 const app=express()
 let origin, host,service
 const ids=new Map()
@@ -68,12 +74,46 @@ try{
  const stored=new Sqlite(join(dir,'room-'+room.battleId+'.sqlite'),{readonly:true,fileMustExist:true})
  try{assert.equal(stored.prepare('SELECT COUNT(*) FROM round_commits').pluck().get(),1)}finally{stored.close()}
  console.log('PASS localhost beta nickname sessions -> invite -> authoritative round committed once; no formal router or rewards')
+
+ await new Promise(resolve=>host.close(resolve));host=null
+ service.close();service=null
+ accounts.close();accounts=null
+ const {publicKey,privateKey}=generateKeyPairSync('rsa',{modulusLength:3072})
+ await mkdir(restoreParent)
+ assert.throws(()=>archiveBetaCold({source:dir,archive,publicKey}),/Stop/)
+ archiveBetaCold({source:dir,archive,publicKey,stopped:true})
+ assert.throws(()=>archiveBetaCold({source:dir,archive,publicKey,stopped:true}),{code:'EEXIST'})
+ const raw=await readFile(archive,'utf8')
+ assert.ok(!raw.includes('BetaFirst')&&!raw.includes(tokens[0]))
+ const p=JSON.parse(raw), payload=Buffer.from(p.data,'base64')
+ payload[0]^=1;p.data=payload.toString('base64')
+ await writeFile(bad,JSON.stringify(p))
+ assert.throws(()=>restoreBetaCold({archive:bad,target,privateKey}))
+ assert.throws(()=>restoreBetaCold({archive,target,privateKey:publicKey}))
+ restoreBetaCold({archive,target,privateKey})
+ assert.throws(()=>restoreBetaCold({archive,target,privateKey}),{code:'EEXIST'})
+ assert.match(await readFile(join(target,'.restore-complete'),'utf8'),/^mojing-beta-cold-v1$/)
+ const restored=openBetaAccounts({file:join(target,'mojing-beta.sqlite'),enabled:true})
+ try{assert.equal(restored.read(tokens[0]),null)}finally{restored.close()}
+ const store=(name,sql)=>{
+  const db=new Sqlite(join(target,name),{readonly:true,fileMustExist:true})
+  try{return db.prepare(sql).all()}finally{db.close()}
+ }
+ assert.deepEqual(store('mojing-beta.sqlite','SELECT nickname FROM beta_account ORDER BY nickname'),[{nickname:'BetaFirst'},{nickname:'BetaSecond'}])
+ assert.equal(store('invites.sqlite','SELECT battle FROM friendly_admissions')[0].battle,room.battleId)
+ assert.deepEqual(JSON.parse(store('room-'+room.battleId+'.sqlite','SELECT payload FROM round_commits')[0].payload),snapshots[0][1].last)
+ console.log('PASS cold encrypted account, admission, and exact authoritative round receipt restore')
 }finally{
  if(host)await new Promise(resolve=>host.close(resolve))
- service?.close();accounts.close()
- for(const f of await readdir(dir)){
-  assert.match(f,/^(mojing-beta|invites|room-[a-f0-9-]{36})\.sqlite(?:-(journal|wal|shm))?$/)
-  await unlink(join(dir,f))
+ service?.close();accounts?.close()
+
+ for(const path of [target,dir]){
+  const entries=await readdir(path).catch(error=>{if(error.code==='ENOENT')return [];throw error})
+  for(const f of entries){
+   assert.match(f,/^(?:(mojing-beta|invites|room-[a-f0-9-]{36})\.sqlite(?:-(journal|wal|shm))?|\.restore-complete)$/)
+   await unlink(join(path,f))
+  }
+  await rmdir(path).catch(error=>{if(error.code!=='ENOENT')throw error})
  }
- await rmdir(dir)
-}
+ for(const path of [archive,bad])await unlink(path).catch(error=>{if(error.code!=='ENOENT')throw error})
+ for(const path of [restoreParent,base])await rmdir(path).catch(error=>{if(error.code!=='ENOENT')throw error})}
