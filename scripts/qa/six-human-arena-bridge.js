@@ -266,6 +266,21 @@
      arena.dataset.luwuMotionCount=String(Number(arena.dataset.luwuMotionCount||0)+1)
     }
    }
+     // The single-foot stamp is cosmetic and waits for the committed hit groups.
+     if(hits.length&&step.move==='hit'&&!reduced&&window.mojingBifangSlots?.includes(step.actor)){
+      const standee=spriteFigure(step.actor)?.querySelector('.standee')
+      const img=standee?.querySelector('img')
+      if(typeof img?.animate==='function'){
+       img.animate([{translate:'0 0',scale:'1'},{translate:'0 -12px',scale:'.91 1.09',offset:.31},{translate:'0 5px',scale:'1.08 .92',offset:.53},{translate:'0 0',scale:'1'}],{duration:260})
+       const flame=document.createElement('span')
+       flame.dataset.bifangEmber='stamp'
+       flame.setAttribute('aria-hidden','true')
+       flame.style.cssText='position:absolute;bottom:9%;left:37%;width:32%;height:51%;pointer-events:none;z-index:3;transform-origin:48% 100%;clip-path:polygon(0% 100%,18% 72%,9% 45%,29% 65%,28% 34%,46% 54%,57% 0%,68% 42%,85% 25%,76% 65%,100% 52%,88% 100%);background:linear-gradient(10deg,#f5ddb1 2%,#f4a33e 37%,#c94e2b 75%,#863222);filter:drop-shadow(0 0 3px #dc9837)'
+       standee.append(flame)
+       flame.animate([{transform:'scale(.12 .04)',opacity:0},{transform:'scale(.12 .04)',opacity:0,offset:.44},{transform:'scale(1 .75)',opacity:.94,offset:.66},{transform:'translateY(-7px) scale(.74 1.04)',opacity:0}],{duration:260}).finished.then(()=>flame.remove(),()=>flame.remove())
+       arena.dataset.bifangMotionCount=String(Number(arena.dataset.bifangMotionCount||0)+1)
+      }
+     }
    if(hits.length)showImpact(hits,step.actor,step.move,attackStyle(step.actor,step.move),reduced)
    await frameDelay(hits.length?(reduced?130:275):kind==='heal'?(reduced?240:640):kind==='shield'?(reduced?180:420):40)
   }
