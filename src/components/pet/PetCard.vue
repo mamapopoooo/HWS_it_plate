@@ -49,7 +49,8 @@ function onClick() {
         loading="lazy"
         @error="failed = true"
       />
-      <span v-else class="card__glyph">{{ owned ? glyph : '?' }}</span>
+      <span v-else-if="owned" class="card__glyph" role="img" :aria-label="pet.name + '的立绘暂不可用'">{{ glyph }}</span>
+      <span v-else class="card__glyph" aria-hidden="true">?</span>
     </div>
 
     <div class="card__name">{{ owned ? pet.name : '未获得' }}</div>

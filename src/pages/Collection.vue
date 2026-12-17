@@ -353,6 +353,7 @@ function onSelect(pet: PetTemplate) {
 
 /* ---------- 宫格 ---------- */
 .col__body {
+  box-sizing: border-box;
   flex: 1;
   padding: 16px 20px 24px;
   background: linear-gradient(180deg, rgba(255, 253, 246, 0.5), transparent);
