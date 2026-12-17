@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {generateKeyPairSync} from 'node:crypto'
+import {openBetaCollectibles} from '../../candidates/beta/beta-collectibles.mjs'
 import {archiveBetaCold,restoreBetaCold} from '../../candidates/beta/beta-cold-snapshot.mjs'
 import {createRequire} from 'node:module'
 import {once} from 'node:events'
@@ -75,6 +76,19 @@ try{
  try{assert.equal(stored.prepare('SELECT COUNT(*) FROM round_commits').pluck().get(),1)}finally{stored.close()}
  console.log('PASS localhost beta nickname sessions -> invite -> authoritative round committed once; no formal router or rewards')
 
+ const betaFile=join(dir,'mojing-beta.sqlite')
+ const catalog={pet:new Set(['chiru']),skin:new Set(['ink'])}
+ const collectibles=openBetaCollectibles({file:betaFile,catalog,enabled:true})
+ try{
+  const first=a[1].account.id,second=b[1].account.id
+  const grant={owner:first,grantKey:'starter-1',kind:'pet',item:'chiru'}
+  assert.deepEqual(collectibles.grant(grant),{status:'granted'})
+  assert.deepEqual(collectibles.grant(grant),{status:'already-granted'})
+  assert.throws(()=>collectibles.grant({...grant,kind:'skin',item:'ink'}),/Conflicting/)
+  assert.throws(()=>collectibles.grant({...grant,item:'unknown'}),/Invalid/)
+  assert.deepEqual(collectibles.read(second),[])
+  assert.deepEqual(collectibles.grant({owner:second,grantKey:'fixture-skin-1',kind:'skin',item:'ink'}),{status:'granted'})
+ }finally{collectibles.close()}
  await new Promise(resolve=>host.close(resolve));host=null
  service.close();service=null
  accounts.close();accounts=null
@@ -102,7 +116,13 @@ try{
  assert.deepEqual(store('mojing-beta.sqlite','SELECT nickname FROM beta_account ORDER BY nickname'),[{nickname:'BetaFirst'},{nickname:'BetaSecond'}])
  assert.equal(store('invites.sqlite','SELECT battle FROM friendly_admissions')[0].battle,room.battleId)
  assert.deepEqual(JSON.parse(store('room-'+room.battleId+'.sqlite','SELECT payload FROM round_commits')[0].payload),snapshots[0][1].last)
- console.log('PASS cold encrypted account, admission, and exact authoritative round receipt restore')
+ const restoredAssets=openBetaCollectibles({file:join(target,'mojing-beta.sqlite'),catalog,enabled:true})
+ try{
+  assert.deepEqual(restoredAssets.read(a[1].account.id),[{kind:'pet',item:'chiru'}])
+  assert.deepEqual(restoredAssets.read(b[1].account.id),[{kind:'skin',item:'ink'}])
+  assert.deepEqual(restoredAssets.grant({owner:a[1].account.id,grantKey:'starter-1',kind:'pet',item:'chiru'}),{status:'already-granted'})
+ }finally{restoredAssets.close()}
+ console.log('PASS cold encrypted account, invitation, round and collectible grant/receipt restore')
 }finally{
  if(host)await new Promise(resolve=>host.close(resolve))
  service?.close();accounts?.close()
