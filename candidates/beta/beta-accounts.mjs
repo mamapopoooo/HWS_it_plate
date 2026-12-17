@@ -4,7 +4,7 @@ import {createHash,randomBytes,randomUUID} from 'node:crypto'
 import {isAbsolute,basename} from 'node:path'
 const marker=0x4d4a4231
 const digest=token=>createHash('sha256').update('mojing-beta/v1:').update(token).digest('hex')
-export function openBetaAccounts({file,enabled=false,now=Date.now}={}){
+export function openBetaAccounts({file,enabled=false,now=Date.now,reentry}={}){
   if(enabled!==true)return null
   if(typeof file!=='string'||!isAbsolute(file)||basename(file)!=='mojing-beta.sqlite')throw new Error('Dedicated beta DB required')
   const db=new Database(file)
@@ -19,8 +19,44 @@ export function openBetaAccounts({file,enabled=false,now=Date.now}={}){
     const insert=db.prepare('INSERT INTO beta_account VALUES (?,?,?,?,?)')
     const lookup=db.prepare('SELECT id,nickname,expires_at FROM beta_account WHERE session_hash=?')
     const revoke=db.prepare('UPDATE beta_account SET session_hash=? WHERE session_hash=? AND expires_at>?')
+    const reentryEnabled=reentry?.enabled===true
+    let redeem
+    if(reentryEnabled){
+      const opaque=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{16,80}$/.test(v)
+      const scope={...reentry.scope}
+      const {generation,verify}=reentry
+      const identifier=v=>typeof v==='string'&&v.length>0&&v.length<=128&&v.trim()===v
+      if(![scope.campusId,scope.termId,scope.classId].every(identifier)||!opaque(generation)||typeof verify!=='function')throw Error('Trusted re-entry boundary required')
+      const matches=s=>s?.campusId===scope.campusId&&s.termId===scope.termId&&s.classId===scope.classId
+      db.exec('CREATE TABLE IF NOT EXISTS beta_reentry_receipt(grant_hash TEXT PRIMARY KEY,beta_id TEXT NOT NULL REFERENCES beta_account(id),used_at INTEGER NOT NULL) STRICT')
+      const readOwner=db.prepare('SELECT id,nickname FROM beta_account WHERE id=?')
+      const consume=db.prepare('INSERT OR IGNORE INTO beta_reentry_receipt VALUES (?,?,?)')
+      const rotate=db.prepare('UPDATE beta_account SET session_hash=?,expires_at=? WHERE id=?')
+      // verify must synchronously recheck current staff approval, student proof and pre-bound ownership.
+      // Do not expose this method to untrusted credential delivery or map request fields to proof.
+      const atomic=db.transaction(context=>{
+        const closed={code:'BETA_REENTRY_UNAVAILABLE'}
+        const t=now()
+        const proof=verify(context)
+        const {student,approval,enrollment}=proof??{}
+        if(!Number.isSafeInteger(t)||proof?.generation!==generation||student?.active!==true||approval?.active!==true||
+           approval.generation!==generation||!matches(student)||!matches(approval)||!matches(enrollment)||
+           ![student.subjectId,approval.teacherId,approval.grantId,enrollment.betaId].every(opaque)||
+           student.subjectId!==enrollment.subjectId||student.subjectId!==approval.studentSubjectId||
+           enrollment.betaId!==approval.betaId||!Number.isSafeInteger(approval.expiresAt)||approval.expiresAt<=t||
+           approval.expiresAt-t>300000)return closed
+        const account=readOwner.get(enrollment.betaId)
+        const grantHash=createHash('sha256').update(JSON.stringify(['mojing-beta-reentry/v1',generation,approval.grantId])).digest('hex')
+        if(!account||consume.run(grantHash,account.id,t).changes!==1)return closed
+        const token='mb1_'+randomBytes(32).toString('base64url'),expiresAt=t+8*60*60*1000
+        if(rotate.run(digest(token),expiresAt,account.id).changes!==1)throw Error('Re-entry rotation failed')
+        return {account,token,expiresAt}
+      })
+      redeem=context=>atomic.immediate(context)
+    }
     return {
       close:()=>db.close(),
+      ...(reentryEnabled?{redeemReentry:redeem}:{}),
       join(input){
         const nickname=typeof input==='string'?input.normalize('NFKC').trim():''
         if(!/^[\p{L}\p{N}_-]{2,18}$/u.test(nickname))return {code:'INVALID_NICKNAME'}

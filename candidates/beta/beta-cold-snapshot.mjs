@@ -18,7 +18,7 @@ function checkSchema(db,name){
  const tables=db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").pluck().all()
  const inviteAllowed=['friendly_admissions','friendly_invites','friendly_map_versions','friendly_rosters','friendly_sender_rosters']
  const correct=name===accounts
-  ?['beta_account','beta_account,beta_collectible,beta_grant_receipt'].includes(tables.join(','))&&db.pragma('application_id',{simple:true})===0x4d4a4231
+  ?['beta_account','beta_account,beta_collectible,beta_grant_receipt','beta_account,beta_reentry_receipt','beta_account,beta_collectible,beta_grant_receipt,beta_reentry_receipt'].includes(tables.join(','))&&db.pragma('application_id',{simple:true})===0x4d4a4231
   :name===invites
    ?inviteAllowed.slice(0,3).every(t=>tables.includes(t))&&tables.every(t=>inviteAllowed.includes(t))
    :tables.join(',')==='room,round_commits'
