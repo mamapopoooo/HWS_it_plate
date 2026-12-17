@@ -192,5 +192,9 @@ onUnmounted(() => {
 @media(prefers-reduced-motion:reduce) {.pack-grid,.pack-card.is-open .pack-front :deep(.spirit-card),.pack-card.is-open::after{animation:none}.pack-card.is-open::after{opacity:0}}
 
 .pack-card:not(.is-open):is(:hover,:focus-visible) .pack-back {outline:2px solid var(--sealed-aura);box-shadow:0 0 20px var(--sealed-aura);border-radius:10px}
+/* Touch has no hover before reveal; retain a still affinity cue even with reduced motion. */
+@media (hover: none), (pointer: coarse) {
+  .pack-card:not(.is-open) .pack-back {outline:2px solid var(--sealed-aura);outline-offset:-2px;box-shadow:0 0 15px var(--sealed-aura);border-radius:10px}
+}
 .pack-open-all:disabled{opacity:.45}
 </style>
