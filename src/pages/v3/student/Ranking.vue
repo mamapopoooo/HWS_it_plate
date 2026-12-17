@@ -14,39 +14,43 @@
     </div>
 
     <!-- 三个标签页 -->
-    <div class="tab-bar">
+    <div class="tab-bar" role="group" aria-label="榜单筛选">
       <button
         v-for="tab in tabs"
         :key="tab.id"
         :class="['tab-btn', { active: activeTab === tab.id }]"
+        type="button"
+        :aria-pressed="activeTab === tab.id"
         @click="switchTab(tab.id)"
       >
-        <span class="tab-icon">{{ tab.icon }}</span>
+        <span class="tab-icon" aria-hidden="true">{{ tab.icon }}</span>
         <span class="tab-label">{{ tab.label }}</span>
       </button>
     </div>
 
     <!-- 卷轴榜单 -->
-    <div class="scroll-frame">
+    <p class="rank__sr-only" role="status" aria-live="polite" aria-atomic="true">{{ rankingStatus }}</p>
+    <div class="scroll-frame" :aria-busy="loading">
       <div class="scroll-top"></div>
       <div class="scroll-body">
         <!-- 加载态 -->
         <div v-if="loading" class="state-box">
-          <div class="loading-circle"></div>
+          <div class="loading-circle" aria-hidden="true"></div>
           <div class="state-text">榜单加载中...</div>
         </div>
 
         <!-- 错误态 -->
         <div v-else-if="error" class="state-box">
-          <div class="state-icon">⚠️</div>
+          <div class="state-icon" aria-hidden="true">⚠️</div>
           <div class="state-text error-text">{{ error }}</div>
-          <button class="retry-btn" @click="loadRankingData">重新加载</button>
+          <button type="button" class="retry-btn" @click="loadRankingData">重新加载</button>
         </div>
 
         <!-- 空态 -->
         <div v-else-if="rankingList.length === 0" class="state-box">
-          <div class="state-icon">📜</div>
-          <div class="state-text">暂无排行数据</div>
+          <div class="state-icon" aria-hidden="true">📜</div>
+          <div class="state-text">{{ emptyMessage }}</div>
+          <p class="state-text state-hint">可以切换其他榜单查看。</p>
         </div>
 
         <!-- 榜单内容 -->
@@ -112,7 +116,7 @@ const tabs = [
 ]
 
 const activeTab = ref('points')
-const loading = ref(false)
+const loading = ref(true)
 const error = ref('')
 type RankingEntry = { value: number, rank: number, isMe: boolean, nickname?: string }
 
@@ -120,6 +124,14 @@ function rankingLabel(entry: RankingEntry, index: number) {
   return entry.nickname || (entry.isMe ? '我' : '榜友 ' + (index + 1))
 }
 const rankingList = ref<RankingEntry[]>([])
+const activeLabel = computed(() => tabs.find(tab => tab.id === activeTab.value)?.label ?? '榜单')
+const emptyMessage = computed(() => activeLabel.value + '暂时没有排名。')
+const rankingStatus = computed(() => {
+  if (loading.value) return '正在加载' + activeLabel.value + '。'
+  if (error.value) return activeLabel.value + '加载失败：' + error.value
+  if (!rankingList.value.length) return emptyMessage.value
+  return activeLabel.value + '已更新，显示' + rankingList.value.length + '条排名。'
+})
 
 // --- 计算 ---
 const topThree = computed(() => rankingList.value.filter(e => e.rank <= 3))
@@ -171,7 +183,10 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.v3-ranking{width:min(100%,1140px);margin-inline:auto;padding:32px clamp(12px,3vw,36px) 44px;color:var(--ink);min-width:0}
+.rank__sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.state-hint{margin:6px 0 0}
+
+.v3-ranking{box-sizing:border-box;width:min(100%,1140px);margin-inline:auto;padding:32px clamp(12px,3vw,36px) 44px;color:var(--ink);min-width:0}
 .bg-scene,.scroll-top,.scroll-bottom,.scroll-top-bar,.scroll-bottom-bar{display:none}
 .page-header{padding-block:0 18px;border-bottom:1px solid var(--line)}
 .page-title{margin:0;font:clamp(28px,4vw,42px)/1.3 var(--font-title);letter-spacing:.08em}

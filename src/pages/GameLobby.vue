@@ -76,7 +76,11 @@ const portraitSrc = computed(() => {
 const activeEventList = ref<Array<{ id: string; name: string; description?: unknown }>>([])
 const activeEventState = ref<'loading' | 'ready' | 'error'>('loading')
 
+const eventRequestPending = ref(false)
+
 async function loadActiveEventNotices() {
+  if (eventRequestPending.value) return
+  eventRequestPending.value = true
   try {
     const { events }: { events: Array<{ id: string; name: string; description?: unknown }> } = await v3Events.getActive()
     if (!Array.isArray(events)) throw new Error('Invalid active events')
@@ -84,6 +88,8 @@ async function loadActiveEventNotices() {
     activeEventState.value = 'ready'
   } catch {
     activeEventState.value = 'error'
+  } finally {
+    eventRequestPending.value = false
   }
 }
 
@@ -159,7 +165,11 @@ let tierSelected = false
 const hasPets = computed(() => petState.value === 'ready' && ownedPets.value.length > 0)
 const emptyRoster = computed(() => petState.value === 'ready' && ownedPets.value.length === 0)
 
+const petRequestPending = ref(false)
+
 async function loadLobbyPets() {
+  if (petRequestPending.value) return
+  petRequestPending.value = true
   try {
     const { pets } = await v3Pets.getMyPets()
     if (!Array.isArray(pets) || !pets.every(pet => typeof pet?.template_id === 'string')) throw Error('Unable to confirm inventory')
@@ -169,6 +179,8 @@ async function loadLobbyPets() {
     if (first && !tierSelected) activeTier.value = first.tier
   } catch {
     petState.value = 'error'
+  } finally {
+    petRequestPending.value = false
   }
 }
 
@@ -355,7 +367,12 @@ onUnmounted(() => {
         <template v-else>
           <div class="stage__empty" role="status">
             <p v-if="petState === 'loading'" class="stage__empty-title">正在读取我的灵宠…</p>
-            <p v-else-if="petState === 'error'" class="stage__empty-title">暂时无法确认灵宠持有情况。</p>
+            <template v-else-if="petState === 'error'">
+              <p class="stage__empty-title">暂时无法确认灵宠持有情况。</p>
+              <button type="button" class="lobby__retry" :disabled="petRequestPending" @click="loadLobbyPets">
+                {{ petRequestPending ? '正在重新读取灵宠…' : '重新读取灵宠' }}
+              </button>
+            </template>
             <template v-else-if="emptyRoster">
               <p class="stage__empty-title">还没有自己的灵宠</p>
               <p class="stage__empty-desc">可以先看图鉴和阵容准备。正式对战尚未开放，这两处不扣积分。</p>
@@ -387,7 +404,7 @@ onUnmounted(() => {
           <div class="side__bar"><i style="width: 75%" /></div>
         </section>
 
-        <section class="gw-scroll side__panel">
+        <section class="gw-scroll side__panel side__panel--activity">
           <div class="gw-scroll-head">
             <span>节气榜文</span>
             <em>
@@ -396,7 +413,12 @@ onUnmounted(() => {
           </div>
           <p v-if="activeEventState === 'ready' && activeEventList.length === 0" class="side__notice">暂无进行中的活动。</p>
           <p v-if="activeEventState === 'loading'" class="side__notice">正在加载活动…</p>
-          <p v-if="activeEventState === 'error'" class="side__notice">活动暂不可用。</p>
+          <div v-if="activeEventState === 'error'" class="lobby__retry-state">
+            <p class="side__notice" role="status">活动暂不可用。</p>
+            <button type="button" class="lobby__retry" :disabled="eventRequestPending" @click="loadActiveEventNotices">
+              {{ eventRequestPending ? '正在重新加载活动…' : '重新加载活动' }}
+            </button>
+          </div>
           <p v-for="e in activeEventList.slice(0, 2)" :key="e.id" class="side__notice side__event">
             <b>{{ e.name }}</b>
             <span class="side__edesc">{{ typeof e.description === 'string' ? e.description : '' }}</span>
@@ -715,6 +737,15 @@ onUnmounted(() => {
   color: rgba(28, 28, 36, 0.18);
   animation: gw-float 4.2s ease-in-out infinite;
 }
+.lobby__retry-state { display: grid; justify-items: start; gap: 6px; }
+.lobby__retry {
+  min-height: 44px; max-width: 100%; padding: 5px 12px;
+  border: 1px solid var(--ink-2); border-radius: 4px;
+  color: var(--ink-2); background: transparent; font: inherit; font-size: 13px;
+  overflow-wrap: anywhere; cursor: pointer;
+}
+.lobby__retry:disabled { opacity: .62; cursor: wait; }
+.lobby__retry:focus-visible { outline: 2px solid var(--ink-2); outline-offset: 2px; }
 .stage__empty-title {
   font-family: var(--font-title);
   font-size: 18px;
@@ -852,11 +883,13 @@ onUnmounted(() => {
 @media (max-width: 900px) {
   .lobby__body {
     grid-template-columns: 1fr;
-    grid-template-rows: 1fr auto;
+    grid-template-rows: 1fr auto auto;
   }
-  .side {
-    display: none;
+  #app .lobby .side {
+    display: block;
+    padding: 0 14px 12px;
   }
+  .side__panel:not(.side__panel--activity) { display: none; }
   .cta {
     flex-direction: column;
     gap: 8px;
