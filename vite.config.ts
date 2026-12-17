@@ -1,9 +1,35 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { resolve } from 'path'
+import { readFileSync } from 'node:fs'
+import type { Plugin } from 'vite'
+
+const plazaQA: Plugin = {
+  name:'local-cloud-plaza-qa',apply:'serve',
+  configureServer(server){
+    const directory=process.env.MOJING_LOCAL_PLAZA_ROOT
+    const types: Record<string,string>={'index.html':'text/html; charset=utf-8','walk-sprite.js':'text/javascript; charset=utf-8','assets-manifest.js':'text/javascript; charset=utf-8'}
+    for(const stem of ['plaza-background','battle','gacha','gate','market','pets'])types['assets/'+stem+'.webp']='image/webp'
+    server.middlewares.use((req,res,next)=>{
+      const prefix='/pet-garden/__qa/cloud-plaza/'
+      if(!req.url?.startsWith(prefix))return next()
+      const key=req.url.slice(prefix.length)
+      if(process.env.VITE_MOJING_LOCAL_PLAZA!=='1'||!directory||req.method!=='GET'||!/^127\.0\.0\.1(?::[0-9]+)?$/.test(req.headers.host||'')||
+        !['127.0.0.1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress||'')||!Object.hasOwn(types,key)){
+        res.statusCode=404;res.end();return
+      }
+      try{
+        const bytes=readFileSync(resolve(directory,key))
+        res.setHeader('Content-Type',types[key]);res.setHeader('Cache-Control','no-store')
+        res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts")
+        res.end(bytes)
+      }catch{res.statusCode=404;res.end()}
+    })
+  },
+}
 
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), plazaQA],
   base: '/pet-garden/',
   resolve: {
     alias: {
@@ -12,7 +38,7 @@ export default defineConfig({
   },
   server: {
     port: 3001,
-    host: true,
+    host: process.env.VITE_MOJING_LOCAL_PLAZA === '1' ? '127.0.0.1' : true,
     proxy: {
       // 与生产 nginx 的 `location /api/` 保持一致：前端一律请求 /api/*，
       // 不再 rewrite 去前缀，避免 dev 能跑、生产 404 的前缀分裂。

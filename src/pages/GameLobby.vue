@@ -5,7 +5,7 @@
  * 当前数据为种子/占位：M2 接 /api/v2/trainer/me 与 /api/v2/pets/my 后，
  * 只需替换 buildDemoState 部分，模板与组件不动（00-总纲 P1）。
  */
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { fetchCharacter, fetchProfile, fetchTitleStatus, type TitleStatus } from '@/api/adapter'
 import { DEMO_PROFILE } from '@/api/demo'
@@ -31,6 +31,9 @@ import {
 } from '@/config/gameConfig'
 
 const router = useRouter()
+const QAPlaza = import.meta.env.DEV && import.meta.env.VITE_MOJING_LOCAL_PLAZA === '1'
+  ? defineAsyncComponent(() => import('@/pages/LocalPlazaQA.vue')) : null
+
 
 /**
  * 背景模式（可用 URL 参数对比效果）：
@@ -306,6 +309,7 @@ onUnmounted(() => {
       <GameDock :items="dockItems" active="battle" @select="onDock" />
 
       <main class="stage">
+        <component :is="QAPlaza" v-if="QAPlaza" />
         <header class="stage__intro">
           <p class="ink-eyebrow">一卷山海 · 一日新境</p>
           <h1>山海有灵，皆可相逢。</h1>
