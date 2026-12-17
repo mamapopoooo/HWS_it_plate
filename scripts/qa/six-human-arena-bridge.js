@@ -242,6 +242,34 @@
    setTimeout(()=>seal.remove(),reduced?105:250)
   })
  }
+ function playYinyuImpact(step){
+  if(step.move!=='hit'||!window.mojingYinyuSlots?.includes(step.actor))return
+  const hit=step.events.find(e=>e.kind==='damage'&&e.actor===step.actor&&e.loss>0)
+  const from=spriteFigure(step.actor)?.querySelector('.standee'),onto=hit&&spriteFigure(hit.target)?.querySelector('.standee')
+  if(!from||!onto)return
+  const dir=team(step.actor)==='e'?-1:1
+  if(!reduced){
+
+   const wind=document.createElement('span');wind.dataset.yinyuWind='feather'
+   wind.setAttribute('aria-hidden','true')
+   wind.style.cssText='position:absolute;inset:23% 17%;pointer-events:none;color:#dfba78;z-index:3'
+   wind.style.scale=dir+' 1'
+   wind.innerHTML='<svg viewBox="0 0 60 60"><path d="M4 37Q18 8 53 24M2 43Q24 63 58 38" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'
+   from.append(wind)
+   wind.animate([{opacity:.85,scale:'1.2'},{opacity:0,scale:'.35'}],{duration:220})
+   setTimeout(()=>wind.remove(),235)
+  }
+  requestAnimationFrame(()=>{
+   if(!onto.isConnected)return
+   const seal=document.createElement('span');seal.dataset.yinyuSeal=reduced?'static':'ink'
+   seal.setAttribute('aria-hidden','true')
+   seal.style.cssText='position:absolute;inset:25% 21%;pointer-events:none;color:#f4d895;z-index:3'
+   seal.innerHTML='<svg viewBox="0 0 64 64"><path d="M33 10Q12 28 24 45Q35 56 52 47Q26 45 33 10ZM45 29a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>'
+   onto.append(seal)
+   if(!reduced)seal.animate([{opacity:0},{opacity:1,offset:.23},{opacity:0}],{duration:235})
+   setTimeout(()=>seal.remove(),reduced?105:250)
+  })
+ }
  async function replay(packet){
   const ids=mapFor(packet)
   turn=packet.last.turn
@@ -336,6 +364,7 @@
    if(hits.length)showImpact(hits,step.actor,step.move,attackStyle(step.actor,step.move),reduced)
    playZhengImpact(step)
    playYingzhaoImpact(step)
+   playYinyuImpact(step)
    await frameDelay(hits.length?(reduced?130:275):kind==='heal'?(reduced?240:640):kind==='shield'?(reduced?180:420):40)
   }
  }
