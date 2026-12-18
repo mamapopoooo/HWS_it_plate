@@ -70,6 +70,11 @@ const panel = computed(() => {
 })
 
 function back() {
+  const entry = window.history.state
+  if (entry?.fromMojingCollection === true && entry.back === '/collection') {
+    router.back()
+    return
+  }
   void router.push('/collection')
 }
 </script>

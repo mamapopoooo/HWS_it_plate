@@ -5,7 +5,7 @@
  * 分卷数量由配置决定（TIERS.map），加第六阶不需要改本文件 —— 这是 00-总纲 §10 的验收点。
  * 数据：宠物库 PETS（含名称/注音/风格/卦属/出处）；持有情况走 api/adapter（仅使用当前账号真实持有数据）。
  */
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import PetCard from '@/components/pet/PetCard.vue'
 import { PETS, TIERS, getTier, styleName } from '@/config/gameConfig'
@@ -29,8 +29,6 @@ async function loadOwnership() {
   }
 }
 
-onMounted(loadOwnership)
-
 const activeTier = ref(1)
 
 /** 筛选：风格 + 只看已获得 */
@@ -44,6 +42,43 @@ const STYLE_FILTERS: Array<{ key: typeof styleFilter.value; name: string }> = [
   { key: 'ya', name: '雅致' },
   { key: 'qi', name: '奇诡' },
 ]
+
+/** These are per-entry UI preferences, not account data. Fresh entries start blank. */
+const initial = window.history.state?.mojingCollection
+if (typeof initial?.tier === 'number' && TIERS.some(tier => tier.tier === initial.tier)) {
+  activeTier.value = initial.tier
+}
+const initialStyle = STYLE_FILTERS.find(item => item.key === initial?.style)
+if (initialStyle) styleFilter.value = initialStyle.key
+onlyOwned.value = initial?.owned === true
+
+function saveView() {
+  window.history.replaceState({
+    ...window.history.state,
+    mojingCollection: {
+      tier: activeTier.value,
+      style: styleFilter.value,
+      owned: onlyOwned.value,
+      y: window.scrollY,
+    },
+  }, '')
+}
+watch([activeTier, styleFilter, onlyOwned], saveView, { flush: 'sync' })
+
+let inView = true
+onMounted(async () => {
+  await loadOwnership()
+  await nextTick()
+  if (!inView) return
+  if (typeof initial?.y === 'number' && Number.isFinite(initial.y) && initial.y > 0) {
+    window.scrollTo({ top: Math.min(initial.y, document.documentElement.scrollHeight), behavior: 'instant' })
+  }
+  window.addEventListener('scroll', saveView, { passive: true })
+})
+onBeforeUnmount(() => {
+  inView = false
+  window.removeEventListener('scroll', saveView)
+})
 
 const tierList = computed(() => TIERS)
 
@@ -88,7 +123,8 @@ function goCreate() {
 }
 
 function onSelect(pet: PetTemplate) {
-  void router.push(`/pet/${pet.id}`)
+  saveView()
+  void router.push({ name: 'pet-detail', params: { id: pet.id }, state: { fromMojingCollection: true } })
 }
 </script>
 
