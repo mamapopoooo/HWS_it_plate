@@ -32,9 +32,9 @@ const map = [
 ]
 const names = { hit:'单击', cleave:'群攻', heal:'治疗', ward:'护盾' }
 const starters = [
- { id:'p1', name:'狰 · 输出', max:56, speed:65, skills:['hit','cleave'] },
- { id:'p2', name:'试炼支援宠', max:56, speed:50, skills:['hit','heal'] },
- { id:'p3', name:'陆吾 · 守卫', max:56, speed:52, skills:['hit','ward'] },
+ { id:'p1', species:'practice_zheng', name:'狰 · 输出', max:56, speed:65, skills:['hit','cleave'] },
+ { id:'p2', species:'practice_chiru', name:'试炼支援宠', max:56, speed:50, skills:['hit','heal'] },
+ { id:'p3', species:'practice_luwu', name:'陆吾 · 守卫', max:56, speed:52, skills:['hit','ward'] },
 ]
 const fight = level => ({ energy:{player:45,enemy:level.enemyEnergy??0}, pets:[
  ...starters.map(x=>({...x,side:'player',hp:level.wounds?.[x.id]??x.max,shield:0})),
