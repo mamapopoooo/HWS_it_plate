@@ -4,7 +4,7 @@ import { openStudentActivation } from './activation.mjs'
 import { openStudentSessionBoundary } from './session-boundary.mjs'
 
 // Must be attached by a release owner before route registration; never enabled by import.
-export function installStudentCutover(app, db, { approved = false, origin, fixtureTransport, passwordChangeApproved = false, reissueApproved = false, verifyStaffToken, prepareReissueAudit } = {}) {
+export function installStudentCutover(app, db, { approved = false, origin, fixtureTransport, passwordChangeApproved = false, reissueApproved = false, verifyStaffToken, prepareReissueAudit, approvedGradeRoster = false } = {}) {
   if (approved !== true || typeof origin !== 'string' || new URL(origin).origin !== origin ||
       !origin.startsWith('https://') || app.locals.studentCutover ||
       (fixtureTransport !== undefined && (process.env.NODE_ENV !== 'test' || typeof fixtureTransport !== 'function')))
@@ -21,7 +21,15 @@ export function installStudentCutover(app, db, { approved = false, origin, fixtu
   const appendReissueAudit = reissueApproved === true ? prepareReissueAudit(db) : undefined
   if (reissueApproved === true && typeof appendReissueAudit !== 'function')
     throw Error('Reissue audit writer unavailable')
-  const activation=openStudentActivation(db,{enabled:true,appendReissueAudit,authorizeReissue:(staffId,userId)=>!!ownedClass?.get(staffId,userId),initializeProfiles(userId, stamp) {
+  // This deliberately separate opt-in never grants access to existing class or economy routes.
+  if(approvedGradeRoster===true && reissueApproved===true) throw Error('Grade-only reissue requires separate scope')
+  const gradeIdentity=approvedGradeRoster===true ? db.prepare(`SELECT u.id,g.grade FROM approved_grade_roster g
+    JOIN users u ON u.username=g.student_no WHERE g.student_no=? AND u.role='student' AND u.is_guest=0
+    AND u.class_id_ref IS NULL AND CAST(u.grade AS TEXT)=CAST(g.grade AS TEXT) AND g.grade IN (6,7) LIMIT 2`) : null
+  const accountById=gradeIdentity ? db.prepare('SELECT username FROM users WHERE id=?').pluck() : null
+  const canChangePassword=passwordChangeApproved===true && !gradeIdentity
+  const activation=openStudentActivation(db,{enabled:true,findGradeIdentity:gradeIdentity ? no=>gradeIdentity.all(no) : undefined,appendReissueAudit,authorizeReissue:(staffId,userId)=>!!ownedClass?.get(staffId,userId),initializeProfiles(userId, stamp) {
+    if(gradeIdentity) return // No role, class, title, or economy provisioning here.
     db.prepare('INSERT INTO trainers(user_id) VALUES (?) ON CONFLICT(user_id) DO NOTHING').run(userId)
     db.prepare(`INSERT INTO characters(id,user_id,gender,created_at,updated_at)
       SELECT ?,u.id,CASE WHEN s.gender IN ('female','\u5973') THEN 'female' ELSE 'male' END,?,?
@@ -36,7 +44,7 @@ export function installStudentCutover(app, db, { approved = false, origin, fixtu
     resolve(req, token, legacyVerify) {
       if(!secure(req))return null
       const current=session.studentSession(token)
-      if(current)return {userId:current.id,nickname:current.nickname}
+      if(current && !gradeIdentity)return {userId:current.id,nickname:current.nickname}
       if(typeof token !== 'string' || token.startsWith('mjs1_'))return null
       const claims=legacyVerify(token)
       const user=claims&&legacyRole.get(claims.userId)
@@ -66,7 +74,7 @@ export function installStudentCutover(app, db, { approved = false, origin, fixtu
     if(req.method==='POST')return rate(req,res,next)
     next()
   })
-  app.get('/api/auth/student/capability',(_req,res)=>res.json({mode:'password-activation',...(passwordChangeApproved===true?{passwordChange:true}:{})}))
+  app.get('/api/auth/student/capability',(_req,res)=>res.json({mode:'password-activation',...(canChangePassword?{passwordChange:true}:{})}))
   const send=(handler)=>(req,res)=>{
     const {status,body}=handler(req.body)
     res.status(status).json(body)
@@ -86,7 +94,7 @@ export function installStudentCutover(app, db, { approved = false, origin, fixtu
     res.json({code:result.code,setupCode:result.setupCode,expiresAt:result.expiresAt})
   })
   app.post('/api/auth/student/activate',json,send(session.change))
-  if(passwordChangeApproved===true) app.post('/api/auth/student/password',json,(req,res)=>{
+  if(canChangePassword) app.post('/api/auth/student/password',json,(req,res)=>{
     if(req.get('Origin')!==origin)return res.status(403).json({code:'SAME_ORIGIN_REQUIRED'})
     const value=req.get('Authorization')
     const body=req.body
@@ -101,5 +109,25 @@ export function installStudentCutover(app, db, { approved = false, origin, fixtu
     if(value?.startsWith('Bearer '))session.logout(value.slice(7))
     res.status(204).end()
   })
-  return { prepare:activation.prepare, revokeStudent:session.revokeStudent }
+  // Only for explicitly mounted coursework or isolated grade-pilot handlers.
+  function resolveGradeStudent(req, bearer) {
+    if(!gradeIdentity || !secure(req))return null
+    const current=session.studentSession(bearer)
+    if(!current)return null
+    const matches=gradeIdentity.all(accountById.get(current.id))
+    if(matches.length!==1 || matches[0].id!==current.id)return null
+    return {id:current.id,nickname:current.nickname,grade:Number(matches[0].grade)}
+  }
+  // Trusted provisioning must use this transaction for removal before re-enrolling.
+  // No browser endpoint is registered here. The grade roster must not be edited directly.
+  const removeGrade=gradeIdentity ? db.prepare('DELETE FROM approved_grade_roster WHERE student_no=?') : null
+  const removeCredential=gradeIdentity ? db.prepare('DELETE FROM student_login_credentials WHERE user_id=?') : null
+  const gradeSubject=gradeIdentity ? db.prepare(`SELECT id FROM users WHERE username=? AND role='student' AND is_guest=0 AND class_id_ref IS NULL`) : null
+  const retireGradeStudent=gradeIdentity ? db.transaction(no=>{
+    const matches=gradeSubject.all(no)
+    if(matches.length!==1 || removeGrade.run(no).changes!==1)throw Error('Grade roster subject not retired')
+    session.revokeStudent(matches[0].id)
+    removeCredential.run(matches[0].id)
+  }).immediate : null
+  return { prepare:activation.prepare, revokeStudent:session.revokeStudent, resolveGradeStudent, retireGradeStudent }
 }

@@ -25,7 +25,7 @@ function compare(value, encoded) {
 const invalid = () => ({ status: 401, code: 'INVALID_SIGN_IN' })
 
 // Candidate only; no HTTP route or schema mount in the release app.
-export function openStudentActivation(db, { enabled = false, clock = Date.now, initializeProfiles = () => {}, authorizeReissue = () => false, appendReissueAudit } = {}) {
+export function openStudentActivation(db, { enabled = false, clock = Date.now, initializeProfiles = () => {}, authorizeReissue = () => false, appendReissueAudit, findGradeIdentity } = {}) {
   if (enabled !== true) throw Error('Student activation candidate disabled')
   if (!db || typeof clock !== 'function' || typeof initializeProfiles !== 'function') throw Error('Student activation configuration required')
   db.exec(`CREATE TABLE IF NOT EXISTS student_login_credentials (
@@ -40,7 +40,8 @@ export function openStudentActivation(db, { enabled = false, clock = Date.now, i
       OR (password_verifier IS NOT NULL AND setup_verifier IS NULL AND setup_expires IS NULL)
     )
   )`)
-  const identity = db.prepare(`SELECT u.id FROM users u
+  if(findGradeIdentity!==undefined && typeof findGradeIdentity!=='function') throw Error('Trusted grade lookup required')
+  const identity = findGradeIdentity ? null : db.prepare(`SELECT u.id FROM users u
     JOIN students s ON s.student_no=u.username JOIN classes c ON c.id=s.class_id
     WHERE u.username=? AND u.role='student' AND COALESCE(u.is_guest,0)=0 AND u.class_id_ref=c.id LIMIT 2`)
   const secret = db.prepare('SELECT * FROM student_login_credentials WHERE user_id=?')
@@ -58,7 +59,7 @@ export function openStudentActivation(db, { enabled = false, clock = Date.now, i
     setup_expires=NULL,ticket_hash=NULL,ticket_expires=NULL,failures=0,locked_until=0
     WHERE user_id=? AND ticket_hash=?`)
   function match(no) {
-    const rows = identity.all(no)
+    const rows = findGradeIdentity ? findGradeIdentity(no) : identity.all(no)
     return rows.length === 1 && !disable.get('stu_'+no) &&
       (!no.startsWith('stu_') || !disable.get(no.slice(4))) ? rows[0].id : null
   }
