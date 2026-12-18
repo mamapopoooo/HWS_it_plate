@@ -63,6 +63,7 @@ const onAvatar = () => emit('avatar')
       <div class="hud__stat"><span>✧</span>今日斗法 <span class="num">{{ duelsToday }}</span></div>
     </div>
 
+    <a href="/" class="platform-return">返回课程平台</a>
     <button class="hud__gear" title="设置" @click="onSettings">⚙</button>
   </header>
 </template>
@@ -193,4 +194,7 @@ const onAvatar = () => emit('avatar')
     display: none;
   }
 }
+
+.platform-return { display: inline-flex; align-items: center; min-height: 34px; flex: none; white-space: nowrap; color: var(--ink, #244139); text-underline-offset: 3px; font-size: 12px; }
+.platform-return:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 </style>

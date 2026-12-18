@@ -44,7 +44,7 @@ it('checks production wallet and ranking middleware with the staged student logi
  try{
   const app=express()
   // Test transport adapter only; install rejects supplying one outside NODE_ENV=test.
-  const cutover=installStudentCutover(app,db,{approved:true,origin:domain,fixtureTransport:req=>req.get('X-Fixture-Secure')==='yes'})
+  const cutover=installStudentCutover(app,db,{approved:true,passwordChangeApproved:true,origin:domain,fixtureTransport:req=>req.get('X-Fixture-Secure')==='yes'})
   const [{code}]=cutover.prepare(['0001'],{preview:false}).issued
   const v2=(await import('./routes/game-v2.js')).default
   const v3=(await import('./routes/game-v3.js')).default
@@ -62,7 +62,7 @@ it('checks production wallet and ranking middleware with the staged student logi
   const capability=await call(capabilityPath)
   expect(capability.status).toBe(200)
   expect(capability.headers.get('Cache-Control')).toBe('private, no-store')
-  expect(await capability.json()).toEqual({mode:'password-activation'})
+  expect(await capability.json()).toEqual({mode:'password-activation',passwordChange:true})
   for(const opts of [{secure:false},{origin:'https://other.invalid'}]){
    const rejected=await call(capabilityPath,opts)
    expect(rejected.status).toBe(403)
@@ -127,6 +127,21 @@ it('checks production wallet and ranking middleware with the staged student logi
   expect(ranking).toEqual({rankings:[{rank:1,value:81,isMe:true,nickname:'清荷_12'},{rank:2,value:70,isMe:false}]})
   expect((await call('/api/v3/rankings/points?grade=7',{token:changed.session})).status).toBe(403)
   expect((await call('/api/v2/wallet',{token:changed.session,secure:false})).status).toBe(401)
+  const currentPassword='Fixture-forest-1209',newPassword='Fixture-ocean-3372',body={currentPassword,newPassword}
+  const passwordPath='/api/auth/student/password'
+  const sibling=(await (await call('/api/auth/student/sign-in',{body:{studentNo:'0001',proof:currentPassword}})).json()).session
+  for(const opts of [{token:'teacher-token',status:401},{token:step.activation,status:401},{token:changed.session,secure:false,status:403},{token:changed.session,origin:'https://other.invalid',status:403}])
+    expect((await call(passwordPath,{body,...opts})).status).toBe(opts.status)
+  expect((await call(passwordPath,{token:changed.session,body:{...body,userId:'fake-b'}})).status).toBe(400)
+  expect((await call(passwordPath,{token:changed.session,body:{...body,currentPassword:'Fixture-wrong-2000'}})).status).toBe(401)
+  const rotation=await call(passwordPath,{token:changed.session,body})
+  expect(rotation.status).toBe(204)
+  expect(rotation.headers.get('Cache-Control')).toBe('private, no-store')
+  expect((await call('/api/auth/me',{token:sibling})).status).toBe(401)
+  expect((await call('/api/auth/student/sign-in',{body:{studentNo:'0001',proof:currentPassword}})).status).toBe(401)
+  const fresh=(await (await call('/api/auth/student/sign-in',{body:{studentNo:'0001',proof:newPassword}})).json()).session
+  expect(await (await call('/api/auth/me',{token:fresh})).json()).toEqual(await (await call('/api/v2/auth/me',{token:fresh})).json())
+  expect((await call('/api/auth/me',{token:fresh})).status).toBe(200)
   expect((await call('/api/auth/student/logout',{token:changed.session,body:{}})).status).toBe(204)
   expect((await call('/api/v2/wallet',{token:changed.session})).status).toBe(401)
   expect(db.prepare("SELECT game_points FROM users WHERE id='fake-a'").pluck().get()).toBe(81)

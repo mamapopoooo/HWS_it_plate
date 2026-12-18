@@ -13,6 +13,7 @@ import type { CharacterState, Profile } from '@/api/types'
 import { SKINS } from '@/config/contentConfig'
 import { v3Events, v3Pets } from '@/api/v3'
 import type { V3PlayerPet } from '@/stores/game'
+import LobbySettings from '@/components/layout/LobbySettings.vue'
 import GameHud from '@/components/layout/GameHud.vue'
 import GameDock, { type DockItem } from '@/components/layout/GameDock.vue'
 import TaijiAltar from '@/components/pet/TaijiAltar.vue'
@@ -31,6 +32,7 @@ import {
 } from '@/config/gameConfig'
 
 const router = useRouter()
+const settingsOpen = ref(false)
 const QAPlaza = import.meta.env.DEV && import.meta.env.VITE_MOJING_LOCAL_PLAZA === '1'
   ? defineAsyncComponent(() => import('@/pages/LocalPlazaQA.vue')) : null
 
@@ -301,9 +303,11 @@ onUnmounted(() => {
       :duels-today="profile.duelsToday"
       :shards="profile.shards"
       :gender="profile.gender"
-      @settings="() => {}"
+      @settings="settingsOpen = true"
       @avatar="() => router.push('/character')"
     />
+
+    <LobbySettings v-if="settingsOpen" @close="settingsOpen = false" />
 
     <div class="lobby__body">
       <GameDock :items="dockItems" active="battle" @select="onDock" />

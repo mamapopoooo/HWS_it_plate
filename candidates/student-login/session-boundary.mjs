@@ -46,9 +46,20 @@ export function openStudentSessionBoundary(db, { enabled = false, activation, cl
     const session=newSession.immediate(r.userId)
     return session ? {status:200,body:{code:'SIGNED_IN',...session}} : result(401,'INVALID_SIGN_IN')
   }
+  const login=db.transaction(body=>fromActivation(activation.signIn(body?.studentNo,body?.proof)))
+  const changePassword=db.transaction((bearer,body)=>{
+    if (typeof bearer!=='string'||!issuedShape.test(bearer))return result(401,'STUDENT_SIGN_IN_REQUIRED')
+    const found=lookup.get(sha256(bearer),now())
+    if (!found || !activation.publicName(found.user_id))return result(401,'STUDENT_SIGN_IN_REQUIRED')
+    const updated=activation.changePassword(found.user_id,body?.currentPassword,body?.newPassword)
+    if (updated.status!==204)return result(updated.status,updated.code)
+    revoke.run(found.user_id)
+    return {status:204}
+  })
   return {
     retired(pathname) { return typeof pathname==='string'&&retired.has(pathname.toLowerCase().replace(/\/+$/,'')) },
-    login(body) { return fromActivation(activation.signIn(body?.studentNo,body?.proof)) },
+    login(body) { return login.immediate(body) },
+    changePassword(bearer,body) { return changePassword.immediate(bearer,body) },
     change(body) { return fromActivation(activation.change(body?.activation,body?.password,body?.nickname)) },
     studentSession(bearer) {
       if(typeof bearer!=='string'||!issuedShape.test(bearer))return null

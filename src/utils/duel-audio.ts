@@ -1,5 +1,17 @@
 import type { DuelEvent } from './duel'
 
+const SOUND_KEY = 'mojing:duel-sound:v1'
+export function readDuelSound() {
+  try {
+    const value = localStorage.getItem(SOUND_KEY)
+    return value !== null && /^(100|[1-9]?\d)$/.test(value) ? Number(value) : 100
+  } catch { return 100 }
+}
+export function saveDuelSound(percent: number) {
+  if (!Number.isInteger(percent) || percent < 0 || percent > 100) return
+  try { localStorage.setItem(SOUND_KEY, String(percent)) } catch { /* unavailable storage */ }
+}
+
 export function createDuelAudio() {
   let context: AudioContext | undefined
   let volume: GainNode | undefined
@@ -13,7 +25,7 @@ export function createDuelAudio() {
         volume.connect(context.destination)
       }
       await context.resume()
-      volume.gain.value = 0.26
+      volume.gain.value = 0.26 * readDuelSound() / 100
       return true
     } catch {
       return false

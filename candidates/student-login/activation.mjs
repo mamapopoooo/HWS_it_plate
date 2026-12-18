@@ -137,6 +137,21 @@ export function openStudentActivation(db, { enabled = false, clock = Date.now, i
     // No identity or regular session token is issued at this stage.
     return { status:200, code:'PASSWORD_CHANGE_REQUIRED', activation }
   })
+  const rotate = db.prepare('UPDATE student_login_credentials SET password_verifier=?,failures=0,locked_until=0 WHERE user_id=? AND password_verifier IS NOT NULL')
+  const changePassword = (id, current, next) => {
+    const no=username.get(id)
+    if (!no || match(no)!==id || typeof current!=='string' || !current || Buffer.byteLength(current)>128) return invalid()
+    const row=secret.get(id), stamp=now()
+    if (!row?.password_verifier || row.locked_until>stamp) return invalid()
+    if (!compare(current,row.password_verifier)) {
+      const count=row.locked_until!==0 ? 1 : row.failures+1
+      failed.run(count,count>=5 ? stamp+minutes(10) : 0,id)
+      return invalid()
+    }
+    if (!safePassword(next) || next===no || next===current) return {status:400,code:'WEAK_PASSWORD'}
+    if (rotate.run(makeHash(next),id).changes!==1) return invalid()
+    return {status:204}
+  }
   const change = db.transaction((activation, password, chosenNickname) => {
     if (!ticketShape(activation)) return invalid()
     const digest = tokenHash(activation)
@@ -155,6 +170,7 @@ export function openStudentActivation(db, { enabled = false, clock = Date.now, i
     return { status:200, code:'SIGNED_IN',userId:row.user_id,nickname }
   })
   return { prepare: (numbers,{ preview = true } = {}) => prepare.immediate(numbers,preview),
+    changePassword,
     reissue:(staffId,no)=>reissue.immediate(staffId,no),
     signIn:(no,proof)=>signIn.immediate(no,proof), change:(activation,password,nickname)=>change.immediate(activation,password,nickname),
     publicName:(id)=>{const no=username.get(id);const name=no&&match(no)===id?secret.get(id)?.nickname:null;return name?{nickname:name}:null} }

@@ -177,6 +177,7 @@ onUnmounted(() => {
     </aside>
 
     <main class="login__card gw-scroll">
+      <a href="/" class="platform-return">返回课程平台</a>
       <header class="login__head">
         <div class="login__seal">墨境</div>
         <div>
@@ -462,4 +463,7 @@ onUnmounted(() => {
     font-size: 21px;
   }
 }
+
+.platform-return { display: inline-flex; align-items: center; min-height: 34px; flex: none; white-space: nowrap; color: var(--ink, #244139); text-underline-offset: 3px; font-size: 12px; }
+.platform-return:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 </style>

@@ -4,7 +4,7 @@ import { openStudentActivation } from './activation.mjs'
 import { openStudentSessionBoundary } from './session-boundary.mjs'
 
 // Must be attached by a release owner before route registration; never enabled by import.
-export function installStudentCutover(app, db, { approved = false, origin, fixtureTransport, reissueApproved = false, verifyStaffToken, prepareReissueAudit } = {}) {
+export function installStudentCutover(app, db, { approved = false, origin, fixtureTransport, passwordChangeApproved = false, reissueApproved = false, verifyStaffToken, prepareReissueAudit } = {}) {
   if (approved !== true || typeof origin !== 'string' || new URL(origin).origin !== origin ||
       !origin.startsWith('https://') || app.locals.studentCutover ||
       (fixtureTransport !== undefined && (process.env.NODE_ENV !== 'test' || typeof fixtureTransport !== 'function')))
@@ -66,7 +66,7 @@ export function installStudentCutover(app, db, { approved = false, origin, fixtu
     if(req.method==='POST')return rate(req,res,next)
     next()
   })
-  app.get('/api/auth/student/capability',(_req,res)=>res.json({mode:'password-activation'}))
+  app.get('/api/auth/student/capability',(_req,res)=>res.json({mode:'password-activation',...(passwordChangeApproved===true?{passwordChange:true}:{})}))
   const send=(handler)=>(req,res)=>{
     const {status,body}=handler(req.body)
     res.status(status).json(body)
@@ -86,6 +86,16 @@ export function installStudentCutover(app, db, { approved = false, origin, fixtu
     res.json({code:result.code,setupCode:result.setupCode,expiresAt:result.expiresAt})
   })
   app.post('/api/auth/student/activate',json,send(session.change))
+  if(passwordChangeApproved===true) app.post('/api/auth/student/password',json,(req,res)=>{
+    if(req.get('Origin')!==origin)return res.status(403).json({code:'SAME_ORIGIN_REQUIRED'})
+    const value=req.get('Authorization')
+    const body=req.body
+    if(!body || Array.isArray(body) || Object.keys(body).sort().join(',')!=='currentPassword,newPassword')
+      return res.status(400).json({code:'INVALID_PASSWORD_CHANGE'})
+    const outcome=session.changePassword(value?.startsWith('Bearer ')?value.slice(7):null,body)
+    if(outcome.status===204)return res.status(204).end()
+    return res.status(outcome.status).json(outcome.body)
+  })
   app.post('/api/auth/student/logout',(req,res)=>{
     const value=req.get('Authorization')
     if(value?.startsWith('Bearer '))session.logout(value.slice(7))

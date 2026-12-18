@@ -14,7 +14,8 @@ export async function request<T = any>(
   url: string,
   options: RequestInit = {},
   loginCall = false,
-  token = getToken()
+  token = getToken(),
+  expectedStatus?: number
 ): Promise<T> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -57,6 +58,7 @@ export async function request<T = any>(
     throw Object.assign(new Error(data.error || '请求失败'), { code: data.code, status: res.status })
   }
 
+  if (expectedStatus !== undefined && res.status !== expectedStatus) throw new Error('Unexpected response status')
   return data as T
 }
 
@@ -85,7 +87,9 @@ export const api = {
     request<T>(`${V2}${path}`, { method: 'POST', body: JSON.stringify(body) }),
 
   // 认证（/api/auth/*）
-  studentCapability: () => studentAuthCall<{ mode: string }>('capability'),
+  studentCapability: () => studentAuthCall<{ mode: string; passwordChange?: boolean }>('capability'),
+  studentChangePassword: (session: string, currentPassword: string, newPassword: string) =>
+    request<void>(`${API_ROOT}/auth/student/password`, { method: 'POST', body: JSON.stringify({ currentPassword, newPassword }), cache: 'no-store', signal: AbortSignal.timeout(10000), redirect: 'error', mode: 'same-origin' }, true, session, 204),
   studentSignIn: (studentNo: string, proof: string) =>
     studentAuthCall<StudentSignInResult>('sign-in', { studentNo, proof }),
   studentActivate: (activation: string, password: string, nickname: string) =>

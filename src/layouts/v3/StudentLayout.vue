@@ -29,6 +29,7 @@
         </div>
         <div class="nav-right">
           <span class="nav-points">💰 {{ pointsStore.totalPoints }}</span>
+          <a href="/" class="platform-return">返回课程平台</a>
           <button class="nav-logout" @click="handleLogout">退出</button>
         </div>
       </div>
@@ -283,4 +284,7 @@ pointsStore.loadPoints()
 @media(max-width:1100px){ .nav-center { justify-content:flex-start; } }
 @media(max-width:768px){ .nav-inner { grid-template-columns:minmax(0,1fr) auto; gap:7px 9px; padding:8px 12px; } .nav-center { grid-area:2 / 1 / 3 / -1; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); overflow:visible; } .nav-link { min-width:0; padding:3px 1px; } .nav-label { font-size:11px; } .nav-right { grid-column:2; grid-row:1; } .main-content {padding:14px 10px;} }
 
+
+.platform-return { display: inline-flex; align-items: center; min-height: 34px; flex: none; white-space: nowrap; color: var(--ink, #244139); text-underline-offset: 3px; font-size: 12px; }
+.platform-return:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 </style>
