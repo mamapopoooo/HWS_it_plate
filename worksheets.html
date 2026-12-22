@@ -15,8 +15,13 @@
 .ws-grade.g7 { background:#F0FDF4; color:#16A34A; }
 .ws-title { font-size:15px; font-weight:700; color:#1E293B; margin-bottom:4px; }
 .ws-desc { font-size:13px; color:#64748B; margin-bottom:14px; line-height:1.5; }
+.ws-btns { display:flex; flex-wrap:wrap; gap:8px; }
 .ws-dl { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:#fff; background:var(--brand); padding:7px 18px; border-radius:8px; text-decoration:none; transition:background .2s; }
 .ws-dl:hover { background:#4338CA; }
+.ws-dl.answer { background:#16A34A; }
+.ws-dl.answer:hover { background:#15803D; }
+.ws-dl.ghost { background:#E2E8F0; color:#334155; }
+.ws-dl.ghost:hover { background:#CBD5E1; }
 .ws-section { font-size:17px; font-weight:800; color:#1E293B; margin:28px 0 4px; padding-bottom:6px; border-bottom:2px solid var(--brand); }
 </style>
 </head>
@@ -46,14 +51,60 @@
     <div class="ws-card">
       <span class="ws-grade g6">G6</span>
       <div class="ws-title">第 1-2 课合并学习单</div>
-      <div class="ws-desc">IP 地址、ping 命令、网络常识。课前热身 + 课中任务 + 考点自测，约 2 页。</div>
-      <a class="ws-dl" href="worksheets/G6-W01W02合并学习单.docx" download>下载 Word</a>
+      <div class="ws-desc">网络基础 · IP 地址 · ipconfig / ping 实操。课前热身 + 课中任务 + 考点自测。</div>
+      <div class="ws-btns"><a class="ws-dl" href="worksheets/G6-W01W02合并学习单.docx" download>下载 Word</a></div>
     </div>
     <div class="ws-card">
       <span class="ws-grade g6">G6</span>
       <div class="ws-title">第 3-4 课学习单</div>
       <div class="ws-desc">传感器 / 处理器 / 执行器、数字与模拟信号、PIN 引脚。含硬件连接图 + 软件流程图手绘区。</div>
-      <a class="ws-dl" href="worksheets/G6-W03W04学习单.docx" download>下载 Word</a>
+      <div class="ws-btns"><a class="ws-dl" href="worksheets/G6-W03W04学习单.docx" download>下载 Word</a></div>
+    </div>
+    <div class="ws-card">
+      <span class="ws-grade g6">G6</span>
+      <div class="ws-title">第 5 课学习单 · MQTT 通信</div>
+      <div class="ws-desc">MQTT 通信协议、发布 / 订阅模式、SIoT 服务器、Mind+ 编程。含连线题 + 操作任务。</div>
+      <div class="ws-btns">
+        <a class="ws-dl" href="worksheets/G6-W05-MQTT通信.docx" download>学生版</a>
+        <a class="ws-dl answer" href="worksheets/G6-W01-W05学习单答案版.docx" download>答案版</a>
+      </div>
+    </div>
+    <div class="ws-card">
+      <span class="ws-grade g6">G6</span>
+      <div class="ws-title">第 1-5 课合并学习单</div>
+      <div class="ws-desc">第 1–5 课合订成一册（网络基础 + 传感器与执行器 + MQTT 通信），适合复习或补发。</div>
+      <div class="ws-btns">
+        <a class="ws-dl" href="worksheets/G6-W01-W05合并学习单.docx" download>学生版</a>
+        <a class="ws-dl answer" href="worksheets/G6-W01-W05学习单（答案版）.docx" download>答案版</a>
+        <a class="ws-dl ghost" href="worksheets/G6-W01-W05合并学习单_已填写答案.docx" download>已填写答案</a>
+      </div>
+    </div>
+    <div class="ws-card">
+      <span class="ws-grade g6">G6</span>
+      <div class="ws-title">第 6-7 课学习单 · 掌控板初体验</div>
+      <div class="ws-desc">认识掌控板与 mPython、连接电脑与烧录程序、OLED 小屏幕显示小组名片和心跳。</div>
+      <div class="ws-btns">
+        <a class="ws-dl" href="worksheets/G6-W06-W07学习单（学生版）.docx" download>学生版</a>
+        <a class="ws-dl answer" href="worksheets/G6-W06-W07学习单（答案版）.docx" download>答案版</a>
+      </div>
+    </div>
+    <div class="ws-card">
+      <span class="ws-grade g6">G6</span>
+      <div class="ws-title">第 8 课学习单 · 传感器与变量</div>
+      <div class="ws-desc">DHT11 温湿度传感器、HC-SR04 超声波测距、变量读数与屏幕显示。</div>
+      <div class="ws-btns">
+        <a class="ws-dl" href="worksheets/G6-W08学习单（学生版）.docx" download>学生版</a>
+        <a class="ws-dl answer" href="worksheets/G6-W08学习单（答案版）.docx" download>答案版</a>
+      </div>
+    </div>
+    <div class="ws-card">
+      <span class="ws-grade g6">G6</span>
+      <div class="ws-title">第 9 课学习单 · 电子标签我揭秘 RFID</div>
+      <div class="ws-desc">RFID 三部分组成、五步工作流程、唯一编号、NFC 与身边的 RFID。</div>
+      <div class="ws-btns">
+        <a class="ws-dl" href="worksheets/G6-W09学习单（学生版）.docx" download>学生版</a>
+        <a class="ws-dl answer" href="worksheets/G6-W09学习单（答案版）.docx" download>答案版</a>
+      </div>
     </div>
   </div>
 
@@ -63,13 +114,79 @@
       <span class="ws-grade g7">G7</span>
       <div class="ws-title">第 1-2 课合并学习单</div>
       <div class="ws-desc">IP 地址、ping 命令为核心。ipconfig 查 IP、ping 同桌、两种打开网页方式、命令行 vs 图形界面。约 2 页。</div>
-      <a class="ws-dl" href="worksheets/G7-W01W02合并学习单v2.docx" download>下载 Word</a>
+      <div class="ws-btns">
+        <a class="ws-dl" href="worksheets/G7-W01W02合并学习单v2.docx" download>下载 Word</a>
+        <a class="ws-dl ghost" href="worksheets/G7-W01W02合并学习单.docx" download>初版 v1</a>
+      </div>
     </div>
     <div class="ws-card">
       <span class="ws-grade g7">G7</span>
-      <div class="ws-title">网页开发基础学习单</div>
+      <div class="ws-title">第 3-4 课学习单 · 网页开发基础</div>
       <div class="ws-desc">HTML 标签、CSS 样式、网页结构。含连线题、标签规则、CSS 属性匹配、HTML 结构填空、仿会考自测。</div>
-      <a class="ws-dl" href="worksheets/G7-W16W17W18.docx" download>下载 Word</a>
+      <div class="ws-btns"><a class="ws-dl" href="worksheets/G7-W03W04合并学习单.docx" download>下载 Word</a></div>
+    </div>
+    <div class="ws-card">
+      <span class="ws-grade g7">G7</span>
+      <div class="ws-title">第 5 课学习单 · 丰富我的个人网页</div>
+      <div class="ws-desc">列表、表格、div 分块。结构归 HTML，样式归 CSS。</div>
+      <div class="ws-btns">
+        <a class="ws-dl" href="worksheets/G7-W05丰富我的个人网页-学习单.docx" download>学生版</a>
+        <a class="ws-dl answer" href="worksheets/G7-W05丰富我的个人网页-学习单答案.docx" download>答案版</a>
+      </div>
+    </div>
+    <div class="ws-card">
+      <span class="ws-grade g7">G7</span>
+      <div class="ws-title">第 1-5 课合并学习单（含答案）</div>
+      <div class="ws-desc">W1–W5 三部分合订：IP 地址与 ping、网页开发基础、丰富我的个人网页。</div>
+      <div class="ws-btns"><a class="ws-dl" href="worksheets/G7-W1-W5合并学习单（含答案）.docx" download>下载 Word</a></div>
+    </div>
+    <div class="ws-card">
+      <span class="ws-grade g7">G7</span>
+      <div class="ws-title">网页开发基础学习单（原 W16-18）</div>
+      <div class="ws-desc">HTML 标签、CSS 样式、网页结构。含连线题、标签规则、CSS 属性匹配、HTML 结构填空、仿会考自测。</div>
+      <div class="ws-btns"><a class="ws-dl" href="worksheets/G7-W16W17W18.docx" download>下载 Word</a></div>
+    </div>
+    <div class="ws-card">
+      <span class="ws-grade g7">G7</span>
+      <div class="ws-title">W6 学习单 · 密码与加密</div>
+      <div class="ws-desc">HTTP / HTTPS、明文 / 密文 / 密钥、凯撒密码、火炬密码。</div>
+      <div class="ws-btns">
+        <a class="ws-dl" href="worksheets/七年级信息科技学习单（W6%20密码与加密）学生版.docx" download>学生版</a>
+        <a class="ws-dl answer" href="worksheets/七年级信息科技学习单（W6%20密码与加密）含答案.docx" download>含答案</a>
+      </div>
+    </div>
+    <div class="ws-card">
+      <span class="ws-grade g7">G7</span>
+      <div class="ws-title">W6-W7 综合学习单（含答案）</div>
+      <div class="ws-desc">密码与加密 + 数据分包与 TCP/UDP 合订。</div>
+      <div class="ws-btns"><a class="ws-dl" href="worksheets/七年级信息科技学习单（W6-W7%20密码与数据传输）含答案.docx" download>下载 Word</a></div>
+    </div>
+    <div class="ws-card">
+      <span class="ws-grade g7">G7</span>
+      <div class="ws-title">W7 学习单 · 数据分包 · TCP/UDP</div>
+      <div class="ws-desc">数据为什么要分包、数据包字段、TCP vs UDP、三次握手 / 四次挥手。</div>
+      <div class="ws-btns">
+        <a class="ws-dl" href="worksheets/七年级信息科技%20W7%20学习单（学生版）.docx" download>学生版</a>
+        <a class="ws-dl answer" href="worksheets/七年级信息科技%20W7%20学习单（含答案）.docx" download>含答案</a>
+      </div>
+    </div>
+    <div class="ws-card">
+      <span class="ws-grade g7">G7</span>
+      <div class="ws-title">W8 学习单 · 网络协议分层设</div>
+      <div class="ws-desc">TCP/IP 四层、封装与拆封、端口（443 / 80 / 53）。</div>
+      <div class="ws-btns">
+        <a class="ws-dl" href="worksheets/七年级信息科技%20W8%20学习单（学生版）.docx" download>学生版</a>
+        <a class="ws-dl answer" href="worksheets/七年级信息科技%20W8%20学习单（含答案）.docx" download>含答案</a>
+      </div>
+    </div>
+    <div class="ws-card">
+      <span class="ws-grade g7">G7</span>
+      <div class="ws-title">W9 学习单 · 域名解析换编码</div>
+      <div class="ws-desc">域名结构、域名解析（DNS）、域名与 IP 多对多。</div>
+      <div class="ws-btns">
+        <a class="ws-dl" href="worksheets/七年级信息科技%20W9%20学习单（学生版）.docx" download>学生版</a>
+        <a class="ws-dl answer" href="worksheets/七年级信息科技%20W9%20学习单（含答案）.docx" download>含答案</a>
+      </div>
     </div>
   </div>
 
