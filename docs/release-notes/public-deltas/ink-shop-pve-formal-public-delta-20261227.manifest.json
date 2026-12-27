@@ -1,0 +1,172 @@
+[
+  {
+    "path": "mojing-pilot/assets/Grade6Pilot-DH9AuWfn-ink-classroom-shop-pve-4f8fff580fd8d5e2.js",
+    "sha256": "4bc83ef88ce3405975b36eba25cb454448b3c7046fd2fbe0ebfb10202bba85ac",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/assets/Login-JQmRx0rr-ink-classroom-shop-pve-4f8fff580fd8d5e2.js",
+    "sha256": "8b51637a6f56fc25ab439fedcc8883981b4c022e020ed06748e61aa8a791cfc4",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/assets/PilotQaSummon-CMOz_P9U-ink-classroom-shop-pve-4f8fff580fd8d5e2.js",
+    "sha256": "3ad976af9d80dabfea4acaed97f1f7c6e64250a10afc6b15218f265ba926a91b",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-ink-classroom-shop-pve-4f8fff580fd8d5e2.js",
+    "sha256": "18495b65f3d96da7a138712350d2c43636c7a242b9d3cf9f9f3619dbb5fdcde6",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/assets/ProfileScene-DhUtHmJi-ink-classroom-shop-pve-4f8fff580fd8d5e2.js",
+    "sha256": "92423454a3871b087b4096403d841921f5799b9b22c107c1022a3dc757a6db27",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/assets/friendly-room-display-Bd0QkMx3-ink-classroom-shop-pve-4f8fff580fd8d5e2.js",
+    "sha256": "f6057f87a8440051312e732a66519f203575377b74cb3c63613ba46fbccd0e1b",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/assets/gameConfig-BjwVTNPh-ink-classroom-shop-pve-4f8fff580fd8d5e2.js",
+    "sha256": "3269f123b3bf2c29517225252a31f9171e2511150fb01a6976947c62c039380e",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/assets/index-CZAOZNTY-ink-classroom-shop-pve-4f8fff580fd8d5e2.js",
+    "sha256": "edeacc8edb3a225a5b6b3d07c473aa84b6301dff7b252c013bfedb1c22072480",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/assets/own-student-appearance-76Qr5k6u-ink-classroom-shop-pve-4f8fff580fd8d5e2.js",
+    "sha256": "ba8afbe1535a2ed43f8c746b39f77906dcd93d1cb021c02d6edd8c0a0dbf227c",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/index.html",
+    "sha256": "60bb0d1e6f2e9ddff25bd701696dbee9a393f589d96aa0c95e05e3489af13720",
+    "previousSHA256": "65706cda8cd5b5126279af656a3200a96e84c78c0cc9fc836ccd2479c97206c5"
+  },
+  {
+    "path": "mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/hanfu_m.png",
+    "sha256": "cc8efebb7d0227a1b808b30259a2a5d00fcedb12635647675b7341322b6f20b4",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/hanfu_f.png",
+    "sha256": "2b2b8bc735d5fb2a55047e5a0bb552d5b34c9d0fec6c624556551ff84f60df3c",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/school_m.png",
+    "sha256": "55f2e4fd005bd7f343f03c93d4039edbd50765f4f145e3b60f4b12875ce736e4",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/school_f.png",
+    "sha256": "6d942afc92403ea04972ea3961369c3eb9477b4912f90504e7e619081a00ff12",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/cloud-coronet.png",
+    "sha256": "a438f97f425c72c820d77a0dbde5caeb16f438654bde6fff09bb3d8255c307c8",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/frost-jade-crown.png",
+    "sha256": "5222458dccae0503c3dfa325035ef1d9e108a6b21b81557c97ede567e9ae3ff4",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/ink-jade-fan.png",
+    "sha256": "30300bd9c8761b5b402eeafa956c6d110451d5b46ca1ade5f35489cd80e1aabd",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/cloud-lantern.png",
+    "sha256": "87c1efc8c2a4996f904bb19730cf0d6822ce0bdc645366b8ed389da8d7cb819f",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/green-jade-pendant.png",
+    "sha256": "0381f6e1d7331130689a55e5550a7069c97e6166c5c0496ca17fe18b8ee01c14",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/golden-sachet.png",
+    "sha256": "f2797d80cb953c419772ea60429dc3ae527417b0d8cab998dfa9cff7a7b94be1",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/cloud-slippers.png",
+    "sha256": "2b08fecbf852862cb38fb0cc61a7351824aafceb97b9766d5a61a78e0a029f7e",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/cloud-ceremonial-armor.png",
+    "sha256": "d65399ce892adecd709d7da735cf770ce4511eae1290c50d876117cb28dbd350",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/jade-ceremonial-sword.png",
+    "sha256": "5327cc929d1ff9977a8cf72e05d7c7a9aa3998e25179c627c45dd81d59216baa",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/pve/index.html",
+    "sha256": "6575d945c074794135e88fefd733d4123565a1e1b12e3a1e56872e89f5ab5a3d",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/pve/story.css",
+    "sha256": "abf27e45ef8ae3d140ef5050b1045ad3661f0291e44ad56abe12d999175d2181",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/pve/story.js",
+    "sha256": "c95cf66b8313557a3426e4ed9fe0d7e25abcc1e34f50c1906909a6dec0e58e6f",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/pve/art/bossfoe.webp",
+    "sha256": "4bf1fefd1986d8ca10a1d16c1c1d2af29150c894ae9dcded43457517c84ae524",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/pve/art/kunlun-gate.webp",
+    "sha256": "64f0df619d5a48c196f0dfdffdc50d3d3963ee18ea4242cfb5873ba983529aa3",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/pve/art/kunlun-seal-wind-pass.webp",
+    "sha256": "358d4929147f74382acd70194db87d38c501079f104adec612d8bc41d7d7bdd2",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/pve/art/pet-chiru-form1.webp",
+    "sha256": "1e978762d139a242f6b51877a41e08329b0fd06a5ba386aa2519b3f547c71511",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/pve/art/pet-luwu-form1.webp",
+    "sha256": "636c1f2c02af1260160cd255882a7ecddbe08205d95c19ca1b70b53c99e0eb61",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/pve/art/pet-zheng-form1.webp",
+    "sha256": "0d693a848eb1ed63130c794716b50c99b9ba0326f3cbc8d4b01815c7682b936d",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/pve/art/stonefoe.webp",
+    "sha256": "8e72c4eb108065ed883bb7815416fa210dbf1d097fa305aa77697c992fd130e5",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/pve/art/windfoe.webp",
+    "sha256": "e06600474e4b6454c217dc98917e03d7d24e62e5919c7e10139ee39903ff2cb7",
+    "previousSHA256": null
+  }
+]

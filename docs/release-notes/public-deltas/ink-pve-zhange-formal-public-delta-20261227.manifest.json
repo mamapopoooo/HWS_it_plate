@@ -1,0 +1,22 @@
+[
+  {
+    "path": "mojing-pilot/pve/art/zhange-battle.webp",
+    "sha256": "b7a1da1bd324a3f397b43731a58430f3ad64b8dfa7a105807cef310611a585f9",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/pve/art/zhujiajiao-huitangzong.webp",
+    "sha256": "5f75b059c6bd43ebda1cd7d8ce38a2ce577af97fe93ace6538670d8dc0a2ac41",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/pve/art/shield-pattern.svg",
+    "sha256": "76b772633837afbebed68e49ed6ac6a7ddb784eb271b5e5503b53878402db1de",
+    "previousSHA256": null
+  },
+  {
+    "path": "mojing-pilot/pve/story.css",
+    "sha256": "d250e83f9a4809ec18493073591558c71d8432ebbfd7de5d694c312cd363de3e",
+    "previousSHA256": "abf27e45ef8ae3d140ef5050b1045ad3661f0291e44ad56abe12d999175d2181"
+  }
+]

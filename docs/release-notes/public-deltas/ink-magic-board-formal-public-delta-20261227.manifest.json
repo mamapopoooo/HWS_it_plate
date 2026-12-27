@@ -1,0 +1,62 @@
+[
+  {
+    "path": "mojing-pilot/assets/Grade6Pilot-DH9AuWfn-arcade-classroom-board-16a7f31495c1c3c2.js",
+    "sha256": "520cce5064a9653a8ffa50cb360999a1e9c8b6af8cb5a6cf699b48e423493123",
+    "previousSHA256": null,
+    "predecessorSHA256": "27460bd237977604993c5e5d881970ffed0975c795060049ded4bca95f62643d"
+  },
+  {
+    "path": "mojing-pilot/assets/Login-JQmRx0rr-arcade-classroom-board-16a7f31495c1c3c2.js",
+    "sha256": "3ccd4810c48b8651b63c0cbf00d399631c4b1da852401460edf0fc92e2a1e4e0",
+    "previousSHA256": null,
+    "predecessorSHA256": "46d8253d403fdda1ea5f4af92a4152ebe35c4c900aba9b302da9037d352e2140"
+  },
+  {
+    "path": "mojing-pilot/assets/PilotQaSummon-CMOz_P9U-arcade-classroom-board-16a7f31495c1c3c2.js",
+    "sha256": "a2693774e70b50bc7ba4a19cf924b114faa976feda9faa44fac88f58511dafa0",
+    "previousSHA256": null,
+    "predecessorSHA256": "b66b8b61d990b1cfd23355c215f76d4cac32ca424197ff46a9e862a94a82f569"
+  },
+  {
+    "path": "mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-arcade-classroom-board-16a7f31495c1c3c2.js",
+    "sha256": "517382df199e7983dbd49f98574cd085b2743a78771f01256039b9d65c641731",
+    "previousSHA256": null,
+    "predecessorSHA256": "705d0140d6de13a14a22ce5ff11b33319e6a0b4a18e967bc45502df612c425ea"
+  },
+  {
+    "path": "mojing-pilot/assets/ProfileScene-DhUtHmJi-arcade-classroom-board-16a7f31495c1c3c2.js",
+    "sha256": "2518cda2b1c39ba8fbc6339bd96d9a427f0f05449c2a2db894c25702c4e2da05",
+    "previousSHA256": null,
+    "predecessorSHA256": "185b96aa7a6f3fab1a8b944f59a31b1e434947374f364acf4baca88f79554995"
+  },
+  {
+    "path": "mojing-pilot/assets/friendly-room-display-Bd0QkMx3-arcade-classroom-board-16a7f31495c1c3c2.js",
+    "sha256": "406a6926c5cf79581874a1ccd923e0192e63bb1a890ceec2e195fa3525793698",
+    "previousSHA256": null,
+    "predecessorSHA256": "c4cb68f70dd5a9b12cd5b96965892fbcf20c374becd8cbee600d70d08977fbd7"
+  },
+  {
+    "path": "mojing-pilot/assets/gameConfig-BjwVTNPh-arcade-classroom-board-16a7f31495c1c3c2.js",
+    "sha256": "9448159a2a58697e030d76bcea589768cc3b2a720697666845d50037ee7727bf",
+    "previousSHA256": null,
+    "predecessorSHA256": "c25c93ed27a84c05377544401667607ff1380cf9e348dbfef38d82f9582f7b14"
+  },
+  {
+    "path": "mojing-pilot/assets/index-CZAOZNTY-arcade-classroom-board-16a7f31495c1c3c2.js",
+    "sha256": "7b3dce92e34823b3a53cf1cdbeea62b2784bb43de58dee3b7a165bd50b6fffa3",
+    "previousSHA256": null,
+    "predecessorSHA256": "a3f938c8734d3adace8e13a14306c99a0c94ef86efa88fa36742f83f8e97b988"
+  },
+  {
+    "path": "mojing-pilot/assets/own-student-appearance-76Qr5k6u-arcade-classroom-board-16a7f31495c1c3c2.js",
+    "sha256": "7f60aae1fca7cde3a961a273ebf65ab269d7cf848c0d4a3b70a7c238bfddd0ab",
+    "previousSHA256": null,
+    "predecessorSHA256": "b875aa2246e69b56c026f48c5b27fa451abdc43806b3bd61a624715c919a70b9"
+  },
+  {
+    "path": "mojing-pilot/index.html",
+    "sha256": "65706cda8cd5b5126279af656a3200a96e84c78c0cc9fc836ccd2479c97206c5",
+    "previousSHA256": "cb27bc70e7d113980752e699be3ba27c3d8cb0c9ac71988a2c448e59211e0364",
+    "predecessorSHA256": null
+  }
+]

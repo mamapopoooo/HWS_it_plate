@@ -1,0 +1,104 @@
+[
+  {
+    "path": "mojing-pilot/teacher-friendly-window-36730478405f.html",
+    "sha256": "7e80224bba294f5d7d5e598a65de3489141cde163decc4cc624d4f85dea71ddc",
+    "previousSHA256": "6805821dbc40cddc134e9ae5f57149e3afa4b5380436fca3ac6223294594039a",
+    "size": 11133
+  },
+  {
+    "path": "mojing-pilot/assets/teacher-friendly-main-cf20f977dc16.js",
+    "sha256": "cf20f977dc1666db839462e29facad34aa2e25f4ca8a0ba2451cf850cde9977c",
+    "previousSHA256": null,
+    "size": 23690
+  },
+  {
+    "path": "resources.html",
+    "sha256": "ae6ebdc68ce1589cce4034b8ae742f0d4832def2183a6da369eb5ccf20ba2f3d",
+    "previousSHA256": "63017f6fdb655ee67f089930ee41657abef662d131c0adea1af25500cf244b84",
+    "size": 6088
+  },
+  {
+    "path": "assets/js/review-units-20261227-r1-1af2a2b4a569.js",
+    "sha256": "1af2a2b4a569ebcf742905c67f94e1b7fac77d00f17b5cbca5c21e7e7dc1bfd7",
+    "previousSHA256": null,
+    "size": 15368
+  },
+  {
+    "path": "assets/css/review-units-20261227-r1-cee678274814.css",
+    "sha256": "cee678274814f50fd253cfdc3fc4087ae709c34f699fb643f41bdb7f4f33123f",
+    "previousSHA256": null,
+    "size": 5292
+  },
+  {
+    "path": "assets/js/review-units-20261227-r1-7aa28b4910bd.json",
+    "sha256": "7aa28b4910bdde1434822db87cf001998db4e1fd7dc905d91c180afe923e941d",
+    "previousSHA256": null,
+    "size": 42424
+  },
+  {
+    "path": "mojing-pilot/index.html",
+    "sha256": "cb27bc70e7d113980752e699be3ba27c3d8cb0c9ac71988a2c448e59211e0364",
+    "previousSHA256": "0c0a6273b651697d10ee2bb4e20845031ffbe673b24d32295dd1f0a0d179328b",
+    "size": 1835
+  },
+  {
+    "path": "mojing-pilot/assets/Grade6Pilot-DH9AuWfn-arcade-review-return-c27d0cc471bcc9b7.js",
+    "sha256": "27460bd237977604993c5e5d881970ffed0975c795060049ded4bca95f62643d",
+    "previousSHA256": null,
+    "size": 224996
+  },
+  {
+    "path": "mojing-pilot/assets/Login-JQmRx0rr-arcade-review-return-c27d0cc471bcc9b7.js",
+    "sha256": "46d8253d403fdda1ea5f4af92a4152ebe35c4c900aba9b302da9037d352e2140",
+    "previousSHA256": null,
+    "size": 23336
+  },
+  {
+    "path": "mojing-pilot/assets/PilotQaSummon-CMOz_P9U-arcade-review-return-c27d0cc471bcc9b7.js",
+    "sha256": "b66b8b61d990b1cfd23355c215f76d4cac32ca424197ff46a9e862a94a82f569",
+    "previousSHA256": null,
+    "size": 33483
+  },
+  {
+    "path": "mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-arcade-review-return-c27d0cc471bcc9b7.js",
+    "sha256": "705d0140d6de13a14a22ce5ff11b33319e6a0b4a18e967bc45502df612c425ea",
+    "previousSHA256": null,
+    "size": 16859
+  },
+  {
+    "path": "mojing-pilot/assets/ProfileScene-DhUtHmJi-arcade-review-return-c27d0cc471bcc9b7.js",
+    "sha256": "185b96aa7a6f3fab1a8b944f59a31b1e434947374f364acf4baca88f79554995",
+    "previousSHA256": null,
+    "size": 6042
+  },
+  {
+    "path": "mojing-pilot/assets/friendly-room-display-Bd0QkMx3-arcade-review-return-c27d0cc471bcc9b7.js",
+    "sha256": "c4cb68f70dd5a9b12cd5b96965892fbcf20c374becd8cbee600d70d08977fbd7",
+    "previousSHA256": null,
+    "size": 53610
+  },
+  {
+    "path": "mojing-pilot/assets/gameConfig-BjwVTNPh-arcade-review-return-c27d0cc471bcc9b7.js",
+    "sha256": "c25c93ed27a84c05377544401667607ff1380cf9e348dbfef38d82f9582f7b14",
+    "previousSHA256": null,
+    "size": 27227
+  },
+  {
+    "path": "mojing-pilot/assets/index-CZAOZNTY-arcade-review-return-c27d0cc471bcc9b7.js",
+    "sha256": "a3f938c8734d3adace8e13a14306c99a0c94ef86efa88fa36742f83f8e97b988",
+    "previousSHA256": null,
+    "size": 128218
+  },
+  {
+    "path": "mojing-pilot/assets/own-student-appearance-76Qr5k6u-arcade-review-return-c27d0cc471bcc9b7.js",
+    "sha256": "b875aa2246e69b56c026f48c5b27fa451abdc43806b3bd61a624715c919a70b9",
+    "previousSHA256": null,
+    "size": 2462
+  },
+  {
+    "path": "mojing-pilot/arcade/index.html",
+    "sha256": "61724cf5946ce3fb311ec60f50051f3cff65074dc94ccbf29a910f708402f121",
+    "previousSHA256": "d1c730addd0fe1b9ce34a8540d39fdd50932e93bef5c6576a60e2e2ebb7ca4db",
+    "size": 2102500
+  }
+]

@@ -1,0 +1,80 @@
+[
+  {
+    "path": "mojing-pilot/assets/Grade6Pilot-DH9AuWfn-arcade-feedback-4f630c3ddf928c36.js",
+    "sha256": "89601d8f12a4e47ffd1dd0fd0be08d90e596d12e34e4a611aca6b77dbd664304",
+    "previousSHA256": null,
+    "size": 224267
+  },
+  {
+    "path": "mojing-pilot/assets/Login-JQmRx0rr-arcade-feedback-4f630c3ddf928c36.js",
+    "sha256": "14baa89489b74fc4942c5cc0827e770e8d1a13e5487178b93f86fdc9c8cadcf8",
+    "previousSHA256": null,
+    "size": 23014
+  },
+  {
+    "path": "mojing-pilot/assets/PilotQaSummon-CMOz_P9U-arcade-feedback-4f630c3ddf928c36.js",
+    "sha256": "be6f546f58982a84bf1072751c548075c0206ba419b0fdb5246862fcfc975cda",
+    "previousSHA256": null,
+    "size": 33463
+  },
+  {
+    "path": "mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-arcade-feedback-4f630c3ddf928c36.js",
+    "sha256": "a5bce948c138fde0d64bce799c838f209fd8dbd2e85f88bd165eb4d28b075f91",
+    "previousSHA256": null,
+    "size": 16844
+  },
+  {
+    "path": "mojing-pilot/assets/ProfileScene-DhUtHmJi-arcade-feedback-4f630c3ddf928c36.js",
+    "sha256": "73a00ffe2ea614f137d11e67df4fb58d4c37ec7f6ac20447269e9c21c60499e7",
+    "previousSHA256": null,
+    "size": 6027
+  },
+  {
+    "path": "mojing-pilot/assets/friendly-room-display-Bd0QkMx3-arcade-feedback-4f630c3ddf928c36.js",
+    "sha256": "92a132ce38b067568be4bb529bbead91cdd5c87165709799e28b50e5e98481a5",
+    "previousSHA256": null,
+    "size": 53590
+  },
+  {
+    "path": "mojing-pilot/assets/gameConfig-BjwVTNPh-arcade-feedback-4f630c3ddf928c36.js",
+    "sha256": "9637eb453b5c21d6df15701573f5cd1a7495d9890b716babde9d8caa0a8bc7a9",
+    "previousSHA256": null,
+    "size": 27222
+  },
+  {
+    "path": "mojing-pilot/assets/index-CZAOZNTY-arcade-feedback-4f630c3ddf928c36.js",
+    "sha256": "fbe38d2538ea1cc8785b036302d9ac866aa26e7f7e62ce7f1ca2fc585d9e8feb",
+    "previousSHA256": null,
+    "size": 128178
+  },
+  {
+    "path": "mojing-pilot/assets/own-student-appearance-76Qr5k6u-arcade-feedback-4f630c3ddf928c36.js",
+    "sha256": "41697701c9436952b457aa36a4aec63d990da68e70bb3ec8d6c5a75c0430930f",
+    "previousSHA256": null,
+    "size": 2457
+  },
+  {
+    "path": "mojing-pilot/index.html",
+    "sha256": "0c0a6273b651697d10ee2bb4e20845031ffbe673b24d32295dd1f0a0d179328b",
+    "previousSHA256": "e8f47caa62c5747d5b954e100ae159271d89dfa854b42d28800ba9e91fa623fe",
+    "size": 1830
+  },
+  {
+    "path": "mojing-pilot/arcade/index.html",
+    "sha256": "d16df5b332a65b00cedf3b66c50c31c019034870d3eaebc1a13167cd4e060150",
+    "previousSHA256": "d2b903ff393363e0cc160710454467507c61f9bcbcad9330ab569d75dff45f6c",
+    "size": 2100453
+  },
+  {
+    "path": "mojing-pilot/teacher-friendly-window-36730478405f.html",
+    "sha256": "6805821dbc40cddc134e9ae5f57149e3afa4b5380436fca3ac6223294594039a",
+    "previousSHA256": "b39b8e82e8942b6425775d3660bebc7f7eaee7558c4115836671669a8802aefe",
+    "size": 11133
+  },
+  {
+    "path": "mojing-pilot/assets/teacher-friendly-main-15c67925f39f.js",
+    "sha256": "15c67925f39f1b2154a797a2d4e688498a030cb62a4d475f06f257e6173d6f45",
+    "previousSHA256": null,
+    "size": 19456
+  }
+]

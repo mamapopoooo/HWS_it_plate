@@ -1,0 +1,77 @@
+{
+  "public_only": true,
+  "records": [
+    {
+      "path": "assets/js/portal-account-20261227-3f85aabda64d.js",
+      "sha256": "3f85aabda64df94446544b7b5905b9ca9499f9ae20ed7ecd7dc22761fd0c0ebd",
+      "oldSha256": null,
+      "bytes": 3229
+    },
+    {
+      "path": "assets/css/portal-account-20261227-c15187ac60a2.css",
+      "sha256": "c15187ac60a2630c5857e2d90be9ad34dfcea04ad53782fa69053e10540345f2",
+      "oldSha256": null,
+      "bytes": 1713
+    },
+    {
+      "path": "index.html",
+      "sha256": "9a50e6102d3818727ff901da22b29d287e54bec0893c690573e70c940ae7b91f",
+      "oldSha256": "85b500d80082817a6ea2048637a5415d289981b2777df6e4092dc30014757215",
+      "bytes": 6692
+    },
+    {
+      "path": "courseware.html",
+      "sha256": "3f81ec50b67b0e1ff9af6b7b42cbd457db7339bf0593f9961b986dc75dc42ccd",
+      "oldSha256": "e81b9618a77324d70e6b8a969589b0f1ed83f5169c46d7c87d9ef2a8be893d4f",
+      "bytes": 7796
+    },
+    {
+      "path": "resources.html",
+      "sha256": "1828080177ceee20fdc55b4dec3f82beca53acce78fd4cb72bfcf41830e4c191",
+      "oldSha256": "ae6ebdc68ce1589cce4034b8ae742f0d4832def2183a6da369eb5ccf20ba2f3d",
+      "bytes": 6336
+    },
+    {
+      "path": "worksheets.html",
+      "sha256": "1035fe5a0431868d4057d0f8adf64baf21c8c6790cdfe92de1be620c67688b09",
+      "oldSha256": "ecd8d71b84895990191decff31269949c5b1056d49a6278307b4d1101e3ba4e9",
+      "bytes": 14321
+    },
+    {
+      "path": "assets/js/review-units-20261227-r1-d067b7551676.js",
+      "sha256": "d067b755167671bb28833b167469d0a5e230769cff6bb47376adc356db82deac",
+      "oldSha256": null,
+      "bytes": 15392
+    },
+    {
+      "path": "mojing-pilot/assets/teacher-friendly-main-254728e5aeda.js",
+      "sha256": "254728e5aedaa9264382be1607dc0f5f442d52f49d0fe0478798a0aeec8dd8df",
+      "oldSha256": null,
+      "bytes": 23906
+    },
+    {
+      "path": "mojing-pilot/teacher-friendly-window-36730478405f.html",
+      "sha256": "d0a47ea7d1d0d342f07d02d746c456fab74d9b637243effd345b2889446af4df",
+      "oldSha256": "7e80224bba294f5d7d5e598a65de3489141cde163decc4cc624d4f85dea71ddc",
+      "bytes": 11189
+    },
+    {
+      "path": "mojing-pilot/practice-review.html",
+      "sha256": "99044d79edc0e9c7f8e5703906fc8c53c578c7316f4049a130f4657e69027011",
+      "oldSha256": "f25c40d37ef690adf5f27f9eed051502f95d4d0cc090594a1f269ce6d664634a",
+      "bytes": 1404
+    },
+    {
+      "path": "mojing-pilot/assets/practice-review-d6c2d687ae29.js",
+      "sha256": "d6c2d687ae2916465e5ceae4c72eee90874b4655357e08af4385e4164d01d25c",
+      "oldSha256": null,
+      "bytes": 7601
+    },
+    {
+      "path": "mojing-pilot/assets/practice-review-1e2d52787bf9.css",
+      "sha256": "1e2d52787bf945b2e7a0f054933ec31bd77e2cc4ff728265dc858493232356a0",
+      "oldSha256": null,
+      "bytes": 1152
+    }
+  ]
+}

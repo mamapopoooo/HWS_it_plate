@@ -1,0 +1,65 @@
+{
+  "public_only": true,
+  "records": [
+    {
+      "path": "mojing-pilot/assets/Grade6Pilot-DH9AuWfn-ink-right-portal-f3b2bea210a666d8.js",
+      "sha256": "4734fcfa36b0c7657f2f58a0607879b0506fa911a346495290c10d6a5e020152",
+      "oldSha256": null,
+      "bytes": 240390
+    },
+    {
+      "path": "mojing-pilot/assets/Login-JQmRx0rr-ink-right-portal-f3b2bea210a666d8.js",
+      "sha256": "c76aa5d12d6adc2e3d839e89f8133fb9c50d3fd81bbe3d462e2453bcfa9dea41",
+      "oldSha256": null,
+      "bytes": 23328
+    },
+    {
+      "path": "mojing-pilot/assets/PilotQaSummon-CMOz_P9U-ink-right-portal-f3b2bea210a666d8.js",
+      "sha256": "6cfa5c1ab5bc222b4fdeb22fac08d97bec3df59a95a9c8a955b8ed1398476b0b",
+      "oldSha256": null,
+      "bytes": 33467
+    },
+    {
+      "path": "mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-ink-right-portal-f3b2bea210a666d8.js",
+      "sha256": "afdfa60d861a8af0d37048774a1fe4f968b606dd7c4b60d55f427a66b9179569",
+      "oldSha256": null,
+      "bytes": 16847
+    },
+    {
+      "path": "mojing-pilot/assets/ProfileScene-DhUtHmJi-ink-right-portal-f3b2bea210a666d8.js",
+      "sha256": "ef5a399c79442b032f527503295454a25f873e3d0f668488895bcba7d2d0a615",
+      "oldSha256": null,
+      "bytes": 6030
+    },
+    {
+      "path": "mojing-pilot/assets/friendly-room-display-Bd0QkMx3-ink-right-portal-f3b2bea210a666d8.js",
+      "sha256": "2ee6738e775216f63eae4400960132514c36b4d82689581fa1b615027bb65d5a",
+      "oldSha256": null,
+      "bytes": 53594
+    },
+    {
+      "path": "mojing-pilot/assets/gameConfig-BjwVTNPh-ink-right-portal-f3b2bea210a666d8.js",
+      "sha256": "24103e5a6421fd0a05171129c549db1c29b54415329140adcdd183993430c753",
+      "oldSha256": null,
+      "bytes": 27223
+    },
+    {
+      "path": "mojing-pilot/assets/index-CZAOZNTY-ink-right-portal-f3b2bea210a666d8.js",
+      "sha256": "eb168e7b0a4b0cf3a5bd77b8ab18a27d39eaa907aeb68b912db2751007c940bb",
+      "oldSha256": null,
+      "bytes": 128186
+    },
+    {
+      "path": "mojing-pilot/assets/own-student-appearance-76Qr5k6u-ink-right-portal-f3b2bea210a666d8.js",
+      "sha256": "86f478601811b0a871fa45cf603ee26d61d6c95655507c2afecb2cb0ea6f02a1",
+      "oldSha256": null,
+      "bytes": 2458
+    },
+    {
+      "path": "mojing-pilot/index.html",
+      "sha256": "781e94c55185d0af906657a1ed6fbf92217cecfebd19cb835287e23d1410dd80",
+      "oldSha256": "d46b220c8dc0e944ed284b6a99d6f2e38a81d525a11e8270925c95e48462a019",
+      "bytes": 1831
+    }
+  ]
+}

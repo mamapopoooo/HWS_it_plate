@@ -1,0 +1,418 @@
+{
+  "version": "public-rollback-index-20261228",
+  "archives": [
+    {
+      "version": "arcade-215-1405-formal-successor-delta-20261224",
+      "archive": "arcade-215-1405-formal-successor-delta-20261224.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 2,
+      "sha256": "7c1dfcc20c681094935e455ac48e0b1c15afb6d673df8c80e7ddc867264fc0dd",
+      "manifestSHA": "b64966e3213fa71d14a4cace5622a5f103b3652d22283f8fdc28be7acc7e09df"
+    },
+    {
+      "version": "arcade-access-bridge-r2-formal-public-successor-delta-20261225",
+      "archive": "arcade-access-bridge-r2-formal-public-successor-delta-20261225.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 9,
+      "sha256": "b8e0013d647c844866c814ac2303731642f0ebdbc32261fa2fb79a294a93d268",
+      "manifestSHA": "83a7965a3212c10c01ecee7fd019f22284f6553fc43a279c74cb1114ee53e10f"
+    },
+    {
+      "version": "arcade-feedback-formal-public-delta-20261227",
+      "archive": "arcade-feedback-formal-public-delta-20261227.zip",
+      "manifest": "arcade-feedback-formal-public-delta-20261227.manifest.json",
+      "type": "public-static-files",
+      "count": 13,
+      "sha256": "217851382e978dc89d1aa471d56c29b99adc9201ffdbfb8e3bc8fdda4d4c9593",
+      "manifestSHA": "241964607d2a858636e666eac4fbe0bca61f001bbb7185384d424e3f535da8c6"
+    },
+    {
+      "version": "arcade-guest-rank-r5-formal-public-successor-delta-20261225",
+      "archive": "arcade-guest-rank-r5-formal-public-successor-delta-20261225.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 0,
+      "sha256": "53dce961b91b7f3901b66dbeebb7c54d50bfe0f379d36a3b17510b5cd224bf85",
+      "manifestSHA": "9574d71db35768eaf115c8ed8192bb3a3961171d273febed1ae08939bbe8b292"
+    },
+    {
+      "version": "arcade-mixedrank-formal-public-successor-delta-20261227",
+      "archive": "arcade-mixedrank-formal-public-successor-delta-20261227.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 0,
+      "sha256": "1b04a8f7315bbd9de3e38229e1ae3cd408c9cff64e15a6ec879e8a309688e68a",
+      "manifestSHA": "656cf2c34389cc93e97ac0a35f3a4b47d54eca890019af6320d7fec06b75b9cf"
+    },
+    {
+      "version": "arcade-mobile-r4c-formal-public-successor-delta-20261225",
+      "archive": "arcade-mobile-r4c-formal-public-successor-delta-20261225.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 0,
+      "sha256": "ddc5214afad29b993fcd5db384f91ba5d0f4db3ca4a2d51d4fbff88e6b1fec1e",
+      "manifestSHA": "cfb693cc0fd0f6b2816eac8cd12d541c1de458ea5f463a2729c939cf6439015c"
+    },
+    {
+      "version": "arcade-mobile-v3-formal-successor-delta-20261225",
+      "archive": "arcade-mobile-v3-formal-successor-delta-20261225.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 0,
+      "sha256": "18f8111fffc218a89b1146638f5326983f60b8ba6eab0ce89c91aa79369f1140",
+      "manifestSHA": "fbfd8d2b01bd65a21fa772ea71ef25ef7f5cc8e9b240b47a086827ed6486b9c9"
+    },
+    {
+      "version": "arcade-mobile-v4-formal-successor-delta-20261225",
+      "archive": "arcade-mobile-v4-formal-successor-delta-20261225.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 0,
+      "sha256": "c155cec7fcd934ea93ca04ccac9f8e051648f094d56fdfbd2b69448b8a70381d",
+      "manifestSHA": "313a33f86ecff4e544ae236c277779e72982edc201527a1aabc0d1dfdecc1ad0"
+    },
+    {
+      "version": "arcade-r11-approved-formal-public-successor-delta-20261227",
+      "archive": "arcade-r11-approved-formal-public-successor-delta-20261227.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 6,
+      "sha256": "009bff0da0fe314bff690789efca26852dfb02579826102eb671b3f7749e83d1",
+      "manifestSHA": "c5b27f699bde5c9fc7edfaef5927441277db4575264256653962add957fa76bf"
+    },
+    {
+      "version": "arcade-r6-r7b-a2lite-formal-public-successor-delta-20261226",
+      "archive": "arcade-r6-r7b-a2lite-formal-public-successor-delta-20261226.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 0,
+      "sha256": "8503d9c744a8cf249f28e7a2071d2d77e695d583178652807031fcefa7ef037c",
+      "manifestSHA": "e0ba758d6f59197a445727792d368eb1b26c1174736e4b3306b0e1497b3ef20d"
+    },
+    {
+      "version": "arcade-rank-csp-hotfix-formal-public-successor-delta-20261226",
+      "archive": "arcade-rank-csp-hotfix-formal-public-successor-delta-20261226.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 0,
+      "sha256": "93a37824f18e356c771d1b36d22374e7407feb339664ce4703167f320009588c",
+      "manifestSHA": "d46970f0b940ca3621fbb0cda1ee9a7078ef31624b45bcc1dd47687bf330878d"
+    },
+    {
+      "version": "arcade-rankwaves-formal-public-successor-delta-20261227",
+      "archive": "arcade-rankwaves-formal-public-successor-delta-20261227.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 0,
+      "sha256": "bda2b0cc151bf64b002cd9b1ec3267d5a003ef9584acd657f7b3c2f8e1ec83f9",
+      "manifestSHA": "3b746217507f186a60b400d04a2d40b6992720448627628274422a581b94f7f3"
+    },
+    {
+      "version": "arcade-rbase-formal-successor-delta-20261225",
+      "archive": "arcade-rbase-formal-successor-delta-20261225.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 0,
+      "sha256": "aafcd955b5c420c339ab7b0c0ad100140df64c24ca22e5c0feca04fa3d6b4c36",
+      "manifestSHA": "bdd4548eecdf57d204976c7f629437ff511bec3ed583e54e9f725fdac251fc62"
+    },
+    {
+      "version": "arcade-robot-v2-formal-public-successor-delta-20261227",
+      "archive": "arcade-robot-v2-formal-public-successor-delta-20261227.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 2,
+      "sha256": "7ac249f07649326a9e6ef4429a774dafa77757bcb68e8e8e38d5145fe2e38705",
+      "manifestSHA": "cf23d4f7358ccca91c4145d9c81a67d6d268d23ae6638f7d459a6026f1bb769f"
+    },
+    {
+      "version": "arcade-sixbody-formal-public-successor-delta-20261227",
+      "archive": "arcade-sixbody-formal-public-successor-delta-20261227.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 6,
+      "sha256": "7452121af36cacb3cb4d6384f724dbbd0aef52de0f2e75704415e6f1caeeec3d",
+      "manifestSHA": "215ef181b67e50d9cb0f403ab7c7514817c67efb1268c334116337a36eae9125"
+    },
+    {
+      "version": "arcade-startup-r1-formal-public-successor-delta-20261227",
+      "archive": "arcade-startup-r1-formal-public-successor-delta-20261227.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 0,
+      "sha256": "0b7e73f24366e74bc7eb675716fe0ff6d6ed1cdc035e17623e1eff4476024609",
+      "manifestSHA": "468d1ad3ed114aca99eec2330464098e872c7c5728b3e0fe7f1b1af5b4b83065"
+    },
+    {
+      "version": "arcade-visual4-formal-successor-delta-20261225",
+      "archive": "arcade-visual4-formal-successor-delta-20261225.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 4,
+      "sha256": "60385eb8423adf4dd9ccf3a6394ccc73ef3752548ee5e111871b72e65dc5a2dd",
+      "manifestSHA": "2ad456796e5df012a4b0e61fe505aa1302a719acd0ea4fcf9d34aecc18aff48b"
+    },
+    {
+      "version": "arcade-ward1201-formal-public-successor-delta-20261226",
+      "archive": "arcade-ward1201-formal-public-successor-delta-20261226.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 1,
+      "sha256": "30eb207c83223be3603e600f26a97ee889b9e889abc33f6bcef569adb6af715e",
+      "manifestSHA": "15df62a20cf73b4c88763f0ab6fbf5db2c0ec27bf06df0e63e6314244fca4a3a"
+    },
+    {
+      "version": "course-dual-w03-current-r2-formal-public-successor-delta-20261225",
+      "archive": "course-dual-w03-current-r2-formal-public-successor-delta-20261225.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 12,
+      "sha256": "14fbf6151fb8b173c85a9e5bb63bb49d2d2162a7f9f03680259373da6288b6bf",
+      "manifestSHA": "d0d5a83303c69f483f3826ae790a9e66ea72401f787bdf1b20087622d7481af1"
+    },
+    {
+      "version": "course-g6-w01-r4-formal-public-successor-delta-20261225",
+      "archive": "course-g6-w01-r4-formal-public-successor-delta-20261225.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 5,
+      "sha256": "529fb2d5fd1ceb2f3894958feb410238401c9cb35c35d24ba30926ca3c763cd2",
+      "manifestSHA": "ac8c64126329ebe6f21fb0a0292650ee4ca05067240e06a498aa19412a7ac8b2"
+    },
+    {
+      "version": "course-g6-w02-r4b-formal-public-successor-delta-20261225",
+      "archive": "course-g6-w02-r4b-formal-public-successor-delta-20261225.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 5,
+      "sha256": "a62966ccf6b846ef87f179c3bd82d1e9233354e735b280247937b5b01257b416",
+      "manifestSHA": "947c2f3ae471cd7fb57b23fe3981ccca8998ed12480e043448794eec619e442f"
+    },
+    {
+      "version": "course-g6-w04-r4-formal-public-successor-delta-20261225",
+      "archive": "course-g6-w04-r4-formal-public-successor-delta-20261225.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 5,
+      "sha256": "d4c868ac8145d67e14c36387e3004f029af0f92c82b66c5e9f3b3b3554630e26",
+      "manifestSHA": "4c918f88fdb79026c5785c2cd9a43fc4b95da00dc32fba2d7a5cdc259dc0fa5d"
+    },
+    {
+      "version": "course-g6-w05-r3-formal-public-successor-delta-20261225",
+      "archive": "course-g6-w05-r3-formal-public-successor-delta-20261225.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 5,
+      "sha256": "721a2de78d6b819aeccdf0cff272e2c817b28efcf7a6c39ae82874fe27655c1e",
+      "manifestSHA": "d2adf1cc3763ac0fca7823783706ef2276798ac274a6ad01d7b9f5a9a7694ea8"
+    },
+    {
+      "version": "course-g6-w06-r3-formal-public-successor-delta-20261225",
+      "archive": "course-g6-w06-r3-formal-public-successor-delta-20261225.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 5,
+      "sha256": "4423289722871820ede09f29a96e9de44ac5777a88ef66e8647314bb9879b7cc",
+      "manifestSHA": "2973d676262d522b22e0b7c74a2558a3d88af34422496c087219a37434d224e5"
+    },
+    {
+      "version": "course-g6-w07-r4-formal-public-successor-delta-20261225",
+      "archive": "course-g6-w07-r4-formal-public-successor-delta-20261225.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 5,
+      "sha256": "fe888a71c35d4ee34fdeb2413fd848537109723cab01a1d3f80b41b4673edf8e",
+      "manifestSHA": "c25f3f39c68a243cd6d511fb10a7d31ed9b9afc346193a8bad76b82d6494d813"
+    },
+    {
+      "version": "course-g6-w09-r2-formal-public-successor-delta-20261225",
+      "archive": "course-g6-w09-r2-formal-public-successor-delta-20261225.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 5,
+      "sha256": "4f891615a84d1aad79a72a335d54160e7362131fc94845660acb8195fcb93e96",
+      "manifestSHA": "277d1d8142f5fe30e624368e49bbb2654ffef5bafceca4019c94337687deff3d"
+    },
+    {
+      "version": "course-g7-w04-r2-formal-public-successor-delta-20261225",
+      "archive": "course-g7-w04-r2-formal-public-successor-delta-20261225.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 11,
+      "sha256": "86fb8ee458e0a7fabaf0ee98d6239027026807549c2d626d10f1171479cafc35",
+      "manifestSHA": "8890bf8e4b6e79c0a8a60529734153ca2b2a785a12a343df6ef07c585ce901cc"
+    },
+    {
+      "version": "course-g7-w05-r3-formal-public-successor-delta-20261225",
+      "archive": "course-g7-w05-r3-formal-public-successor-delta-20261225.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 12,
+      "sha256": "5a74f9e0d54abc170d8b8573cdbae7abb37ff272089840696145982206834acd",
+      "manifestSHA": "efeea6de3f50e7c3ba09141897daf8bd41a56f61425decbe8d3bb232a702477d"
+    },
+    {
+      "version": "course-g7-w06-r3-formal-public-successor-delta-20261225",
+      "archive": "course-g7-w06-r3-formal-public-successor-delta-20261225.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 5,
+      "sha256": "76f99eae23833a2cb26fefa938962faa2048970e32d5e74c80270861f6b43573",
+      "manifestSHA": "396dec5488949cceb638f1e457d619e14c0407a2ca29b8f665268b33615c7efc"
+    },
+    {
+      "version": "course-g7-w07-r4b-formal-public-successor-delta-20261225",
+      "archive": "course-g7-w07-r4b-formal-public-successor-delta-20261225.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 5,
+      "sha256": "f725e0cf269765fa59890fd3ddef1b506f62ee5a13080416a8042fb2552c6de4",
+      "manifestSHA": "1c994df23d7ad9223b7e0965753659b5f92ecd82fe42aedc52f17c57e4105677"
+    },
+    {
+      "version": "course-gate-formal-public-delta-20261227",
+      "archive": "course-gate-formal-public-delta-20261227.zip",
+      "manifest": "course-gate-formal-public-delta-20261227.manifest.json",
+      "type": "public-static-files",
+      "count": 10,
+      "sha256": "93ce9947fe7205975d0aaea06b82da8951a0a80d32bc6cf778a4cbbc2bf4b918",
+      "manifestSHA": "655b416290c01d250aef4fbcf569413e9268280237ddfba744c771b90a4c1efc"
+    },
+    {
+      "version": "course-platform-combined-formal-public-delta-20261227",
+      "archive": "course-platform-combined-formal-public-delta-20261227.zip",
+      "manifest": "course-platform-combined-formal-public-delta-20261227.manifest.json",
+      "type": "public-static-files",
+      "count": 12,
+      "sha256": "24c0811eccc83ea84b9faadde96c61271b104cbb97d00d8fd9bbd64e26fc1a1c",
+      "manifestSHA": "ce62b14605dd7bc3796e14db859827de8cb8815e8994a39bc29c301d8d0dac7d"
+    },
+    {
+      "version": "course-practice-r3-formal-public-successor-delta-20261225",
+      "archive": "course-practice-r3-formal-public-successor-delta-20261225.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 5,
+      "sha256": "b00e53b883eeecbed98947bb2cea5de759ab97f461d994a88400f65ed062be3a",
+      "manifestSHA": "77e8725b8f16861d2fc2f94de467f8ada76a346f8da8fda6cca5d2e228572e1c"
+    },
+    {
+      "version": "ink-magic-board-formal-public-delta-20261227",
+      "archive": "ink-magic-board-formal-public-delta-20261227.zip",
+      "manifest": "ink-magic-board-formal-public-delta-20261227.manifest.json",
+      "type": "public-static-files",
+      "count": 10,
+      "sha256": "ef73fe9da302a46e0d1fe847b32927ea8bc12b14a521e0d06b8fe53debf4da83",
+      "manifestSHA": "c07c58c7dad554b5236e7c5a3c14f1aabc95f9a50bfad7338adc3fc14722b425"
+    },
+    {
+      "version": "ink-pve-zhange-formal-public-delta-20261227",
+      "archive": "ink-pve-zhange-formal-public-delta-20261227.zip",
+      "manifest": "ink-pve-zhange-formal-public-delta-20261227.manifest.json",
+      "type": "public-static-files",
+      "count": 4,
+      "sha256": "5dc2e3bc60c36eb9d5f7cf10c5e60683dcbf75e774a9fcc393c81d1b481f9dec",
+      "manifestSHA": "ccebea79e48870f2d825fa0d5963f565cc7d0843475a5ae9992899bfc855626b"
+    },
+    {
+      "version": "ink-return-rail-formal-public-delta-20261227",
+      "archive": "ink-return-rail-formal-public-delta-20261227.zip",
+      "manifest": "ink-return-rail-formal-public-delta-20261227.manifest.json",
+      "type": "public-static-files",
+      "count": 5,
+      "sha256": "ee37c8fe3c23569472d6935c5b935d1123db95d5a76ded0d99e04a15e2e995db",
+      "manifestSHA": "338c5ebdd6306d1205282fbd496ac41eeeaba0a50b299211bb423986f0134dcb"
+    },
+    {
+      "version": "ink-right-portal-formal-public-delta-20261227",
+      "archive": "ink-right-portal-formal-public-delta-20261227.zip",
+      "manifest": "ink-right-portal-formal-public-delta-20261227.manifest.json",
+      "type": "public-static-files",
+      "count": 10,
+      "sha256": "6f7dcfd034a83d353ef147e73fd7d6f9cdb4e1d83813f38caa8da4b951c75d9d",
+      "manifestSHA": "77ef6b7ee46cba1d9850691380dab6026a778e44fecbf110d01a587e6ebb2330"
+    },
+    {
+      "version": "ink-shop-pve-formal-public-delta-20261227",
+      "archive": "ink-shop-pve-formal-public-delta-20261227.zip",
+      "manifest": "ink-shop-pve-formal-public-delta-20261227.manifest.json",
+      "type": "public-static-files",
+      "count": 34,
+      "sha256": "34c7a8aa0de40414cb9be33c0ded15a8f0117e8a00ff85c58b8568ccf1bd6949",
+      "manifestSHA": "f6001b778fc8f5c893c15f69e6c7e90e9caf3b3f42ae5c46b082f1e8625259aa"
+    },
+    {
+      "version": "portal-cache-r2-formal-public-policy-delta-20261225",
+      "archive": "portal-cache-r2-formal-public-policy-delta-20261225.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 0,
+      "sha256": "9d12ade66c10730c7b421641a3c6fbafb05c52852cd25d89f6020f8dbd18d576",
+      "manifestSHA": "c4dd5cf6d1a4455e00cde1d72e3244ab6dfebc3dfd07d4c15d9d78b3fba95026"
+    },
+    {
+      "version": "pvp-v58-formal-successor-delta-20261224",
+      "archive": "pvp-v58-formal-successor-delta-20261224.zip",
+      "manifest": "delta.json (inside ZIP)",
+      "type": "public-successor-delta",
+      "count": 11,
+      "sha256": "0b3d06d5ed6d1c720e666d27d8a994afcccb4f3aeae4a83ad4308ae661ee737c",
+      "manifestSHA": "f8c22790e4f213dd0056eab537d93843f30fd05d3b757ba5ef4c898cc00b6bba"
+    },
+    {
+      "version": "review-units-formal-public-delta-20261227",
+      "archive": "review-units-formal-public-delta-20261227.zip",
+      "manifest": "review-units-formal-public-delta-20261227.manifest.json",
+      "type": "public-static-files",
+      "count": 17,
+      "sha256": "f74af87647387dac734fd04c3d0ca45447b1e645fa1d032d0e010314d54b42b9",
+      "manifestSHA": "381e6547dccbe356ccbbc5b31be426b9a33813aa127adb8c73f0cc800b22e33b"
+    },
+    {
+      "version": "shop-art-zoom-formal-public-delta-20261227",
+      "archive": "shop-art-zoom-formal-public-delta-20261227.zip",
+      "manifest": "shop-art-zoom-formal-public-delta-20261227.manifest.json",
+      "type": "public-static-files",
+      "count": 3,
+      "sha256": "1bb6239e3bbc22bc7147ff53bbabe1e21734e6e13d3c32f6d7ec786167ac3175",
+      "manifestSHA": "cc49ad79f57a30d5760e3a9db82adf013668ecbad4859e4bdc69939d40102b08"
+    },
+    {
+      "version": "arcade-ground-anchors-r1-public",
+      "archive": "arcade-ground-anchors-r1-public.zip",
+      "manifest": "manifest-public.json (inside ZIP)",
+      "type": "public-static-files",
+      "sha256": "72de90eb01b4f436d94cb8cf4af629d9d0a703a37711290def2dddedd9c8de29"
+    },
+    {
+      "version": "arcade-summon-scale-r1-public",
+      "archive": "arcade-summon-scale-r1-public.zip",
+      "manifest": "manifest-public.json (inside ZIP)",
+      "type": "public-static-files",
+      "sha256": "6f49d83fd014cfa73ab93e36b6c871637539e7521ae99a295f9262830b432bab"
+    },
+    {
+      "version": "arcade-v41-sustain-r1-public",
+      "archive": "arcade-v41-sustain-r1-public.zip",
+      "manifest": "manifest-public.json (inside ZIP)",
+      "type": "public-static-files",
+      "sha256": "c1e4128960f62fd1a7e9732987f06b0763335a233dadb343077932ecb47ec28b"
+    },
+    {
+      "version": "review-stones-ticket-exchange-r1-public",
+      "archive": "review-stones-ticket-exchange-r1-public.zip",
+      "manifest": "manifest-public.json (inside ZIP)",
+      "type": "public-static-files",
+      "sha256": "3e2295416cc79cea94052017d05a86cf5e68a10b869d9324773b576556481c6e"
+    },
+    {
+      "version": "whole-look-transition-v1-public",
+      "archive": "whole-look-transition-v1-public.zip",
+      "manifest": "manifest-public.json (inside ZIP)",
+      "type": "public-static-files",
+      "sha256": "51445953a7ddddad3c8f3476dcf4a73f0cbd13fee4dc115536d0117f78c61e10"
+    }
+  ]
+}

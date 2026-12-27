@@ -1,0 +1,35 @@
+{
+  "public_only": true,
+  "records": [
+    {
+      "path": "mojing-pilot/index.html",
+      "sha256": "a21c3a592f39ea23a4a3114269232a6675b9f9357bcb799fcca34efbc93514b8",
+      "oldSha256": "781e94c55185d0af906657a1ed6fbf92217cecfebd19cb835287e23d1410dd80",
+      "bytes": 2019
+    },
+    {
+      "path": "mojing-pilot/assets/ink-return-rail-23d1e1bc6337.css",
+      "sha256": "23d1e1bc6337622c1b1345aed7d0769954c07d10f40973e6d4e444fb780e5aa1",
+      "oldSha256": null,
+      "bytes": 2031
+    },
+    {
+      "path": "mojing-pilot/assets/ink-return-rail-180647f3aa42.js",
+      "sha256": "180647f3aa426768e34cbf38ff6fa695261483307dd9a0b68410cc9a007cd981",
+      "oldSha256": null,
+      "bytes": 2621
+    },
+    {
+      "path": "mojing-pilot/pve/story.js",
+      "sha256": "cbe20f6d314dabd3e3863e64b4ca2c60460303b98ddd1f3baab7badf4dccc612",
+      "oldSha256": "c95cf66b8313557a3426e4ed9fe0d7e25abcc1e34f50c1906909a6dec0e58e6f",
+      "bytes": 25458
+    },
+    {
+      "path": "mojing-pilot/pve/story.css",
+      "sha256": "d6f516ebd5d94fbdd572f0d593ed5cc541f417591e1f686f0891c93d9404c557",
+      "oldSha256": "d250e83f9a4809ec18493073591558c71d8432ebbfd7de5d694c312cd363de3e",
+      "bytes": 16237
+    }
+  ]
+}

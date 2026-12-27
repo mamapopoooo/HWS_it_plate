@@ -1,0 +1,65 @@
+{
+  "public_only": true,
+  "records": [
+    {
+      "path": "mojing-pilot/assets/Grade6Pilot-DH9AuWfn-course-gate-session-5c62f44485d67e02.js",
+      "sha256": "c38accf51518757ce5f44f2e5b464e678dacf5c09ee53353feac2d042825474a",
+      "oldSha256": null,
+      "bytes": 239189
+    },
+    {
+      "path": "mojing-pilot/assets/Login-JQmRx0rr-course-gate-session-5c62f44485d67e02.js",
+      "sha256": "142638bf2e000f85e54452cc1cc844f8c04a98e0ce0a281eeebd0ad639937a4e",
+      "oldSha256": null,
+      "bytes": 23334
+    },
+    {
+      "path": "mojing-pilot/assets/PilotQaSummon-CMOz_P9U-course-gate-session-5c62f44485d67e02.js",
+      "sha256": "fa2652e34bbe248f9c51f174bbadd0a51c29a766a67770e585936ad0625748f3",
+      "oldSha256": null,
+      "bytes": 33479
+    },
+    {
+      "path": "mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-course-gate-session-5c62f44485d67e02.js",
+      "sha256": "0eba4e272409130e360811dec581b245b07a0c549b52f7b75e38b5b097c03257",
+      "oldSha256": null,
+      "bytes": 16856
+    },
+    {
+      "path": "mojing-pilot/assets/ProfileScene-DhUtHmJi-course-gate-session-5c62f44485d67e02.js",
+      "sha256": "aec63f0a680f4f40d4cf8ccf1a8b6c56b641032195337de232938cd90937f148",
+      "oldSha256": null,
+      "bytes": 6039
+    },
+    {
+      "path": "mojing-pilot/assets/friendly-room-display-Bd0QkMx3-course-gate-session-5c62f44485d67e02.js",
+      "sha256": "ff9603b78be1bbaf850e898d3937de97758447d9745c43c0b8722ef4fc079966",
+      "oldSha256": null,
+      "bytes": 53606
+    },
+    {
+      "path": "mojing-pilot/assets/gameConfig-BjwVTNPh-course-gate-session-5c62f44485d67e02.js",
+      "sha256": "9132b1fc414538b5723882a750e3192dc96b096620b9058a95e1df2d5e626eb2",
+      "oldSha256": null,
+      "bytes": 27226
+    },
+    {
+      "path": "mojing-pilot/assets/index-CZAOZNTY-course-gate-session-5c62f44485d67e02.js",
+      "sha256": "a1df6320a6d098c3d0c8adea2985acbb1c401d5b1db825babdf98f49980486b8",
+      "oldSha256": null,
+      "bytes": 128210
+    },
+    {
+      "path": "mojing-pilot/assets/own-student-appearance-76Qr5k6u-course-gate-session-5c62f44485d67e02.js",
+      "sha256": "89aa5c5e5a55b31e4abf2b54c96f3c438090dc98dc2fdd612bd65a1d3482b80c",
+      "oldSha256": null,
+      "bytes": 2461
+    },
+    {
+      "path": "mojing-pilot/index.html",
+      "sha256": "d46b220c8dc0e944ed284b6a99d6f2e38a81d525a11e8270925c95e48462a019",
+      "oldSha256": "60bb0d1e6f2e9ddff25bd701696dbee9a393f589d96aa0c95e05e3489af13720",
+      "bytes": 1834
+    }
+  ]
+}

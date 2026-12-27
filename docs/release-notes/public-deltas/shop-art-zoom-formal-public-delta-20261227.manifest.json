@@ -1,0 +1,23 @@
+{
+  "public_only": true,
+  "records": [
+    {
+      "path": "mojing-pilot/assets/shop-art-zoom-7fe820e11e59.css",
+      "sha256": "7fe820e11e594306cbfbbce6ad11b0d93c5c7e827de525155798acd9096fbb6d",
+      "oldSha256": null,
+      "bytes": 1241
+    },
+    {
+      "path": "mojing-pilot/assets/shop-art-zoom-92e91d10abd6.js",
+      "sha256": "92e91d10abd6d441216017160d2d14d9dc9f9db4cc4c6664b964c565737112d0",
+      "oldSha256": null,
+      "bytes": 2819
+    },
+    {
+      "path": "mojing-pilot/index.html",
+      "sha256": "64d563eddf70afb3ef273cce9474173e5107c62cc2cad35a1cead1aa7168c339",
+      "oldSha256": "a21c3a592f39ea23a4a3114269232a6675b9f9357bcb799fcca34efbc93514b8",
+      "bytes": 2203
+    }
+  ]
+}
