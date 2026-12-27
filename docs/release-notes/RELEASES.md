@@ -424,3 +424,11 @@ Public-only ZIP SHA1bb6239e3bbc22bc7147ff53bbabe1e21734e6e13d3c32f6d7ec786167ac3
 | Review stones / ticket exchange R1 | 2026-12-27 23:37 Beijing | First completed ten-question review unit earns 5 spirit stones, up to 50 for ten units; old issued vouchers unchanged; grade-specific ticket exchange permits 9+1 and ten draws. | Isolated Windows Edge88/88, including post-commit HTTP503 recovery; production SHA4/4, anonymous same-origin401, invalid bearer403; receipt ef0b61ca5e21aed21c8e79619899b41b87eb5c41124b6b24ba1e498282017bf9; root cd57c53cdb454bfa4e854237fbf6b1996d64d8a1f488bb7b97223dac14c26a81. | 26ae5a9f12b3f3d23420c00cf271986ff32b9120157c51780fb975c3a22386ca |
 
 Public-only ZIP SHA3e2295416cc79cea94052017d05a86cf5e68a10b869d9324773b576556481c6e; existing plan, teacher controls, historic vouchers and roster unchanged.
+
+## 2026-12-27: Whole-look purchase and equipped rendering (formal; batch 74)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| Whole-look transition V1 | 2026-12-27 23:45 Beijing | Four genuine complete school/hanfu outfits, grade6 28/grade7 17 spirit stones; gender-appropriate actual wear, atomic purchase, future component entitlements protected, nine incomplete cosmetics preview only. | Actual Edge authority29/29, teacher close/reopen preserving wardrobe and currency; prior dual PVP visual18/18; production new public11/11 and original art16/16, unauthenticated GET/buy/PUT401, wrong method405; receipt 54e2f233eb7439b40f1728425f6f075b45c415967a77b4c29a79ff09a3877427; root a185bde0e0c2813f1f922793f53d0d295cd6eea2e46551fb3b38193265271029. | 958a2f23c3ef25bf5988fb55a0f4a2bcacefbb3b4b1173ff26bb9da0f6e00fd5 |
+
+Public-only ZIP SHA51445953a7ddddad3c8f3476dcf4a73f0cbd13fee4dc115536d0117f78c61e10. Existing teacher modules, review reward and original art remain pinned, no real student transaction during verification.

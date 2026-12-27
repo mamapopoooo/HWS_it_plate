@@ -1,0 +1,141 @@
+{
+  "version": "whole-look-transition-v1",
+  "public": [
+    {
+      "path": "/mojing-pilot/assets/remote-peer-walk-whole-look-transition-20261227.js",
+      "group": "new",
+      "sha": "f73daca11bc6ee83828a4446ca6f2827ae35dc1cb3df1b8f6dc79527f7437b84"
+    },
+    {
+      "path": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-whole-look-v1-transition-20261227.js",
+      "group": "new",
+      "sha": "3ebdbc4d1176ccf20a97750213ee3f0bb8e70629ba96bb7406b468b1c36987ae"
+    },
+    {
+      "path": "/mojing-pilot/assets/gameConfig-BjwVTNPh-whole-look-v1-transition-20261227.js",
+      "group": "new",
+      "sha": "434900a1373d3aacc24de4b7cde71bc5e906f60371e77b4813e0cb7cbd96f265"
+    },
+    {
+      "path": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-whole-look-v1-transition-20261227.js",
+      "group": "new",
+      "sha": "3b40c25a4807046d34514f77948b6ebe0478cfbecb234b8a14485862af38697b"
+    },
+    {
+      "path": "/mojing-pilot/assets/index-CZAOZNTY-whole-look-v1-transition-20261227.js",
+      "group": "new",
+      "sha": "23bcf290c5c13e64f9d02335c9c3c672c99ad337cc60419b38807477f318e2f0"
+    },
+    {
+      "path": "/mojing-pilot/assets/Login-JQmRx0rr-whole-look-v1-transition-20261227.js",
+      "group": "new",
+      "sha": "f30ce4e4f2e17ac78165cf19765df3ef76ba1704d0958dda9a2a8c211d504cd8"
+    },
+    {
+      "path": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-whole-look-v1-transition-20261227.js",
+      "group": "new",
+      "sha": "fa3d6d38df3e01ace7e5f4b6d3599a47c5254a5ab1186d0613f2a03e34de0c0f"
+    },
+    {
+      "path": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-whole-look-v1-transition-20261227.js",
+      "group": "new",
+      "sha": "4893bdf7a9cecfc850e4668fdab1957907d4923a935b33c5540ae552aa40e8bd"
+    },
+    {
+      "path": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-whole-look-v1-transition-20261227.js",
+      "group": "new",
+      "sha": "23127b57704bf35537ebf4f12431bb51b97caed95eb7cc489b99651f4fb63a56"
+    },
+    {
+      "path": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-whole-look-v1-transition-20261227.js",
+      "group": "new",
+      "sha": "67492b73ed0e33d24076bef8ea09bfb401ca81c5f81ead9628b4989db1b06626"
+    },
+    {
+      "path": "/mojing-pilot/index.html",
+      "group": "new",
+      "sha": "a185bde0e0c2813f1f922793f53d0d295cd6eea2e46551fb3b38193265271029"
+    },
+    {
+      "path": "/mojing-pilot/characters/school_m.png",
+      "group": "art",
+      "sha": "55f2e4fd005bd7f343f03c93d4039edbd50765f4f145e3b60f4b12875ce736e4"
+    },
+    {
+      "path": "/mojing-pilot/assets/student-walk-authored-20261222-v1/school_m-right4.webp",
+      "group": "art",
+      "sha": "9dd1ed7dbf06f3a5141b9814ad32f53be83429e1d28610ac97e7d09027d73fc3"
+    },
+    {
+      "path": "/mojing-pilot/assets/student-walk-authored-20261222-v1/school_m-down4.webp",
+      "group": "art",
+      "sha": "402e58ebbe79afff8c0e01149110b4dc5a120e1fdefca4efbc74d9354f0c9204"
+    },
+    {
+      "path": "/mojing-pilot/assets/student-walk-authored-20261222-v1/school_m-up4.webp",
+      "group": "art",
+      "sha": "3af29e2f079ec5df8f0dc62f24e91f2267fe398de04cad72623edb896528d321"
+    },
+    {
+      "path": "/mojing-pilot/characters/school_f.png",
+      "group": "art",
+      "sha": "6d942afc92403ea04972ea3961369c3eb9477b4912f90504e7e619081a00ff12"
+    },
+    {
+      "path": "/mojing-pilot/assets/student-walk-authored-20261222-v1/school_f-right4.webp",
+      "group": "art",
+      "sha": "18dbb7520a1275a7bf6da65b74ca08100a98bccdc016314a68300cfd8290c2a1"
+    },
+    {
+      "path": "/mojing-pilot/assets/student-walk-authored-20261222-v1/school_f-down4.webp",
+      "group": "art",
+      "sha": "ada07c10c82fa33a0c7ee7bddea43af954e882de284ae0ac9e63cd9969a60cbd"
+    },
+    {
+      "path": "/mojing-pilot/assets/student-walk-authored-20261222-v1/school_f-up4.webp",
+      "group": "art",
+      "sha": "e7f26359a5edeea7fc99489df09811c1851e2fc996be793bc560d3c7b6ae5394"
+    },
+    {
+      "path": "/mojing-pilot/characters/hanfu_m.png",
+      "group": "art",
+      "sha": "cc8efebb7d0227a1b808b30259a2a5d00fcedb12635647675b7341322b6f20b4"
+    },
+    {
+      "path": "/mojing-pilot/assets/student-walk-authored-20261222-v1/hanfu_m-right4.webp",
+      "group": "art",
+      "sha": "cbc0c07be35a215784ee26a44749c64b5e99db20ccb90d94f4c90ae32df20fe1"
+    },
+    {
+      "path": "/mojing-pilot/assets/student-walk-authored-20261222-v1/hanfu_m-down4.webp",
+      "group": "art",
+      "sha": "ee124ff082c9261702059e14cb6ab062d2c885abcce5a3141ffa01788b14e253"
+    },
+    {
+      "path": "/mojing-pilot/assets/student-walk-authored-20261222-v1/hanfu_m-up4.webp",
+      "group": "art",
+      "sha": "3bdf56fb572833176ca966de89f4fe02d86144436c177a534bbed81306f43fc9"
+    },
+    {
+      "path": "/mojing-pilot/characters/hanfu_f.png",
+      "group": "art",
+      "sha": "2b2b8bc735d5fb2a55047e5a0bb552d5b34c9d0fec6c624556551ff84f60df3c"
+    },
+    {
+      "path": "/mojing-pilot/assets/student-walk-authored-20261222-v1/hanfu_f-right4.webp",
+      "group": "art",
+      "sha": "2346b57b06c0c066432b4152a3b971bfd346e7691bd007fb308c4b02a49c0c2b"
+    },
+    {
+      "path": "/mojing-pilot/assets/student-walk-authored-20261222-v1/hanfu_f-down4.webp",
+      "group": "art",
+      "sha": "dc4a260f002849253859ea6bfbe7df4634e0d7d09f89293a26f48e296adf5d82"
+    },
+    {
+      "path": "/mojing-pilot/assets/student-walk-authored-20261222-v1/hanfu_f-up4.webp",
+      "group": "art",
+      "sha": "5fcee2f3851e222e87659de2621321655245b208764516216b7aaec9f0a4bf88"
+    }
+  ],
+  "receiptSHA": "54e2f233eb7439b40f1728425f6f075b45c415967a77b4c29a79ff09a3877427"
+}
