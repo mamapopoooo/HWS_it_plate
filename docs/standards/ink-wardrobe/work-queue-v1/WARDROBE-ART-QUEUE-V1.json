@@ -1,0 +1,1897 @@
+{
+  "families": [
+    {
+      "tier": "rare",
+      "palette": "鼠尾草绿、墨青、古玉金",
+      "petSkins": [
+        {
+          "status": "blocked-species-rig",
+          "artManifestSha": null,
+          "saleEligible": false,
+          "name": "青麟巡云·灵兽外观",
+          "dependsOn": "confirmed original species/form/actual animation reference and slot contract",
+          "sku": "pet-skin.qinglong.alternate",
+          "speciesId": "pet_qinglong"
+        }
+      ],
+      "clothingSkuCount": 5,
+      "name": "青麟巡云",
+      "accessories": [
+        {
+          "rearKind": null,
+          "saleEligible": false,
+          "name": "青龙云辫",
+          "status": "design-only",
+          "slot": "hairstyle",
+          "sku": "hair.qinglong.braid",
+          "artManifestSha": null,
+          "dependsOn": "P0:model-approved; renderer-compatible-slot"
+        },
+        {
+          "rearKind": "aura",
+          "saleEligible": false,
+          "name": "苍龙云环",
+          "status": "design-only",
+          "slot": "rear",
+          "sku": "rear.qinglong.ribbon",
+          "artManifestSha": null,
+          "dependsOn": "P0:model-approved; renderer-compatible-slot"
+        },
+        {
+          "rearKind": null,
+          "saleEligible": false,
+          "name": "青玉名牌",
+          "status": "design-only",
+          "slot": "nameplate",
+          "sku": "nameplate.qinglong.jade",
+          "artManifestSha": null,
+          "dependsOn": "P0:model-approved; renderer-compatible-slot"
+        }
+      ],
+      "theme": "四象·青龙",
+      "motif": "青麟巡云男女同系列概念已绘制但尚未获取持久真实图层；龙鳞暗纹、云海和波纹",
+      "clothingModelJobs": [
+        {
+          "template": "B",
+          "id": "outfit.qinglong.chest/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "苍龙纹袍",
+          "framesMinimum": 15,
+          "slot": "chest",
+          "sku": "outfit.qinglong.chest",
+          "layers": [
+            "chest",
+            "chestBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.qinglong.chest/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "苍龙纹袍",
+          "framesMinimum": 15,
+          "slot": "chest",
+          "sku": "outfit.qinglong.chest",
+          "layers": [
+            "chest",
+            "chestBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.qinglong.legs/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "云澜裙裤",
+          "framesMinimum": 15,
+          "slot": "legs",
+          "sku": "outfit.qinglong.legs",
+          "layers": [
+            "legs"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.qinglong.legs/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "云澜裙裤",
+          "framesMinimum": 15,
+          "slot": "legs",
+          "sku": "outfit.qinglong.legs",
+          "layers": [
+            "legs"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.qinglong.shoes/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "青云履",
+          "framesMinimum": 15,
+          "slot": "shoes",
+          "sku": "outfit.qinglong.shoes",
+          "layers": [
+            "shoes"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.qinglong.shoes/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "青云履",
+          "framesMinimum": 15,
+          "slot": "shoes",
+          "sku": "outfit.qinglong.shoes",
+          "layers": [
+            "shoes"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.qinglong.head/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "苍鳞冠",
+          "framesMinimum": 15,
+          "slot": "head",
+          "sku": "outfit.qinglong.head",
+          "layers": [
+            "headwearFront",
+            "headwearBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.qinglong.head/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "苍鳞冠",
+          "framesMinimum": 15,
+          "slot": "head",
+          "sku": "outfit.qinglong.head",
+          "layers": [
+            "headwearFront",
+            "headwearBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.qinglong.hands/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "鳞纹腕饰",
+          "framesMinimum": 15,
+          "slot": "hands",
+          "sku": "outfit.qinglong.hands",
+          "layers": [
+            "hands"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.qinglong.hands/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "鳞纹腕饰",
+          "framesMinimum": 15,
+          "slot": "hands",
+          "sku": "outfit.qinglong.hands",
+          "layers": [
+            "hands"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        }
+      ],
+      "concept": {
+        "assetManifestSha": null,
+        "template": "A",
+        "status": "design-only"
+      },
+      "id": "qinglong"
+    },
+    {
+      "tier": "rare",
+      "palette": "暖白、银灰、藏青",
+      "petSkins": [
+        {
+          "status": "blocked-species-rig",
+          "artManifestSha": null,
+          "saleEligible": false,
+          "name": "白虎霜襟·灵兽外观",
+          "dependsOn": "confirmed original species/form/actual animation reference and slot contract",
+          "sku": "pet-skin.baihu.alternate",
+          "speciesId": "pet_baihu"
+        }
+      ],
+      "clothingSkuCount": 5,
+      "name": "白虎霜襟",
+      "accessories": [
+        {
+          "rearKind": "floatingSword",
+          "saleEligible": false,
+          "name": "白虎银剑",
+          "status": "design-only",
+          "slot": "rear",
+          "sku": "rear.baihu.silver",
+          "artManifestSha": null,
+          "dependsOn": "P0:model-approved; renderer-compatible-slot"
+        }
+      ],
+      "theme": "四象·白虎",
+      "motif": "虎纹为织纹，以银边强调轮廓",
+      "clothingModelJobs": [
+        {
+          "template": "B",
+          "id": "outfit.baihu.chest/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "霜纹短袍",
+          "framesMinimum": 15,
+          "slot": "chest",
+          "sku": "outfit.baihu.chest",
+          "layers": [
+            "chest",
+            "chestBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.baihu.chest/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "霜纹短袍",
+          "framesMinimum": 15,
+          "slot": "chest",
+          "sku": "outfit.baihu.chest",
+          "layers": [
+            "chest",
+            "chestBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.baihu.legs/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "虎纹裙裤",
+          "framesMinimum": 15,
+          "slot": "legs",
+          "sku": "outfit.baihu.legs",
+          "layers": [
+            "legs"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.baihu.legs/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "虎纹裙裤",
+          "framesMinimum": 15,
+          "slot": "legs",
+          "sku": "outfit.baihu.legs",
+          "layers": [
+            "legs"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.baihu.shoes/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "霜石履",
+          "framesMinimum": 15,
+          "slot": "shoes",
+          "sku": "outfit.baihu.shoes",
+          "layers": [
+            "shoes"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.baihu.shoes/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "霜石履",
+          "framesMinimum": 15,
+          "slot": "shoes",
+          "sku": "outfit.baihu.shoes",
+          "layers": [
+            "shoes"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.baihu.head/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "银纹冠",
+          "framesMinimum": 15,
+          "slot": "head",
+          "sku": "outfit.baihu.head",
+          "layers": [
+            "headwearFront",
+            "headwearBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.baihu.head/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "银纹冠",
+          "framesMinimum": 15,
+          "slot": "head",
+          "sku": "outfit.baihu.head",
+          "layers": [
+            "headwearFront",
+            "headwearBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.baihu.hands/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "虎纹腕饰",
+          "framesMinimum": 15,
+          "slot": "hands",
+          "sku": "outfit.baihu.hands",
+          "layers": [
+            "hands"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.baihu.hands/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "虎纹腕饰",
+          "framesMinimum": 15,
+          "slot": "hands",
+          "sku": "outfit.baihu.hands",
+          "layers": [
+            "hands"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        }
+      ],
+      "concept": {
+        "assetManifestSha": null,
+        "template": "A",
+        "status": "design-only"
+      },
+      "id": "baihu"
+    },
+    {
+      "tier": "rare",
+      "palette": "胭脂红、赭金、暖橘",
+      "petSkins": [
+        {
+          "status": "blocked-species-rig",
+          "artManifestSha": null,
+          "saleEligible": false,
+          "name": "朱雀丹霞·灵兽外观",
+          "dependsOn": "confirmed original species/form/actual animation reference and slot contract",
+          "sku": "pet-skin.zhuque.alternate",
+          "speciesId": "pet_zhuque"
+        }
+      ],
+      "clothingSkuCount": 5,
+      "name": "朱雀丹霞",
+      "accessories": [
+        {
+          "rearKind": null,
+          "saleEligible": false,
+          "name": "朱砂花钿",
+          "status": "design-only",
+          "slot": "makeup",
+          "sku": "makeup.zhuque.red",
+          "artManifestSha": null,
+          "dependsOn": "P0:model-approved; renderer-compatible-slot"
+        },
+        {
+          "rearKind": "wing",
+          "saleEligible": false,
+          "name": "丹霞羽翼",
+          "status": "design-only",
+          "slot": "rear",
+          "sku": "rear.zhuque.dan",
+          "artManifestSha": null,
+          "dependsOn": "P0:model-approved; renderer-compatible-slot"
+        }
+      ],
+      "theme": "四象·朱雀",
+      "motif": "羽纹、霞气和低饱和火焰",
+      "clothingModelJobs": [
+        {
+          "template": "B",
+          "id": "outfit.zhuque.chest/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "霞羽锦袍",
+          "framesMinimum": 15,
+          "slot": "chest",
+          "sku": "outfit.zhuque.chest",
+          "layers": [
+            "chest",
+            "chestBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.zhuque.chest/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "霞羽锦袍",
+          "framesMinimum": 15,
+          "slot": "chest",
+          "sku": "outfit.zhuque.chest",
+          "layers": [
+            "chest",
+            "chestBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.zhuque.legs/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "丹霞裙裤",
+          "framesMinimum": 15,
+          "slot": "legs",
+          "sku": "outfit.zhuque.legs",
+          "layers": [
+            "legs"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.zhuque.legs/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "丹霞裙裤",
+          "framesMinimum": 15,
+          "slot": "legs",
+          "sku": "outfit.zhuque.legs",
+          "layers": [
+            "legs"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.zhuque.shoes/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "霞云履",
+          "framesMinimum": 15,
+          "slot": "shoes",
+          "sku": "outfit.zhuque.shoes",
+          "layers": [
+            "shoes"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.zhuque.shoes/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "霞云履",
+          "framesMinimum": 15,
+          "slot": "shoes",
+          "sku": "outfit.zhuque.shoes",
+          "layers": [
+            "shoes"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.zhuque.head/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "丹羽冠",
+          "framesMinimum": 15,
+          "slot": "head",
+          "sku": "outfit.zhuque.head",
+          "layers": [
+            "headwearFront",
+            "headwearBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.zhuque.head/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "丹羽冠",
+          "framesMinimum": 15,
+          "slot": "head",
+          "sku": "outfit.zhuque.head",
+          "layers": [
+            "headwearFront",
+            "headwearBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.zhuque.hands/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "羽纹腕饰",
+          "framesMinimum": 15,
+          "slot": "hands",
+          "sku": "outfit.zhuque.hands",
+          "layers": [
+            "hands"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.zhuque.hands/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "羽纹腕饰",
+          "framesMinimum": 15,
+          "slot": "hands",
+          "sku": "outfit.zhuque.hands",
+          "layers": [
+            "hands"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        }
+      ],
+      "concept": {
+        "assetManifestSha": null,
+        "template": "A",
+        "status": "design-only"
+      },
+      "id": "zhuque"
+    },
+    {
+      "tier": "rare",
+      "palette": "墨绿、深灰、玉青",
+      "petSkins": [
+        {
+          "status": "blocked-species-rig",
+          "artManifestSha": null,
+          "saleEligible": false,
+          "name": "玄武沧澜·灵兽外观",
+          "dependsOn": "confirmed original species/form/actual animation reference and slot contract",
+          "sku": "pet-skin.xuanwu.alternate",
+          "speciesId": "pet_xuanwu"
+        }
+      ],
+      "clothingSkuCount": 5,
+      "name": "玄武沧澜",
+      "accessories": [
+        {
+          "rearKind": "aura",
+          "saleEligible": false,
+          "name": "玄武潮环",
+          "status": "design-only",
+          "slot": "rear",
+          "sku": "rear.xuanwu.tide",
+          "artManifestSha": null,
+          "dependsOn": "P0:model-approved; renderer-compatible-slot"
+        }
+      ],
+      "theme": "四象·玄武",
+      "motif": "龟甲几何、潮涌、黑金描线",
+      "clothingModelJobs": [
+        {
+          "template": "B",
+          "id": "outfit.xuanwu.chest/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "玄澜长袍",
+          "framesMinimum": 15,
+          "slot": "chest",
+          "sku": "outfit.xuanwu.chest",
+          "layers": [
+            "chest",
+            "chestBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.xuanwu.chest/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "玄澜长袍",
+          "framesMinimum": 15,
+          "slot": "chest",
+          "sku": "outfit.xuanwu.chest",
+          "layers": [
+            "chest",
+            "chestBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.xuanwu.legs/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "甲纹裙裤",
+          "framesMinimum": 15,
+          "slot": "legs",
+          "sku": "outfit.xuanwu.legs",
+          "layers": [
+            "legs"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.xuanwu.legs/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "甲纹裙裤",
+          "framesMinimum": 15,
+          "slot": "legs",
+          "sku": "outfit.xuanwu.legs",
+          "layers": [
+            "legs"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.xuanwu.shoes/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "潮石履",
+          "framesMinimum": 15,
+          "slot": "shoes",
+          "sku": "outfit.xuanwu.shoes",
+          "layers": [
+            "shoes"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.xuanwu.shoes/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "潮石履",
+          "framesMinimum": 15,
+          "slot": "shoes",
+          "sku": "outfit.xuanwu.shoes",
+          "layers": [
+            "shoes"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.xuanwu.head/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "沧纹冠",
+          "framesMinimum": 15,
+          "slot": "head",
+          "sku": "outfit.xuanwu.head",
+          "layers": [
+            "headwearFront",
+            "headwearBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.xuanwu.head/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "沧纹冠",
+          "framesMinimum": 15,
+          "slot": "head",
+          "sku": "outfit.xuanwu.head",
+          "layers": [
+            "headwearFront",
+            "headwearBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.xuanwu.hands/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "龟纹腕饰",
+          "framesMinimum": 15,
+          "slot": "hands",
+          "sku": "outfit.xuanwu.hands",
+          "layers": [
+            "hands"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.xuanwu.hands/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "龟纹腕饰",
+          "framesMinimum": 15,
+          "slot": "hands",
+          "sku": "outfit.xuanwu.hands",
+          "layers": [
+            "hands"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        }
+      ],
+      "concept": {
+        "assetManifestSha": null,
+        "template": "A",
+        "status": "design-only"
+      },
+      "id": "xuanwu"
+    },
+    {
+      "tier": "radiant",
+      "palette": "珊瑚红、金白、琥珀",
+      "petSkins": [
+        {
+          "status": "blocked-species-rig",
+          "artManifestSha": null,
+          "saleEligible": false,
+          "name": "曜阳金衣·灵兽外观",
+          "dependsOn": "confirmed original species/form/actual animation reference and slot contract",
+          "sku": "pet-skin.taiyang.alternate",
+          "speciesId": "pet_yangyu"
+        }
+      ],
+      "clothingSkuCount": 5,
+      "name": "曜阳金衣",
+      "accessories": [
+        {
+          "rearKind": "wing",
+          "saleEligible": false,
+          "name": "日曜羽光",
+          "status": "design-only",
+          "slot": "rear",
+          "sku": "rear.taiyang.sun",
+          "artManifestSha": null,
+          "dependsOn": "P0:model-approved; renderer-compatible-slot"
+        }
+      ],
+      "theme": "两仪·太阳",
+      "motif": "日轮、日冕、金云；避免高亮刺眼",
+      "clothingModelJobs": [
+        {
+          "template": "B",
+          "id": "outfit.taiyang.chest/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "日纹礼衣",
+          "framesMinimum": 15,
+          "slot": "chest",
+          "sku": "outfit.taiyang.chest",
+          "layers": [
+            "chest",
+            "chestBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.taiyang.chest/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "日纹礼衣",
+          "framesMinimum": 15,
+          "slot": "chest",
+          "sku": "outfit.taiyang.chest",
+          "layers": [
+            "chest",
+            "chestBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.taiyang.legs/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "金云裙裤",
+          "framesMinimum": 15,
+          "slot": "legs",
+          "sku": "outfit.taiyang.legs",
+          "layers": [
+            "legs"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.taiyang.legs/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "金云裙裤",
+          "framesMinimum": 15,
+          "slot": "legs",
+          "sku": "outfit.taiyang.legs",
+          "layers": [
+            "legs"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.taiyang.shoes/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "曜霞履",
+          "framesMinimum": 15,
+          "slot": "shoes",
+          "sku": "outfit.taiyang.shoes",
+          "layers": [
+            "shoes"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.taiyang.shoes/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "曜霞履",
+          "framesMinimum": 15,
+          "slot": "shoes",
+          "sku": "outfit.taiyang.shoes",
+          "layers": [
+            "shoes"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.taiyang.head/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "曜轮冠",
+          "framesMinimum": 15,
+          "slot": "head",
+          "sku": "outfit.taiyang.head",
+          "layers": [
+            "headwearFront",
+            "headwearBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.taiyang.head/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "曜轮冠",
+          "framesMinimum": 15,
+          "slot": "head",
+          "sku": "outfit.taiyang.head",
+          "layers": [
+            "headwearFront",
+            "headwearBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.taiyang.hands/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "日焰腕饰",
+          "framesMinimum": 15,
+          "slot": "hands",
+          "sku": "outfit.taiyang.hands",
+          "layers": [
+            "hands"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.taiyang.hands/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "日焰腕饰",
+          "framesMinimum": 15,
+          "slot": "hands",
+          "sku": "outfit.taiyang.hands",
+          "layers": [
+            "hands"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        }
+      ],
+      "concept": {
+        "assetManifestSha": null,
+        "template": "A",
+        "status": "design-only"
+      },
+      "id": "taiyang"
+    },
+    {
+      "tier": "radiant",
+      "palette": "银白、黛紫、墨蓝",
+      "petSkins": [
+        {
+          "status": "blocked-species-rig",
+          "artManifestSha": null,
+          "saleEligible": false,
+          "name": "月魄玄衣·灵兽外观",
+          "dependsOn": "confirmed original species/form/actual animation reference and slot contract",
+          "sku": "pet-skin.taiyin.alternate",
+          "speciesId": "pet_yinyu"
+        }
+      ],
+      "clothingSkuCount": 5,
+      "name": "月魄玄衣",
+      "accessories": [
+        {
+          "rearKind": null,
+          "saleEligible": false,
+          "name": "月影银纹",
+          "status": "design-only",
+          "slot": "makeup",
+          "sku": "makeup.taiyin.silver",
+          "artManifestSha": null,
+          "dependsOn": "P0:model-approved; renderer-compatible-slot"
+        },
+        {
+          "rearKind": "aura",
+          "saleEligible": false,
+          "name": "月魄浮光",
+          "status": "design-only",
+          "slot": "rear",
+          "sku": "rear.taiyin.moon",
+          "artManifestSha": null,
+          "dependsOn": "P0:model-approved; renderer-compatible-slot"
+        },
+        {
+          "rearKind": null,
+          "saleEligible": false,
+          "name": "月纹名牌",
+          "status": "design-only",
+          "slot": "nameplate",
+          "sku": "nameplate.taiyin.moon",
+          "artManifestSha": null,
+          "dependsOn": "P0:model-approved; renderer-compatible-slot"
+        }
+      ],
+      "theme": "两仪·太阴",
+      "motif": "月轮、薄雾、潮纹；不模仿榜单紫色名牌",
+      "clothingModelJobs": [
+        {
+          "template": "B",
+          "id": "outfit.taiyin.chest/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "银辉长衣",
+          "framesMinimum": 15,
+          "slot": "chest",
+          "sku": "outfit.taiyin.chest",
+          "layers": [
+            "chest",
+            "chestBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.taiyin.chest/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "银辉长衣",
+          "framesMinimum": 15,
+          "slot": "chest",
+          "sku": "outfit.taiyin.chest",
+          "layers": [
+            "chest",
+            "chestBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.taiyin.legs/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "雾纱裙裤",
+          "framesMinimum": 15,
+          "slot": "legs",
+          "sku": "outfit.taiyin.legs",
+          "layers": [
+            "legs"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.taiyin.legs/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "雾纱裙裤",
+          "framesMinimum": 15,
+          "slot": "legs",
+          "sku": "outfit.taiyin.legs",
+          "layers": [
+            "legs"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.taiyin.shoes/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "踏月履",
+          "framesMinimum": 15,
+          "slot": "shoes",
+          "sku": "outfit.taiyin.shoes",
+          "layers": [
+            "shoes"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.taiyin.shoes/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "踏月履",
+          "framesMinimum": 15,
+          "slot": "shoes",
+          "sku": "outfit.taiyin.shoes",
+          "layers": [
+            "shoes"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.taiyin.head/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "弦月冠",
+          "framesMinimum": 15,
+          "slot": "head",
+          "sku": "outfit.taiyin.head",
+          "layers": [
+            "headwearFront",
+            "headwearBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.taiyin.head/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "弦月冠",
+          "framesMinimum": 15,
+          "slot": "head",
+          "sku": "outfit.taiyin.head",
+          "layers": [
+            "headwearFront",
+            "headwearBack"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.taiyin.hands/student_m_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_m_neutral_v1",
+          "name": "月牙腕饰",
+          "framesMinimum": 15,
+          "slot": "hands",
+          "sku": "outfit.taiyin.hands",
+          "layers": [
+            "hands"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        },
+        {
+          "template": "B",
+          "id": "outfit.taiyin.hands/student_f_neutral_v1",
+          "assetFiles": [],
+          "priority": "P2",
+          "status": "blocked-base-model",
+          "saleEligible": false,
+          "model": "student_f_neutral_v1",
+          "name": "月牙腕饰",
+          "framesMinimum": 15,
+          "slot": "hands",
+          "sku": "outfit.taiyin.hands",
+          "layers": [
+            "hands"
+          ],
+          "artManifestSha": null,
+          "poses": [
+            "idle-right",
+            "idle-up",
+            "idle-down",
+            "walk-right",
+            "walk-up",
+            "walk-down"
+          ],
+          "dependsOn": "P0:model-approved-15-poses"
+        }
+      ],
+      "concept": {
+        "assetManifestSha": null,
+        "template": "A",
+        "status": "design-only"
+      },
+      "id": "taiyin"
+    }
+  ],
+  "version": "wardrobe-art-workorders-v1",
+  "catalogSha256": "136f1de6bd8b9fec151fb224ac09b07385367736bc1fee098fbe899bc96151d2",
+  "approvedWearableLayers": 0,
+  "perModelPoses": 15,
+  "minClothingPoses": 900,
+  "productionWrites": false,
+  "commerceEnabled": false,
+  "workorderSha256": "fbe82adc13f3f1df8e0e277bc88e1b32771502d6b1e2d4adc5a4abf0cbb2719a",
+  "clothingSkuCount": 30,
+  "minBasePoses": 30,
+  "approvedBasePoses": 0,
+  "baseModels": [
+    {
+      "status": "blocked-original",
+      "task": "P0",
+      "id": "student_m_neutral_v1"
+    },
+    {
+      "status": "blocked-original",
+      "task": "P0",
+      "id": "student_f_neutral_v1"
+    }
+  ],
+  "clothingModelJobsCount": 60,
+  "documentationCopy": "public-safe; resolve referenced originals via approved local inventory"
+}

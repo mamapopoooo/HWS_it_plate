@@ -1,0 +1,58 @@
+{
+  "status": "PUBLIC_SAFE_DOCUMENT_COPY_VERIFIED",
+  "jobCount": 203,
+  "csvAndJsonIDsMatch": true,
+  "sourceRelativeUrlsValidated": 631,
+  "privateBuildScriptExcluded": true,
+  "scan": {
+    "WORK-QUEUE.json": {
+      "sha256": "4e15e5a5962c008920fa00d6d6250fa3eeabbc5868eab55688465bfaaf280575",
+      "bytes": 794156,
+      "suspiciousMatches": {
+        "windowsAbsolute": 0,
+        "unixPrivate": 0,
+        "libID": 0,
+        "ip": 0,
+        "credential": 0,
+        "email": 0
+      }
+    },
+    "WORK-QUEUE.csv": {
+      "sha256": "eb2123bd895d6a5effbbd4dedcc2ae6d7a8a3826a02479b0da4dd3e45bf03cea",
+      "bytes": 290610,
+      "suspiciousMatches": {
+        "windowsAbsolute": 0,
+        "unixPrivate": 0,
+        "libID": 0,
+        "ip": 0,
+        "credential": 0,
+        "email": 0
+      }
+    },
+    "WORK-QUEUE-PROOF.json": {
+      "sha256": "4b2653c5faf43251f4331d88a40ed839f3bd081489a9d8191203a6c7a6eb183c",
+      "bytes": 847,
+      "suspiciousMatches": {
+        "windowsAbsolute": 0,
+        "unixPrivate": 0,
+        "libID": 0,
+        "ip": 0,
+        "credential": 0,
+        "email": 0
+      }
+    },
+    "README.md": {
+      "sha256": "bfe88140721c7f839524ff857b48a1695f70403cf01bd0556d170c1d15af7446",
+      "bytes": 2636,
+      "suspiciousMatches": {
+        "windowsAbsolute": 0,
+        "unixPrivate": 0,
+        "libID": 0,
+        "ip": 0,
+        "credential": 0,
+        "email": 0
+      }
+    }
+  },
+  "scope": "Markdown, JSON, CSV only; no new art; no publish or remote write. Automated pattern scan plus field-level review of URLs/IDs; no personal data expected in creature/skill-only source."
+}

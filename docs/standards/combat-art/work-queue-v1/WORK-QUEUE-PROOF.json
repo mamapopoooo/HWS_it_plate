@@ -1,0 +1,34 @@
+{
+  "sourceArchiveSHA256": [
+    "d83404b22ac6b09d0ac3aec8452918ce2f38625255ab12841b75aefc4606a56d",
+    "8e1a95dbc9c62030739632b7f09f7570221f8bed5798dcbfbd5a2dc03628cc4c"
+  ],
+  "totalSource": 234,
+  "distinctSourceSpecies": 78,
+  "existingAuthored": 31,
+  "queuedDistinct": 203,
+  "byTier": {
+    "八卦": 11,
+    "万灵": 192
+  },
+  "byBatch": {
+    "BAGUA-01": 11,
+    "WANLING-01": 18,
+    "WANLING-02": 18,
+    "WANLING-03": 18,
+    "WANLING-04": 18,
+    "WANLING-05": 18,
+    "WANLING-06": 18,
+    "WANLING-07": 18,
+    "WANLING-08": 18,
+    "WANLING-09": 18,
+    "WANLING-10": 18,
+    "WANLING-11": 12
+  },
+  "priorBaguaStoryboardExactMatch": 11,
+  "priorBodyReferenceByteHashVerified": 5,
+  "otherMappedBodyNotFetchedIndividually": 64,
+  "newArt": 0,
+  "runtimeAdmissions": 0,
+  "productionChanges": 0
+}

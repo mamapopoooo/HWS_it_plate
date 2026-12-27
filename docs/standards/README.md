@@ -8,6 +8,8 @@
 |墨境大厅建筑、场景和交互生产|v1 / 2026-12-27|[ink-plaza/README.md](ink-plaza/README.md)|规范已形成；逐版真实视觉/交互验收|
 |墨境/魔境战斗动作、召唤和技能特效|v1 / 2026-12-27|[combat-art/README.md](combat-art/README.md)|规范已形成；按实际图集与实战验收逐技能登记|
 |墨境新装扮目录与品质定价|v1.1 / 2026-12-28|[ink-wardrobe/catalog-design-v1.1/CATALOG-DESIGN-PRICE-REVIEW.md](ink-wardrobe/catalog-design-v1.1/CATALOG-DESIGN-PRICE-REVIEW.md)|22系列设计候选；新SKU尚无完整可穿戴层，不等于正式销售|
+|六象服装独立美术工单|v1 / 2026-12-28|[ink-wardrobe/work-queue-v1/WARDROBE-ART-WORKORDER-V1.md](ink-wardrobe/work-queue-v1/WARDROBE-ART-WORKORDER-V1.md)|六主题30SKU、60模型工单；待真实姿态与层验收、均不售卖|
+|灵兽独立动作203项制作队列|v1 / 2026-12-28|[combat-art/work-queue-v1/README.md](combat-art/work-queue-v1/README.md)|八卦11项、万灵192项，已有31独立原画保留；待真实制作|
 
 ## Agent 开工前
 1. 先读取本页和对应规范；核对当前正式版本的 manifest/rigVersion。
