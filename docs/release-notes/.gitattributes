@@ -1,0 +1,3 @@
+# Preserve exact formal hashes of release manifests and archives.
+*.json -text
+*.zip -text
