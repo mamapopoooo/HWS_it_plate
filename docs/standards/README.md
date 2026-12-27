@@ -1,0 +1,21 @@
+# 项目标准与工作流索引
+
+本目录是项目规范的统一入口。任何新任务在改动代码或生成素材之前，先阅读此索引及对应规范；旧版本只供回溯，不并行维护多份真源。不写入学生资料、凭据或私有路径。
+
+|规范|当前版本|入口|状态|
+|---|---|---|---|
+|墨境角色、装备与饰品模块化生产/上架|v1 / 2026-12-27|[ink-wardrobe/README.md](ink-wardrobe/README.md)|规范已形成；正式独立装备须逐项验收|
+
+## Agent 开工前
+1. 先读取本页和对应规范；核对当前正式版本的 manifest/rigVersion。
+2. 复用已验收合同、基础模型、动作、锚点、资源注册和购买接口；不得自行替换原画或改动基座。
+3. 新商品仅新增素材、manifest、价格档与验证记录；一旦需要改接口/动作/插槽合同，提交升级提案并提升合同版本。
+4. 提交前完成机器验证与真实客户端验收，失败不得收费或上架。
+5. 发布记录包括版本、变更、测试证据、资源 hash、回滚点。标准本身也需版本化，禁止悄悄覆盖历史。
+
+建议仓库结构（先核对现有目录）：
+- docs/standards/README.md
+- docs/standards/ink-wardrobe/README.md
+- docs/standards/ink-wardrobe/item-template.json
+- docs/standards/ink-wardrobe/validation-checklist.json
+- docs/standards/ink-wardrobe/validate_item.py

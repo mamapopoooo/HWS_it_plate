@@ -136,3 +136,8 @@ node scripts\verify-build.mjs                       # "通过：构建产物可�
 | `提示词-KIMI.md` / `提示词-DSH.md` | 角色提示词（v3） |
 | `docs/seeds/*.json` | 全部内容数据 |
 | `各Agent完整提示词-新人版.md` | 历史版（v2 内容），仅作背景参考 |
+
+
+## 生产规范与正式发布记录（2026-12-27）
+
+重复执行美术、装备、动画及上架任务前，先读 [统一规范索引](docs/standards/README.md) 及对应版本；复用已验收的数据合同、资源锚点和验证流程。发布版本、变更、验收与回溯记录统一放在 [正式版本记录](docs/release-notes/RELEASES.md)。不把学生数据、凭证、生产私有配置或数据库提交 Git。

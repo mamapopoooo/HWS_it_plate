@@ -1,0 +1,426 @@
+# 墨境 / 魔境 版本日志（公开可同步版本）
+
+核对日期：2026-12-25（北京时间）。此文档独立于实际程序；按两个项目分别保留版本名称，不把墨境和魔境相同编号误作同一版本。
+
+## 当前发布
+
+- 墨境 V58（2026-12-24 23:55）：单方退出后的结果页及房间清理，未结束回合重连，等待房间房主移出与重新允许加入。合并版本真实本机合成双客户端四组验收、房间后端26/26；正式公开文件31/31、独立公网36/36。仅客户端公开资源在公开同步范围内，私有服务端部署不随本仓库发布。正式账号真实对战未独立复验。
+- 魔境 V44 的 215/1405 后续发布（2026-12-24 17:09，发布批27）：两套召唤物贴图上线。独立公网13/13；实际真人战斗视觉尚待确认。此记录沿用已有版本基线和批次标识，不擅自重编号为 V45。
+
+## 公开仓库同步状态
+
+目标分支 `rc-mojing-20261213`；核对时远端 HEAD `ba3d1348734b112859ab950e159b7fb72ded49b9`。以下公开差异已在本地保留，尚未上传该分支。版本日志本身亦仅为待提交稿，不代表 GitHub 已更新。首次组合差异清单 SHA256：`47758178fe45b22684afb8a39b08fa652ecea4957f4b2f24563f5e7512cdc608`；其文件当时已保存，实际历史版本号未重命名。
+
+“历史冻结”表示本地存在对应差异记录，不能仅凭文件名推断当时正式上线；“历史正式记录”表示已知此前发布记录，本次未重新验证历史版本线上状态。标注正式时间和公网检查数量的是有独立正式回执的当前/近期版本。表中历史日期为归档日期，不冒充精确发布日期。
+
+| 版本/批次 | 归档日期 | 改动简介 | 证据状态 | 回退根 SHA256（旧→新） | 差异清单 SHA256 |
+|---|---|---|---|---|---|
+| 魔境 V45（旧发布记录） | 2026-12-23 | 动态刷怪、融合与动效持续时间 | 冻结记录；非当前服 | `4cf2f743ea54a3f462d8103c8bd5dcdb8f3fd147868aa22a32596c06335ecef5` → `b7ffa005bf22365148aae57d060d3718121fe594e372292a040360c783ecfc5d` | `6e81f0a2297903bc96d74b89b0a31472954426f7f9247609231f47bd0e913e42` |
+| 墨境 万灵背景批28 | 2026-12-23 | 万灵背景绘制 | 历史正式记录 | `fb7224e0b46584a13b9c22b595e101043028e148c376a38523feeb010c9f72f6` → `9b461ce814708f31ec33e202ffa3e28bd975c3d4dde9ac1841838cfce7211363` | `2ee5acdef000b96459614dbe40b8ae72a8952eb1877bd908199320a0b77d554f` |
+| 墨境 V34 | 2026-12-23 | 大厅与建筑布局 | 历史冻结 | `9b461ce814708f31ec33e202ffa3e28bd975c3d4dde9ac1841838cfce7211363` → `062be23a13138cdfb2b2b46e07417f97a0714d299fd86cf6f65f85e2750e2f25` | `3fb33c11799e5e2f5cbf3ffdebdbe845de3ffc13989887a5f11e93f05570d128` |
+| 墨境 V35 | 2026-12-23 | PvP角色及灵力条 | 历史正式记录 | `062be23a13138cdfb2b2b46e07417f97a0714d299fd86cf6f65f85e2750e2f25` → `dbc93d1af80956e99b881360b773286c3d6e6e236d54447b811dfe1865b76cf9` | `88bd4242d3cbbbf3531e0ce6046bdc3af675ecce376bed258cf6c36e94cd104a` |
+| 墨境 V36 | 2026-12-23 | 大厅牌匾水墨字 | 历史冻结 | `dbc93d1af80956e99b881360b773286c3d6e6e236d54447b811dfe1865b76cf9` → `74c237e5191310a7bbe53da54e8428e91eceaa6de0aca3267156716c4721f7e0` | `ee11dc794801d9ed0a7c618a1ecf23f2f38a1a0932ea7e276ed6a64931031f76` |
+| 墨境 V37 | 2026-12-23 | 大厅牌匾对比度 | 历史冻结 | `74c237e5191310a7bbe53da54e8428e91eceaa6de0aca3267156716c4721f7e0` → `d819d0537d2b366174a289ec51cd76c26f3abe7317a516581eacfc9e008e0920` | `dfbc056dd0edcfcc77192691e21c81d0e5831b5aab7310e6d135d909f9afd661` |
+| 墨境 V38 | 2026-12-23 | 大厅牌匾去描边与发光 | 历史正式记录 | `d819d0537d2b366174a289ec51cd76c26f3abe7317a516581eacfc9e008e0920` → `1f04a8f0d9d2e4b6217d9ffd5e8ebefbf27e16d79d3ce4951cdf74067b42293c` | `a3d945264e369a877f297c33aad05598a9e1b42ea406343483d0dfac18b4c1ae` |
+| 魔境 V39 | 2026-12-23 | 召唤物资源候选 | 旁支；不直接用于当前链 | `b7ffa005bf22365148aae57d060d3718121fe594e372292a040360c783ecfc5d` → `330b71a6bf576120545cd2b6341b305aace99aef04b51e53336a536e95c9d8f4` | `1ee5e45e726684390fc9a219656ef31a0c23fdc3ed04f711eeb32e8b075cd514` |
+| 墨境 V39 | 2026-12-23 | 山门与万灵资源 | 历史冻结 | `1f04a8f0d9d2e4b6217d9ffd5e8ebefbf27e16d79d3ce4951cdf74067b42293c` → `2cfb35c3aeae0d4e6d367c53b94929d74fabb126e8a750770907d9f420cfc7ea` | `82c1e29e918abe53c6ccdcd77c3158eab53c8b6deee19de305346910bdcc51d4` |
+| 魔境 V40 | 2026-12-23 | 召唤物路由 | 历史冻结 | `b7ffa005bf22365148aae57d060d3718121fe594e372292a040360c783ecfc5d` → `41842dbb7f6a9316f0ec94cc4de724df0ad9b66ddff610a71af80d0f98324570` | `0ca362394df02cb0ed0488ab11a13e645ec63050ae57423a673bdcad572b3524` |
+| 魔境 V41 | 2026-12-23 | 毒系召唤素材 | 历史冻结 | `41842dbb7f6a9316f0ec94cc4de724df0ad9b66ddff610a71af80d0f98324570` → `5cca6bfc559ea6efe718dbc3b68571aa250ebf10548f398bd6775c314e281bb4` | `3aa5b5f59e43b7325219d5ec9cef854c4ee09df7ec10335de1027d31cc370b72` |
+| 魔境 V42 初版 | 2026-12-23 | 复活火焰首领 | 已被V42修正版替代；不可直接续接 | `5cca6bfc559ea6efe718dbc3b68571aa250ebf10548f398bd6775c314e281bb4` → `ca3d2d603ee61ee3e7909628abb08fab437fe3769d13dc8a87ca778ab5c83d0e` | `de5ec02613112c7ba2ab8647f351c01e56245570a45c5de15c91369689aa1b78` |
+| 魔境 V42 修正版 | 2026-12-23 | 复活火焰首领 | 历史正式记录 | `5cca6bfc559ea6efe718dbc3b68571aa250ebf10548f398bd6775c314e281bb4` → `9250d14bb3df2018118008cca529ffcef2e53c535a4bedfe602cf17707dae4c4` | `14966af6634cf2e7b5e20266ceac7416a8e969e30b1e3125b14e5164875527e0` |
+| 墨境 V42 | 2026-12-23 | 四象60抽保底显示 | 历史正式记录 | `2cfb35c3aeae0d4e6d367c53b94929d74fabb126e8a750770907d9f420cfc7ea` → `a7134980ea3d5bc712cfd6a4f89df1190e1d52a87641e9c960d8cad352d29fc3` | `3f8dfee0d117efedf1a377726b195ba06cc9a9e58299aac0ddb1dc84c03e47a1` |
+| 魔境 V43 | 2026-12-23 | 复活重甲首领 | 历史正式记录 | `9250d14bb3df2018118008cca529ffcef2e53c535a4bedfe602cf17707dae4c4` → `9b8280ebf7992eec0ffb52339867a616892e66c1f0056df9df2bbdb4948c2335` | `509b61fb52e9310019f1678ecfb79d78a4de99e3bb4e7e03af3321fb9cc5cf19` |
+| 魔境 V44 | 2026-12-24 | 复活骷髅将军 | 历史正式记录 | `9b8280ebf7992eec0ffb52339867a616892e66c1f0056df9df2bbdb4948c2335` → `2dc4e20228f037662e4cd677761520637871ca606f3df48e903672ee8f777c7b` | `66a66d1fda49620c8f1d0e11d0fc78c07a316d3b8eef57cdadbcc34b48aec11c` |
+| 墨境 V43 | 2026-12-24 | 灵兽技能图标批次 | 历史冻结 | `a7134980ea3d5bc712cfd6a4f89df1190e1d52a87641e9c960d8cad352d29fc3` → `cb8b337da8b8325e45e69d5c4ac9e4d605422b5a705607a90672ec0847a670d5` | `5ddcf9d6bd47d60b01a3f85ab3feb630c15de3d677fc7279a82e2fc2548c6218` |
+| 墨境 V44 | 2026-12-24 | 灵兽技能图标批次 | 历史冻结 | `cb8b337da8b8325e45e69d5c4ac9e4d605422b5a705607a90672ec0847a670d5` → `f428c51506097d5c735e2454be9d585973c8d45fdb202fbc7090a5b2f55d2dd3` | `2627852d866e41a6ac2eda40f6672ad9b5eb2378cac603e5b70b34a88b8c141d` |
+| 墨境 V45 | 2026-12-24 | 白虎动作 | 历史冻结 | `f428c51506097d5c735e2454be9d585973c8d45fdb202fbc7090a5b2f55d2dd3` → `3b865b94dc6e4b32517d3a58d1d9f999dde61d1a6186b485e1cd8971d91d673f` | `2526cfc0f48317f3812a72ce74b5f3f2a9930470284dcc96881112be7a3c2990` |
+| 墨境 V46 | 2026-12-24 | 白虎护盾动作 | 历史冻结 | `3b865b94dc6e4b32517d3a58d1d9f999dde61d1a6186b485e1cd8971d91d673f` → `4d41280903220e1862da72e069762e50ad3b142bd3a7601d2b90f18a8ec2816f` | `e3104ee4c795779bf19b3e9a65db5b159ff45893ecda57804c753dd973b82e29` |
+| 墨境 V47 | 2026-12-24 | 灵兽技能图标批次 | 历史冻结 | `4d41280903220e1862da72e069762e50ad3b142bd3a7601d2b90f18a8ec2816f` → `66dd3dc541e3c2c09551e7cfc7f173a9ce2cfeaf131276e5ee8182b01c203f28` | `3702640968609883af6473f962942419991a925b8d06df60f18e108bacf0dbd0` |
+| 墨境 V48 | 2026-12-24 | 78只灵兽234技能图标 | 历史正式记录 | `66dd3dc541e3c2c09551e7cfc7f173a9ce2cfeaf131276e5ee8182b01c203f28` → `9aa011eb613e9573157da1db62d4678db95fdc0f893561f07d26f5091d054452` | `211fceb2dcee42b9068979d27a7eae9627c07f914aac062470f0d35ce8591fdf` |
+| 墨境 V49 | 2026-12-24 | 青龙动作 | 历史正式记录 | `9aa011eb613e9573157da1db62d4678db95fdc0f893561f07d26f5091d054452` → `9bf867c6ec5cddd01a77ee88102463b7dd1a265f5bb56cbc23d187f7e270760b` | `0e424de7794336eea807adb59a6c02cfb629e99c55335b90d2357425d63c2c12` |
+| 墨境 V50 | 2026-12-24 | 玄武动作 | 历史正式记录 | `9bf867c6ec5cddd01a77ee88102463b7dd1a265f5bb56cbc23d187f7e270760b` → `6b7f1dfbaf73649a9fb010e75fa0b31f9c1ab4c915f2cf8bd2d598f550fc9390` | `e9869c6eac43ee57ff3da15fd8ba9d753956e752221922149970905e7a715d5b` |
+| 墨境 V51 | 2026-12-24 | 朱雀动作 | 历史正式记录 | `6b7f1dfbaf73649a9fb010e75fa0b31f9c1ab4c915f2cf8bd2d598f550fc9390` → `9605bbfd4be3e136151854e8ddb6483d8093af2f34d1cd2fc2f6e404ba79970e` | `b7f285809d8cbaa6498f82f0ec60a9f47e22efbe02797650dbd6d60f0ee2a883` |
+| 墨境 V52 | 2026-12-24 | 太阴动作 | 历史正式记录 | `9605bbfd4be3e136151854e8ddb6483d8093af2f34d1cd2fc2f6e404ba79970e` → `2750eb6e88c03048580f315b3bc6eea1a3f344472af21b2e364bee2bd9ef146d` | `463e4ec27a08c26fab46bdb6524f1e980a47eecab259b39fa494d86562c4bc44` |
+| 墨境 V56 | 2026-12-24 | 新增部分灵兽动作、教师重置流程与训练师显示 | 正式12-24 13:03；公网36/36 | `2750eb6e88c03048580f315b3bc6eea1a3f344472af21b2e364bee2bd9ef146d` → `e896fdba3dfa33f2706807b34e8259885b7f092fb842c4f42c62ea8f11cf218e` | `947bee3896abe5d45c2a8aa5d9be34282a33b2a605caa44aaf793eb739cbd3ce` |
+| 墨境 V57 | 2026-12-24 | PvP图像引导及返回导航 | 正式12-24 13:17；公网34/34 | `e896fdba3dfa33f2706807b34e8259885b7f092fb842c4f42c62ea8f11cf218e` → `1817f2df7455e27f13c6ca5aef7d9649ddf3a8b45daccdb36d18291321d6f325` | `c438b82270484ed077b87eb330a90326d2848efcdaeea1f3b763d2735372196d` |
+| 魔境 V44 后续（发布批27） | 2026-12-24 | 215骷髅大军、1405维修召唤物新贴图 | 正式 12-24 17:09；公网13/13 | `2dc4e20228f037662e4cd677761520637871ca606f3df48e903672ee8f777c7b` → `4bf496c2ff3990540436b9b41d483aab2d68dee43476dff13c13b30f46b93229` | `b64966e3213fa71d14a4cace5622a5f103b3652d22283f8fdc28be7acc7e09df` |
+| 墨境 V58（发布批28） | 2026-12-24 | 单方离场结束、未终局重连、房主移出/重新允许 | 正式12-24 23:55；公网36/36 | `1817f2df7455e27f13c6ca5aef7d9649ddf3a8b45daccdb36d18291321d6f325` → `4397d3d9871d5e4189ea35b5f1f1b54a8342da1d77b27bbd5e333277c1e51d8a` | `f8c22790e4f213dd0056eab537d93843f30fd05d3b757ba5ef4c898cc00b6bba` |
+
+## 回退与后续维护
+
+每次发布先记录独立项目版本、北京日期时间、变更、验证范围、上一版本公开根哈希、新公开根哈希、差异清单哈希及实际同步提交。未上线的候选另列，不冒充正式服；同步完成后用远端已核实提交更新本表。回退须按准确前驱核对，不按编号大小猜测，尤其魔境 V39 旁支、V42 初版与修正版；GitHub 公共静态记录不等于完整服务端备份，不承诺由公开仓库独立还原私有数据或部署。禁止将账号、真实身份数据、密钥、日志或私有服务端实现纳入公共同步。历史条目只追加更正，不删除或重写既有发布事实。
+
+## 2026-12-25: Magic 20261225-Visual4 (formal; batch 29)
+
+| Version | Date | Change | Validation | Former → current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Magic 20261225-Visual4 | 2026-12-25 08:39 +08:00 | 1701/1703/1733/1723 original art, three actual-radius cues, no other changes | Public HTTPS 17/17; live combat not yet verified | \`4bf496c2ff3990540436b9b41d483aab2d68dee43476dff13c13b30f46b93229\` → \`9ad477e9a28e96f5f3e9e7255acce40b4434f04f62c06bc6753a400a3401d562\` | \`2ad456796e5df012a4b0e61fe505aa1302a719acd0ea4fcf9d34aecc18aff48b\` |
+
+Normal GitHub push unavailable; local delta frozen, no remote commit claimed.
+
+## 2026-12-25: Magic 20261225-Visual4-Rbase (formal; batch 30)
+
+| Version | Date | Change | Validation | Former → current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Magic 20261225-Visual4-Rbase | 2026-12-25 11:44 +08:00 | All four careers rank-one common short teleport; older R levels and valid necromancer swap retained; no-target short teleport; no R specialization or revival, no art/backend changes | Static source 22/22, inline syntax 60/60, public HTTPS 21/21; actual battle not yet tested | `9ad477e9a28e96f5f3e9e7255acce40b4434f04f62c06bc6753a400a3401d562` → `1ee5278d22c9f2a25d83ef5b1352e45674d9cd85df020dd30c4e1ae50ef5d934` | `bdd4548eecdf57d204976c7f629437ff511bec3ed583e54e9f725fdac251fc62` |
+
+Normal GitHub push unavailable; local reversible delta frozen, no remote commit claimed.
+
+## 2026-12-25: Magic 20261225-Visual4-Rbase-MobileV3 (formal; batch 31)
+
+| Version | Date | Change | Validation | Former → current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Magic 20261225-Visual4-Rbase-MobileV3 | 2026-12-25 (owner approval 12:26 +08:00) | Mobile landscape/portrait layout, joystick, R/E and touch aiming, full-viewport fallback, mobile skill selection and HUD; original desktop/Rbase/assets/guard/backend unchanged | Independent Edge DOM 6/6, R source 22/22, touch source 6/6, inline syntax 61/61; formal public HTTPS 21/21, actual phone and battle not yet tested | `1ee5278d22c9f2a25d83ef5b1352e45674d9cd85df020dd30c4e1ae50ef5d934` → `e09848741a341277ea74555cce9a57e4c432ab7f4a845621c0ed91400e738f2e` | `fbfd8d2b01bd65a21fa772ea71ef25ef7f5cc8e9b240b47a086827ed6486b9c9` |
+
+Normal GitHub push unavailable; local reversible delta frozen, no remote commit claimed.
+
+## 2026-12-25: Magic 20261225-Visual4-Rbase-MobileV4 (formal; batch 32)
+
+| Version | Date | Change | Validation | Former → current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Magic 20261225-Visual4-Rbase-MobileV4 | 2026-12-25 (Beijing; exact publication time not recorded here) | Mobile ordinary attacks auto-lock nearest living visible foe; PC mouse and R/E controls retained; native fullscreen then landscape lock, truthful portrait fallback and owned-lock exit; no other gameplay/assets/guard/backend changes | Independent Edge DOM 6/6, R source 22/22, touch source 10/10, inline syntax 61/61, native fullscreen/exit and mouse fixture; formal public HTTPS 21/21; V3 phone gameplay observed, actual V4 handset auto-rotation and combat pending | `e09848741a341277ea74555cce9a57e4c432ab7f4a845621c0ed91400e738f2e` → `1437d6bb2df72353859371bb7f90fdc541930ab1bd94adaaead2b741a3b55e6c` | `313a33f86ecff4e544ae236c277779e72982edc201527a1aabc0d1dfdecc1ad0` |
+
+Normal GitHub push unavailable; local reversible delta frozen, no remote commit claimed.
+
+## 2026-12-25: G6 W09 Archive R2 (formal; batch 33)
+
+| Version | Date | Change | Validation | Former → current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| G6 W09 Archive R2 | 2026-12-25 (owner approval 13:09 +08:00) | G6 W09 RFID course entry, curriculum and student/teacher learning-archive integration; separate course and teacher static roots; W16/Ink/Magic unchanged | Local reviewed dossier 33/33 and guarded operator 23/23; actual service-UID context and approved startup; external public HTTPS GET 91/91 and protected anonymous refusal 3/3; real campus student completion pending | Course `e079b299431596521481e22792ec748e6ed3cf4383dcc585d1464d99e3cbc98e` → `62948648a34310d224d337450eea194e97e85814f0ba1f6fb1fba4e00326710c`; teacher `6a71a76278a5361f051be6c822907b8c723b257727d473378a9b2f1209c91c27` → `a3cac08e87ab0b1c079c164ab1cab30e68d5602f4e126fa0051cfa5f5d6eb62e` | `277d1d8142f5fe30e624368e49bbb2654ffef5bafceca4019c94337687deff3d` |
+
+Normal GitHub push unavailable; local public-only reversible delta frozen, no remote commit claimed. R1 failed attempt excluded from successful releases.
+
+## 2026-12-25: Independent Practice R3 (formal; batch 34)
+
+| Version | Date | Change | Validation | Former → current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Independent Practice R3 | 2026-12-25 (approximately 13:54 +08:00) | Independent grade-specific review practice, two existing public entries plus five new static files; teacher CSP includes original W09 and reset paths; R1/R2 preflight only and not deployed; W09/Ink/Magic retained | Actual service-UID preparation and approved startup; formal external HTTPS 96/96 (one old asset timed out on first attempt, verified exact on retry); protected anonymous endpoints 5/5 refused (401); non-origin protection and teacher CSP verified; private paths HEAD 4/4 404; real campus student practice pending | Course `62948648a34310d224d337450eea194e97e85814f0ba1f6fb1fba4e00326710c` → `da42f50df9ce10e5dfadf59100a79f40c49bd9323d39041e1fcabe0746260772`; teacher `a3cac08e87ab0b1c079c164ab1cab30e68d5602f4e126fa0051cfa5f5d6eb62e` → `95ea643fdd5a273b64f0a37b6f8c13e7c4765c6fb5ddee95a193f9c6a57a5ec4` | `77e8725b8f16861d2fc2f94de467f8ada76a346f8da8fda6cca5d2e228572e1c` |
+
+Normal GitHub push unavailable; local public-only reversible delta frozen, no remote commit claimed. Private deployment material and question banks excluded.
+
+
+## 2026-12-25: G7 W06 Secret Mailbox R3 (formal; batch 35)
+
+| Version | Date | Change | Validation | Former → current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| G7 W06 Secret Mailbox R3 | 2026-12-25 (approximately 14:10 +08:00) | New G7 W06 interactive Secret Mailbox course and student/teacher learning archive; W09, independent practice and other formal game entries retained; two updated public roots and five immutable additions | Actual service-UID policy context and approved startup; external public HTTPS 101/101 on first pass; exact anonymous protection 11/11 (W06 3, W09 3, practice 5); private paths HEAD 4/4 404; teacher CSP script/connect 14/21 and actual DOM refs checked; real teacher/student course use pending | Course `da42f50df9ce10e5dfadf59100a79f40c49bd9323d39041e1fcabe0746260772` → `a41e71d610ee12496fe2ac0ce89d1eb1c3eb3f93614d99bb066b8a5f2e7af06d`; teacher `95ea643fdd5a273b64f0a37b6f8c13e7c4765c6fb5ddee95a193f9c6a57a5ec4` → `9ed4c39ea3d3e4876aa6002d7bd5e04cd595249461e9fd128647ed05df2c7319` | `396dec5488949cceb638f1e457d619e14c0407a2ca29b8f665268b33615c7efc` |
+
+Normal GitHub push unavailable; local public-only reversible delta frozen, no remote commit claimed. Private deployment material and question banks excluded.
+
+
+## 2026-12-25: Arcade Access Bridge R2 (formal; batch 36)
+
+| Version | Date | Change | Validation | Former → current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Arcade Access Bridge R2 | 2026-12-25 (approximately 14:22 +08:00) | Ink-to-Magic iframe access-check bridge retains original access policy and guard; two entry roots and nine immutable JS additions, nine prior JS retained; R2 publisher fixes exact normal redirect handling; curriculum, teacher, backend and services unchanged | Legal synthetic HTTPS bridge 15/15, static Edge dependency graph 9 new/9 retained, publisher R2 tests 29/29; actual external public HTTPS 110/110 on first pass, old protected anonymous endpoints 11/11 refused exact 401 and original arcade CSP/guard retained; real campus game/student use pending | Ink `4397d3d9871d5e4189ea35b5f1f1b54a8342da1d77b27bbd5e333277c1e51d8a` → `e8f47caa62c5747d5b954e100ae159271d89dfa854b42d28800ba9e91fa623fe`; Magic `1437d6bb2df72353859371bb7f90fdc541930ab1bd94adaaead2b741a3b55e6c` → `3b1ac8b547830a87441852064516cad72a00be0a45d739312b692e69289fa698` | `83a7965a3212c10c01ecee7fd019f22284f6553fc43a279c74cb1114ee53e10f` |
+
+Normal GitHub push unavailable; local public-only reversible delta frozen, no remote commit claimed. Private deployment evidence excluded.
+
+
+## 2026-12-25: G6 W05 MQTT Message Post Office R3 (formal; batch 37)
+
+| Version | Date | Change | Validation | Former → current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| G6 W05 MQTT Message Post Office R3 | 2026-12-25 (external verification 14:27 +08:00) | New G6 W05 MQTT interactive course and student/teacher learning archive; two updated public roots and five immutable additions; W06/W09, practice and Ink-Magic bridge preserved | Actual service-UID policy context and approved startup; formal external public HTTPS 115/115 on first pass; exact anonymous protection 14/14 (W05 3, W06 3, W09 3, practice 5); private paths HEAD 4/4 404; teacher CSP script/connect 17/22 and actual DOM refs verified; real classroom use pending | Course `a41e71d610ee12496fe2ac0ce89d1eb1c3eb3f93614d99bb066b8a5f2e7af06d` → `beeffb0736b7c0e439501d0dfd0108477dc4ae6f0c9fbae1c0a6a6fbf55edb7d`; teacher `9ed4c39ea3d3e4876aa6002d7bd5e04cd595249461e9fd128647ed05df2c7319` → `281f01105b58f97d18d899d69d8e9998f1e2ca88097348b3ce2c0bdac6e47b7d` | `d2adf1cc3763ac0fca7823783706ef2276798ac274a6ad01d7b9f5a9a7694ea8` |
+
+Normal GitHub push unavailable; local public-only reversible delta frozen, no remote commit claimed. Private deployment evidence and question banks excluded.
+
+
+## 2026-12-25: G6 W06 mPython Workbench R3 (formal; batch 38)
+
+| Version | Date | Change | Validation | Former → current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| G6 W06 mPython Workbench R3 | 2026-12-25 (external verification 14:40 +08:00) | New G6 W06 virtual control-board interactive workbench and student/teacher learning archive; two updated public roots and five immutable additions; W05/W09/G7W06, practice and Ink-Magic bridge preserved | Local legal synthetic course 24/24; actual server policy/service verification; formal external public HTTPS 120/120 on first pass; exact anonymous protection 17/17 (four course routes x3, practice 5); private paths HEAD 4/4 404; teacher CSP script/connect 20/23 and actual DOM refs verified; real classroom use pending | Course `beeffb0736b7c0e439501d0dfd0108477dc4ae6f0c9fbae1c0a6a6fbf55edb7d` → `d7366c5436e4d7faa07add93133fc02d300c12597ae11978514e387e82d5261b`; teacher `281f01105b58f97d18d899d69d8e9998f1e2ca88097348b3ce2c0bdac6e47b7d` → `3b595bcbb54631097f0eb3750d9fd2a666685ce5d1838cc577865bee4c961094` | `2973d676262d522b22e0b7c74a2558a3d88af34422496c087219a37434d224e5` |
+
+Normal GitHub push unavailable; local public-only reversible delta frozen, no remote commit claimed. Private deployment evidence and question banks excluded.
+
+
+## 2026-12-25: Portal Cache R2 (formal; batch 39)
+
+| Version | Date | Change | Validation | Former → current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Portal Cache R2 | 2026-12-25 (external verification reported by 14:58 +08:00) | Exact 19 mutable public locations (16 HTML, 3 unversioned shared assets) now revalidate on ordinary navigation; versioned assets and existing access policies retained; no static file contents changed | Actual server 141/141 public byte hashes and 17/17 anonymous guard checks; independent Windows HTTPS 31/31 exact routes and cache headers, 17/17 strict anonymous 401; original client's stale-page cause not established and existing cached client may need one ordinary refresh. R1 failed and automatically reverted; not a successful release | All 141 public content hashes retained; no static roots replaced | `c4dd5cf6d1a4455e00cde1d72e3244ab6dfebc3dfd07d4c15d9d78b3fba95026` |
+
+Normal GitHub push unavailable; local public-facing policy-only delta frozen, no remote commit claimed. Private configurations and deployment evidence excluded.
+
+
+## 2026-12-25: G6 W07 Heartbeat and Rock-Paper-Scissors R4 (formal; batch 40)
+
+| Version | Date | Change | Validation | Former → current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| G6 W07 Heartbeat and Rock-Paper-Scissors R4 | 2026-12-25 (external verification reported by 15:14 +08:00) | G6 W07 interactive course and student/teacher archive, two updated public roots and five immutable additions; twelve archived courses, practice and Ink-Magic bridge retained. R3 publication failed and reverted; R4 fixes a long CSP parameter while preserving exact effective protection, not relaxing policy | Actual service-UID and six server markers verified; after convergence 147/147 public hashes and 33/33 cache routes; independent Windows HTTPS 147/147, cache 33/33, teacher CSP 23/24 exact, 20 strict anonymous 401 and 4 private HEAD 404; real classroom use pending | Course `d7366c5436e4d7faa07add93133fc02d300c12597ae11978514e387e82d5261b` → `798550b91910d63338b1a3b1385d3b01c1e03b7f2ea2167a7b04f6f809e4f543`; teacher `3b595bcbb54631097f0eb3750d9fd2a666685ce5d1838cc577865bee4c961094` → `e27b52eb77d5b5f4e18c353ffea218639de98c1850c8fa2ce0749e4051a48aa4` | `c25f3f39c68a243cd6d511fb10a7d31ed9b9afc346193a8bad76b82d6494d813` |
+
+Normal GitHub push unavailable; local public-only reversible delta frozen, no remote commit claimed. Private deployment evidence and question banks excluded. The failed R3 is not a successful release.
+
+
+## 2026-12-25: G7 W07 Network Express Station R4b (formal; batch 41)
+
+| Version | Date | Change | Validation | Former → current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| G7 W07 Network Express Station R4b | 2026-12-25 (external verification reported by 15:28 +08:00) | G7 W07 interactive network course and student/teacher archive, two updated public roots and five immutable additions; thirteen archived courses, previous cache revalidation and privacy protection retained. Initial R4 preflight failed on filename typo without production change; R4b is the actual formal release | Actual syntax both pass and seven startup markers verified; formal server 153 public hashes, 35 cache routes and 23 anonymous protected endpoints; exact effective teacher CSP 26/25. Independent Windows HTTPS 153/153, 35/35 cache, anonymous 23/23 strict 401 and 4 private HEAD 404; real classroom use pending | Course `798550b91910d63338b1a3b1385d3b01c1e03b7f2ea2167a7b04f6f809e4f543` → `c3656bd8827d8cf2c38f867c017b29a1fc5cf6aa9306695d6de7422871635974`; teacher `e27b52eb77d5b5f4e18c353ffea218639de98c1850c8fa2ce0749e4051a48aa4` → `627dbc350cfd59e095d79ac234469d2e2071eec22862b20e88178367d4c671ad` | `1c994df23d7ad9223b7e0965753659b5f92ecd82fe42aedc52f17c57e4105677` |
+
+Normal GitHub push unavailable; local public-only reversible delta frozen, no remote commit claimed. Private deployment evidence and question banks excluded. The initial failed R4 preflight is not a successful release.
+
+
+## 2026-12-25: G6 W01 Home Network Sandbox R4 (formal; batch 42)
+
+| Version | Date | Change | Validation | Former → current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| G6 W01 Home Network Sandbox R4 | 2026-12-25 (external verification reported by 15:41 +08:00) | G6 W01 interactive home-network course and student/teacher archive, two updated public roots and five immutable additions; fourteen archived courses, prior cache revalidation and privacy protection retained | Local legal synthetic Edge/API 25/25 and boundary 16/16; actual eight startup hooks; independent Windows HTTPS 159/159 public exact hashes, 37/37 no-cache routes, teacher CSP 29/26, 26/26 exact anonymous protection and 4 private HEAD 404; real classroom use pending | Course `c3656bd8827d8cf2c38f867c017b29a1fc5cf6aa9306695d6de7422871635974` → `42a615377cbb66267421f66da0136480e3114599e22db15a403001a4265281d8`; teacher `627dbc350cfd59e095d79ac234469d2e2071eec22862b20e88178367d4c671ad` → `6c0ed20a507c5acaa144667eecf2b8657d96062093e478e8d021750301867007` | `ac8c64126329ebe6f21fb0a0292650ee4ca05067240e06a498aa19412a7ac8b2` |
+
+Normal GitHub push unavailable; local public-only reversible delta frozen, no remote commit claimed. Private deployment evidence and question banks excluded.
+
+
+## 2026-12-25: G6 W02 Network Clinic R4b (formal; batch 43)
+
+| Version | Date | Change | Validation | Former → current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| G6 W02 Network Clinic R4b | 2026-12-25 (focused external verification reported by 15:57 +08:00) | G6 W02 interactive network clinic and student/teacher archive, two updated public roots and five immutable additions; fifteen archived courses, existing cache and privacy preserved. Initial R4 preflight had a filename path typo, no production change; R4b is actual success | Local R4b 87 exact tests; actual server 165 public byte hashes, 39 cache routes, 9 startup hooks and 29 strict anonymous guards, teacher CSP 32/27. Independent Windows full 165 scan incomplete due network read timeout; focused 44-route union passed (all 8 changed and 39 exact cache routes), CSP32/27, 29 strict anonymous 401 and 4 private HEAD 404. Real classroom use pending | Course `42a615377cbb66267421f66da0136480e3114599e22db15a403001a4265281d8` → `085ee796dd84a4e3701f86df17e9c0bd26b4fe081f7604621a60527bae22861d`; teacher `6c0ed20a507c5acaa144667eecf2b8657d96062093e478e8d021750301867007` → `a2c28bbf2f6a3ec660eab6de5235acc10daa9a218f3b7b18342edbfd56eea0c0` | `947c2f3ae471cd7fb57b23fe3981ccca8998ed12480e043448794eec619e442f` |
+
+Normal GitHub push unavailable; local public-only reversible delta frozen, no remote commit claimed. Private deployment evidence and question banks excluded. Initial failed R4 preflight is not counted as a successful release.
+
+
+## 2026-12-25: Mobile R4c (formal; batch 44)
+
+| Version | Date | Change | Validation | Former → current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Mobile R4c | 2026-12-25 (Beijing) | Independent full-screen mobile layout and E above-right of R; original controls/desktop retained | Windows Edge multiview 7/7, multitouch; exact formal external game root and protected pages 200, gate204; real handset pending | `3b1ac8b547830a87441852064516cad72a00be0a45d739312b692e69289fa698` → `c22182d66bb36a436fe87353a35799403a1e178f73770fbd60ce0e4fe70d5e89` | `cfb693cc0fd0f6b2816eac8cd12d541c1de458ea5f463a2729c939cf6439015c` |
+
+Local public-only reversible delta archived; normal GitHub push unavailable. Private deployment material excluded.
+
+
+## 2026-12-25: Guest Rank R5 (formal; batch 45)
+
+| Version | Date | Change | Validation | Former → current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Guest Rank R5 | 2026-12-25 (Beijing) | Anonymous guest leaderboard UI append; server ranking separate, preserves already-published R4c layout; earlier combined attempt rolled back, not counted | External exact game root 200, gate204, board200 (casual-unverified, empty, shape valid), profile401; protected pages exact200; independent Edge two profiles and synthetic terminal 7/7, 50-person private loopback; real natural game/handset pending | `c22182d66bb36a436fe87353a35799403a1e178f73770fbd60ce0e4fe70d5e89` → `427531639fc1bd38ce06ab74c5661bf6bdc10852b2d25a2cd4bf415c1f79e502` | `9574d71db35768eaf115c8ed8192bb3a3961171d273febed1ae08939bbe8b292` |
+
+Local public-only reversible delta archived; normal GitHub push unavailable. Private deployment material excluded.
+
+
+## 2026-12-25: G6 W04 R4 (formal; batch 46)
+
+| Version | Date | Change | Validation | Former to current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| G6 W04 R4 | 2026-12-25 (Beijing) | Signal-flow course, personal archive, teacher overview; retains mobile and guest ranking | Server 171/171 public, 41 cache, teacher CSP35/28, 10 startup markers; external Windows 107/171 cumulative (focus48/48, cache41/41), 32 strict401, 9 legacy guards, 4 private HEAD404; rank204/200/401; real classroom pending | 085ee796dd84a4e3701f86df17e9c0bd26b4fe081f7604621a60527bae22861d to 5e4a49e007bb2d096f380bcec203f07e3e4ecd942e75fb85e061719d1137a090; teacher a2c28bbf2f6a3ec660eab6de5235acc10daa9a218f3b7b18342edbfd56eea0c0 to 76a7186b33df586f081c7b1082a055ac36bb2719a3ab3f735446f6605335d200 | 4c918f88fdb79026c5785c2cd9a43fc4b95da00dc32fba2d7a5cdc259dc0fa5d |
+
+Local public-only reversible delta archived; normal GitHub push unavailable. Private deployment material excluded.
+
+## 2026-12-25: G7 W05 (formal; batch 47)
+
+| Version | Date | Change | Validation | Former to current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| G7 W05 R3 | 2026-12-25 (Beijing) | W05 web workshop personal archive; teacher overview and catalog, preserves W04 and both games | Server 183/183 public, 41 cache, 36 strict anonymous; external focused 60/60 (14 new or changed), cache41/41, 36 strict401, 9 legacy, 4 private HEAD404, teacher CSP38/29, W05 no-store and 2 exact inline hashes (verifier CRLF normalization), rank204/200/401; external full scan not attempted, real classroom pending | 5e4a49e007bb2d096f380bcec203f07e3e4ecd942e75fb85e061719d1137a090 to 1b046fd75f5c898b51b4f83a823afb0ec29831940807311d870f1f2e06c07cd4; teacher 76a7186b33df586f081c7b1082a055ac36bb2719a3ab3f735446f6605335d200 to 0d81682a6d6d66a663ff28fbd798f756ee6d6783f0f288b292d1d4c48c584fb0 | efeea6de3f50e7c3ba09141897daf8bd41a56f61425decbe8d3bb232a702477d |
+
+Local public-only reversible delta archived; normal GitHub push unavailable. Private deployment material excluded.
+
+## 2026-12-25: G7 W04 R2 (formal; batch 48)
+
+| Version | Date | Change | Validation | Former to current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| G7 W04 R2 | 2026-12-25 (Beijing) | G7 W04 workshop and personal archive; teacher overview and catalog, retains G6W04/G7W05 and two games | Server 194/194 public, 41 cache, 40 strict anonymous; external focused 71/71 (13 new or changed), cache41/41, 40 strict401, 9 legacy, 4 private HEAD404, teacher single CSP41/30, W04/W05 no-store and inline hashes normalized exactly, rank204/200/401, pet302; external full scan not attempted, real classroom pending | 1b046fd75f5c898b51b4f83a823afb0ec29831940807311d870f1f2e06c07cd4 to ce37324e6622bedcfd7c19ad04625acb4e8e5816d5f3970271d99f1c4b67bda6; teacher 0d81682a6d6d66a663ff28fbd798f756ee6d6783f0f288b292d1d4c48c584fb0 to af9aa2a275021dfe3340de39a207b553fb1da20b8d96a5cba957ec59ed0b7c16 | 8890bf8e4b6e79c0a8a60529734153ca2b2a785a12a343df6ef07c585ce901cc |
+
+Local public-only reversible delta archived; normal GitHub push unavailable. Private deployment material excluded.
+
+## 2026-12-25: Dual current W03 R2 (formal; batch 49)
+
+| Version | Date | Change | Validation | Former to current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Dual current W03 R2 | 2026-12-25 (Beijing) | One atomic release of G6 input-processing-output and G7 HTML tags/skeleton; new independent paths and teacher archive choices, both historic W03 paths and data preserved; 18 current courses plus 2 historic supplements | Server 206/206 public, 41 cache, 48 strict anonymous; external focused 79/79 (14 new or changed), cache41/41, 48 strict401, 9 legacy, 4 private HEAD404, teacher single CSP44/32, both current W03 exact no-store and normalized inline hashes, old W04/W05 retained, rank204/200/401, pet302; external full scan not attempted, real classroom pending | ce37324e6622bedcfd7c19ad04625acb4e8e5816d5f3970271d99f1c4b67bda6 to e81b9618a77324d70e6b8a969589b0f1ed83f5169c46d7c87d9ef2a8be893d4f; teacher af9aa2a275021dfe3340de39a207b553fb1da20b8d96a5cba957ec59ed0b7c16 to b39b8e82e8942b6425775d3660bebc7f7eaee7558c4115836671669a8802aefe | d0d5a83303c69f483f3826ae790a9e66ea72401f787bdf1b20087622d7481af1 |
+
+Local public-only reversible delta archived; normal GitHub push unavailable. Private deployment material excluded.
+
+## 2026-12-26: Guest Rank R5-CSP1 (formal; batch 50)
+
+| Version | Date | Change | Validation | Former to current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Guest Rank R5-CSP1 | 2026-12-26 15:54 Beijing (external verified 15:55) | Corrected the Magic entry Content-Security-Policy connect-src to permit only the seven existing exact guest rank endpoints while preserving access-check, all other directives, and the public game document | Actual isolated native Edge 3/3: old policy blocks registration before backend; new policy sends registration and stores one synthetic identity, no registration CSP violation. Formal configuration syntax/reload pass, gate204/board200/profile401/register HEAD405, 6 protected public routes unchanged, 2 anonymous strict401. Windows public HTTPS 12/12, no production registration writes; actual user refresh/registration pending | Public CSP canonical SHA256 2d58645dc6c0caa39cf256e71e8cc1411e733322ca360c006d4cda01d667110a to f634b451c3c4776db81417fa4aa4e40d255f630ed753282fb1666ef91b5d4e8a; unchanged game document 427531639fc1bd38ce06ab74c5661bf6bdc10852b2d25a2cd4bf415c1f79e502 | d46970f0b940ca3621fbb0cda1ee9a7078ef31624b45bcc1dd47687bf330878d |
+
+Local public-only reversible policy delta archived; normal GitHub push unavailable. Private deployment material excluded.
+
+## 2026-12-26: Guest Rank R6 / Mobile R7b / Audio A2-Lite (formal; batch 51)
+
+| Version | Date | Change | Validation | Former to current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Guest Rank R6 / Mobile R7b / Audio A2-Lite | 2026-12-26 16:03 Beijing (external verified 16:05); user explicitly approved | Retry-safe nickname registration, mobile automatic landscape fallback with CSS specificity repair, 36-second original BGM and 18 shared category cues (126 active skill mappings and 7 passive selection cues), separate volume and mute; embedded mono compressed audio, no extra network requests or CSP widening | Windows native isolated Edge 20/20 (HTTP/SQLite dropped response, refresh/retry; AudioContext decode/playback/pause/volume, rotated full-map physical touch R and pause/resume, E correctly disabled before learned, narrow/natural landscape); 367/367 assets, no JS/CSP/external network errors. Formal atomic two-file publish/restart-ready and private rollback backup; independent public HTTPS 11/11, exact root/unique CSP, rank204/200/401, two strict401, unchanged protected course/Ink/teacher pages and existing DB identity. Physical handset/earned E not verified; real user registration pending | 427531639fc1bd38ce06ab74c5661bf6bdc10852b2d25a2cd4bf415c1f79e502 to bb27740851d2951f9c7ecadf16578a451fc551a22ada859d5bb4e80cd7224c35 | e0ba758d6f59197a445727792d368eb1b26c1174736e4b3306b0e1497b3ef20d |
+
+Local public-only reversible HTML delta archived; normal GitHub push unavailable. Private deployment material excluded.
+
+## 2026-12-26: Magic 1201 Ward / Boss Marker Cleanup (formal; batch 52)
+
+| Version | Date | Change | Validation | Former to current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Magic 1201 Ward / Boss Marker Cleanup | 2026-12-26 16:09 Beijing | Activate exact original 1201 512x384 12-frame atlas, remove only the six old overhead Boss markers while retaining six floor hints, preserve nickname, mobile R7b and audio | Windows native Edge joined regression 20/20; 368/368 assets, 1773 natural ward body draws covering all 12 frames, six synthetic Boss native Canvas floor hints retained and overhead marker geometry absent; no JS/external/missing/CSP errors. Server atomic static publish and backup; external HTTPS 12/12 incl new immutable PNG, single unchanged CSP, rank204/200/401, old Ink redirect/login, teacher and both current W03. Six other missing body originals not fabricated; physical handheld and six natural Boss fights not verified | bb27740851d2951f9c7ecadf16578a451fc551a22ada859d5bb4e80cd7224c35 to 3b1b21c33ff3ff86075c35355c03c0e60cddd8a750050caea45c3d52946f46fb; new immutable atlas 6ceab9d810d22082d49cb7685454ce37696f16d28be6691352c15476c5ea410e | 15df62a20cf73b4c88763f0ab6fbf5db2c0ec27bf06df0e63e6314244fca4a3a |
+
+Local public-only reversible two-file delta archived; normal GitHub push unavailable. Private deployment material excluded.
+
+## 2026-12-27: Magic Six Summon Bodies (formal; batch 53)
+
+| Version | Date | Change | Validation | Former to current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Magic Six Summon Bodies | 2026-12-27 11:30 Beijing | Actual six original 512x384 RGBA body atlases for 201, 1203, 1613 and ice/thunder/poison echoes and corresponding enemy Bosses; 72 frames; nine existing body routes preserved | Windows native Edge 180 controlled body draws covering 12 frames and two directions, 4179 active battle draws after controlled skill acquisition, 374/374 assets, touch/audio/rank 20/20, no JS/CSP/external/missing errors; formal static atomic publish and external HTTPS 18/18, preserved teacher/Ink/course/CSP/rank/service processes. Full natural achievement and physical handset not checked | 3b1b21c33ff3ff86075c35355c03c0e60cddd8a750050caea45c3d52946f46fb to 4581dc653d9f3eb6ac0ce32f16fc428c728c86989b50ecd5352ab9f88ea04e3f | 215ef181b67e50d9cb0f403ab7c7514817c67efb1268c334116337a36eae9125 |
+
+Local public-only reversible six-asset delta archived; normal GitHub push unavailable. Private deployment material excluded.
+
+## 2026-12-27: Magic Startup R1 (formal; batch 54)
+
+| Version | Date | Change | Validation | Former to current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Magic Startup R1 | 2026-12-27 11:35 Beijing | Remove duplicate definitions and defer audio decode until selection, preserves 374 resources and six newly published art assets | Actual Windows Edge slow ABBA four fresh contexts with 1Mbps and 40ms delay: page load 7.48075s to 7.2398s (~3.22 percent), gzip -29060 bytes, first menu decodes 2 to 0; all four sessions movement/R, pause/mute/audio/restore, zero JS/CSP/missing/external. Simulated network, not simultaneous classroom tests; audio preparation cost moved to career selection. Atomic static formal release, external HTTPS 18/18 and all preserved pins | 4581dc653d9f3eb6ac0ce32f16fc428c728c86989b50ecd5352ab9f88ea04e3f to d656bd135a7f103a6dbb869df5451cda6203a8ef696776065a96136c42e04632 | 468d1ad3ed114aca99eec2330464098e872c7c5728b3e0fe7f1b1af5b4b83065 |
+
+Local public-only reversible HTML delta archived; normal GitHub push unavailable. Private deployment material excluded.
+
+## 2026-12-27: Magic Robot Construction V2 (formal; batch 55)
+
+| Version | Date | Change | Validation | Former to current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Magic Robot Construction V2 | 2026-12-27 11:39 Beijing | Two original fictional mechanical floating summon sprites; differentiate frequent light vs slower heavy game skill effects, cap summons; preserves six new summons, old routes and Startup R1 | Native isolated Edge 13/13, legal touch reward after controlled fusion prerequisites, 11.4167s active battle; two atlases each1976 draws all4 frames, cap2, 376/376 resources, zero errors, external20/20; static only, backend unchanged. Natural full growth and physical handset pending | d656bd135a7f103a6dbb869df5451cda6203a8ef696776065a96136c42e04632 to 8048c2f961b9cd7daabfc5884f9667813e19546af2c56a44a52226a162e38d2f | cf23d4f7358ccca91c4145d9c81a67d6d268d23ae6638f7d459a6026f1bb769f |
+
+Local public-only reversible two-asset delta archived; normal GitHub push unavailable. Private deployment material excluded.
+
+## 2026-12-27: Magic Rank R8 / Waves (formal; batch 56)
+
+| Version | Date | Change | Validation | Former to current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Magic Rank R8 / Waves | 2026-12-27 11:43 Beijing | Survival seconds first, kills tie-break, preserves legacy wave records; ordinary later HP fixed, higher density and XP, pre-boss 150 minions, active cap88 and Boss once only after completion. Feedback excluded, endless default-off, no account/reward changes | Controlled actual Edge6/6, natural Edge7/7 (19.633s, 10 kills, finish once, refresh/second visitor same), independent file SQLite 9/9 migration preserving four old tables and additive new metrics. Actual server preflight, private SQLite backup, single student-app restart, DB identity/legacy aggregate preserved, 24/24 external, modern normal enabled/endless disabled, anonymous401, eight new art pins and other courses kept. Full natural late-game/endless and physical mobile not verified | 8048c2f961b9cd7daabfc5884f9667813e19546af2c56a44a52226a162e38d2f to baf61a62244a188fded6baba0a4b5548d23204653edf13361a4d500cabcb41b8 | 3b746217507f186a60b400d04a2d40b6992720448627628274422a581b94f7f3 |
+
+Local public-only static reversible delta archived; normal GitHub push unavailable. Private backend source and database are excluded from the public delta.
+
+## 2026-12-27: Magic R11 Specials / Fire Survival (formal; batch 57)
+
+| Version | Date | Change | Validation | Former to current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Magic R11 Specials / Fire Survival | 2026-12-27 11:56 Beijing | 13 earned R specializations across four classes, approved fire dragon dash 0.5s invulnerability/10s cooldown/no extra damage; six original atlases, six R-only flags; revival, feedback and endless remain off | Native Edge 13 route tests, mobile/audio/rank 21, controlled 6 summon atlas draws180, robot13, normal wave5, natural ranking7/7, natural fire route attained after24.53s without state injection; 382/382 resources and zero JS/CSP/missing/external. Formal static atomic only and public HTTPS30/30, backend/other pages unchanged. Physical phone and full natural all-route growth pending | baf61a62244a188fded6baba0a4b5548d23204653edf13361a4d500cabcb41b8 to c219ebec83b74a6917021b400374aff8197ef5f53698d536838581138bf10749 | c5b27f699bde5c9fc7edfaef5927441277db4575264256653962add957fa76bf |
+
+Local public-only reversible delta archived; normal GitHub push unavailable. Private deployment material excluded.
+
+## 2026-12-27: Magic Endless / Unified Five-column Rank (formal; batch 58)
+
+| Version | Date | Change | Validation | Former to current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Magic Endless / Unified Five-column Rank | 2026-12-27 12:05 Beijing | Enable endless; a unified casual board chooses highest survival time then kills per device across ordinary/endless. Display nickname, survival time, class, actual player level, kills; unknown historical level shown dash. Endless game continues beyond 120-minute rank cap and valid score is sealed; old board/protocol remains compatible | Native Edge15/15, 264/264 HTTP, 382/382 resources; two real short terminal runs and controlled XP pickup/level3 true HUD/DB; 900s controlled accelerated gameplay 2852 kills, 53998 updates, save mode retained; 239 controlled real HTTP checkpoints and actual cap crossing 7200s, no duplicate score after continued play/death. Not natural 2-hour game/physical phone. Isolated SQLite six old tables preserved; server private backup, new additive levels table, one student-service restart, external32/32 | c219ebec83b74a6917021b400374aff8197ef5f53698d536838581138bf10749 to 90a6b2a60851a1e4b651345c1403ecea8bc4581bf53574471a69528eccfafa45 | 656cf2c34389cc93e97ac0a35f3a4b47d54eca890019af6320d7fec06b75b9cf |
+
+Local public-only reversible HTML delta archived; normal GitHub push unavailable. Private service code and database excluded.
+
+## 2026-12-27: Magic historical rank continuity (formal; batch 59)
+
+| Version | Date | Change | Validation | Former to current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Magic historical rank | 2026-12-27 18:57 Beijing | Restore eligible exact historical finished times to unified board, same-device best, unknown historical kill/level dash, independent history entry | Actual 5 old eligible + 1 modern/1 overlap, unified 5; Windows Edge18/18, Linux10/10, public HTTPS32/32 (774d5be0582fe5762ff558bbefb5c2e63a8cccfd59cd428d3a9d93fc4739f827); original 7 tables and DB identity unchanged | 90a6b2a60851a1e4b651345c1403ecea8bc4581bf53574471a69528eccfafa45 to d2b903ff393363e0cc160710454467507c61f9bcbcad9330ab569d75dff45f6c | efa6e6c9e9971c1ceff1bed8f2412900efb8ff16fa93a68465e8f48a423d67bf |
+
+Public reversible HTML patch only; protected backend/DB/publisher excluded. Normal GitHub proxy unavailable.
+
+## 2026-12-27: Magic player feedback / Ink teacher inbox (formal; batch 60)
+
+| Version | Date | Change | Validation | Former to current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Magic feedback + teacher inbox | 2026-12-27 18:59 Beijing | Feedback entry on Magic homepage, opaque embedded bridge, teacher owner-only inbox, private new feedback DB. Preserve history rank and prior routes | Native actual Edge direct8/8 + lobby7/7, 382 assets, no JS/CSP/external issue, public read-only23/23 (a754de032c3c00435b034a552b718b30f37c0487795af29b83dab7b346f32f01); validation rejects invalid input and anonymous teacher; old rank backend/DB unchanged | d2b903ff393363e0cc160710454467507c61f9bcbcad9330ab569d75dff45f6c to d16df5b332a65b00cedf3b66c50c31c019034870d3eaebc1a13167cd4e060150 | 96ab935bd3bf7eb576ec004932c010ef37fa254c962877bff3b4d4363b9543bc |
+
+Public-only Magic reversible HTML patch and 13 published static files + hash manifest archived. No protected backend, policy, credentials or DB; normal GitHub proxy unavailable.
+
+## 2026-12-27: Magic ranking places (formal; batch 61)
+
+| Version | Date | Change | Validation | Former to current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| Magic ranking places | 2026-12-27 19:05 Beijing | Prominent actual rank column with gold/silver/bronze top 3, original five columns retained in order; history column aligned | Real Edge26/26 desktop and 3 mobile viewports,382 assets; public7/7 (cd3ae033aaffbafc0f1ca2f356bbc6611fd599066b6dece43a13cd6de6762d6f); 5 real combined places and old DB/processes unchanged. Static atomic release | d16df5b332a65b00cedf3b66c50c31c019034870d3eaebc1a13167cd4e060150 to d1c730addd0fe1b9ce34a8540d39fdd50932e93bef5c6576a60e2e2ebb7ca4db | 946b1a4cadcf9979c1ac2a85e4db43bc04211353022b26d7f0d05fad76469418 |
+
+Public-only exact reversible HTML delta; normal GitHub still unavailable.
+
+## 2026-12-27: 10-unit review, draw awards and classroom game gating (formal; batch 62)
+
+| Version | Date | Change | Validation | Former to current SHA256 | Delta SHA256 |
+|---|---|---|---|---|---|
+| 10-unit review R2 | 2026-12-27 19:19 Beijing | 200 original bank questions, 10 real learning-sheet units per grade, each10; 100/100 and >=80% opens both games during Dec28 Beijing activity. Each completed unit earns one draw, idempotent max10, initial20 retained. Teacher global/individual denial, explicit review login return, campus direct gate and separate home guest. Existing courseware/R3 retained | 200 exact Q/A audit, actual Edge UI28/28, final login33 behavior+targeted20/20, authority teacher43/43, gate51/51, current economy29/29, isolated nginx9/9, public32/32 (dc244dd7defcb022ec031b74822b462a7787340242ae5ee8bef2f5254d41a380); protected DB identity retained, no real student test data | Magic d1c730addd0fe1b9ce34a8540d39fdd50932e93bef5c6576a60e2e2ebb7ca4db→61724cf5946ce3fb311ec60f50051f3cff65074dc94ccbf29a910f708402f121; Ink 0c0a6273b651697d10ee2bb4e20845031ffbe673b24d32295dd1f0a0d179328b→cb27bc70e7d113980752e699be3ba27c3d8cb0c9ac71988a2c448e59211e0364 | 6c65a8c9d2b46ba48976229964b92e780be8c82547a5212641e17e1b7904be31 |
+
+Published 17 public static files and public manifest archived, including KB teaching content only (no answer keys); exact public Magic reversible delta. Private backend/selection/config/database excluded. Normal GitHub push unavailable. Classroom physical testing pending.
+
+## 2026-12-27: Ink Magic ranking pavilion (formal; batch 63)
+
+| Version | Date | Change | Validation | Former to current SHA256 | Public asset manifest SHA256 |
+|---|---|---|---|---|---|
+| Ink Magic ranking pavilion | 2026-12-27 19:29 Beijing | Sync real public mixed Magic board using read-only anonymous GET, actual rank+nickname/time/class/level/kills, top three gold/silver/bronze, teacher closure clears board, no visitor-to-student identity or economy rewards | Actual full classroom Edge51/51,107 requests94 assets, 7 anonymous GET zero credentials, 0 missing/JS/CSP/external; public19/19 (b3900159e3cd86a3c7a08768c1a98a7297862ec7bc1fed6900b81d2aaaf742c3); classroom source/policy and databases unchanged, 10 public static files only | cb27bc70e7d113980752e699be3ba27c3d8cb0c9ac71988a2c448e59211e0364 to 65706cda8cd5b5126279af656a3200a96e84c78c0cc9fc836ccd2479c97206c5 | c07c58c7dad554b5236e7c5a3c14f1aabc95f9a50bfad7338adc3fc14722b425 |
+
+Published public static files, predecessor hash manifest and four original exact board-component anchors preserved; former public immutable files remain. No private DB/config/code. Normal GitHub push unavailable.
+
+## 2026-12-27: Ink gallery and Kunlun chapter (formal; batch 64)
+
+| Version | Date | Change | Validation | Former to current SHA256 | Public asset manifest SHA256 |
+|---|---|---|---|---|---|
+| Ink shop gallery / Kunlun PVE | 2026-12-27 19:37 Beijing | Read-only collection preview of 13 existing art pieces, academy uniform rename; no purchases. Original Kunlun chapter five playable encounters with independent progress, teacher experience under current owner authorization, no unsanctioned economy/academic rewards | Full classroom Edge64/64,172 HTTP,121 assets,0 errors/CSP/external; PVE5-stage actual18/18, actual joined API54/54, public52/52 (bf4dc31a5a7a01ed7b0ba6cfd8673c7b04b9cc1ad51c86fccf8e633577c9c198); existing classroom database identity and schema unchanged, separate PVE database; 45 file preflight/34 public post-check | 65706cda8cd5b5126279af656a3200a96e84c78c0cc9fc836ccd2479c97206c5 to 60bb0d1e6f2e9ddff25bd701696dbee9a393f589d96aa0c95e05e3489af13720 | f6001b778fc8f5c893c15f69e6c7e90e9caf3b3f42ae5c46b082f1e8625259aa |
+
+Public static files and content hash manifest preserved. Previous immutable graph retained; private backend/config, database and student data excluded. Normal GitHub push unavailable. Actual physical school/phone test pending.
+
+## 2026-12-27: Ink PVE Zhange chapter two (formal; batch 65)
+
+| Version | Date | Change | Validation | Public asset manifest SHA256 |
+|---|---|---|---|---|
+| Ink Zhange chapter two | 2026-12-27 19:51 Beijing | Original approved 5 additional encounters after Kunlun first5; independent chapter2 room/receipt DB, old first chapter and review identities preserved, two approved map art files, exact same-origin shield pattern (no data: CSP), no awards or purchases | SQLite16/16, actual Edge full ten-stage27/27 strict CSP, combined actual classroom66/66, 9-file and 54 pin preflight, public23/23 (b7e6feb892b96c3fda2637687b7f6a54b174eeddd392fed327f0b7e25caadd0d); lobby root60bb0d1e unchanged | ccebea79e48870f2d825fa0d5963f565cc7d0843475a5ae9992899bfc855626b |
+
+Four public static files and predecessor hash manifest archived; private backend, database and secrets excluded. Normal GitHub push unavailable.
+
+## 2026-12-27: Teacher-owned independent grade test accounts (formal; batch 66)
+
+| Version | Date | Change | Validation | Publisher SHA256 |
+|---|---|---|---|---|
+| G6/G7 independent teacher test profiles | 2026-12-27 22:43 Beijing | Two explicitly approved student-role test identities bound separately to grades 6 and 7; no teacher credential, role, or existing student data modification. Independent personal activation and progress. | Exact production authentication isolated HTTP 15/15, signed exact +2 review, original 256 preserved by row hashes, service active, public login and capability 200, anonymous teacher 403, two status-only checks 0/5; no real activation consumed, receipt b95f0ac5c8a059317c72210eb9897bae443ca78623501dee162b782869dd13a1. | e37d1a41d5b66070178413bc6b1b7da56b82fe09f07878f26235e18cecaa9b4c |
+
+Private roster/config/credential values and publisher excluded from public GitHub; no new public static files. Normal GitHub connection still unavailable.
+
+## 2026-12-27: Preserve student session when leaving Ink plaza (formal; batch 67)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| Ink course gate session | 2026-12-27 22:53 Beijing | Student mountain-gate navigation maintains existing session and progress; explicit logout remains separate. | Actual native Edge42/42 full roundtrip and refresh, 65 protected pins, public10/10 receipt1e62d9f14d2f8d1b061b1f23f9a9e5a231d02eb22f7ca270cfa2b1cacfadcf22, root60bb→d46b220c8dc0e944ed284b6a99d6f2e38a81d525a11e8270925c95e48462a019 | 655b416290c01d250aef4fbcf569413e9268280237ddfba744c771b90a4c1efc |
+
+Public-only ZIP SHA93ce9947fe7205975d0aaea06b82da8951a0a80d32bc6cf778a4cbbc2bf4b918; old immutable graph retained, no changes to classroom data.
+
+## 2026-12-27: Continuous exam review availability (formal; batch 68)
+
+| Version | Date | Change | Validation |
+|---|---|---|---|
+| Continuous review availability | 2026-12-27 22:57 Beijing | Logged-in students can review at home now and while teacher enabled; original Dec28 classroom game eligibility window unchanged, original plan hash and awards retained. | Actual Edge76/76 and prior records8/8; protected formal precheck, service active, actual early review true and original classroom gate false. Formal live receipt f3c9884510ec882a52dcb420fccf429b974d0a979074d2daa6f748e2ac1f9ebe. |
+
+Only private policy/backend changes; no publicly distributable source, bank, config, or student data.
+
+## 2026-12-27: Course session topbar, teacher review control and random practice corrections (formal; batch 69)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| Course platform session combined R1 | 2026-12-27 22:58 Beijing | Four course entry pages show verified profile/avatar badge/explicit logout; distinct fixed 100-question review and free random 10/batch; teacher review widget near game switches; original random practice automatic cookie-only sync and correct green/wrong red with explanations. | Native Edge topbar11/11, teacher control49/49, original corrections9/9; 13-file preflight and formal 12 static files + exact CSP, actual public15/15 (A67F3E36725FDF1EA315CECA5B196F3C60AAAFD6336F622064558F92A8B26C64), DB identities/process retained. | ce62b14605dd7bc3796e14db859827de8cb8815e8994a39bc29c301d8d0dac7d |
+
+Public-only ZIP SHA24c0811eccc83ea84b9faadde96c61271b104cbb97d00d8fd9bbd64e26fc1a1c; private Nginx configuration excluded, old immutable assets preserved. Normal GitHub push still unavailable.
+
+
+## 2026-12-27: Ink right portal interaction (formal; batch 70)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| Right ink-style Magic portal | 2026-12-27 23:03 Beijing | Far-right portal X95%, existing authentic ink architectural artwork reused; rightward contact prompts once, cancel debounce and leaving/reentering, retained original mountain return and permission guards. | Native Edge46/46 full synthetic course-to-portal and return, 41 assets/131 requests with no errors/external; formal external11/11 receipt9c3c75c49d831c197733ec23de9c751afab5d0e6b8bd740f56e2a5f1a81c5fcb; root781e94c55185d0af906657a1ed6fbf92217cecfebd19cb835287e23d1410dd80. | 77ef6b7ee46cba1d9850691380dab6026a778e44fecbf110d01a587e6ebb2330 |
+
+Public-only ZIP SHA6f7dcfd034a83d353ef147e73fd7d6f9cdb4e1d83813f38caa8da4b951c75d9d; old immutable graph retained, former data and access control not changed.
+
+
+## 2026-12-27: Ink universal external return rail and ESC (formal; batch 71)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| Ink return rail / ESC R1 | 2026-12-27 23:10 Beijing | Visible top-left external highlighted return for subpages; compact mobile placement, preservation of existing navigation handlers; ESC active PVE/PVP confirmation. Retains latest right portal. | Actual combined Edge14/14 (receipt ffdd3217e8d0ff5817b295fb8e7ad2676ddac73142c921b9751fcbf239ebbab0), actual dual Edge active battle same turn snapshots unchanged on dismissed ESC/click (43835b8c8698ccaf025162adab388ba9ae383700a7a43beaa5a179f0c555a966); formal public5/5 (ae3d2f6923efb4935b3f7a951ac5789e31baa268fe63e4fe56a6ee134ce5d0b2), PVE no-cache retained; new root a21c3a592f39ea23a4a3114269232a6675b9f9357bcb799fcca34efbc93514b8. | 338c5ebdd6306d1205282fbd496ac41eeeaba0a50b299211bb423986f0134dcb |
+
+Public ZIP SHAee37c8fe3c23569472d6935c5b935d1123db95d5a76ded0d99e04a15e2e995db; immutable assets retained, existing PVE story URLs no-cache, original backend and data untouched.
+
+
+## 2026-12-27: Shop art selection and zoom (formal; batch 72)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| Shop art zoom R1 | 2026-12-27 23:19 Beijing | All 13 original shop artwork, single select, double click enlarged native art, accessible mobile preview and ESC returning to shop. No charge or purchasing activation. | Native Windows Edge12/12, no mutation requests, balance unchanged, zero JS/missing/external; formal public3/3 receipt cb491b92647207b8dca6c9f2b20ad5d87fffe21d2e4e2c028049d347800fbaf9, root64d563eddf70afb3ef273cce9474173e5107c62cc2cad35a1cead1aa7168c339. | cc49ad79f57a30d5760e3a9db82adf013668ecbad4859e4bdc69939d40102b08 |
+
+Public-only ZIP SHA1bb6239e3bbc22bc7147ff53bbabe1e21734e6e13d3c32f6d7ec786167ac3175; previous graph and return rail retained.
+
+## 2026-12-27: Review unit spirit-stone reward and ticket exchange (formal; batch 73)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| Review stones / ticket exchange R1 | 2026-12-27 23:37 Beijing | First completed ten-question review unit earns 5 spirit stones, up to 50 for ten units; old issued vouchers unchanged; grade-specific ticket exchange permits 9+1 and ten draws. | Isolated Windows Edge88/88, including post-commit HTTP503 recovery; production SHA4/4, anonymous same-origin401, invalid bearer403; receipt ef0b61ca5e21aed21c8e79619899b41b87eb5c41124b6b24ba1e498282017bf9; root cd57c53cdb454bfa4e854237fbf6b1996d64d8a1f488bb7b97223dac14c26a81. | 26ae5a9f12b3f3d23420c00cf271986ff32b9120157c51780fb975c3a22386ca |
+
+Public-only ZIP SHA3e2295416cc79cea94052017d05a86cf5e68a10b869d9324773b576556481c6e; existing plan, teacher controls, historic vouchers and roster unchanged.

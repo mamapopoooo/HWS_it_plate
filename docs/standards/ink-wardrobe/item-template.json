@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "approved": false,
+  "sku": "example.head.01",
+  "name": "示例头饰（不可售）",
+  "kind": "piece",
+  "slot": "head",
+  "rigVersion": "student-neutral-v1",
+  "models": [
+    "m"
+  ],
+  "mirrorPolicy": "mirrorSafe",
+  "price": {
+    "6": 5,
+    "7": 3
+  },
+  "artSource": {
+    "license": "",
+    "sourceFile": "",
+    "reviewedBy": ""
+  },
+  "compatibility": {
+    "requiresTags": [],
+    "forbidsTags": [],
+    "occlusionRules": []
+  },
+  "preview": {
+    "file": "",
+    "sha256": "",
+    "bytes": 0
+  },
+  "variants": [
+    {
+      "model": "m",
+      "layers": [
+        {
+          "layer": "headwearFront",
+          "z": 36,
+          "poses": {
+            "idle-right": {
+              "file": "",
+              "sha256": "",
+              "bytes": 0,
+              "width": 427,
+              "height": 640,
+              "anchor": [
+                213.5,
+                589
+              ],
+              "frames": 1,
+              "bboxes": [],
+              "landmarkReview": "pending"
+            },
+            "walk-right": {
+              "file": "",
+              "sha256": "",
+              "bytes": 0,
+              "width": 856,
+              "height": 320,
+              "anchor": [
+                107,
+                294
+              ],
+              "frames": 4,
+              "bboxes": [],
+              "landmarkReview": "pending"
+            },
+            "idle-up": {
+              "file": "",
+              "sha256": "",
+              "bytes": 0,
+              "width": 427,
+              "height": 640,
+              "anchor": [
+                213.5,
+                589
+              ],
+              "frames": 1,
+              "bboxes": [],
+              "landmarkReview": "pending"
+            },
+            "walk-up": {
+              "file": "",
+              "sha256": "",
+              "bytes": 0,
+              "width": 856,
+              "height": 320,
+              "anchor": [
+                107,
+                294
+              ],
+              "frames": 4,
+              "bboxes": [],
+              "landmarkReview": "pending"
+            },
+            "idle-down": {
+              "file": "",
+              "sha256": "",
+              "bytes": 0,
+              "width": 427,
+              "height": 640,
+              "anchor": [
+                213.5,
+                589
+              ],
+              "frames": 1,
+              "bboxes": [],
+              "landmarkReview": "pending"
+            },
+            "walk-down": {
+              "file": "",
+              "sha256": "",
+              "bytes": 0,
+              "width": 856,
+              "height": 320,
+              "anchor": [
+                107,
+                294
+              ],
+              "frames": 4,
+              "bboxes": [],
+              "landmarkReview": "pending"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "approved": false,
+  "checks": [
+    "approved-base-fifteen-poses",
+    "actual-rgba-decode-alpha-bounds",
+    "fixed-anchor-landmarks",
+    "all-required-poses-no-overlay-missing",
+    "all-five-parts-mix",
+    "all-four-directions",
+    "self-remote-pvp-native-edge",
+    "mobile-view-and-physical-phone-separate",
+    "25-client-load",
+    "idempotent-grade-pricing-and-ownership",
+    "teacher-campus-gate",
+    "public-hash-and-rollback"
+  ],
+  "evidence": []
+}

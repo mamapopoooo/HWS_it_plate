@@ -1,0 +1,22 @@
+{
+  "public": [
+    {
+      "path": "/mojing-pilot/index.html",
+      "sha": "cd57c53cdb454bfa4e854237fbf6b1996d64d8a1f488bb7b97223dac14c26a81"
+    },
+    {
+      "path": "/resources.html",
+      "sha": "4148db2abd7fd482f9e4d465ab1f3b244f7b69b41bf583013d16bc8183520de0"
+    },
+    {
+      "path": "/assets/js/review-units-20261227-r1-676adc4599c8.js",
+      "sha": "676adc4599c88d7a28234afc9c31e208f1ce3724270a35a8c66a6ddf39d4eb00"
+    },
+    {
+      "path": "/mojing-pilot/assets/student-ticket-exchange-20261227-e1f9bd4ccd34.js",
+      "sha": "e1f9bd4ccd34c8b24e56910988b7e656fb29f65e352a02687043b00d0bd258a4"
+    }
+  ],
+  "version": "review-stones-ticket-exchange-r1",
+  "receiptSHA": "ef0b61ca5e21aed21c8e79619899b41b87eb5c41124b6b24ba1e498282017bf9"
+}
