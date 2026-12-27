@@ -432,3 +432,19 @@ Public-only ZIP SHA3e2295416cc79cea94052017d05a86cf5e68a10b869d9324773b576556481
 | Whole-look transition V1 | 2026-12-27 23:45 Beijing | Four genuine complete school/hanfu outfits, grade6 28/grade7 17 spirit stones; gender-appropriate actual wear, atomic purchase, future component entitlements protected, nine incomplete cosmetics preview only. | Actual Edge authority29/29, teacher close/reopen preserving wardrobe and currency; prior dual PVP visual18/18; production new public11/11 and original art16/16, unauthenticated GET/buy/PUT401, wrong method405; receipt 54e2f233eb7439b40f1728425f6f075b45c415967a77b4c29a79ff09a3877427; root a185bde0e0c2813f1f922793f53d0d295cd6eea2e46551fb3b38193265271029. | 958a2f23c3ef25bf5988fb55a0f4a2bcacefbb3b4b1173ff26bb9da0f6e00fd5 |
 
 Public-only ZIP SHA51445953a7ddddad3c8f3476dcf4a73f0cbd13fee4dc115536d0117f78c61e10. Existing teacher modules, review reward and original art remain pinned, no real student transaction during verification.
+
+## 2026-12-27: Magic summon art scale (formal; batch 75)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| Magic summon art scale R1 | 2026-12-27 23:52 Beijing | 1.5x visual scale for existing 19 summon/robot artwork routes, preserved attack ranges, damage, collision and gameplay anchors; adjusted culling/health indicator. | Native Edge desktop and emulated touch 53 assertions including duplicate clean-browser check, controlled skill then 2.5s live continuous battle; actual 65 script checks, 398 asset references unchanged, formal external10/10; receipt 60ae71efc66783a7572191ff15de5a4e7548afce639c7949997896cb7e2b7f79; root 6a10b092358993db1e3067c33ef8a117f53f18957cd30d6066be35ead9ba65c5. | 2361252412d26c163681efc7222fd6f4406ba1f83caafab46029b279fedd6ff2 |
+
+Public-only ZIP SHA6f49d83fd014cfa73ab93e36b6c871637539e7521ae99a295f9262830b432bab; same DB identities/service PIDs, leaderboard counts unchanged. Physical phone and crowded natural battle still pending.
+
+## 2026-12-27: Magic robot ground building anchors (formal; batch 76)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| Magic ground placement R1 | 2026-12-27 23:56 Beijing | 1404 station and 1633 heavy construct hold stable world positions; re-deploy at distance >320 after at least 1.25s, nearby nonoverlapping anchors. 1406 floating construct and 1405/1634 drones retain movement. | Real native Edge12/12 controlled placement; four corner layouts, ≥142px pair clearance, actual 1.5x original body rendering, no old fallback; cadence, damage, TTL, count unchanged. 65 scripts, 398 resource references retained, external10/10; receipt 8366842717ca178be456144ab536c293b4b88e5cab404b552d75c6298db4e3d0; root 28aa22e41b529f07bf60a24bc13be927d92328d861721cc8c08613e9f1cd3efd. | de7a13e3ce9d4fd43baed825213477d2b64b9cc2f0e480ad4a01a923e77f549d |
+
+Public-only ZIP SHA72de90eb01b4f436d94cb8cf4af629d9d0a703a37711290def2dddedd9c8de29; same DB identities/service PIDs and ranked counts. Physical device/natural full run not claimed.

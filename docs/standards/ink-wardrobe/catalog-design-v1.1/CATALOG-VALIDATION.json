@@ -1,0 +1,28 @@
+{
+  "approved": false,
+  "passed": 16,
+  "checks": [
+    "unique piece SKUs",
+    "unique bundle SKUs",
+    "no battle bonuses or sale without art",
+    "slots compatible current modular schema",
+    "models and pet ownership contract",
+    "rear exclusivity classification",
+    "all five independent apparel slots",
+    "20% bundle rounded grade 6",
+    "20% bundle rounded grade 7",
+    "grandfathered legacy price and mapped entitlements",
+    "13 actual existing preview files only",
+    "precise fantasy rank names and Qinglin concept",
+    "disabled registry and policy safe",
+    "per-piece grade 60% parity",
+    "nameplate honors protected titles",
+    "all sets within twelve normal draw equivalents"
+  ],
+  "productCount": 148,
+  "bundleCount": 22,
+  "familyCount": 22,
+  "legacyWholeLookCount": 4,
+  "generatedOrNewWearableArt": 0,
+  "existingPreviewCount": 13
+}

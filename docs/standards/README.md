@@ -6,6 +6,8 @@
 |---|---|---|---|
 |墨境角色、装备与饰品模块化生产/上架|v1 / 2026-12-27|[ink-wardrobe/README.md](ink-wardrobe/README.md)|规范已形成；正式独立装备须逐项验收|
 |墨境大厅建筑、场景和交互生产|v1 / 2026-12-27|[ink-plaza/README.md](ink-plaza/README.md)|规范已形成；逐版真实视觉/交互验收|
+|墨境/魔境战斗动作、召唤和技能特效|v1 / 2026-12-27|[combat-art/README.md](combat-art/README.md)|规范已形成；按实际图集与实战验收逐技能登记|
+|墨境新装扮目录与品质定价|v1.1 / 2026-12-28|[ink-wardrobe/catalog-design-v1.1/CATALOG-DESIGN-PRICE-REVIEW.md](ink-wardrobe/catalog-design-v1.1/CATALOG-DESIGN-PRICE-REVIEW.md)|22系列设计候选；新SKU尚无完整可穿戴层，不等于正式销售|
 
 ## Agent 开工前
 1. 先读取本页和对应规范；核对当前正式版本的 manifest/rigVersion。

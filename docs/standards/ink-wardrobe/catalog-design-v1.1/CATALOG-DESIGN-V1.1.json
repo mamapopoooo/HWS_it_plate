@@ -1,0 +1,4458 @@
+{
+  "schemaVersion": 1,
+  "version": "wardrobe-design-price-v1.1-20261228",
+  "approvalStatus": "proposal-only",
+  "approved": false,
+  "commerceEnabled": false,
+  "productionWrites": false,
+  "currency": "墨境灵石",
+  "baseline": {
+    "singleDraw": {
+      "6": 5,
+      "7": 3
+    },
+    "freeBaseModels": [
+      "base_m",
+      "base_f"
+    ],
+    "legacyWholeLookPrice": {
+      "6": 28,
+      "7": 17
+    }
+  },
+  "qualityNote": "灵品、上品、仙品、神品仅描述装扮外观工艺，不等于灵兽阶级或战斗稀有度。配饰灵品可称灵器，上品可称上品灵器。",
+  "artEvidence": {
+    "newWearableReady": 0,
+    "existingOriginalPreviewCount": 13,
+    "qinglongConcept": "青麟巡云：概念原画暂未持久化/验证，不可销售，不显示为真实商品。"
+  },
+  "tiers": {
+    "common": {
+      "name": "灵品",
+      "accessoryName": "灵器",
+      "colors": [
+        "#88a692",
+        "#d4dfce"
+      ],
+      "piece": [
+        5,
+        10,
+        10,
+        5,
+        5
+      ],
+      "bundle": {
+        "6": 28,
+        "7": 17
+      }
+    },
+    "elegant": {
+      "name": "上品",
+      "accessoryName": "上品灵器",
+      "colors": [
+        "#3c78b1",
+        "#a9d4fb"
+      ],
+      "piece": [
+        5,
+        15,
+        15,
+        5,
+        5
+      ],
+      "bundle": {
+        "6": 36,
+        "7": 22
+      }
+    },
+    "rare": {
+      "name": "仙品",
+      "accessoryName": "仙品",
+      "colors": [
+        "#b48a45",
+        "#ffe6a3"
+      ],
+      "piece": [
+        10,
+        15,
+        15,
+        10,
+        10
+      ],
+      "bundle": {
+        "6": 48,
+        "7": 29
+      }
+    },
+    "radiant": {
+      "name": "神品",
+      "accessoryName": "神品",
+      "colors": [
+        "#8467a5",
+        "#e4d3ff"
+      ],
+      "piece": [
+        10,
+        20,
+        20,
+        10,
+        10
+      ],
+      "bundle": {
+        "6": 56,
+        "7": 34
+      }
+    }
+  },
+  "profiles": [
+    {
+      "id": "school",
+      "name": "书院校服",
+      "tier": "common",
+      "theme": "书院服饰",
+      "palette": "米白、黛青、靛蓝",
+      "motif": "学籍式雅正，不写学校名称或字样",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    },
+    {
+      "id": "hanfu",
+      "name": "云纹汉服",
+      "tier": "common",
+      "theme": "山海行旅",
+      "palette": "青绿、暖白、淡金",
+      "motif": "现有云纹青绿汉服，继承旧整套权益",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    },
+    {
+      "id": "taiyin",
+      "name": "月魄玄衣",
+      "tier": "radiant",
+      "theme": "两仪·太阴",
+      "palette": "银白、黛紫、墨蓝",
+      "motif": "月轮、薄雾、潮纹；不模仿榜单紫色名牌",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    },
+    {
+      "id": "taiyang",
+      "name": "曜阳金衣",
+      "tier": "radiant",
+      "theme": "两仪·太阳",
+      "palette": "珊瑚红、金白、琥珀",
+      "motif": "日轮、日冕、金云；避免高亮刺眼",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    },
+    {
+      "id": "qinglong",
+      "name": "青麟巡云",
+      "tier": "rare",
+      "theme": "四象·青龙",
+      "palette": "鼠尾草绿、墨青、古玉金",
+      "motif": "青麟巡云男女同系列概念已绘制但尚未获取持久真实图层；龙鳞暗纹、云海和波纹",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    },
+    {
+      "id": "baihu",
+      "name": "白虎霜襟",
+      "tier": "rare",
+      "theme": "四象·白虎",
+      "palette": "暖白、银灰、藏青",
+      "motif": "虎纹为织纹，以银边强调轮廓",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    },
+    {
+      "id": "zhuque",
+      "name": "朱雀丹霞",
+      "tier": "rare",
+      "theme": "四象·朱雀",
+      "palette": "胭脂红、赭金、暖橘",
+      "motif": "羽纹、霞气和低饱和火焰",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    },
+    {
+      "id": "xuanwu",
+      "name": "玄武沧澜",
+      "tier": "rare",
+      "theme": "四象·玄武",
+      "palette": "墨绿、深灰、玉青",
+      "motif": "龟甲几何、潮涌、黑金描线",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    },
+    {
+      "id": "qian",
+      "name": "乾天鹤云",
+      "tier": "elegant",
+      "theme": "八卦·乾",
+      "palette": "暖白、雾金",
+      "motif": "苍穹、天梯和轻羽",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    },
+    {
+      "id": "kun",
+      "name": "坤地厚土",
+      "tier": "elegant",
+      "theme": "八卦·坤",
+      "palette": "赭石、浅褐、绛红",
+      "motif": "层岩、禾纹和垂坠感",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    },
+    {
+      "id": "zhen",
+      "name": "震雷惊羽",
+      "tier": "elegant",
+      "theme": "八卦·震",
+      "palette": "靛青、淡金",
+      "motif": "雷纹、折线金线，图案非战斗闪电",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    },
+    {
+      "id": "xun",
+      "name": "巽风青翎",
+      "tier": "elegant",
+      "theme": "八卦·巽",
+      "palette": "翠绿、象牙",
+      "motif": "轻风、竹叶、飞羽",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    },
+    {
+      "id": "kan",
+      "name": "坎水寒漪",
+      "tier": "elegant",
+      "theme": "八卦·坎",
+      "palette": "冰蓝、深海青",
+      "motif": "水波、鱼鳞细纹",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    },
+    {
+      "id": "li",
+      "name": "离火赤绫",
+      "tier": "elegant",
+      "theme": "八卦·离",
+      "palette": "橘红、豆沙、暖金",
+      "motif": "灯火、绫带，避免与朱雀羽纹重复",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    },
+    {
+      "id": "gen",
+      "name": "艮山石玉",
+      "tier": "elegant",
+      "theme": "八卦·艮",
+      "palette": "灰青、石白",
+      "motif": "山峰层叠和玉刻，区别坤的泥土禾纹",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    },
+    {
+      "id": "dui",
+      "name": "兑泽芦华",
+      "tier": "elegant",
+      "theme": "八卦·兑",
+      "palette": "浅湖绿、银白",
+      "motif": "芦苇、泽面与浮光",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    },
+    {
+      "id": "baize",
+      "name": "白泽知书",
+      "tier": "common",
+      "theme": "万灵·白泽",
+      "palette": "雪白、烟墨、浅金",
+      "motif": "吉兽眼纹、古卷和云书，不加属性",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    },
+    {
+      "id": "lushu",
+      "name": "鹿蜀流霞",
+      "tier": "elegant",
+      "theme": "万灵·鹿蜀",
+      "palette": "暖棕、赤金、奶白",
+      "motif": "鹿蜀纹理、林叶和晚霞",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    },
+    {
+      "id": "fuzhu",
+      "name": "夫诸清泉",
+      "tier": "elegant",
+      "theme": "万灵·夫诸",
+      "palette": "蓝绿、贝白",
+      "motif": "水汽、四角形装饰和泉痕",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    },
+    {
+      "id": "diting",
+      "name": "谛听静语",
+      "tier": "common",
+      "theme": "万灵·谛听",
+      "palette": "墨灰、石绿、米金",
+      "motif": "耳纹、沉静暗纹，轻便日常服",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    },
+    {
+      "id": "huashe",
+      "name": "化蛇流云",
+      "tier": "elegant",
+      "theme": "万灵·化蛇",
+      "palette": "水墨紫、青灰",
+      "motif": "曲线鳞纹、水墨缠云",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    },
+    {
+      "id": "bifang",
+      "name": "毕方丹羽",
+      "tier": "elegant",
+      "theme": "万灵·毕方",
+      "palette": "青羽、朱砂",
+      "motif": "青底丹斑、单足神鸟纹样，区别朱雀丹霞",
+      "artBrief": "男女同系列、各按基础模型15姿独立绘制；固定脚点，表情/发型不被衣装硬编码。纹样及颜色为原创设计，不替换灵兽原画。"
+    }
+  ],
+  "pieces": [
+    {
+      "sku": "outfit.school.head",
+      "name": "小巧束冠",
+      "slot": "head",
+      "series": "school",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "米白、黛青、靛蓝 · 学籍式雅正，不写学校名称或字样；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "outfit.school.chest",
+      "name": "交领书院短袍",
+      "slot": "chest",
+      "series": "school",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "米白、黛青、靛蓝 · 学籍式雅正，不写学校名称或字样；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "outfit.school.legs",
+      "name": "同色裙裤",
+      "slot": "legs",
+      "series": "school",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "米白、黛青、靛蓝 · 学籍式雅正，不写学校名称或字样；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "outfit.school.shoes",
+      "name": "布履",
+      "slot": "shoes",
+      "series": "school",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "米白、黛青、靛蓝 · 学籍式雅正，不写学校名称或字样；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "outfit.school.hands",
+      "name": "束袖护腕",
+      "slot": "hands",
+      "series": "school",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "米白、黛青、靛蓝 · 学籍式雅正，不写学校名称或字样；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "outfit.hanfu.head",
+      "name": "玉云冠",
+      "slot": "head",
+      "series": "hanfu",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "青绿、暖白、淡金 · 现有云纹青绿汉服，继承旧整套权益；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "outfit.hanfu.chest",
+      "name": "宽袖交领",
+      "slot": "chest",
+      "series": "hanfu",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "青绿、暖白、淡金 · 现有云纹青绿汉服，继承旧整套权益；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "outfit.hanfu.legs",
+      "name": "青纹裙裤",
+      "slot": "legs",
+      "series": "hanfu",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "青绿、暖白、淡金 · 现有云纹青绿汉服，继承旧整套权益；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "outfit.hanfu.shoes",
+      "name": "云布履",
+      "slot": "shoes",
+      "series": "hanfu",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "青绿、暖白、淡金 · 现有云纹青绿汉服，继承旧整套权益；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "outfit.hanfu.hands",
+      "name": "玉纹腕饰",
+      "slot": "hands",
+      "series": "hanfu",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "青绿、暖白、淡金 · 现有云纹青绿汉服，继承旧整套权益；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "outfit.taiyin.head",
+      "name": "弦月冠",
+      "slot": "head",
+      "series": "taiyin",
+      "tier": "radiant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "银白、黛紫、墨蓝 · 月轮、薄雾、潮纹；不模仿榜单紫色名牌；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "神品"
+    },
+    {
+      "sku": "outfit.taiyin.chest",
+      "name": "银辉长衣",
+      "slot": "chest",
+      "series": "taiyin",
+      "tier": "radiant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 20,
+        "7": 12
+      },
+      "design": "银白、黛紫、墨蓝 · 月轮、薄雾、潮纹；不模仿榜单紫色名牌；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "神品"
+    },
+    {
+      "sku": "outfit.taiyin.legs",
+      "name": "雾纱裙裤",
+      "slot": "legs",
+      "series": "taiyin",
+      "tier": "radiant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 20,
+        "7": 12
+      },
+      "design": "银白、黛紫、墨蓝 · 月轮、薄雾、潮纹；不模仿榜单紫色名牌；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "神品"
+    },
+    {
+      "sku": "outfit.taiyin.shoes",
+      "name": "踏月履",
+      "slot": "shoes",
+      "series": "taiyin",
+      "tier": "radiant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "银白、黛紫、墨蓝 · 月轮、薄雾、潮纹；不模仿榜单紫色名牌；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "神品"
+    },
+    {
+      "sku": "outfit.taiyin.hands",
+      "name": "月牙腕饰",
+      "slot": "hands",
+      "series": "taiyin",
+      "tier": "radiant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "银白、黛紫、墨蓝 · 月轮、薄雾、潮纹；不模仿榜单紫色名牌；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "神品"
+    },
+    {
+      "sku": "pet-skin.taiyin.alternate",
+      "name": "月魄玄衣·灵兽外观",
+      "slot": "petSkin",
+      "series": "taiyin",
+      "tier": "radiant",
+      "models": [],
+      "species": "pet_yinyu",
+      "rearKind": null,
+      "price": {
+        "6": 25,
+        "7": 15
+      },
+      "design": "银白、黛紫、墨蓝；仅对应已拥有灵兽的庭院/主页展示皮肤；不改变战斗原画、技能或稀有等级。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "神品"
+    },
+    {
+      "sku": "outfit.taiyang.head",
+      "name": "曜轮冠",
+      "slot": "head",
+      "series": "taiyang",
+      "tier": "radiant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "珊瑚红、金白、琥珀 · 日轮、日冕、金云；避免高亮刺眼；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "神品"
+    },
+    {
+      "sku": "outfit.taiyang.chest",
+      "name": "日纹礼衣",
+      "slot": "chest",
+      "series": "taiyang",
+      "tier": "radiant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 20,
+        "7": 12
+      },
+      "design": "珊瑚红、金白、琥珀 · 日轮、日冕、金云；避免高亮刺眼；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "神品"
+    },
+    {
+      "sku": "outfit.taiyang.legs",
+      "name": "金云裙裤",
+      "slot": "legs",
+      "series": "taiyang",
+      "tier": "radiant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 20,
+        "7": 12
+      },
+      "design": "珊瑚红、金白、琥珀 · 日轮、日冕、金云；避免高亮刺眼；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "神品"
+    },
+    {
+      "sku": "outfit.taiyang.shoes",
+      "name": "曜霞履",
+      "slot": "shoes",
+      "series": "taiyang",
+      "tier": "radiant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "珊瑚红、金白、琥珀 · 日轮、日冕、金云；避免高亮刺眼；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "神品"
+    },
+    {
+      "sku": "outfit.taiyang.hands",
+      "name": "日焰腕饰",
+      "slot": "hands",
+      "series": "taiyang",
+      "tier": "radiant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "珊瑚红、金白、琥珀 · 日轮、日冕、金云；避免高亮刺眼；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "神品"
+    },
+    {
+      "sku": "pet-skin.taiyang.alternate",
+      "name": "曜阳金衣·灵兽外观",
+      "slot": "petSkin",
+      "series": "taiyang",
+      "tier": "radiant",
+      "models": [],
+      "species": "pet_yangyu",
+      "rearKind": null,
+      "price": {
+        "6": 25,
+        "7": 15
+      },
+      "design": "珊瑚红、金白、琥珀；仅对应已拥有灵兽的庭院/主页展示皮肤；不改变战斗原画、技能或稀有等级。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "神品"
+    },
+    {
+      "sku": "outfit.qinglong.head",
+      "name": "苍鳞冠",
+      "slot": "head",
+      "series": "qinglong",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "鼠尾草绿、墨青、古玉金 · 青麟巡云男女同系列概念已绘制但尚未获取持久真实图层；龙鳞暗纹、云海和波纹；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "outfit.qinglong.chest",
+      "name": "苍龙纹袍",
+      "slot": "chest",
+      "series": "qinglong",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "鼠尾草绿、墨青、古玉金 · 青麟巡云男女同系列概念已绘制但尚未获取持久真实图层；龙鳞暗纹、云海和波纹；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "outfit.qinglong.legs",
+      "name": "云澜裙裤",
+      "slot": "legs",
+      "series": "qinglong",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "鼠尾草绿、墨青、古玉金 · 青麟巡云男女同系列概念已绘制但尚未获取持久真实图层；龙鳞暗纹、云海和波纹；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "outfit.qinglong.shoes",
+      "name": "青云履",
+      "slot": "shoes",
+      "series": "qinglong",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "鼠尾草绿、墨青、古玉金 · 青麟巡云男女同系列概念已绘制但尚未获取持久真实图层；龙鳞暗纹、云海和波纹；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "outfit.qinglong.hands",
+      "name": "鳞纹腕饰",
+      "slot": "hands",
+      "series": "qinglong",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "鼠尾草绿、墨青、古玉金 · 青麟巡云男女同系列概念已绘制但尚未获取持久真实图层；龙鳞暗纹、云海和波纹；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "pet-skin.qinglong.alternate",
+      "name": "青麟巡云·灵兽外观",
+      "slot": "petSkin",
+      "series": "qinglong",
+      "tier": "rare",
+      "models": [],
+      "species": "pet_qinglong",
+      "rearKind": null,
+      "price": {
+        "6": 20,
+        "7": 12
+      },
+      "design": "鼠尾草绿、墨青、古玉金；仅对应已拥有灵兽的庭院/主页展示皮肤；不改变战斗原画、技能或稀有等级。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "outfit.baihu.head",
+      "name": "银纹冠",
+      "slot": "head",
+      "series": "baihu",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "暖白、银灰、藏青 · 虎纹为织纹，以银边强调轮廓；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "outfit.baihu.chest",
+      "name": "霜纹短袍",
+      "slot": "chest",
+      "series": "baihu",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "暖白、银灰、藏青 · 虎纹为织纹，以银边强调轮廓；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "outfit.baihu.legs",
+      "name": "虎纹裙裤",
+      "slot": "legs",
+      "series": "baihu",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "暖白、银灰、藏青 · 虎纹为织纹，以银边强调轮廓；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "outfit.baihu.shoes",
+      "name": "霜石履",
+      "slot": "shoes",
+      "series": "baihu",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "暖白、银灰、藏青 · 虎纹为织纹，以银边强调轮廓；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "outfit.baihu.hands",
+      "name": "虎纹腕饰",
+      "slot": "hands",
+      "series": "baihu",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "暖白、银灰、藏青 · 虎纹为织纹，以银边强调轮廓；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "pet-skin.baihu.alternate",
+      "name": "白虎霜襟·灵兽外观",
+      "slot": "petSkin",
+      "series": "baihu",
+      "tier": "rare",
+      "models": [],
+      "species": "pet_baihu",
+      "rearKind": null,
+      "price": {
+        "6": 20,
+        "7": 12
+      },
+      "design": "暖白、银灰、藏青；仅对应已拥有灵兽的庭院/主页展示皮肤；不改变战斗原画、技能或稀有等级。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "outfit.zhuque.head",
+      "name": "丹羽冠",
+      "slot": "head",
+      "series": "zhuque",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "胭脂红、赭金、暖橘 · 羽纹、霞气和低饱和火焰；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "outfit.zhuque.chest",
+      "name": "霞羽锦袍",
+      "slot": "chest",
+      "series": "zhuque",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "胭脂红、赭金、暖橘 · 羽纹、霞气和低饱和火焰；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "outfit.zhuque.legs",
+      "name": "丹霞裙裤",
+      "slot": "legs",
+      "series": "zhuque",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "胭脂红、赭金、暖橘 · 羽纹、霞气和低饱和火焰；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "outfit.zhuque.shoes",
+      "name": "霞云履",
+      "slot": "shoes",
+      "series": "zhuque",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "胭脂红、赭金、暖橘 · 羽纹、霞气和低饱和火焰；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "outfit.zhuque.hands",
+      "name": "羽纹腕饰",
+      "slot": "hands",
+      "series": "zhuque",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "胭脂红、赭金、暖橘 · 羽纹、霞气和低饱和火焰；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "pet-skin.zhuque.alternate",
+      "name": "朱雀丹霞·灵兽外观",
+      "slot": "petSkin",
+      "series": "zhuque",
+      "tier": "rare",
+      "models": [],
+      "species": "pet_zhuque",
+      "rearKind": null,
+      "price": {
+        "6": 20,
+        "7": 12
+      },
+      "design": "胭脂红、赭金、暖橘；仅对应已拥有灵兽的庭院/主页展示皮肤；不改变战斗原画、技能或稀有等级。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "outfit.xuanwu.head",
+      "name": "沧纹冠",
+      "slot": "head",
+      "series": "xuanwu",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "墨绿、深灰、玉青 · 龟甲几何、潮涌、黑金描线；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "outfit.xuanwu.chest",
+      "name": "玄澜长袍",
+      "slot": "chest",
+      "series": "xuanwu",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "墨绿、深灰、玉青 · 龟甲几何、潮涌、黑金描线；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "outfit.xuanwu.legs",
+      "name": "甲纹裙裤",
+      "slot": "legs",
+      "series": "xuanwu",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "墨绿、深灰、玉青 · 龟甲几何、潮涌、黑金描线；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "outfit.xuanwu.shoes",
+      "name": "潮石履",
+      "slot": "shoes",
+      "series": "xuanwu",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "墨绿、深灰、玉青 · 龟甲几何、潮涌、黑金描线；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "outfit.xuanwu.hands",
+      "name": "龟纹腕饰",
+      "slot": "hands",
+      "series": "xuanwu",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "墨绿、深灰、玉青 · 龟甲几何、潮涌、黑金描线；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "pet-skin.xuanwu.alternate",
+      "name": "玄武沧澜·灵兽外观",
+      "slot": "petSkin",
+      "series": "xuanwu",
+      "tier": "rare",
+      "models": [],
+      "species": "pet_xuanwu",
+      "rearKind": null,
+      "price": {
+        "6": 20,
+        "7": 12
+      },
+      "design": "墨绿、深灰、玉青；仅对应已拥有灵兽的庭院/主页展示皮肤；不改变战斗原画、技能或稀有等级。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "outfit.qian.head",
+      "name": "鹤翎冠",
+      "slot": "head",
+      "series": "qian",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "暖白、雾金 · 苍穹、天梯和轻羽；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.qian.chest",
+      "name": "天云袍",
+      "slot": "chest",
+      "series": "qian",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "暖白、雾金 · 苍穹、天梯和轻羽；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.qian.legs",
+      "name": "云阶裙裤",
+      "slot": "legs",
+      "series": "qian",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "暖白、雾金 · 苍穹、天梯和轻羽；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.qian.shoes",
+      "name": "登云履",
+      "slot": "shoes",
+      "series": "qian",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "暖白、雾金 · 苍穹、天梯和轻羽；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.qian.hands",
+      "name": "天纹腕饰",
+      "slot": "hands",
+      "series": "qian",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "暖白、雾金 · 苍穹、天梯和轻羽；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.kun.head",
+      "name": "山纹冠",
+      "slot": "head",
+      "series": "kun",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "赭石、浅褐、绛红 · 层岩、禾纹和垂坠感；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.kun.chest",
+      "name": "厚土袍",
+      "slot": "chest",
+      "series": "kun",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "赭石、浅褐、绛红 · 层岩、禾纹和垂坠感；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.kun.legs",
+      "name": "岩纹裙裤",
+      "slot": "legs",
+      "series": "kun",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "赭石、浅褐、绛红 · 层岩、禾纹和垂坠感；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.kun.shoes",
+      "name": "踏土履",
+      "slot": "shoes",
+      "series": "kun",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "赭石、浅褐、绛红 · 层岩、禾纹和垂坠感；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.kun.hands",
+      "name": "坤纹腕饰",
+      "slot": "hands",
+      "series": "kun",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "赭石、浅褐、绛红 · 层岩、禾纹和垂坠感；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.zhen.head",
+      "name": "雷纹冠",
+      "slot": "head",
+      "series": "zhen",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "靛青、淡金 · 雷纹、折线金线，图案非战斗闪电；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.zhen.chest",
+      "name": "电纹衣",
+      "slot": "chest",
+      "series": "zhen",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "靛青、淡金 · 雷纹、折线金线，图案非战斗闪电；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.zhen.legs",
+      "name": "惊云裙裤",
+      "slot": "legs",
+      "series": "zhen",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "靛青、淡金 · 雷纹、折线金线，图案非战斗闪电；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.zhen.shoes",
+      "name": "踏雷履",
+      "slot": "shoes",
+      "series": "zhen",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "靛青、淡金 · 雷纹、折线金线，图案非战斗闪电；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.zhen.hands",
+      "name": "雷丝腕饰",
+      "slot": "hands",
+      "series": "zhen",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "靛青、淡金 · 雷纹、折线金线，图案非战斗闪电；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.xun.head",
+      "name": "青翎冠",
+      "slot": "head",
+      "series": "xun",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "翠绿、象牙 · 轻风、竹叶、飞羽；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.xun.chest",
+      "name": "风竹衣",
+      "slot": "chest",
+      "series": "xun",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "翠绿、象牙 · 轻风、竹叶、飞羽；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.xun.legs",
+      "name": "飞叶裙裤",
+      "slot": "legs",
+      "series": "xun",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "翠绿、象牙 · 轻风、竹叶、飞羽；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.xun.shoes",
+      "name": "清风履",
+      "slot": "shoes",
+      "series": "xun",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "翠绿、象牙 · 轻风、竹叶、飞羽；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.xun.hands",
+      "name": "竹纹腕饰",
+      "slot": "hands",
+      "series": "xun",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "翠绿、象牙 · 轻风、竹叶、飞羽；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.kan.head",
+      "name": "潮汐冠",
+      "slot": "head",
+      "series": "kan",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "冰蓝、深海青 · 水波、鱼鳞细纹；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.kan.chest",
+      "name": "寒漪衣",
+      "slot": "chest",
+      "series": "kan",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "冰蓝、深海青 · 水波、鱼鳞细纹；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.kan.legs",
+      "name": "水纹裙裤",
+      "slot": "legs",
+      "series": "kan",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "冰蓝、深海青 · 水波、鱼鳞细纹；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.kan.shoes",
+      "name": "流泉履",
+      "slot": "shoes",
+      "series": "kan",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "冰蓝、深海青 · 水波、鱼鳞细纹；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.kan.hands",
+      "name": "涟漪腕饰",
+      "slot": "hands",
+      "series": "kan",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "冰蓝、深海青 · 水波、鱼鳞细纹；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.li.head",
+      "name": "绛绫冠",
+      "slot": "head",
+      "series": "li",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "橘红、豆沙、暖金 · 灯火、绫带，避免与朱雀羽纹重复；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.li.chest",
+      "name": "赤绫衣",
+      "slot": "chest",
+      "series": "li",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "橘红、豆沙、暖金 · 灯火、绫带，避免与朱雀羽纹重复；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.li.legs",
+      "name": "火纹裙裤",
+      "slot": "legs",
+      "series": "li",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "橘红、豆沙、暖金 · 灯火、绫带，避免与朱雀羽纹重复；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.li.shoes",
+      "name": "暖焰履",
+      "slot": "shoes",
+      "series": "li",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "橘红、豆沙、暖金 · 灯火、绫带，避免与朱雀羽纹重复；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.li.hands",
+      "name": "赤缕腕饰",
+      "slot": "hands",
+      "series": "li",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "橘红、豆沙、暖金 · 灯火、绫带，避免与朱雀羽纹重复；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.gen.head",
+      "name": "山玉冠",
+      "slot": "head",
+      "series": "gen",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "灰青、石白 · 山峰层叠和玉刻，区别坤的泥土禾纹；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.gen.chest",
+      "name": "石刻袍",
+      "slot": "chest",
+      "series": "gen",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "灰青、石白 · 山峰层叠和玉刻，区别坤的泥土禾纹；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.gen.legs",
+      "name": "山褶裙裤",
+      "slot": "legs",
+      "series": "gen",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "灰青、石白 · 山峰层叠和玉刻，区别坤的泥土禾纹；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.gen.shoes",
+      "name": "石纹履",
+      "slot": "shoes",
+      "series": "gen",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "灰青、石白 · 山峰层叠和玉刻，区别坤的泥土禾纹；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.gen.hands",
+      "name": "青岩腕饰",
+      "slot": "hands",
+      "series": "gen",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "灰青、石白 · 山峰层叠和玉刻，区别坤的泥土禾纹；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.dui.head",
+      "name": "泽芦冠",
+      "slot": "head",
+      "series": "dui",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "浅湖绿、银白 · 芦苇、泽面与浮光；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.dui.chest",
+      "name": "泽华袍",
+      "slot": "chest",
+      "series": "dui",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "浅湖绿、银白 · 芦苇、泽面与浮光；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.dui.legs",
+      "name": "浮波裙裤",
+      "slot": "legs",
+      "series": "dui",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "浅湖绿、银白 · 芦苇、泽面与浮光；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.dui.shoes",
+      "name": "泽岸履",
+      "slot": "shoes",
+      "series": "dui",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "浅湖绿、银白 · 芦苇、泽面与浮光；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.dui.hands",
+      "name": "芦纹腕饰",
+      "slot": "hands",
+      "series": "dui",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "浅湖绿、银白 · 芦苇、泽面与浮光；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.baize.head",
+      "name": "卷云冠",
+      "slot": "head",
+      "series": "baize",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "雪白、烟墨、浅金 · 吉兽眼纹、古卷和云书，不加属性；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "outfit.baize.chest",
+      "name": "知书衣",
+      "slot": "chest",
+      "series": "baize",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "雪白、烟墨、浅金 · 吉兽眼纹、古卷和云书，不加属性；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "outfit.baize.legs",
+      "name": "白卷裙裤",
+      "slot": "legs",
+      "series": "baize",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "雪白、烟墨、浅金 · 吉兽眼纹、古卷和云书，不加属性；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "outfit.baize.shoes",
+      "name": "墨云履",
+      "slot": "shoes",
+      "series": "baize",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "雪白、烟墨、浅金 · 吉兽眼纹、古卷和云书，不加属性；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "outfit.baize.hands",
+      "name": "卷纹腕饰",
+      "slot": "hands",
+      "series": "baize",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "雪白、烟墨、浅金 · 吉兽眼纹、古卷和云书，不加属性；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "pet-skin.baize.alternate",
+      "name": "白泽知书·灵兽外观",
+      "slot": "petSkin",
+      "series": "baize",
+      "tier": "common",
+      "models": [],
+      "species": "pet_baize",
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "雪白、烟墨、浅金；仅对应已拥有灵兽的庭院/主页展示皮肤；不改变战斗原画、技能或稀有等级。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "outfit.lushu.head",
+      "name": "鹿角形束冠",
+      "slot": "head",
+      "series": "lushu",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "暖棕、赤金、奶白 · 鹿蜀纹理、林叶和晚霞；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.lushu.chest",
+      "name": "霞纹衣",
+      "slot": "chest",
+      "series": "lushu",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "暖棕、赤金、奶白 · 鹿蜀纹理、林叶和晚霞；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.lushu.legs",
+      "name": "林纹裙裤",
+      "slot": "legs",
+      "series": "lushu",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "暖棕、赤金、奶白 · 鹿蜀纹理、林叶和晚霞；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.lushu.shoes",
+      "name": "踏叶履",
+      "slot": "shoes",
+      "series": "lushu",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "暖棕、赤金、奶白 · 鹿蜀纹理、林叶和晚霞；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.lushu.hands",
+      "name": "林影腕饰",
+      "slot": "hands",
+      "series": "lushu",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "暖棕、赤金、奶白 · 鹿蜀纹理、林叶和晚霞；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "pet-skin.lushu.alternate",
+      "name": "鹿蜀流霞·灵兽外观",
+      "slot": "petSkin",
+      "series": "lushu",
+      "tier": "elegant",
+      "models": [],
+      "species": "pet_lushu",
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "暖棕、赤金、奶白；仅对应已拥有灵兽的庭院/主页展示皮肤；不改变战斗原画、技能或稀有等级。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.fuzhu.head",
+      "name": "泉枝冠",
+      "slot": "head",
+      "series": "fuzhu",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "蓝绿、贝白 · 水汽、四角形装饰和泉痕；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.fuzhu.chest",
+      "name": "清泉衣",
+      "slot": "chest",
+      "series": "fuzhu",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "蓝绿、贝白 · 水汽、四角形装饰和泉痕；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.fuzhu.legs",
+      "name": "流瀑裙裤",
+      "slot": "legs",
+      "series": "fuzhu",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "蓝绿、贝白 · 水汽、四角形装饰和泉痕；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.fuzhu.shoes",
+      "name": "凝泉履",
+      "slot": "shoes",
+      "series": "fuzhu",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "蓝绿、贝白 · 水汽、四角形装饰和泉痕；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.fuzhu.hands",
+      "name": "泉珠腕饰",
+      "slot": "hands",
+      "series": "fuzhu",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "蓝绿、贝白 · 水汽、四角形装饰和泉痕；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "pet-skin.fuzhu.alternate",
+      "name": "夫诸清泉·灵兽外观",
+      "slot": "petSkin",
+      "series": "fuzhu",
+      "tier": "elegant",
+      "models": [],
+      "species": "pet_fuzhu",
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "蓝绿、贝白；仅对应已拥有灵兽的庭院/主页展示皮肤；不改变战斗原画、技能或稀有等级。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.diting.head",
+      "name": "静语冠",
+      "slot": "head",
+      "series": "diting",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "墨灰、石绿、米金 · 耳纹、沉静暗纹，轻便日常服；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "outfit.diting.chest",
+      "name": "石绿衣",
+      "slot": "chest",
+      "series": "diting",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "墨灰、石绿、米金 · 耳纹、沉静暗纹，轻便日常服；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "outfit.diting.legs",
+      "name": "静云裙裤",
+      "slot": "legs",
+      "series": "diting",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "墨灰、石绿、米金 · 耳纹、沉静暗纹，轻便日常服；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "outfit.diting.shoes",
+      "name": "静步履",
+      "slot": "shoes",
+      "series": "diting",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "墨灰、石绿、米金 · 耳纹、沉静暗纹，轻便日常服；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "outfit.diting.hands",
+      "name": "听纹腕饰",
+      "slot": "hands",
+      "series": "diting",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "墨灰、石绿、米金 · 耳纹、沉静暗纹，轻便日常服；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "pet-skin.diting.alternate",
+      "name": "谛听静语·灵兽外观",
+      "slot": "petSkin",
+      "series": "diting",
+      "tier": "common",
+      "models": [],
+      "species": "pet_diting",
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "墨灰、石绿、米金；仅对应已拥有灵兽的庭院/主页展示皮肤；不改变战斗原画、技能或稀有等级。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "outfit.huashe.head",
+      "name": "缠云冠",
+      "slot": "head",
+      "series": "huashe",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "水墨紫、青灰 · 曲线鳞纹、水墨缠云；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.huashe.chest",
+      "name": "鳞云衣",
+      "slot": "chest",
+      "series": "huashe",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "水墨紫、青灰 · 曲线鳞纹、水墨缠云；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.huashe.legs",
+      "name": "流云裙裤",
+      "slot": "legs",
+      "series": "huashe",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "水墨紫、青灰 · 曲线鳞纹、水墨缠云；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.huashe.shoes",
+      "name": "云纹履",
+      "slot": "shoes",
+      "series": "huashe",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "水墨紫、青灰 · 曲线鳞纹、水墨缠云；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.huashe.hands",
+      "name": "蛇纹腕饰",
+      "slot": "hands",
+      "series": "huashe",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "水墨紫、青灰 · 曲线鳞纹、水墨缠云；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "pet-skin.huashe.alternate",
+      "name": "化蛇流云·灵兽外观",
+      "slot": "petSkin",
+      "series": "huashe",
+      "tier": "elegant",
+      "models": [],
+      "species": "pet_huashe",
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "水墨紫、青灰；仅对应已拥有灵兽的庭院/主页展示皮肤；不改变战斗原画、技能或稀有等级。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.bifang.head",
+      "name": "青羽冠",
+      "slot": "head",
+      "series": "bifang",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "青羽、朱砂 · 青底丹斑、单足神鸟纹样，区别朱雀丹霞；冠必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.bifang.chest",
+      "name": "青火纹衣",
+      "slot": "chest",
+      "series": "bifang",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "青羽、朱砂 · 青底丹斑、单足神鸟纹样，区别朱雀丹霞；袍必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.bifang.legs",
+      "name": "绛羽裙裤",
+      "slot": "legs",
+      "series": "bifang",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "青羽、朱砂 · 青底丹斑、单足神鸟纹样，区别朱雀丹霞；裳必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.bifang.shoes",
+      "name": "斑羽履",
+      "slot": "shoes",
+      "series": "bifang",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "青羽、朱砂 · 青底丹斑、单足神鸟纹样，区别朱雀丹霞；履必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "outfit.bifang.hands",
+      "name": "丹斑腕饰",
+      "slot": "hands",
+      "series": "bifang",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "青羽、朱砂 · 青底丹斑、单足神鸟纹样，区别朱雀丹霞；护腕必须保持可独立穿戴。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "pet-skin.bifang.alternate",
+      "name": "毕方丹羽·灵兽外观",
+      "slot": "petSkin",
+      "series": "bifang",
+      "tier": "elegant",
+      "models": [],
+      "species": "pet_bifang",
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "青羽、朱砂；仅对应已拥有灵兽的庭院/主页展示皮肤；不改变战斗原画、技能或稀有等级。",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "draft-head-a",
+      "name": "云纹发冠",
+      "slot": "head",
+      "series": "hanfu",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "云纹束发冠；保持原发型未覆盖区域",
+      "battleBonus": false,
+      "status": "preview-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": {
+        "path": "/mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/cloud-coronet.png",
+        "sha256": "a438f97f425c72c820d77a0dbde5caeb16f438654bde6fff09bb3d8255c307c8",
+        "bytes": 311974,
+        "kind": "verified-existing-concept-art",
+        "wearable": false
+      },
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "draft-head-b",
+      "name": "霜玉冠",
+      "slot": "head",
+      "series": "taiyin",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "霜玉冠，附金纹；不是套装部件",
+      "battleBonus": false,
+      "status": "preview-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": {
+        "path": "/mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/frost-jade-crown.png",
+        "sha256": "5222458dccae0503c3dfa325035ef1d9e108a6b21b81557c97ede567e9ae3ff4",
+        "bytes": 329601,
+        "kind": "verified-existing-concept-art",
+        "wearable": false
+      },
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "draft-hand-a",
+      "name": "墨玉折扇",
+      "slot": "handAccessory",
+      "series": "hanfu",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "仅持物，无战斗效果",
+      "battleBonus": false,
+      "status": "preview-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": {
+        "path": "/mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/ink-jade-fan.png",
+        "sha256": "30300bd9c8761b5b402eeafa956c6d110451d5b46ca1ade5f35489cd80e1aabd",
+        "bytes": 323446,
+        "kind": "verified-existing-concept-art",
+        "wearable": false
+      },
+      "displayQuality": "上品灵器"
+    },
+    {
+      "sku": "draft-hand-b",
+      "name": "云纹灯笼",
+      "slot": "handAccessory",
+      "series": "hanfu",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "柔和灯笼光可关闭",
+      "battleBonus": false,
+      "status": "preview-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": {
+        "path": "/mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/cloud-lantern.png",
+        "sha256": "87c1efc8c2a4996f904bb19730cf0d6822ce0bdc645366b8ed389da8d7cb819f",
+        "bytes": 259390,
+        "kind": "verified-existing-concept-art",
+        "wearable": false
+      },
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "draft-accessory-a",
+      "name": "青玉佩",
+      "slot": "accessory",
+      "series": "school",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "腰饰，独立",
+      "battleBonus": false,
+      "status": "preview-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": {
+        "path": "/mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/green-jade-pendant.png",
+        "sha256": "0381f6e1d7331130689a55e5550a7069c97e6166c5c0496ca17fe18b8ee01c14",
+        "bytes": 303361,
+        "kind": "verified-existing-concept-art",
+        "wearable": false
+      },
+      "displayQuality": "灵器"
+    },
+    {
+      "sku": "draft-accessory-b",
+      "name": "鎏金香囊",
+      "slot": "accessory",
+      "series": "hanfu",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "腰饰，独立",
+      "battleBonus": false,
+      "status": "preview-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": {
+        "path": "/mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/golden-sachet.png",
+        "sha256": "f2797d80cb953c419772ea60429dc3ae527417b0d8cab998dfa9cff7a7b94be1",
+        "bytes": 271997,
+        "kind": "verified-existing-concept-art",
+        "wearable": false
+      },
+      "displayQuality": "上品灵器"
+    },
+    {
+      "sku": "draft-foot-a",
+      "name": "踏云履",
+      "slot": "shoes",
+      "series": "hanfu",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "仅鞋履，不增加速度",
+      "battleBonus": false,
+      "status": "preview-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": {
+        "path": "/mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/cloud-slippers.png",
+        "sha256": "2b08fecbf852862cb38fb0cc61a7351824aafceb97b9766d5a61a78e0a029f7e",
+        "bytes": 304095,
+        "kind": "verified-existing-concept-art",
+        "wearable": false
+      },
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "draft-armor-a",
+      "name": "云纹礼甲",
+      "slot": "chest",
+      "series": "hanfu",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "礼仪服装，非防护属性",
+      "battleBonus": false,
+      "status": "preview-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": {
+        "path": "/mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/cloud-ceremonial-armor.png",
+        "sha256": "d65399ce892adecd709d7da735cf770ce4511eae1290c50d876117cb28dbd350",
+        "bytes": 377395,
+        "kind": "verified-existing-concept-art",
+        "wearable": false
+      },
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "draft-weapon-a",
+      "name": "云纹仪礼剑",
+      "slot": "handAccessory",
+      "series": "hanfu",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "佩饰，无攻击或战斗功能",
+      "battleBonus": false,
+      "status": "preview-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": {
+        "path": "/mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/jade-ceremonial-sword.png",
+        "sha256": "5327cc929d1ff9977a8cf72e05d7c7a9aa3998e25179c627c45dd81d59216baa",
+        "bytes": 258063,
+        "kind": "verified-existing-concept-art",
+        "wearable": false
+      },
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "accessory.hanfu.pearl-ear",
+      "name": "沁玉耳坠",
+      "slot": "earrings",
+      "series": "hanfu",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "两侧独立镜像安全，适合不同发型",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵器"
+    },
+    {
+      "sku": "accessory.school.ring",
+      "name": "书院玉环",
+      "slot": "handAccessory",
+      "series": "school",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "仅视觉戒指",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵器"
+    },
+    {
+      "sku": "hair.school.simple",
+      "name": "素束长发",
+      "slot": "hairstyle",
+      "series": "school",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "前后发分层，男女可适配",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "hair.qinglong.braid",
+      "name": "青龙云辫",
+      "slot": "hairstyle",
+      "series": "qinglong",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "深青色发绳，左右对称",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "makeup.zhuque.red",
+      "name": "朱砂花钿",
+      "slot": "makeup",
+      "series": "zhuque",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "可关闭，男女可用，不影响面部辨识",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "makeup.taiyin.silver",
+      "name": "月影银纹",
+      "slot": "makeup",
+      "series": "taiyin",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "银色侧眉纹，不做过重妆容",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "rear.zhuque.dan",
+      "name": "丹霞羽翼",
+      "slot": "rear",
+      "series": "zhuque",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": "wing",
+      "price": {
+        "6": 20,
+        "7": 12
+      },
+      "design": "背部舒展羽翼，静态降级；不增加移动速度",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "rear.qinglong.ribbon",
+      "name": "苍龙云环",
+      "slot": "rear",
+      "series": "qinglong",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": "aura",
+      "price": {
+        "6": 20,
+        "7": 12
+      },
+      "design": "青蓝薄雾云环，低亮度",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "rear.baihu.silver",
+      "name": "白虎银剑",
+      "slot": "rear",
+      "series": "baihu",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": "floatingSword",
+      "price": {
+        "6": 20,
+        "7": 12
+      },
+      "design": "背后静态悬浮礼仪剑，非战斗武器",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "rear.xuanwu.tide",
+      "name": "玄武潮环",
+      "slot": "rear",
+      "series": "xuanwu",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": "aura",
+      "price": {
+        "6": 20,
+        "7": 12
+      },
+      "design": "水墨龟纹环，低亮度",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "rear.taiyin.moon",
+      "name": "月魄浮光",
+      "slot": "rear",
+      "series": "taiyin",
+      "tier": "radiant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": "aura",
+      "price": {
+        "6": 25,
+        "7": 15
+      },
+      "design": "月轮微光，静态降级",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "神品"
+    },
+    {
+      "sku": "rear.taiyang.sun",
+      "name": "日曜羽光",
+      "slot": "rear",
+      "series": "taiyang",
+      "tier": "radiant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": "wing",
+      "price": {
+        "6": 25,
+        "7": 15
+      },
+      "design": "暖金羽光，可关闭",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "神品"
+    },
+    {
+      "sku": "rear.xun.wind",
+      "name": "巽风竹翼",
+      "slot": "rear",
+      "series": "xun",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": "wing",
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "竹叶翼，朴素低饱和",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品灵器"
+    },
+    {
+      "sku": "nameplate.school.paper",
+      "name": "书院宣纸名牌",
+      "slot": "nameplate",
+      "series": "school",
+      "tier": "common",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 5,
+        "7": 3
+      },
+      "design": "白底墨字，不能自定义榜单称号或冒充教师",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "nameplate.hanfu.cloud",
+      "name": "流云木匾名牌",
+      "slot": "nameplate",
+      "series": "hanfu",
+      "tier": "elegant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 10,
+        "7": 6
+      },
+      "design": "木色云纹；不能模拟官方名次颜色",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "nameplate.qinglong.jade",
+      "name": "青玉名牌",
+      "slot": "nameplate",
+      "series": "qinglong",
+      "tier": "rare",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 15,
+        "7": 9
+      },
+      "design": "玉色边框；名称、实际称号仍由系统控制",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "nameplate.taiyin.moon",
+      "name": "月纹名牌",
+      "slot": "nameplate",
+      "series": "taiyin",
+      "tier": "radiant",
+      "models": [
+        "base_m",
+        "base_f"
+      ],
+      "species": null,
+      "rearKind": null,
+      "price": {
+        "6": 20,
+        "7": 12
+      },
+      "design": "墨蓝月纹边框；不得复制魔帝紫色名牌或冠军标记",
+      "battleBonus": false,
+      "status": "design-only",
+      "saleEligible": false,
+      "artManifestSha": null,
+      "preview": null,
+      "displayQuality": "神品"
+    }
+  ],
+  "bundles": [
+    {
+      "sku": "bundle.school",
+      "name": "书院校服·五件套",
+      "series": "school",
+      "items": [
+        "outfit.school.head",
+        "outfit.school.chest",
+        "outfit.school.legs",
+        "outfit.school.shoes",
+        "outfit.school.hands"
+      ],
+      "prices": {
+        "6": 28,
+        "7": 17
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [
+        "skin_school_m",
+        "skin_school_f"
+      ],
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "bundle.hanfu",
+      "name": "云纹汉服·五件套",
+      "series": "hanfu",
+      "items": [
+        "outfit.hanfu.head",
+        "outfit.hanfu.chest",
+        "outfit.hanfu.legs",
+        "outfit.hanfu.shoes",
+        "outfit.hanfu.hands"
+      ],
+      "prices": {
+        "6": 28,
+        "7": 17
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [
+        "skin_hanfu_m",
+        "skin_hanfu_f"
+      ],
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "bundle.taiyin",
+      "name": "月魄玄衣·五件套",
+      "series": "taiyin",
+      "items": [
+        "outfit.taiyin.head",
+        "outfit.taiyin.chest",
+        "outfit.taiyin.legs",
+        "outfit.taiyin.shoes",
+        "outfit.taiyin.hands"
+      ],
+      "prices": {
+        "6": 56,
+        "7": 34
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [],
+      "displayQuality": "神品"
+    },
+    {
+      "sku": "bundle.taiyang",
+      "name": "曜阳金衣·五件套",
+      "series": "taiyang",
+      "items": [
+        "outfit.taiyang.head",
+        "outfit.taiyang.chest",
+        "outfit.taiyang.legs",
+        "outfit.taiyang.shoes",
+        "outfit.taiyang.hands"
+      ],
+      "prices": {
+        "6": 56,
+        "7": 34
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [],
+      "displayQuality": "神品"
+    },
+    {
+      "sku": "bundle.qinglong",
+      "name": "青麟巡云·五件套",
+      "series": "qinglong",
+      "items": [
+        "outfit.qinglong.head",
+        "outfit.qinglong.chest",
+        "outfit.qinglong.legs",
+        "outfit.qinglong.shoes",
+        "outfit.qinglong.hands"
+      ],
+      "prices": {
+        "6": 48,
+        "7": 29
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [],
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "bundle.baihu",
+      "name": "白虎霜襟·五件套",
+      "series": "baihu",
+      "items": [
+        "outfit.baihu.head",
+        "outfit.baihu.chest",
+        "outfit.baihu.legs",
+        "outfit.baihu.shoes",
+        "outfit.baihu.hands"
+      ],
+      "prices": {
+        "6": 48,
+        "7": 29
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [],
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "bundle.zhuque",
+      "name": "朱雀丹霞·五件套",
+      "series": "zhuque",
+      "items": [
+        "outfit.zhuque.head",
+        "outfit.zhuque.chest",
+        "outfit.zhuque.legs",
+        "outfit.zhuque.shoes",
+        "outfit.zhuque.hands"
+      ],
+      "prices": {
+        "6": 48,
+        "7": 29
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [],
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "bundle.xuanwu",
+      "name": "玄武沧澜·五件套",
+      "series": "xuanwu",
+      "items": [
+        "outfit.xuanwu.head",
+        "outfit.xuanwu.chest",
+        "outfit.xuanwu.legs",
+        "outfit.xuanwu.shoes",
+        "outfit.xuanwu.hands"
+      ],
+      "prices": {
+        "6": 48,
+        "7": 29
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [],
+      "displayQuality": "仙品"
+    },
+    {
+      "sku": "bundle.qian",
+      "name": "乾天鹤云·五件套",
+      "series": "qian",
+      "items": [
+        "outfit.qian.head",
+        "outfit.qian.chest",
+        "outfit.qian.legs",
+        "outfit.qian.shoes",
+        "outfit.qian.hands"
+      ],
+      "prices": {
+        "6": 36,
+        "7": 22
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [],
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "bundle.kun",
+      "name": "坤地厚土·五件套",
+      "series": "kun",
+      "items": [
+        "outfit.kun.head",
+        "outfit.kun.chest",
+        "outfit.kun.legs",
+        "outfit.kun.shoes",
+        "outfit.kun.hands"
+      ],
+      "prices": {
+        "6": 36,
+        "7": 22
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [],
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "bundle.zhen",
+      "name": "震雷惊羽·五件套",
+      "series": "zhen",
+      "items": [
+        "outfit.zhen.head",
+        "outfit.zhen.chest",
+        "outfit.zhen.legs",
+        "outfit.zhen.shoes",
+        "outfit.zhen.hands"
+      ],
+      "prices": {
+        "6": 36,
+        "7": 22
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [],
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "bundle.xun",
+      "name": "巽风青翎·五件套",
+      "series": "xun",
+      "items": [
+        "outfit.xun.head",
+        "outfit.xun.chest",
+        "outfit.xun.legs",
+        "outfit.xun.shoes",
+        "outfit.xun.hands"
+      ],
+      "prices": {
+        "6": 36,
+        "7": 22
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [],
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "bundle.kan",
+      "name": "坎水寒漪·五件套",
+      "series": "kan",
+      "items": [
+        "outfit.kan.head",
+        "outfit.kan.chest",
+        "outfit.kan.legs",
+        "outfit.kan.shoes",
+        "outfit.kan.hands"
+      ],
+      "prices": {
+        "6": 36,
+        "7": 22
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [],
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "bundle.li",
+      "name": "离火赤绫·五件套",
+      "series": "li",
+      "items": [
+        "outfit.li.head",
+        "outfit.li.chest",
+        "outfit.li.legs",
+        "outfit.li.shoes",
+        "outfit.li.hands"
+      ],
+      "prices": {
+        "6": 36,
+        "7": 22
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [],
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "bundle.gen",
+      "name": "艮山石玉·五件套",
+      "series": "gen",
+      "items": [
+        "outfit.gen.head",
+        "outfit.gen.chest",
+        "outfit.gen.legs",
+        "outfit.gen.shoes",
+        "outfit.gen.hands"
+      ],
+      "prices": {
+        "6": 36,
+        "7": 22
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [],
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "bundle.dui",
+      "name": "兑泽芦华·五件套",
+      "series": "dui",
+      "items": [
+        "outfit.dui.head",
+        "outfit.dui.chest",
+        "outfit.dui.legs",
+        "outfit.dui.shoes",
+        "outfit.dui.hands"
+      ],
+      "prices": {
+        "6": 36,
+        "7": 22
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [],
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "bundle.baize",
+      "name": "白泽知书·五件套",
+      "series": "baize",
+      "items": [
+        "outfit.baize.head",
+        "outfit.baize.chest",
+        "outfit.baize.legs",
+        "outfit.baize.shoes",
+        "outfit.baize.hands"
+      ],
+      "prices": {
+        "6": 28,
+        "7": 17
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [],
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "bundle.lushu",
+      "name": "鹿蜀流霞·五件套",
+      "series": "lushu",
+      "items": [
+        "outfit.lushu.head",
+        "outfit.lushu.chest",
+        "outfit.lushu.legs",
+        "outfit.lushu.shoes",
+        "outfit.lushu.hands"
+      ],
+      "prices": {
+        "6": 36,
+        "7": 22
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [],
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "bundle.fuzhu",
+      "name": "夫诸清泉·五件套",
+      "series": "fuzhu",
+      "items": [
+        "outfit.fuzhu.head",
+        "outfit.fuzhu.chest",
+        "outfit.fuzhu.legs",
+        "outfit.fuzhu.shoes",
+        "outfit.fuzhu.hands"
+      ],
+      "prices": {
+        "6": 36,
+        "7": 22
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [],
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "bundle.diting",
+      "name": "谛听静语·五件套",
+      "series": "diting",
+      "items": [
+        "outfit.diting.head",
+        "outfit.diting.chest",
+        "outfit.diting.legs",
+        "outfit.diting.shoes",
+        "outfit.diting.hands"
+      ],
+      "prices": {
+        "6": 28,
+        "7": 17
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [],
+      "displayQuality": "灵品"
+    },
+    {
+      "sku": "bundle.huashe",
+      "name": "化蛇流云·五件套",
+      "series": "huashe",
+      "items": [
+        "outfit.huashe.head",
+        "outfit.huashe.chest",
+        "outfit.huashe.legs",
+        "outfit.huashe.shoes",
+        "outfit.huashe.hands"
+      ],
+      "prices": {
+        "6": 36,
+        "7": 22
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [],
+      "displayQuality": "上品"
+    },
+    {
+      "sku": "bundle.bifang",
+      "name": "毕方丹羽·五件套",
+      "series": "bifang",
+      "items": [
+        "outfit.bifang.head",
+        "outfit.bifang.chest",
+        "outfit.bifang.legs",
+        "outfit.bifang.shoes",
+        "outfit.bifang.hands"
+      ],
+      "prices": {
+        "6": 36,
+        "7": 22
+      },
+      "status": "design-only",
+      "saleEligible": false,
+      "legacyGrant": [],
+      "displayQuality": "上品"
+    }
+  ],
+  "legacy": [
+    {
+      "sku": "skin_school_m",
+      "name": "书院校服·男",
+      "model": "base_m",
+      "kind": "legacy-whole-look",
+      "price": {
+        "6": 28,
+        "7": 17
+      },
+      "preview": {
+        "path": "/mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/school_m.png",
+        "sha256": "55f2e4fd005bd7f343f03c93d4039edbd50765f4f145e3b60f4b12875ce736e4",
+        "bytes": 228697,
+        "kind": "verified-existing-concept-art",
+        "wearable": false
+      },
+      "status": "previously-approved-transition-path-only",
+      "futureGrant": [
+        "outfit.school.head",
+        "outfit.school.chest",
+        "outfit.school.legs",
+        "outfit.school.shoes",
+        "outfit.school.hands"
+      ],
+      "battleBonus": false,
+      "saleEligible": false
+    },
+    {
+      "sku": "skin_school_f",
+      "name": "书院校服·女",
+      "model": "base_f",
+      "kind": "legacy-whole-look",
+      "price": {
+        "6": 28,
+        "7": 17
+      },
+      "preview": {
+        "path": "/mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/school_f.png",
+        "sha256": "6d942afc92403ea04972ea3961369c3eb9477b4912f90504e7e619081a00ff12",
+        "bytes": 247031,
+        "kind": "verified-existing-concept-art",
+        "wearable": false
+      },
+      "status": "previously-approved-transition-path-only",
+      "futureGrant": [
+        "outfit.school.head",
+        "outfit.school.chest",
+        "outfit.school.legs",
+        "outfit.school.shoes",
+        "outfit.school.hands"
+      ],
+      "battleBonus": false,
+      "saleEligible": false
+    },
+    {
+      "sku": "skin_hanfu_m",
+      "name": "云纹汉服·男",
+      "model": "base_m",
+      "kind": "legacy-whole-look",
+      "price": {
+        "6": 28,
+        "7": 17
+      },
+      "preview": {
+        "path": "/mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/hanfu_m.png",
+        "sha256": "cc8efebb7d0227a1b808b30259a2a5d00fcedb12635647675b7341322b6f20b4",
+        "bytes": 247435,
+        "kind": "verified-existing-concept-art",
+        "wearable": false
+      },
+      "status": "previously-approved-transition-path-only",
+      "futureGrant": [
+        "outfit.hanfu.head",
+        "outfit.hanfu.chest",
+        "outfit.hanfu.legs",
+        "outfit.hanfu.shoes",
+        "outfit.hanfu.hands"
+      ],
+      "battleBonus": false,
+      "saleEligible": false
+    },
+    {
+      "sku": "skin_hanfu_f",
+      "name": "云纹汉服·女",
+      "model": "base_f",
+      "kind": "legacy-whole-look",
+      "price": {
+        "6": 28,
+        "7": 17
+      },
+      "preview": {
+        "path": "/mojing-pilot/assets/equipment-preview-ff87f1d554bf338f/hanfu_f.png",
+        "sha256": "2b2b8bc735d5fb2a55047e5a0bb552d5b34c9d0fec6c624556551ff84f60df3c",
+        "bytes": 169780,
+        "kind": "verified-existing-concept-art",
+        "wearable": false
+      },
+      "status": "previously-approved-transition-path-only",
+      "futureGrant": [
+        "outfit.hanfu.head",
+        "outfit.hanfu.chest",
+        "outfit.hanfu.legs",
+        "outfit.hanfu.shoes",
+        "outfit.hanfu.hands"
+      ],
+      "battleBonus": false,
+      "saleEligible": false
+    }
+  ],
+  "accessPolicy": {
+    "paidRealMoney": false,
+    "randomizedSale": false,
+    "lootboxCrossPromotion": false,
+    "timePressure": false,
+    "battleStatsAffected": false,
+    "teacherTitleForSale": false,
+    "rankingTitleForSale": false,
+    "accessoryVisualToggle": true,
+    "oneRearActive": true,
+    "petSkinRequiresOwnedSpecies": true,
+    "existingEntitlementsNoDuplicateCharge": true,
+    "onlyArtRegistryApprovedMayActivate": true
+  },
+  "gates": [
+    "持久化真实原画，不用裁剪整套/程序着色冒充独立层",
+    "男女模型15姿真实图层，镜像安全，部件遮挡和锚点校验",
+    "正式同源资源散列、真实Edge本人/同伴/主页/PVP、刷新、移动端，低配和动效关闭检查",
+    "授权价格、账号/年级绑定、服务端报价、幂等扣款、已有权利不重复收费",
+    "榜单与成就专属称号和灵兽不进入商城"
+  ]
+}
