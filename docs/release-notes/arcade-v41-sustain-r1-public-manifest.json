@@ -1,0 +1,10 @@
+{
+  "public": [
+    {
+      "path": "/mojing-pilot/arcade/index.html",
+      "sha": "ea44949763cf222a1985c01772d3cb14c977074cb48a4b9b4cde47a8c74f0fa7"
+    }
+  ],
+  "receiptSHA": "df3c1d85faa951b9d583b39805acee704829e7c2aba246511652ce6d2a9627be",
+  "version": "v41-sustain-r1"
+}
