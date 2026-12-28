@@ -1,0 +1,17 @@
+{
+  "version": "mojing-review-next-unit-r1",
+  "publishedBeijing": "2026-12-28 14:00",
+  "scope": "Fixed review receipt now has a right-side start-next-unit action, retains retry, preserves scores/rewards and protects final unit, paused and qualified states. Extra fill-in/short-answer practice shown disabled, no access enabled.",
+  "public": [
+    {
+      "publicPath": "/assets/js/review-units-next-20261228-0ab1cfcf0d01.js",
+      "archivePath": "assets/js/review-units-next-20261228-0ab1cfcf0d01.js",
+      "sha": "0ab1cfcf0d0118d93648124ea8638d1c2e79b2670e7e08950036bf372ec31a09"
+    },
+    {
+      "publicPath": "/resources.html",
+      "archivePath": "resources.html",
+      "sha": "944c4234f1d7cd986cf1949e54089ce8cab684a109e639b265557dc57616f23f"
+    }
+  ]
+}

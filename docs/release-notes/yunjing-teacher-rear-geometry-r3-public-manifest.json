@@ -1,0 +1,57 @@
+{
+  "version": "yunjing-teacher-rear-geometry-r3",
+  "publishedBeijing": "2026-12-28 13:57",
+  "scope": "Teacher rear gait corrected with two additional rear poses; public geometry compatible with existing restricted teacher artwork endpoint, world foot anchor unchanged; no other role or product changed.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-mojing-canonical-click-shop-gait-r3-nickname-teachergait-v2-20261228.js",
+      "archivePath": "yunjing/assets/friendly-room-display-Bd0QkMx3-mojing-canonical-click-shop-gait-r3-nickname-teachergait-v2-20261228.js",
+      "sha": "87a1cd88ce6f3ad8f692cd62ffcf15294e7748b891e550e55934df88f0d3dcb9"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/gameConfig-BjwVTNPh-mojing-canonical-click-shop-gait-r3-nickname-teachergait-v2-20261228.js",
+      "archivePath": "yunjing/assets/gameConfig-BjwVTNPh-mojing-canonical-click-shop-gait-r3-nickname-teachergait-v2-20261228.js",
+      "sha": "9c362ce704113b577a4b97c047edf7c150fb05bd642eb9261f188872063a4446"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-mojing-canonical-click-shop-gait-r3-nickname-teachergait-v2-20261228.js",
+      "archivePath": "yunjing/assets/Grade6Pilot-DH9AuWfn-mojing-canonical-click-shop-gait-r3-nickname-teachergait-v2-20261228.js",
+      "sha": "185ec7ea7a29e252aa0df835cb4fd08fc0feaf2ea4a62eb52d0d1f8899702c5c"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/index-CZAOZNTY-mojing-canonical-click-shop-gait-r3-nickname-teachergait-v2-20261228.js",
+      "archivePath": "yunjing/assets/index-CZAOZNTY-mojing-canonical-click-shop-gait-r3-nickname-teachergait-v2-20261228.js",
+      "sha": "fee15298073da18e95cb145a269bac620d26a3da1b23c00dedb07e8e91191e50"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Login-JQmRx0rr-mojing-canonical-click-shop-gait-r3-nickname-teachergait-v2-20261228.js",
+      "archivePath": "yunjing/assets/Login-JQmRx0rr-mojing-canonical-click-shop-gait-r3-nickname-teachergait-v2-20261228.js",
+      "sha": "7a40639d29e58a31261429825333d43c4219600e89cb6c3fa5b33ec0ee442280"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-mojing-canonical-click-shop-gait-r3-nickname-teachergait-v2-20261228.js",
+      "archivePath": "yunjing/assets/own-student-appearance-76Qr5k6u-mojing-canonical-click-shop-gait-r3-nickname-teachergait-v2-20261228.js",
+      "sha": "1d56d72d0538b5fbae167cd4e386d32a236598e01d18726ab1f050ec455b2a2f"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-mojing-canonical-click-shop-gait-r3-nickname-teachergait-v2-20261228.js",
+      "archivePath": "yunjing/assets/PilotQaSummon-CMOz_P9U-mojing-canonical-click-shop-gait-r3-nickname-teachergait-v2-20261228.js",
+      "sha": "48b74bbdc423aa4ab3e71457650ce4886921d1736abc486195649629316fc055"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-mojing-canonical-click-shop-gait-r3-nickname-teachergait-v2-20261228.js",
+      "archivePath": "yunjing/assets/PilotStudentFriendlyRoom-Dsev3qWj-mojing-canonical-click-shop-gait-r3-nickname-teachergait-v2-20261228.js",
+      "sha": "f291b154be15534f68000efa6210ca9fc316cfda217a2f9cb09ac8faa180c367"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-mojing-canonical-click-shop-gait-r3-nickname-teachergait-v2-20261228.js",
+      "archivePath": "yunjing/assets/ProfileScene-DhUtHmJi-mojing-canonical-click-shop-gait-r3-nickname-teachergait-v2-20261228.js",
+      "sha": "82ee454907b81a8e2959df115760822949151a299db1f301166db73953560d37"
+    },
+    {
+      "publicPath": "/mojing-pilot/index.html",
+      "archivePath": "yunjing/index.html",
+      "sha": "bb757f1a3f0d1a8979d737bcb43fdda3a9e294b976aa80f520f5bed2ee3fe092"
+    }
+  ]
+}

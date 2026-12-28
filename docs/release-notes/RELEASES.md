@@ -587,3 +587,30 @@ Public-only ZIP SHA 788655b84684a200735562601970bba9e83141aea79048f50d19e4b0d37d
 | yunjing-teacher-gait-geometry-r1 | 2026-12-28 13:31 Beijing | Teacher side stride updated through existing authorized private artwork endpoint. Public frame geometry adjusted without moving the world foot anchor; teacher image, binding and service config remain private. Student wardrobe, nickname and movement unaffected. | Isolated native Edge17/17, Linux authorization12/12, nickname regression51/51; formal public18/18 and external18/18, anonymous private image endpoint still hidden/no-cache. Independent teacher service restarted once; student process unchanged. Physical owner login/visual check pending. | 9d41ee703f6d51a062327dc16c60547917e9bd92fa444e46cd0613d8c235b050 |
 
 Public-only ZIP SHA 5ceaaca95d6a29026a73ce7b8629972e611ba23b3719ec8537edce10f7ba3c91; 10 public renderer/entry files. No private teacher artwork, private configuration, private asset hash, credentials or student records included.
+
+
+## 2026-12-28: yunjing-wardrobe-rear-gait-r3 (formal; batch 94)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| yunjing-wardrobe-rear-gait-r3 | 2026-12-28 13:54 Beijing | Eight generic student outfit rear walk atlases; original first two frames retained and alternating support corrected. Four available outfits tested with actual synthetic purchase and wear. Graduate/season only renderer compatibility, not new sales. Default rear original retained. | Native Edge64/64 dual windows, 10 outfits 40 directions 120 independent frames, 83 resources; server27/27 and external27/27; student service unchanged. | c1dbe7c7601ce02ee4c047a97ce44257107b1de221762a0f54da3f7802ae8002 |
+
+Public-only ZIP SHA 973af2d21db43e1f31b1c9d2cc6caf0ac4d8adf01e59f4f6ab03e7b701bb3c13; 19 public files. No private teacher artwork, bindings, private asset hash, server code, credentials, or student records included.
+
+
+## 2026-12-28: yunjing-teacher-rear-geometry-r3 (formal; batch 95)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| yunjing-teacher-rear-geometry-r3 | 2026-12-28 13:57 Beijing | Teacher rear gait corrected with two additional rear poses; public geometry compatible with existing restricted teacher artwork endpoint, world foot anchor unchanged; no other role or product changed. | Native Edge17/17 and isolated Linux authorization12/12; server27/27 and external27/27. Independent teacher service restarted; student service unchanged. Physical teacher login remains to be tested. | 19e9e7a2790b3c9ffb261dabb7d929a8f85d3153190c015af04c871e097c0941 |
+
+Public-only ZIP SHA c30aa5cf83362209f3e5c025fe9e24c02fc81627fabf09a24e859818eff33982; 10 public files. No private teacher artwork, bindings, private asset hash, server code, credentials, or student records included.
+
+
+## 2026-12-28: Fixed review next-unit action (formal; batch 96)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| mojing-review-next-unit-r1 | 2026-12-28 14:00 Beijing | Fixed review receipt now has a right-side start-next-unit action, retains retry, preserves scores/rewards and protects final unit, paused and qualified states. Extra fill-in/short-answer practice shown disabled, no access enabled. | Actual Edge30/30, server9/9, external9/9; no service restart, no backend or quiz data change. | 1c14a75a654740eb285fc4b0a6f315a15887bcfc90e2002610419dbc562dd63b |
+
+Public-only ZIP SHA dc2f5836aaf64200bde72da88ed3c0f8ae083ea4b7b63947f45ba5a39938e7a8; 2 public UI files. No answer bank or student data.
