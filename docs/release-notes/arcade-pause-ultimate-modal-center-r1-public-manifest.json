@@ -1,0 +1,12 @@
+{
+  "version": "arcade-pause-ultimate-modal-center-r1",
+  "publishedBeijing": "2026-12-28 15:39",
+  "scope": "Pause and ultimate reward menus centered relative to viewport rather than map container. Preserve pause/resume/escape behavior, compulsory reward selection, nested cloud-save confirmation and continue.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/arcade/index.html",
+      "archivePath": "arcade/index.html",
+      "sha": "dcacbcb1003cd770de43a66b178413133f1b11ca73f063ea771446f3ee8a0242"
+    }
+  ]
+}

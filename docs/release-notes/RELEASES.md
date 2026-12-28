@@ -659,3 +659,12 @@ Public-only ZIP SHA 476bcdab54548d07112455e7a53a4c6e3fafcd4bd20bd0e2b31f2dc443d9
 | mojing-review-workbench-r1 | 2026-12-28 15:32 Beijing | Fixed review compact unit selection, central quiz with left/right knowledge columns, mobile folded knowledge; explicit retry and local cooldown, next unit, additional subjective practice still disabled. All 20 unit knowledge sources retained. | Actual Edge56/56, official10/10, no additional restart. Existing answer/identity/reward state preserved. | b7fb77e56c9abcacf57b6626b107c021b68f8a4ba0a6cf356afc7a3b13f1a84b |
 
 Public-only ZIP SHA 4ea470e2f9603f51764931def945b63c2a2b1159949609b3c76b01c079afe716; 3 public UI files. No private question bank, random pool, private storage/authority, passwords, verifiers, private art, or student data.
+
+
+## 2026-12-28: Magic pause and ultimate reward modal (formal; batch 102)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| arcade-pause-ultimate-modal-center-r1 | 2026-12-28 15:39 Beijing | Pause and ultimate reward menus centered relative to viewport rather than map container. Preserve pause/resume/escape behavior, compulsory reward selection, nested cloud-save confirmation and continue. | Native Edge29+45=74, six viewport centered for both dialogs, actual nested cloud-save and resume tests; server8/8 and external8/8; no service restart. | 1451be568b9f6f929a046f3c6117d194456bf4e6c2bd66638aad715c751a5f15 |
+
+Public-only ZIP SHA f9975c14cb887ad56e591d70cc9079e4fb2fd2001d45e0b47e9b2149990592e3; one game HTML. No private save data, authority, or student records.
