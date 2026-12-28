@@ -846,3 +846,21 @@ Public-only ZIP SHA 0e82c9a44188b45f18be2f7c306c593d3bc6c96bc3ce9fd7856859cca954
 | pet-growth-v3-20261229 | 2026-12-29 00:30 | Real pet level/ownership receipts and independent teacher control, old history preserved, active-eligibility guard, display only. Default closed. Previous 44 clips/class/Rank retained. | Worker16, Edge31+35, HTTP32, Linux5, real systemd/Nginx preflight, external23/23. | 539ed5e44930dc0b87a944ec3ec985a2511b4d242dc222c080ab3f0e28743a9e |
 
 Public-only ZIP SHA ba27d7d6d3f9f8577d842799eea329d0f8b4d075565f1c4c4c9bf432d3e259a4; 12 public static files. Private backend, account identities, raw roster, ownership/level DB, game scores, worker policy and protected configuration excluded.
+
+
+## 2026-12-29: review-current-w01-w10-20261229 (formal; batch 123)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| review-current-w01-w10-20261229 | 2026-12-29 00:46 | Current W01–W10 study sheet answer entry per authenticated grade, online preview before download, original review logic, study records, achievements, and legacy addresses retained. | Real Edge37/37, online answer pages20/20, local roots/pins, Windows external29/29; no restart. | b9bbec6244150e51247c4a11c55979f4709cac759f18fb2d19060b9c51785cc3 |
+
+Public-only ZIP SHA 550c129b6f98259314a0a5da20a1ba936b56b7be8f1bf76c5d0b9bfa06e8d1df; 2 public static files. No private student records, answer banks, credentials, protected configuration, synthetic fixtures or private backend.
+
+
+## 2026-12-29: teacher-retired-archive-v1-20261229 (formal; batch 124)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| teacher-retired-archive-v1-20261229 | 2026-12-29 00:48 | Teacher-only retired history archive, default collapsed and read-only, grade and course/history navigation, separate from active bulk account controls, clear stale session; prior permission switches unchanged. | Real strict Edge46/46, Nginx exact CSP actual syntax and alias convergence, external14/14; no services restarted. Initial immediate CSP check rollback, R2 convergence before root switch success. | 5d4e1bd585b9ed9f7e6d62b8affefbd95e2dcf7b0cda312dad2c404710c7034c |
+
+Public-only ZIP SHA bf74c07c42d44977a843fcb545f9593b97c82c12c7194a9b4f7eee6964d0ac8e; 2 public static files. No private student records, answer banks, credentials, protected configuration, synthetic fixtures or private backend.

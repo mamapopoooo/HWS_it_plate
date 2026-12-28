@@ -1,0 +1,23 @@
+{
+  "version": "review-current-w01-w10-20261229",
+  "publishedBeijing": "2026-12-29 00:46",
+  "scope": "Current W01\u2013W10 study sheet answer entry per authenticated grade, online preview before download, original review logic, study records, achievements, and legacy addresses retained.",
+  "public": [
+    {
+      "archivePath": "resources.html",
+      "publicPath": "/mojing/resources.html",
+      "sha": "8f6931892969f28096f6a0a59a62d4e55903aeefbab94aa9317d1cc824a801d0"
+    },
+    {
+      "archivePath": "assets/js/review-units-workbench-current-w01-w10-20261229.js",
+      "publicPath": "/assets/js/review-units-workbench-current-w01-w10-20261229.js",
+      "sha": "09a7ea582d041577b1e331e07e2453e58834c0aebb6374b347147883672d8602"
+    }
+  ],
+  "zipSHA256": "550c129b6f98259314a0a5da20a1ba936b56b7be8f1bf76c5d0b9bfa06e8d1df",
+  "validation": {
+    "summary": "Real Edge37/37, online answer pages20/20, local roots/pins, Windows external29/29; no restart.",
+    "receiptSHA256": "ecbb6d4a44b3c360e18d95dd660d91b6b5d959237ea38aa72e7b59c28999a562",
+    "formalExternalReceiptSHA256": "8f4605b6f4d57a19838dbe742c5e5ba3d94161fc297d349dc31d5480f2bbfdb6"
+  }
+}

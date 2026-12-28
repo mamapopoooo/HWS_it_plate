@@ -1,0 +1,23 @@
+{
+  "version": "teacher-retired-archive-v1-20261229",
+  "publishedBeijing": "2026-12-29 00:48",
+  "scope": "Teacher-only retired history archive, default collapsed and read-only, grade and course/history navigation, separate from active bulk account controls, clear stale session; prior permission switches unchanged.",
+  "public": [
+    {
+      "archivePath": "public/assets/teacher-friendly-main-rank-class-review-pet-growth-retired-archive-v1-20261229.js",
+      "publicPath": "/mojing-pilot/assets/teacher-friendly-main-rank-class-review-pet-growth-retired-archive-v1-20261229.js",
+      "sha": "aa20f74a86a705f179bfc896edb73cbc599a757389cb9ca1923bcd8368ad393a"
+    },
+    {
+      "archivePath": "public/teacher-friendly-window-36730478405f.html",
+      "publicPath": "/mojing-pilot/teacher-friendly-window-36730478405f.html",
+      "sha": "feb353ab396ac7ff61a391c9618067f2ce75daba168436d8cfcb2252de276fa8"
+    }
+  ],
+  "zipSHA256": "bf74c07c42d44977a843fcb545f9593b97c82c12c7194a9b4f7eee6964d0ac8e",
+  "validation": {
+    "summary": "Real strict Edge46/46, Nginx exact CSP actual syntax and alias convergence, external14/14; no services restarted. Initial immediate CSP check rollback, R2 convergence before root switch success.",
+    "receiptSHA256": "a7b19e45b21bd08615159ccf44580872740c73fc6b63ebbf6642a70bc68e2e1d",
+    "formalExternalReceiptSHA256": "a956ae21fb66147746200becd709c37aa22449c9d1d1d4fbe8500bd20fbb973f"
+  }
+}
