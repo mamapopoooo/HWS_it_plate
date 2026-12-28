@@ -803,3 +803,12 @@ Public-only ZIP SHA 7997ac206e4e4626b300faf57fed9d2a63904cb9ac5c616cd65254a1ea08
 | review-start-cta-v1-20261228 | 2026-12-28 22:41 | Central prominent Start Review CTA, replaces corner button, desktop/mobile and keyboard, retains existing unit actions. | Native Edge36/36, local12/12, public7/7; no restart or data change. | 3016a73fdb0b2149aeb108618b0849d4874e91d5cdcc779c56ccdd0d203bb922 |
 
 Public-only ZIP SHA cc1103ba924e4bc9da2f2ba1f8f200b8e4794abadcb8020f39d9f4b57799f158; 3 static files, no private data or answer banks.
+
+
+## 2026-12-28: class-review-ui-v1-20261228 (formal; batch 118)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| class-review-ui-v1-20261228 | 2026-12-28 23:10 | Class review public management/student UI. Fresh append independent, old pending/expired excluded, objective and subjective goals, dual tabs and teacher manual control; default no active plans. | HTTP18/18, independent23/23, service UID13/13, strict Edge35/35, local16/16 and public23/23. Initial Nginx validation failure safely rolled back; R2 isolated and actual preflight successful, current records intact. | 2413ad80c431290ee23212dd1622b9365cb89a84b9167916146f00b9b9a02415 |
+
+Public-only ZIP SHA 368a6c91e9c16488bcb992931dcda2ac5fea32fbc8a29a237edf5b49f14006aa; 5 static files. No actual class list, student records, answer/keyword banks, private backend, protected configuration, credentials or synthetic fixtures.
