@@ -1,0 +1,77 @@
+{
+  "version": "pet-growth-v3-20261229",
+  "publishedBeijing": "2026-12-29 00:30",
+  "scope": "Authorized pet growth profile, total-level daily board and independent teacher control; prior 44 clip graph, class, rank, student active eligibility preserved; default teacher closed.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/index.html",
+      "archivePath": "public/index.html",
+      "sha": "e05c52ee969db7827f8892e95e4f0526e9ca8ccceb38d1b7b6f3f1c789f0d200"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-pet-growth-v3-20261228.js",
+      "archivePath": "public/assets/friendly-room-display-Bd0QkMx3-pet-growth-v3-20261228.js",
+      "sha": "06042aeab4b3b454de3d54e37148857d1a84740f5d58671dd8891184c4c446ca"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/gameConfig-BjwVTNPh-pet-growth-v3-20261228.js",
+      "archivePath": "public/assets/gameConfig-BjwVTNPh-pet-growth-v3-20261228.js",
+      "sha": "61c141c5a3afb191118b612116050ad143cfe64f4bbc05827f553f52c0c36f9f"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-pet-growth-v3-20261228.js",
+      "archivePath": "public/assets/Grade6Pilot-DH9AuWfn-pet-growth-v3-20261228.js",
+      "sha": "e15654a7ade3436221e18037d43464e17431feeef89ac1a2bbd766416b1a60b2"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/index-CZAOZNTY-pet-growth-v3-20261228.js",
+      "archivePath": "public/assets/index-CZAOZNTY-pet-growth-v3-20261228.js",
+      "sha": "8339660c21dcd40afd24fd0ebccc4a75d7dfcfa919b42a4ab117d244d784f0d3"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Login-JQmRx0rr-pet-growth-v3-20261228.js",
+      "archivePath": "public/assets/Login-JQmRx0rr-pet-growth-v3-20261228.js",
+      "sha": "c121ef7040a1ee27f29368642d26315493a8a2d282cfe43e8f9532a8dd9593d8"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-pet-growth-v3-20261228.js",
+      "archivePath": "public/assets/own-student-appearance-76Qr5k6u-pet-growth-v3-20261228.js",
+      "sha": "831ee106dd51a928e26ddcee1f77beea02bb788d722bd196ddce9f05b4068c61"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-pet-growth-v3-20261228.js",
+      "archivePath": "public/assets/PilotQaSummon-CMOz_P9U-pet-growth-v3-20261228.js",
+      "sha": "ff64545f2a729d4521a6dbc53c4c13de1bdab40e4dd772db3351bfc01d18bb7a"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-pet-growth-v3-20261228.js",
+      "archivePath": "public/assets/PilotStudentFriendlyRoom-Dsev3qWj-pet-growth-v3-20261228.js",
+      "sha": "87a278254597c7f952af3c567003bcb2bfe5c9c171d827501539c7e267f48169"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-pet-growth-v3-20261228.js",
+      "archivePath": "public/assets/ProfileScene-DhUtHmJi-pet-growth-v3-20261228.js",
+      "sha": "52a50a16e29c252a0168c3cc1b5d711391026a486242c14c2344face5aea9114"
+    },
+    {
+      "publicPath": "/mojing-pilot/teacher-friendly-window-36730478405f.html",
+      "archivePath": "public/teacher-friendly-window-36730478405f.html",
+      "sha": "836d7250ecf1f31266fd51301c086d6a5c0267b7a2733683754c48a198015d40"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/teacher-friendly-main-rank-class-review-pet-growth-v1-20261228.js",
+      "archivePath": "public/assets/teacher-friendly-main-rank-class-review-pet-growth-v1-20261228.js",
+      "sha": "3e896186ce72dfa0dc71f8d2763aa5ab218da0309b19f9d7d754c54bd0a71ca4"
+    }
+  ],
+  "zipSHA256": "ba27d7d6d3f9f8577d842799eea329d0f8b4d075565f1c4c4c9bf432d3e259a4",
+  "validation": {
+    "nativeWorker": 16,
+    "configuredEdge": 31,
+    "classEdge": 35,
+    "http": 32,
+    "isolatedLinuxProcesses": 5,
+    "formalExternal": 23,
+    "externalReceiptSHA256": "aab6eac8912515b66c2c7d21c16e8648a0857bd8bb62d1a64ff6652436924fd3"
+  }
+}

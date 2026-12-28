@@ -837,3 +837,12 @@ Private authority files and real account data intentionally excluded. No student
 | fifth-bagua-v1-20261229 | 2026-12-29 00:13 | Huashe ward and LuWu cleave original actions and separate effects; all 42 earlier clips preserved, total 44. | Native Edge162/162, prior public11/11, local TLS19/19, external24/24. No restart or data change. | 442f745b75a365fe8e289739bbe90ef7ef5b92e890c4bbaccf787ee5f0bfa548 |
 
 Public-only ZIP SHA 0e82c9a44188b45f18be2f7c306c593d3bc6c96bc3ce9fd7856859cca9540ac9; 14 static files. No private backend, roster, assessment bank, configuration, credentials, personal data or fixtures.
+
+
+## 2026-12-29: pet-growth-v3-20261229 (formal; batch 122)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| pet-growth-v3-20261229 | 2026-12-29 00:30 | Real pet level/ownership receipts and independent teacher control, old history preserved, active-eligibility guard, display only. Default closed. Previous 44 clips/class/Rank retained. | Worker16, Edge31+35, HTTP32, Linux5, real systemd/Nginx preflight, external23/23. | 539ed5e44930dc0b87a944ec3ec985a2511b4d242dc222c080ab3f0e28743a9e |
+
+Public-only ZIP SHA ba27d7d6d3f9f8577d842799eea329d0f8b4d075565f1c4c4c9bf432d3e259a4; 12 public static files. Private backend, account identities, raw roster, ownership/level DB, game scores, worker policy and protected configuration excluded.
