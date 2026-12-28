@@ -1,0 +1,48 @@
+{
+  "version": "g7-w02-answer-errata-20261229-v1",
+  "publishedBeijing": "2026-12-29 01:49",
+  "scope": "Correct documented G7 W02 URL comparison in shared W01/W02 online preview and separately versioned answer document; preserve original and all old links, historical grading unchanged.",
+  "public": [
+    {
+      "archivePath": "worksheet-previews/g7-w01.html",
+      "publicPath": "/mojing/worksheet-preview/g7-w01.html",
+      "sha": "9c4cbfaeac7b93877ae411df9a0f2b9aadd7f07706160ab60cbbdde35c3bed15"
+    },
+    {
+      "archivePath": "worksheet-previews/g7-w02.html",
+      "publicPath": "/mojing/worksheet-preview/g7-w02.html",
+      "sha": "cc2a4039cb3156578d4c42f1b4215173fcdd8401a2e2e446026038b91b701dc7"
+    }
+  ],
+  "protectedMaterialHashesOnly": [
+    {
+      "path": "worksheets/G7-W01-W05-learning-answers-errata-W02-20261229.docx",
+      "sha": "ed17335e1e2e8e1ddd6ad50766e997de2926a3224959bfe5cfd48037ad301d08",
+      "bytes": 44097
+    },
+    {
+      "path": "assets/worksheet-previews/w27-ed17335e1e2e8e1d/page-001.jpg",
+      "sha": "7686f7f399bd46163a792d3f9a612b6742c7c95968f66c0ea1547d8989b9000a",
+      "bytes": 271194
+    },
+    {
+      "path": "assets/worksheet-previews/w27-ed17335e1e2e8e1d/page-002.jpg",
+      "sha": "d50fe91cd8f1adeab9b33af5ebdc1bb280465c8c7515b645d5b7c130d291ff33",
+      "bytes": 230022
+    },
+    {
+      "path": "assets/worksheet-previews/w27-ed17335e1e2e8e1d/preview.pdf",
+      "sha": "3ff09e644927895fd0e495906748276220275ba07db49f2fe9497af0248054f4",
+      "bytes": 376650
+    }
+  ],
+  "originalDocumentHash": "c1f86f5d36136722ff71dfef39996ca3e1df92747ef2a0c1320aa001a5779673",
+  "zipSHA256": "38f4884cf8d200dc129f1ab9cfcc3c3ebf5cebc34d686fc1db469661b3aade6d",
+  "validation": {
+    "actualWordPages": 8,
+    "identicalOtherPages": 7,
+    "nativeEdge": 11,
+    "formalExternal": 33,
+    "formalExternalReceiptSHA256": "4eb8ee811756ca2c895724e268df41c3ab91b78ba8c2b54c5d0af30543bf19f6"
+  }
+}

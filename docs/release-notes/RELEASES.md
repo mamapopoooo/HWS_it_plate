@@ -890,3 +890,12 @@ Public-only ZIP SHA 8fe9cbc5f058d465d83c17d1073b818428fb624ac1d109e6157b89039fbe
 | current-course-visible-labels-20261229-v1 | 2026-12-29 01:40 | Five course HTML visible labels amended to current W01–W10, shared pages label both units. Preserve old URLs, scripts, styles, identifiers and existing learning records. | Native Edge13, local alias10, formal external17/17, exact visible replacements16; no restart. | 23d0c9342f9923fde52e4332b2e89fa7e130e0a1b5e0a90d5a092db1b69f8733 |
 
 Public-only ZIP SHA cfd1f58e9d62f8920e138d7b34403bb98d54a5f35000feb613d5af73d9dc844e; 5 public course HTML files. No private worksheet source, question bank, student records, credentials or protected configs.
+
+
+## 2026-12-29: g7-w02-answer-errata-20261229-v1 (formal; batch 128)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| g7-w02-answer-errata-20261229-v1 | 2026-12-29 01:49 | Explicit shared W01/W02 erratum; corrected new version of answer Word/PDF and preview while original preserved and prior links remain. No grading or learning archive changes. | Actual 8 page Word render, remaining7 page hashes identical; Edge11, external33/33. No restart. | 98bb2b4284335caca103350f7ab7b7055185c34dd102db3300e8309200848adf |
+
+Public-only ZIP SHA 38f4884cf8d200dc129f1ab9cfcc3c3ebf5cebc34d686fc1db469661b3aade6d; 2 public preview HTML references. Complete corrected answer DOCX/PDF/images not in archive or repository; manifest includes only hashes. Private question banks and student records excluded.
