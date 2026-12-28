@@ -506,3 +506,12 @@ Public-only ZIP SHA b89cc89931bb017ba16504b3908e86fca229bab0e1c48a97627d2c20e7ff
 | Workspace migration R1 | 2026-12-28 11:39 Beijing | Main website is the Sherry Workspace project portal; the learning platform is 墨境, its pet game is 云境 (云境广场), its survival game is 魔境. One learning login, canonical learning/game/teacher routes; original URLs and auth/data interfaces remain compatible. | Brand Edge106+128, migration portal Edge107 and isolated Linux Nginx208, game canonical Edge26 (including separate scoped teacher tickets and real logout), additional four trailing slash Nginx routes verified, full formal Nginx syntax, 101 server HTTP +16 external checks; no student service restart. Real teacher/student physical login and classroom use pending. | db9a9cbc02a7f186cb947ae0d759cdd26839224ca63d41fa3b53d4a9c9101ff8 |
 
 Public-only ZIP SHA f491b3ed0089b8ba919e9e9dfd62fd8e99a916b412a3c8a5b71cb50cd2c32307, 56 public files, no private server configuration, account data or database. New URLs: `/mojing/login`, `/mojing/`, `/mojing/yunjing/`, `/mojing/arcade/`, `/mojing/teacher/`. Old bookmarks continue working.
+
+
+## 2026-12-28: Mojing character-centered learning homepage and achievement tree (formal; batch 84)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| Mojing character/achievement R1 | 2026-12-28 12:00 Beijing | Learning homepage reflects actual selected avatar, equipped skin, owned-pet companion selection and fixed review progress. G6 30 and G7 31 learning evidence badges, unique persistent receipts, original 5-stone unit rewards preserved; extra currency or exclusive pets not enabled. Teacher controls remain authoritative. | Actual synthetic Edge/HTTPS 82 grouped checks, dedicated activation policy tested, 16 server and 15 actual external checks. Dedicated badge-only database provisioned; student service restarted once by explicit teacher approval. No existing student records, balances or other databases replaced. Real classroom/device testing pending. | b78c425f1bbb4cfd08961c1501b044325062b8daeaeaa0415fa20aa9ff8292df |
+
+Public-only ZIP SHA d1ec06f69f2aab1fe94fb09f478d372f54f09e63b9dd0ba02b2253581e96f679; 6 static files, no student/teacher data, backend, internal configuration or badge database. Canonical `/mojing/` and `/mojing/achievements.html`.

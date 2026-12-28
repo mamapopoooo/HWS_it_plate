@@ -1,0 +1,51 @@
+{
+  "version": "mojing-character-achievement-r1",
+  "publishedBeijing": "2026-12-28 12:00",
+  "public": [
+    {
+      "publicPath": "/index.html",
+      "archivePath": "workspace/index.html",
+      "sha": "da769884dbac1e2b177af18aefc35d126151c1b9c15ce3c0b6cddb8a48b27227"
+    },
+    {
+      "publicPath": "/assets/css/character-learning-home-20261228-5cf764cc2a43.css",
+      "archivePath": "workspace/assets/css/character-learning-home-20261228-5cf764cc2a43.css",
+      "sha": "5cf764cc2a430c150cd580565a160639eb3ba10092ac74f31a9ad8165d46550d"
+    },
+    {
+      "publicPath": "/assets/js/portal-account-20261228-character-home-978898dbdf0c.js",
+      "archivePath": "workspace/assets/js/portal-account-20261228-character-home-978898dbdf0c.js",
+      "sha": "978898dbdf0c26199f3b8c6a54a8f6d1b1909a60dc13093541ba3699f199fd7d"
+    },
+    {
+      "publicPath": "/achievements.html",
+      "archivePath": "workspace/achievements.html",
+      "sha": "606371ffd8e39937e4fbe3d633a002da39ac2a0b8ba974dbccc2a2365769e884"
+    },
+    {
+      "publicPath": "/assets/css/achievement-tree-20261228.css",
+      "archivePath": "workspace/assets/css/achievement-tree-20261228.css",
+      "sha": "64f78d85e9c7c9dca01c31b2b25761467fefb12dcbb63658967b5be9925abad7"
+    },
+    {
+      "publicPath": "/assets/js/achievement-tree-20261228.js",
+      "archivePath": "workspace/assets/js/achievement-tree-20261228.js",
+      "sha": "974892d5211dbe7982d288e8a3a581036ce4fbb2a533b67f3b8a4a4c4a171a29"
+    }
+  ],
+  "canonical": [
+    "/mojing/",
+    "/mojing/achievements.html"
+  ],
+  "checks": {
+    "characterEdge": 36,
+    "achievementEdgeHttp": 38,
+    "activationPolicy": 8,
+    "formalServerHttp": 16,
+    "external": 15
+  },
+  "rewardMode": "badge-only",
+  "oldReviewFiveStonesPreserved": true,
+  "studentServiceRestartedOnce": true,
+  "privateBackendExcluded": true
+}
