@@ -11,7 +11,7 @@
 |六象服装独立美术工单|v1 / 2026-12-28|[ink-wardrobe/work-queue-v1/WARDROBE-ART-WORKORDER-V1.md](ink-wardrobe/work-queue-v1/WARDROBE-ART-WORKORDER-V1.md)|六主题30SKU、60模型工单；待真实姿态与层验收、均不售卖|
 |墨境通用换装渲染器 V2|候选 / 2026-12-28|[ink-wardrobe/COMPOSER-V2-README.md](ink-wardrobe/COMPOSER-V2-README.md)|真实契约50/50及正式根兼容23/23；等待真实分层原画和服务端权威登记，不开启空功能|
 |灵兽独立动作203项制作队列|v1 / 2026-12-28|[combat-art/work-queue-v1/README.md](combat-art/work-queue-v1/README.md)|八卦11项、万灵192项，已有31独立原画保留；待真实制作|
-|学习平台、交互实验、学习单和复习生产|v1 / 2026-12-28|[learning-platform/README.md](learning-platform/README.md)|规范已形成；课程只认核实来源，当前业务参数按版本维护，真实课堂验收另列|
+|学习平台、交互实验、学习单和复习生产|v2 / 2026-12-29|[learning-platform/README.md](learning-platform/README.md)|按真实来源；正确率80%奖励、分班追加真新题、教师优先及历史档案规则明确；真实课堂验收另列|
 
 |统一弹窗、对话框及覆盖层|v1 / 2026-12-28|[modal-dialog.md](modal-dialog.md)|视口居中、窄屏/键盘、焦点、退出和五视口真实回归必须遵守|
 
