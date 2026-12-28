@@ -1,0 +1,62 @@
+{
+  "version": "plaza-gate-poll-backoff-v2",
+  "publishedBeijing": "2026-12-28 16:29",
+  "scope": "Stop rapid denied plaza polling only after verified classroom/review restriction or nickname flow; 8-second permission check and foreground-only resume; keep session, position, chat draft; genuine 401 signs out, unknown/network failures not mistaken for classroom pause.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-20261228.js",
+      "archivePath": "assets/friendly-room-display-Bd0QkMx3-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-20261228.js",
+      "sha": "e5a7fc7a7eca24b09bd5095f3fc719e89be7da6120b90ccb4dff735e29c8d899"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/gameConfig-BjwVTNPh-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-20261228.js",
+      "archivePath": "assets/gameConfig-BjwVTNPh-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-20261228.js",
+      "sha": "8fc994cd8cb35972634e5714fe2f51bfd6a61cda99ca1859d5da2251a6e29bff"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-20261228.js",
+      "archivePath": "assets/Grade6Pilot-DH9AuWfn-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-20261228.js",
+      "sha": "dc7732bbdd0d5d8971e4739cacc93c35dde86f766299b05937774874f8180b63"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/index-CZAOZNTY-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-20261228.js",
+      "archivePath": "assets/index-CZAOZNTY-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-20261228.js",
+      "sha": "3c54103de6ffdb8b1020f60fe74b31c154657bd630076cd7f5fb0892daa20033"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Login-JQmRx0rr-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-20261228.js",
+      "archivePath": "assets/Login-JQmRx0rr-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-20261228.js",
+      "sha": "29e39ed00c9775a894f2fe1447a8c774b73036f1cd2e8b50d8567440ec886d5f"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-20261228.js",
+      "archivePath": "assets/own-student-appearance-76Qr5k6u-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-20261228.js",
+      "sha": "141eae902a4efb261b60be05f2424ccdee9f279e065d6a1023c56168c8698a56"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-20261228.js",
+      "archivePath": "assets/PilotQaSummon-CMOz_P9U-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-20261228.js",
+      "sha": "66905de9124c837b3852118645b911e0f6f32ac5d89881b768e7be248768fb1a"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-20261228.js",
+      "archivePath": "assets/PilotStudentFriendlyRoom-Dsev3qWj-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-20261228.js",
+      "sha": "6cb79e783638359dd861c023ca409789bc830eb8f7921f5f16e4013b6b7dcb85"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-20261228.js",
+      "archivePath": "assets/ProfileScene-DhUtHmJi-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-20261228.js",
+      "sha": "3b022e30c9fe6f654f5f020740ba9f00e8f66d771f5c01cf865abd86f5aee4f6"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/student-nickname-review-gatepoll-f447af740f2c.js",
+      "archivePath": "assets/student-nickname-review-gatepoll-f447af740f2c.js",
+      "sha": "f447af740f2c9b4ae3898003f8f5e81a2d40ff955e86d0557ac30d3c87a7fc4c"
+    },
+    {
+      "publicPath": "/mojing-pilot/index.html",
+      "archivePath": "index.html",
+      "sha": "63d4375e17eedaf6d91f5308e63f3c4b28bb439714d57caea44c8c1d15544240"
+    }
+  ]
+}

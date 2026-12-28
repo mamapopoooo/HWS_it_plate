@@ -713,3 +713,12 @@ Public-only ZIP SHA fb649c763dc45838400410e4667f7037a7942fec1da58370209fed4fcb25
 | arcade-home-button-layout-r1 | 2026-12-28 16:23 Beijing | Six home menu actions use uniform pixel rectangles and logical order, two columns in landscape; short viewport scroll; existing ranking unique control returns to original in-game position; cloud save/fullscreen/gameplay unchanged. | Native Edge39/39, four viewport configurations with zero missing assets or JS/CSP errors; server9/9 and external9/9; no restart. | 242c878edaad15465ee14f654d4e2ab29a2c72af7027b724d0ee8552e79440bd |
 
 Public-only ZIP SHA 5f0808f345976650cfc8163a44804fb749f11cac7125ce3e890ca19f69074f1e; 1 public static files. No private backend, configuration, credentials, student data, or test artifacts.
+
+
+## 2026-12-28: plaza-gate-poll-backoff-v2 (formal; batch 108)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| plaza-gate-poll-backoff-v2 | 2026-12-28 16:29 Beijing | Stop rapid denied plaza polling only after verified classroom/review restriction or nickname flow; 8-second permission check and foreground-only resume; keep session, position, chat draft; genuine 401 signs out, unknown/network failures not mistaken for classroom pause. | Actual Edge36/36, 195 requests, two independent sessions, real classroom 503 with authority false, actual individual403, reopen and chat/movement/nickname/401/exit, 9 seconds no rapid requests; student friendly entry checked, not full match or classroom/device load. Server21/21; independent external 21/21; no restart. | 09d1ca785e239587288b7eed48c5f2fa65616ca4e0af084de7164f3fa2961caf |
+
+Public-only ZIP SHA 0ac560b3f5dbe7c1084b7e8e7b8cd20f7d87eb3b7c519eceff2f5338b77bb6e3; 11 public static files. No private configuration, credentials, data or test artifacts.
