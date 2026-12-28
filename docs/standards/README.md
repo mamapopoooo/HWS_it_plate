@@ -13,6 +13,8 @@
 |灵兽独立动作203项制作队列|v1 / 2026-12-28|[combat-art/work-queue-v1/README.md](combat-art/work-queue-v1/README.md)|八卦11项、万灵192项，已有31独立原画保留；待真实制作|
 |学习平台、交互实验、学习单和复习生产|v1 / 2026-12-28|[learning-platform/README.md](learning-platform/README.md)|规范已形成；课程只认核实来源，当前业务参数按版本维护，真实课堂验收另列|
 
+|统一弹窗、对话框及覆盖层|v1 / 2026-12-28|[modal-dialog.md](modal-dialog.md)|视口居中、窄屏/键盘、焦点、退出和五视口真实回归必须遵守|
+
 ## Agent 开工前
 1. 先读取本页和对应规范；核对当前正式版本的 manifest/rigVersion。
 2. 复用已验收合同、基础模型、动作、锚点、资源注册和购买接口；不得自行替换原画或改动基座。
