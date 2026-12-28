@@ -812,3 +812,12 @@ Public-only ZIP SHA cc1103ba924e4bc9da2f2ba1f8f200b8e4794abadcb8020f39d9f4b57799
 | class-review-ui-v1-20261228 | 2026-12-28 23:10 | Class review public management/student UI. Fresh append independent, old pending/expired excluded, objective and subjective goals, dual tabs and teacher manual control; default no active plans. | HTTP18/18, independent23/23, service UID13/13, strict Edge35/35, local16/16 and public23/23. Initial Nginx validation failure safely rolled back; R2 isolated and actual preflight successful, current records intact. | 2413ad80c431290ee23212dd1622b9365cb89a84b9167916146f00b9b9a02415 |
 
 Public-only ZIP SHA 368a6c91e9c16488bcb992931dcda2ac5fea32fbc8a29a237edf5b49f14006aa; 5 static files. No actual class list, student records, answer/keyword banks, private backend, protected configuration, credentials or synthetic fixtures.
+
+
+## 2026-12-28: fourth-bagua-v1-20261228 (formal; batch 119)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| fourth-bagua-v1-20261228 | 2026-12-28 23:43 | Huashe wave + Diting heal original animation and isolated effect; 42 clips with previous40 unchanged. | Edge153, previous public pins11, local52, independent public27 all pass; no restart. | b72ea43a4cb82ee13a59935d3031cddef6bfcfc036fe6eddc8506efc6b7a9c37 |
+
+Public-only ZIP SHA 11695a34c0807d9ab66ab00d3e5b6196862963e0f22cfa6a7972d619df7ea8b7; 14 static files. No private backend, configuration, credentials, roster, answer banks, or data.

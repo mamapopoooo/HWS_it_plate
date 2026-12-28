@@ -1,0 +1,79 @@
+{
+  "version": "fourth-bagua-v1-20261228",
+  "publishedBeijing": "2026-12-28 23:43",
+  "scope": "Original Huashe wave and Diting heal: separate 4-frame action and independent effect, 42 authored clips, old40 unchanged, Rank/Class/PVE rules unchanged.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-fourth-bagua-v1-20261228.js",
+      "archivePath": "public/assets/friendly-room-display-Bd0QkMx3-fourth-bagua-v1-20261228.js",
+      "sha": "9db4a875e420eec0c09ac1b7d771222036f02feef66bd36f9e5d3779aa33691b"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/gameConfig-BjwVTNPh-fourth-bagua-v1-20261228.js",
+      "archivePath": "public/assets/gameConfig-BjwVTNPh-fourth-bagua-v1-20261228.js",
+      "sha": "72187816b7bf99b9a584f0c99a60d9652698ced4ccb968a9a6df771773dd0389"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-fourth-bagua-v1-20261228.js",
+      "archivePath": "public/assets/Grade6Pilot-DH9AuWfn-fourth-bagua-v1-20261228.js",
+      "sha": "1315477e763e53787e8bc91387ff21615070392f9809bed7389233b9f675b186"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/index-CZAOZNTY-fourth-bagua-v1-20261228.js",
+      "archivePath": "public/assets/index-CZAOZNTY-fourth-bagua-v1-20261228.js",
+      "sha": "0b56de23fa098c4568480dfc2d03a30fe9bfed727dcf602fd6c6cac290e6db65"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Login-JQmRx0rr-fourth-bagua-v1-20261228.js",
+      "archivePath": "public/assets/Login-JQmRx0rr-fourth-bagua-v1-20261228.js",
+      "sha": "98f977601d626dc7c21c84797b3186b3a4c45654605ed1fb369e6cbc242b1c85"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-fourth-bagua-v1-20261228.js",
+      "archivePath": "public/assets/own-student-appearance-76Qr5k6u-fourth-bagua-v1-20261228.js",
+      "sha": "28ab4efd9acda0378ec83e575c70a69f41a011afa936a25797169a812108cd83"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-fourth-bagua-v1-20261228.js",
+      "archivePath": "public/assets/PilotQaSummon-CMOz_P9U-fourth-bagua-v1-20261228.js",
+      "sha": "6ba8f7271d22c573bc69c58065aa09d9e28ec0c77a3dbf68c3f6f31abcaecef3"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-fourth-bagua-v1-20261228.js",
+      "archivePath": "public/assets/PilotStudentFriendlyRoom-Dsev3qWj-fourth-bagua-v1-20261228.js",
+      "sha": "4639e04628b5a311d9ef94e1457a508f673c3f7d00d722c818861501ed7f7b08"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-fourth-bagua-v1-20261228.js",
+      "archivePath": "public/assets/ProfileScene-DhUtHmJi-fourth-bagua-v1-20261228.js",
+      "sha": "f7bfc8e2e8cfd1ac8f13a9e3f63177544af17a5d213a95f7852760188df4831a"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/huashe/wave-4-3f9d00d6d508.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/huashe/wave-4-3f9d00d6d508.webp",
+      "sha": "3f9d00d6d5086895573b146e693a99574a822cbbea84507776f39852c8b6d041"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/huashe/wave-vfx-4-433c692c207f.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/huashe/wave-vfx-4-433c692c207f.webp",
+      "sha": "433c692c207fa66c433932a6337d3c7473fb4e1856c6d4998de7c6597b101f3e"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/diting/heal-4-ef6563a8666e.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/diting/heal-4-ef6563a8666e.webp",
+      "sha": "ef6563a8666e7f53782c02572b3f74a6c3480e1e1f75e57cc8e361ac5b384942"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/diting/heal-vfx-4-3fc30ea7882a.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/diting/heal-vfx-4-3fc30ea7882a.webp",
+      "sha": "3fc30ea7882ac9230e5626372f6c36d6f23e9aba4ed01d643352ad447b74eab4"
+    },
+    {
+      "publicPath": "/mojing-pilot/index.html",
+      "archivePath": "public/index.html",
+      "sha": "df527573be3ad5a723aabca8674c3794ded739ff314a5b90bfd660d7613a1bbb"
+    }
+  ],
+  "archiveSHA256": "11695a34c0807d9ab66ab00d3e5b6196862963e0f22cfa6a7972d619df7ea8b7",
+  "validation": "Actual native Edge153/153, prior PVE/Class pins11/11, local HTTPS52/52, independent public27/27; no restart."
+}
