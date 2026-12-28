@@ -623,3 +623,12 @@ Public-only ZIP SHA dc2f5836aaf64200bde72da88ed3c0f8ae083ea4b7b63947f45ba5a39938
 | yunjing-wardrobe-front-gait-r4 | 2026-12-28 14:11 Beijing | Two existing generic student outfits front walk fixed: hanfu_f real alternating support four phases; graduate_f preserves first two frames and reconstructs opposite phases. Graduate renderer-compatible only, not a newly opened SKU. Other orientations, costumes, teacher private art and game rules retained. | Actual Edge64/64 dual window, ten outfits forty directions 120 frames, 83 resources with no errors; formal server30/30 and external30/30; no service restart. | bbc5c6551da6b24e5bbfff438587464135e387f8d7484a2fe96a03c4ab16b72f |
 
 Public-only ZIP SHA fe3fdccc3ba0d7ad0a42ff5a8b8c28a318ba92834cb8eb7941f1bbfb6971b0f1; 13 public files, 2 generic student WebP assets. No teacher private artwork, private configuration, answer data, or credentials.
+
+
+## 2026-12-28: Teacher initial-password recovery and batch operations (formal; batch 98)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| teacher-initial-reset-batch-v2 | 2026-12-28 14:44 Beijing | Teacher-approved reset to school initial password, clear lock and forced new password, authorized campus browser-bound temporary flow. Teacher bulk approve, reset and clear lock; explicit selection and confirmation; idempotency per selected account. Student UI polls lock status and explains reapplication. Existing roles, identity, nickname, learning and economy remain. | Actual Edge/HTTPS57/57 isolated; official server16/16 and public16/16; private verifier checked internally, one student service restart; early startup transient 502 recovered, three root pages completed separately. No real student password reset. | cdee6ee9ed56a00fe548b1f73fd4db6eeccae7d55326cc24b02c570b485f8c37 |
+
+Public-only ZIP SHA d1ae2f9ecd238b5caa27a2789dd068697c901256eb3dbbd287b5b15408ca88a4; six public UI files. No password, verifier, private backend, Nginx config, credentials, real accounts or data included.

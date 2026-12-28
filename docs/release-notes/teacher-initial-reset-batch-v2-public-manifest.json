@@ -1,0 +1,37 @@
+{
+  "version": "teacher-initial-reset-batch-v2",
+  "publishedBeijing": "2026-12-28 14:44",
+  "scope": "Teacher-approved reset to school initial password, clear lock and forced new password, authorized campus browser-bound temporary flow. Teacher bulk approve, reset and clear lock; explicit selection and confirmation; idempotency per selected account. Student UI polls lock status and explains reapplication. Existing roles, identity, nickname, learning and economy remain.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/assets/teacher-account-admin-friendly-initial-batch-20261228.js",
+      "archivePath": "yunjing/assets/teacher-account-admin-friendly-initial-batch-20261228.js",
+      "sha": "9c166557b742fa11522ac73090b56f0458b425005351a1ae253cb7022ff50b57"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/teacher-account-admin-initial-batch-20261228.js",
+      "archivePath": "yunjing/assets/teacher-account-admin-initial-batch-20261228.js",
+      "sha": "3803a0d30dabeb55dcc1389145e556070f032ec130e7872e834735c54b3f95b3"
+    },
+    {
+      "publicPath": "/mojing-pilot/teacher-account-admin-25fdc702fee1.html",
+      "archivePath": "yunjing/teacher-account-admin-25fdc702fee1.html",
+      "sha": "9d64581be2d4b6101bf709702c155b549e16603612ee76df3b2c801640a9e07c"
+    },
+    {
+      "publicPath": "/mojing-pilot/teacher-friendly-window-36730478405f.html",
+      "archivePath": "yunjing/teacher-friendly-window-36730478405f.html",
+      "sha": "078c300b05b80d66513bc9794b32827f704273e81ec2bb3b0158028c6312ac34"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/student-initial-reset-status-20261228.js",
+      "archivePath": "yunjing/assets/student-initial-reset-status-20261228.js",
+      "sha": "acda6993565694a3b313dea8e83fae7cb84f0b0a979593ddc45bea45b01d369e"
+    },
+    {
+      "publicPath": "/mojing-pilot/index.html",
+      "archivePath": "yunjing/index.html",
+      "sha": "fb8d67d1645861d4bae5fc0d729597cc132e91317ba7e4bd4067479033a289a8"
+    }
+  ]
+}
