@@ -1,0 +1,17 @@
+{
+  "version": "review-unit-80-reward-r1",
+  "publishedBeijing": "2026-12-28 16:56",
+  "scope": "Award five stones once per unit only after 8/10 correct, allow retries even after overall qualification for unpaid subthreshold units, preserve actual historical awards and defer below-threshold unpaid historical outbox until qualification; no clawback. Existing random groups and global 100/80 gate unchanged.",
+  "public": [
+    {
+      "publicPath": "/assets/js/review-units-workbench-80-20261228-f6a9a9a946fa.js",
+      "archivePath": "assets/js/review-units-workbench-80-20261228-f6a9a9a946fa.js",
+      "sha": "f6a9a9a946fa79cad211c2f71285889bd20ea1300506f327d99b7e4becc43dfb"
+    },
+    {
+      "publicPath": "/resources.html",
+      "archivePath": "resources.html",
+      "sha": "ad2f4d7018563983d505139c0c8adf8487597833a3632f614dc5e2c278070914"
+    }
+  ]
+}

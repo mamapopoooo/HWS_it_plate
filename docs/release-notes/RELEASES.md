@@ -722,3 +722,12 @@ Public-only ZIP SHA 5f0808f345976650cfc8163a44804fb749f11cac7125ce3e890ca19f6907
 | plaza-gate-poll-backoff-v2 | 2026-12-28 16:29 Beijing | Stop rapid denied plaza polling only after verified classroom/review restriction or nickname flow; 8-second permission check and foreground-only resume; keep session, position, chat draft; genuine 401 signs out, unknown/network failures not mistaken for classroom pause. | Actual Edge36/36, 195 requests, two independent sessions, real classroom 503 with authority false, actual individual403, reopen and chat/movement/nickname/401/exit, 9 seconds no rapid requests; student friendly entry checked, not full match or classroom/device load. Server21/21; independent external 21/21; no restart. | 09d1ca785e239587288b7eed48c5f2fa65616ca4e0af084de7164f3fa2961caf |
 
 Public-only ZIP SHA 0ac560b3f5dbe7c1084b7e8e7b8cd20f7d87eb3b7c519eceff2f5338b77bb6e3; 11 public static files. No private configuration, credentials, data or test artifacts.
+
+
+## 2026-12-28: review-unit-80-reward-r1 (formal; batch 109)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| review-unit-80-reward-r1 | 2026-12-28 16:56 Beijing | Award five stones once per unit only after 8/10 correct, allow retries even after overall qualification for unpaid subthreshold units, preserve actual historical awards and defer below-threshold unpaid historical outbox until qualification; no clawback. Existing random groups and global 100/80 gate unchanged. | SQLite27/27, real question bank362/362, Edge31/31, historical real HTTP8/8; three private SQLite online backups, explicitly approved one student service restart, ACTIVE_OK and required source pins/authorization probes; independent external 13/13. | c4ed706e1107e5cd34ee46c20de6a160163c7020674a100a964e89a657263f77 |
+
+Public-only ZIP SHA df7fa73397dff26d60f2a3b8b42ca929b9719ad5abc547a61db6cec393709765; two UI files. No authority backend, question bank, credentials, actual student data, or test artifacts in archive.
