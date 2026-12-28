@@ -1,0 +1,101 @@
+{
+  "version": "mojing-nickname-visible-12-r1",
+  "publishedBeijing": "2026-12-28 13:13",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/arcade/index.html",
+      "archivePath": "game/arcade/index.html",
+      "sha": "84c77091deb17af4b01e9a1fa834d681bde3c6ae48fa7373fcc1bdb97d5a9878"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-mojing-canonical-click-shop-gait-r1-nickname-v1-20261228.js",
+      "archivePath": "game/assets/friendly-room-display-Bd0QkMx3-mojing-canonical-click-shop-gait-r1-nickname-v1-20261228.js",
+      "sha": "7ae0af0cc00b4d88bbac77684191a53172bc5d6a60097fa0459cca49d63a6db0"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/gameConfig-BjwVTNPh-mojing-canonical-click-shop-gait-r1-nickname-v1-20261228.js",
+      "archivePath": "game/assets/gameConfig-BjwVTNPh-mojing-canonical-click-shop-gait-r1-nickname-v1-20261228.js",
+      "sha": "30819dfad505769ce2b2c2a7d38a2af6dccd41c1db7fb9578ec07baec79f863f"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-mojing-canonical-click-shop-gait-r1-nickname-v1-20261228.js",
+      "archivePath": "game/assets/Grade6Pilot-DH9AuWfn-mojing-canonical-click-shop-gait-r1-nickname-v1-20261228.js",
+      "sha": "9f8d2d63685276c8b1395f415da8307f58dff9a3c3b7c049f064d1cf68447a6f"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/index-CZAOZNTY-mojing-canonical-click-shop-gait-r1-nickname-v1-20261228.js",
+      "archivePath": "game/assets/index-CZAOZNTY-mojing-canonical-click-shop-gait-r1-nickname-v1-20261228.js",
+      "sha": "24dc9369d29854186c2582e5759e1254e02e1f7031f506db85b12da6ea3b03a2"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Login-JQmRx0rr-mojing-canonical-click-shop-gait-r1-nickname-v1-20261228.js",
+      "archivePath": "game/assets/Login-JQmRx0rr-mojing-canonical-click-shop-gait-r1-nickname-v1-20261228.js",
+      "sha": "f0748a246ca0e195f3392a67db749424cb1f678c36ee077e2331f2acfcc5ffe3"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-mojing-canonical-click-shop-gait-r1-nickname-v1-20261228.js",
+      "archivePath": "game/assets/own-student-appearance-76Qr5k6u-mojing-canonical-click-shop-gait-r1-nickname-v1-20261228.js",
+      "sha": "8c154cb3406db1e5afa00b83b8984179e12e0876cfe9514151ad1d8eb4e72fc5"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-mojing-canonical-click-shop-gait-r1-nickname-v1-20261228.js",
+      "archivePath": "game/assets/PilotQaSummon-CMOz_P9U-mojing-canonical-click-shop-gait-r1-nickname-v1-20261228.js",
+      "sha": "cfbc65fa0b734ff51e679911f74e4277b9b36bd3de9181178f2295957af1683b"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-mojing-canonical-click-shop-gait-r1-nickname-v1-20261228.js",
+      "archivePath": "game/assets/PilotStudentFriendlyRoom-Dsev3qWj-mojing-canonical-click-shop-gait-r1-nickname-v1-20261228.js",
+      "sha": "513ce60c6d5595a30fcb948ede352a29b48d82d09dd25a849787df1935f05753"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-mojing-canonical-click-shop-gait-r1-nickname-v1-20261228.js",
+      "archivePath": "game/assets/ProfileScene-DhUtHmJi-mojing-canonical-click-shop-gait-r1-nickname-v1-20261228.js",
+      "sha": "3d2a699a4ec45002bd16d023758d0b48f361765d9fe837158b855fc328c1b20b"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/student-nickname-policy-556e757efe6d.js",
+      "archivePath": "game/assets/student-nickname-policy-556e757efe6d.js",
+      "sha": "556e757efe6d0433700805270995da307b3964c314f2c2d1a7184c2b9227c5ee"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/student-nickname-review-0a26ac7c04eb.css",
+      "archivePath": "game/assets/student-nickname-review-0a26ac7c04eb.css",
+      "sha": "0a26ac7c04ebfc304316323604b730715de51c79c9f705d254b63e0f3853295d"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/student-nickname-review-6e6387013bf2.js",
+      "archivePath": "game/assets/student-nickname-review-6e6387013bf2.js",
+      "sha": "6e6387013bf26e68518928c56f4fd8dabe2c6a8755b598b7413aa64c6d2dee93"
+    },
+    {
+      "publicPath": "/mojing-pilot/index.html",
+      "archivePath": "game/index.html",
+      "sha": "3ddaef9280dd0865b52cab4bce68fc326714dc097cb470ce1dff1dccfc588a51"
+    },
+    {
+      "publicPath": "/mojing/",
+      "archivePath": "learning/index.html",
+      "sha": "029ccb200f33cf5a99693f07c3c121d2aa35d4fd44f82ccb299fd8b87f383d5a"
+    }
+  ],
+  "rules": {
+    "visibleGraphemeMin": 1,
+    "visibleGraphemeMax": 12,
+    "allowVisiblePunctuationSymbolsEmoji": true,
+    "noWhitespaceOrInvisibleAbuse": true,
+    "existingModerationRetained": true,
+    "oneTimeExplicitStudentLoginConfirmation": true,
+    "validKeepExactOriginal": true,
+    "existingSessionsNotForced": true,
+    "teacherForcedRenamePreserved": true,
+    "guestHistoricalIdentityRetained": true
+  },
+  "checks": {
+    "actualEdgeAndHTTPS": 51,
+    "achievementRegression": 45,
+    "formalHttp": 25,
+    "externalHttp": 25
+  },
+  "studentServiceRestartedOnce": true,
+  "privateBackendConfigDatabasesExcluded": true
+}
