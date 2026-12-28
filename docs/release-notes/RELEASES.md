@@ -456,3 +456,11 @@ Public-only ZIP SHA72de90eb01b4f436d94cb8cf4af629d9d0a703a37711290def2dddedd9c8d
 | Magic V41 sustain R1 | 2026-12-28 00:05 Beijing | Four careers start with zero regeneration and lifesteal; true enemy-HP leech talent at level 8+, raw ranks 8/16/24%, soft cap10% then half, hard cap25%, heal at most4% max HP/rolling second, no shield or overkill/boss damage healing. Endless max-active pool boosts damage/evasion/leech; dodge cap40%. | Actual controlled Native Edge42/42 four careers and shields, stress/save10/10, robot placement12/12; source ON differs only enabled switch from verified OFF, 37 exact edits reverse, 66 scripts, 398 authored references; public10/10. Receipt df3c1d85faa951b9d583b39805acee704829e7c2aba246511652ce6d2a9627be; root ea44949763cf222a1985c01772d3cb14c977074cb48a4b9b4cde47a8c74f0fa7. | 60353b945d1e53c25d59367ae5a32cc3326c795de1207b62fbc92867bcbe76ed |
 
 Public-only ZIP SHAc1e4128960f62fd1a7e9732987f06b0763335a233dadb343077932ecb47ec28b; original DBs, leaderboard counts and permissions unchanged. Long natural gameplay/mobile physical balance pending.
+
+## 2026-12-28: Ink teacher authority, login continuity, direct reset and moderation (formal; batch 78)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| Ink teacher authority and moderation R1 | 2026-12-28 09:21 Beijing | Teacher manual control takes priority over temporary review rules; fixed review independently resumed with automatic gate off. Valid sessions retain identity on game denial. Teacher unlock and direct temporary password; password verifier only, no reusable cleartext. Server-side nickname/chat moderation, teacher-managed lexicon and public message review; forced rename without password or asset loss. | Combined isolated Edge/HTTPS 180 checks (overlap); live exact-source preflight 28 targets, public16/16 and anonymous4/4; student service restarted once. Formal public root 8a73094a3de76e2e0eef5f5f829128a843215fea2e18a1437feab3fc0a9dce64. | 16c30fe76a65e4cb2279a315f2526d23e892ca86fa9990b882f6d531a39acd97 |
+
+Public-only successor ZIP SHA 728d111e3ce6998291d56699257848fc001360bde00fa6b912f3f906855494f6; private backend, configuration, databases, moderation reports and credentials excluded. Current classroom manual mode preserved; no claim of post-release physical full-class interaction.

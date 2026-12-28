@@ -1,0 +1,93 @@
+{
+  "version": "ink-teacher-authority-moderation-r1",
+  "publishedBeijing": "2026-12-28 09:21",
+  "public": [
+    {
+      "path": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-teacher-override-v1-20261228.js",
+      "sha": "bd7883082a705490994576341b6dc0c62d7dbf0fbdaf1b4fc3b0271ba2a0791c",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/gameConfig-BjwVTNPh-teacher-override-v1-20261228.js",
+      "sha": "50cafb4c60fcbe968c8f3fccaf42dbc8f46a6ff7b96a3bc79140ba49de25acb0",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-teacher-override-v1-20261228.js",
+      "sha": "01e8dd1e708b5d318802da9cf14ecf3f1ac4c57b161d23378a986a226d64261a",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/index-CZAOZNTY-teacher-override-v1-20261228.js",
+      "sha": "8fe09b1c9b9ab804d5ef1e51b05e97b56cf4bba65cb54c00e12963efa49e7925",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/Login-JQmRx0rr-teacher-override-v1-20261228.js",
+      "sha": "af6f60f86c995711f52fe421d05621f6bc3f8bb0a0214444a73ae691a979f0bf",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-teacher-override-v1-20261228.js",
+      "sha": "f3b0eadb6a6db09b627c8f0d8dfb97c28b3467ebb7e2341be074744930044d40",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-teacher-override-v1-20261228.js",
+      "sha": "b4f9c695f45a6656513dfbf4d9869047e8090a274a77f1b164eb708122012423",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-teacher-override-v1-20261228.js",
+      "sha": "9b929be15713d27473cc21770dddb7d4e5b6c0b157b94d822c8a56df54f139c5",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-teacher-override-v1-20261228.js",
+      "sha": "000160e8460d3cfeb8426edaf1ffca5a17bdb0387f1f314980cddd09e4f12a36",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/student-rename-moderation-20261228.js",
+      "sha": "fd7949c4cbaaef459d7679e8675fb0782ef836db5c7b4a56ff9f52e45d0ad74f",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/teacher-account-admin-direct-password-20261228.js",
+      "sha": "e06f18a978a96e86b3fd66ad0ecf768a04eed9f9b3b96b05dd2a115f27e60596",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/teacher-account-admin-friendly-direct-password-20261228.js",
+      "sha": "c19543e76b0c1bad17205992426b4f702713745f986def035a5234e968759ea4",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/teacher-friendly-main-merged-20261228.js",
+      "sha": "50ef04e0c7122c9acd4bcbf1b1bd0c3599ec1fc67acf16b648bffb61bdf852d9",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/index.html",
+      "sha": "8a73094a3de76e2e0eef5f5f829128a843215fea2e18a1437feab3fc0a9dce64",
+      "group": "updated"
+    },
+    {
+      "path": "/mojing-pilot/teacher-account-admin-25fdc702fee1.html",
+      "sha": "527daba75eaabb3e14379c01c48e8217b80383046f3f84bcd37eecde72048a51",
+      "group": "updated"
+    },
+    {
+      "path": "/mojing-pilot/teacher-friendly-window-36730478405f.html",
+      "sha": "c3afaa343b0549cea8f001929bcfcae2d380757fdc2081d1a3fc409a942fa6f6",
+      "group": "updated"
+    }
+  ],
+  "root": "8a73094a3de76e2e0eef5f5f829128a843215fea2e18a1437feab3fc0a9dce64",
+  "checks": {
+    "isolatedCombined": 180,
+    "publicExactSHA": 16,
+    "anonymousProtection": 4
+  },
+  "privateBackendExcluded": true
+}
