@@ -632,3 +632,12 @@ Public-only ZIP SHA fe3fdccc3ba0d7ad0a42ff5a8b8c28a318ba92834cb8eb7941f1bbfb6971
 | teacher-initial-reset-batch-v2 | 2026-12-28 14:44 Beijing | Teacher-approved reset to school initial password, clear lock and forced new password, authorized campus browser-bound temporary flow. Teacher bulk approve, reset and clear lock; explicit selection and confirmation; idempotency per selected account. Student UI polls lock status and explains reapplication. Existing roles, identity, nickname, learning and economy remain. | Actual Edge/HTTPS57/57 isolated; official server16/16 and public16/16; private verifier checked internally, one student service restart; early startup transient 502 recovered, three root pages completed separately. No real student password reset. | cdee6ee9ed56a00fe548b1f73fd4db6eeccae7d55326cc24b02c570b485f8c37 |
 
 Public-only ZIP SHA d1ae2f9ecd238b5caa27a2789dd068697c901256eb3dbbd287b5b15408ca88a4; six public UI files. No password, verifier, private backend, Nginx config, credentials, real accounts or data included.
+
+
+## 2026-12-28: Magic three cloud save slots (formal; batch 99)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| arcade-cloud-save-v1 | 2026-12-28 15:20 Beijing | Authenticated cloud save three slots shared by normal and endless mode; restore across devices, optimistic revision, explicit overwrite, reconnect retry and no score award from saves. Existing guest play preserved; old local saves not overwritten, no automatic import. | Native Edge35/35 including complex real combat snapshot, cross-device and SQLite reopen; official ACTIVE_OK, both public entry hashes checked by server, anonymous slots denied and wrong method405; one successful restart. Initial Nginx syntax failed pre-exposure, rolled back without restart; corrected dedicated upload header. Separate Windows external parallel probe timed out; formal endpoint confirmed. | 3454294bb5e02945aaa04db487f23b04a515a2f6613c9f382a8eb326db3bd10a |
+
+Public-only ZIP SHA 52b9165bdd2fd360eed27951ffd8dfa026d594c7814baf8223eaf95cc3b7e194; one public UI file. No private server auth, cloud saves, student data, or configuration.

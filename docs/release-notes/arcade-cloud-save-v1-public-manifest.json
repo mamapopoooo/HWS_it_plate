@@ -1,0 +1,12 @@
+{
+  "version": "arcade-cloud-save-v1",
+  "publishedBeijing": "2026-12-28 15:20",
+  "scope": "Authenticated cloud save three slots shared by normal and endless mode; restore across devices, optimistic revision, explicit overwrite, reconnect retry and no score award from saves. Existing guest play preserved; old local saves not overwritten, no automatic import.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/arcade/index.html",
+      "archivePath": "arcade/index.html",
+      "sha": "756da7d66e677ab219d0afd86be7cbf48f45ef56cb9933826c199fb708c015b8"
+    }
+  ]
+}
