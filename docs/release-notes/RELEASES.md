@@ -547,3 +547,11 @@ Public-only ZIP SHA db448def1a1e4ce2099ca3e5ab733c1fc97166e4317fbcc0eadaa147ec66
 | mojing-worksheet-answer-version-r1 | 2026-12-28 12:44 Beijing | G6/G7 W01-W10 online page segments, full PDF, and Word downloads all point to the verified existing answer versions, 20 units /11 original answer documents. Historical and blank originals retained. | Actual Edge407/407, 117 read-only preflight, 91 source assets verified before and after, server117/117, external37/37. No backend or Nginx changes, no restart. Original learning-sheet documents and rendered document contents excluded from archive. | 6f5781a4600eaad7527e147b7e61dfab50b8f07db372b0d33e001f608c1e2c53 |
 
 Public-only ZIP SHA 38e532125587d83ce02cdc74fc742729b80a892c19e90f1da3e501ac856e92ea; 21 static code/UI files. No private configuration, database, student records, or document media.
+
+## 2026-12-28: Yunjing default student opposite side gait R1 (formal; batch 89)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| yunjing-default-opposite-gait-r1 | 2026-12-28 12:52 Beijing | Two new authored student atlas third frames for opposite-arm/leg contact; previous frames unchanged. Default male/female right and mirrored left only, no claimed update to other outfits/up/down/teacher. | Native Windows Edge30/30, all ten outfit 40 directions and 120 rendered cells (not new art), shop70/70 and portal43/43; 43 old public asset pins, server and external21/21, no restart. | 195ea600a836c34cf488b28e2dfe28340f8d2bb72a152ab6bd7d020a705a20aa |
+
+Public-only ZIP SHA 937f1f2d22d77faf08c16cbe484aabbaec48d4f2165f1b45e7fa4676604d9c6d; 13 public static files including the two generic student WebP assets. No teacher private art, account data or server config.
