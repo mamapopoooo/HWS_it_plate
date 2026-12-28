@@ -1,0 +1,27 @@
+{
+  "version": "yunjing-teacher-all-modal-center-r1",
+  "publishedBeijing": "2026-12-28 15:45",
+  "scope": "Explicit own viewport centering and safe-area bounds for named student forced-password, settings, gate/portal and teacher confirmation dialogs. Existing PVP/PVE pages, full-screen try-on, card animation, and anchored UI unchanged.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/assets/modal-centering-layout-e9f655358a4b.css",
+      "archivePath": "assets/modal-centering-layout-e9f655358a4b.css",
+      "sha": "e9f655358a4bbcacf1a7366a35d05dc98fc808f2a778ea73287baa3997a1e0d8"
+    },
+    {
+      "publicPath": "/mojing-pilot/index.html",
+      "archivePath": "index.html",
+      "sha": "eaf3d28c34c731fe909f54adaa260dbd62c741eb68de47a9746f7671ad7388d7"
+    },
+    {
+      "publicPath": "/mojing-pilot/teacher-account-admin-25fdc702fee1.html",
+      "archivePath": "teacher-account-admin-25fdc702fee1.html",
+      "sha": "65f1ff371e1fc8b92f88fb3f183761df2f299b0d60d41a544ccd66308fc07051"
+    },
+    {
+      "publicPath": "/mojing-pilot/teacher-friendly-window-36730478405f.html",
+      "archivePath": "teacher-friendly-window-36730478405f.html",
+      "sha": "9acab7e7fe1abc23859c45664da54fd501196b3666edd83778944ae86ca3bb66"
+    }
+  ]
+}

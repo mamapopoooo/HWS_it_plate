@@ -668,3 +668,12 @@ Public-only ZIP SHA 4ea470e2f9603f51764931def945b63c2a2b1159949609b3c76b01c079af
 | arcade-pause-ultimate-modal-center-r1 | 2026-12-28 15:39 Beijing | Pause and ultimate reward menus centered relative to viewport rather than map container. Preserve pause/resume/escape behavior, compulsory reward selection, nested cloud-save confirmation and continue. | Native Edge29+45=74, six viewport centered for both dialogs, actual nested cloud-save and resume tests; server8/8 and external8/8; no service restart. | 1451be568b9f6f929a046f3c6117d194456bf4e6c2bd66638aad715c751a5f15 |
 
 Public-only ZIP SHA f9975c14cb887ad56e591d70cc9079e4fb2fd2001d45e0b47e9b2149990592e3; one game HTML. No private save data, authority, or student records.
+
+
+## 2026-12-28: Yunjing and teacher modal centering audit (formal; batch 103)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| yunjing-teacher-all-modal-center-r1 | 2026-12-28 15:45 Beijing | Explicit own viewport centering and safe-area bounds for named student forced-password, settings, gate/portal and teacher confirmation dialogs. Existing PVP/PVE pages, full-screen try-on, card animation, and anchored UI unchanged. | Actual Edge92/92, 55 candidate viewport rectangles and corresponding 55 original A/B measurements; forced password and narrow gate overflow fixed; servers22/22 and independent external22/22; no restart. Other full-page or overlay classes audited against existing evidence, not re-played. | 8b58e58af66f4e4ac0485cd63ca87f383dc6e66dafb0d440c1f97d7c6aa1ab35 |
+
+Public-only ZIP SHA 7621db542021955233236835c76d588ac47ceede8ccf269dfa6751c00b2e00e7; four static UI files. No private configuration, credentials, student data or test artifacts.
