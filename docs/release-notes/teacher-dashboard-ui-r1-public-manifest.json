@@ -1,0 +1,29 @@
+{
+  "version": "teacher-dashboard-ui-r1",
+  "publishedBeijing": "2026-12-28 09:55",
+  "public": [
+    {
+      "path": "/mojing-pilot/teacher-friendly-window-36730478405f.html",
+      "sha": "75c6eaa563e23dcb8d04f94002127fcf1c0a6909c5d5c2e46502110c3bb31352",
+      "group": "updated"
+    },
+    {
+      "path": "/mojing-pilot/assets/teacher-dashboard-ui-20261228.css",
+      "sha": "2635f1767a55c14761e21ae50f83d7dbf33c630d61966ba4057d13d262a4cf55",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/teacher-friendly-main-dashboard-20261228.js",
+      "sha": "015d083a102a42dedbacd7138fe8bfbcb14c9d40ae9917719f8e9d7cb8c6ec00",
+      "group": "new"
+    }
+  ],
+  "teacherRoot": "75c6eaa563e23dcb8d04f94002127fcf1c0a6909c5d5c2e46502110c3bb31352",
+  "checks": {
+    "isolatedEdge": 103,
+    "publicExactSHA": 3,
+    "anonymousProtection": 2
+  },
+  "studentServiceRestarted": false,
+  "privateBackendExcluded": true
+}

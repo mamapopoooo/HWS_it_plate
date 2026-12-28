@@ -464,3 +464,19 @@ Public-only ZIP SHAc1e4128960f62fd1a7e9732987f06b0763335a233dadb343077932ecb47ec
 | Ink teacher authority and moderation R1 | 2026-12-28 09:21 Beijing | Teacher manual control takes priority over temporary review rules; fixed review independently resumed with automatic gate off. Valid sessions retain identity on game denial. Teacher unlock and direct temporary password; password verifier only, no reusable cleartext. Server-side nickname/chat moderation, teacher-managed lexicon and public message review; forced rename without password or asset loss. | Combined isolated Edge/HTTPS 180 checks (overlap); live exact-source preflight 28 targets, public16/16 and anonymous4/4; student service restarted once. Formal public root 8a73094a3de76e2e0eef5f5f829128a843215fea2e18a1437feab3fc0a9dce64. | 16c30fe76a65e4cb2279a315f2526d23e892ca86fa9990b882f6d531a39acd97 |
 
 Public-only successor ZIP SHA 728d111e3ce6998291d56699257848fc001360bde00fa6b912f3f906855494f6; private backend, configuration, databases, moderation reports and credentials excluded. Current classroom manual mode preserved; no claim of post-release physical full-class interaction.
+
+## 2026-12-28: School moderation vocabulary reviewed hot update (formal policy; batch 79)
+
+| Version | Date | Change | Validation |
+|---|---|---|---|
+| School lexicon R1-R3 | 2026-12-28 09:48–09:53 Beijing | Existing six rules retained; 573 curated bilingual additions, 52 teacher-specified name variants, and 309 reviewed short-video slang variants added. Total 940 enabled; policy revision 3. | Exact real matcher checks: 53 benign and 36 prohibited cases after all 940 rules combined. No service restart. Teacher edits retained. |
+
+Sources: [LDNOOBW contributors / Shutterstock, CC BY 4.0](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) commit 5faf2ba42d7b1c0977169ec3611df25a3c08eb13 (selected and adapted); [Xinhua](https://www.xinhuanet.com/politics/20251104/014e7ab57cde4765be377d99029fa388/c.html), [People's Daily education](https://edu.people.com.cn/n1/2026/0917/c367001-40800618.html), [platform announcement](https://xapp.southcn.com/node_27c664f088/c3d222285d.shtml). Actual private moderation vocabulary and reports intentionally excluded from public archive. No claim of exhaustive slang coverage.
+
+## 2026-12-28: Teacher dashboard five-section UI (formal; batch 80)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| Teacher dashboard UI R1 | 2026-12-28 09:55 Beijing | Classroom controls, student accounts, learning data, boards/games, moderation/feedback separated; responsive navigation, active states; dynamic vocabulary searchable and paginated 12/page. All existing capabilities retained. | Actual native Edge103/103 across 1440 and 390px and 1000+ synthetic lexicon rules; live public3/3, anonymous2/2, exact CSP; no backend or student-service restart. Teacher root 75c6eaa563e23dcb8d04f94002127fcf1c0a6909c5d5c2e46502110c3bb31352. | b83afe8498c04450281224810aae99c662c2bd74fad3fc376b28da762b78d8aa |
+
+Public-only ZIP SHA 55ff8c92288d896f5cd785adc12ebe7f2075d936cf1c5c0f434800f05c7c6484; no private records or backend included. Physical phone and post-release real teacher interaction not yet verified.
