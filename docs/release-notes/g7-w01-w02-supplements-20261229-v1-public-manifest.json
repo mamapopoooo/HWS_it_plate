@@ -1,0 +1,52 @@
+{
+  "version": "g7-w01-w02-supplements-20261229-v1",
+  "publishedBeijing": "2026-12-29 02:01",
+  "scope": "Two optional G7 worksheet-aligned simulated labs: IP/ping and URL/interface. Retain all 20 original grade-unit links; no records, rewards, question bank, or permissions changed.",
+  "public": [
+    {
+      "archivePath": "courseware.html",
+      "publicPath": "/mojing/courseware.html",
+      "sha": "a91e153aab72efb7f83d9f1c3752c97335a06b403a7c9e3e906ea7b7fce69e3a",
+      "bytes": 3115
+    },
+    {
+      "archivePath": "assets/css/g7-network-supplements-7dbe6cb608bc.css",
+      "publicPath": "/assets/css/g7-network-supplements-7dbe6cb608bc.css",
+      "sha": "7dbe6cb608bcfc2cca135ce022cbf0417a79bf3612617332c162c51980688bdc",
+      "bytes": 4181
+    },
+    {
+      "archivePath": "assets/js/current-course-catalog-supplements-fb3bc8ecda25.js",
+      "publicPath": "/assets/js/current-course-catalog-supplements-fb3bc8ecda25.js",
+      "sha": "fb3bc8ecda25801711e52d2b41b3f19be2922bf0a01fd709bdc2bf02a472e151",
+      "bytes": 2364
+    },
+    {
+      "archivePath": "assets/js/g7-network-supplements-dd8968bd5fe5.js",
+      "publicPath": "/assets/js/g7-network-supplements-dd8968bd5fe5.js",
+      "sha": "dd8968bd5fe58db5761b7c5d92d5f0884ac992f304854111656fac6e951dd820",
+      "bytes": 11611
+    },
+    {
+      "archivePath": "mojing/g7/w01/network-lab.html",
+      "publicPath": "/mojing/g7/w01/network-lab.html",
+      "sha": "e07031db082619da9913eb106e394698faa33f358c09d73f3409f754585492ec",
+      "bytes": 1364
+    },
+    {
+      "archivePath": "mojing/g7/w02/web-lab.html",
+      "publicPath": "/mojing/g7/w02/web-lab.html",
+      "sha": "64becaffa6706aca84566fa16aea4e74dd4d5da31b736819d3004dd7cf54cb90",
+      "bytes": 1373
+    }
+  ],
+  "archiveSHA256": "4f7a24606a009754764ae60888899d40c6c0109442aac9f72ebd031100d9294c",
+  "validation": {
+    "nativeEdge": 46,
+    "externalHTTPS": 17,
+    "externalReceiptSHA256": "3ec6a887f04f878ff319a2760a0b37ecf5741129b2a37649013774cb4e98e8c8",
+    "applicationRestart": false
+  },
+  "rollback": "Restore prior catalog and remove only newly added exact routes if necessary. Preserve old course assets. No data migrations.",
+  "excluded": "Private worksheets, full answer banks, student data, credentials, protected configuration, fixtures and administrative code."
+}
