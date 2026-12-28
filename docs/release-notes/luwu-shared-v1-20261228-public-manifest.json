@@ -1,0 +1,77 @@
+{
+  "version": "luwu-shared-v1-20261228",
+  "publishedBeijing": "2026-12-28 21:05",
+  "scope": "First genuinely shared PVP/PVE LuWu hit action and target VFX, one shared immutable asset source, optional victory-scroll delay for visible animation; original grade access, story, settlement and rewards unchanged.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-luwu-shared-v1-20261228.js",
+      "archivePath": "mojing-pilot/assets/friendly-room-display-Bd0QkMx3-luwu-shared-v1-20261228.js",
+      "sha": "082d5a831ff27ef9e0472d4d7ae9ff272d30d411dd1855983eaa0725f2794ecc"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/gameConfig-BjwVTNPh-luwu-shared-v1-20261228.js",
+      "archivePath": "mojing-pilot/assets/gameConfig-BjwVTNPh-luwu-shared-v1-20261228.js",
+      "sha": "25986faa2eb3c2902958959c3ffea8b1acf6f2a48b117a7b80e7f57ff218d8ef"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-luwu-shared-v1-20261228.js",
+      "archivePath": "mojing-pilot/assets/Grade6Pilot-DH9AuWfn-luwu-shared-v1-20261228.js",
+      "sha": "8aa327830053c2c117a97223e8174c5f21b6b15b545c359c8faae5b6bb05fefb"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/index-CZAOZNTY-luwu-shared-v1-20261228.js",
+      "archivePath": "mojing-pilot/assets/index-CZAOZNTY-luwu-shared-v1-20261228.js",
+      "sha": "4fdc5813b3511b769c56124e2eca1e82760a7f669d115829c8c315cd4863970d"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Login-JQmRx0rr-luwu-shared-v1-20261228.js",
+      "archivePath": "mojing-pilot/assets/Login-JQmRx0rr-luwu-shared-v1-20261228.js",
+      "sha": "0f74d3f7155d2a0859dc1e2547ce051888206ca6d88e73bea15b2ef7eeba51d7"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-luwu-shared-v1-20261228.js",
+      "archivePath": "mojing-pilot/assets/own-student-appearance-76Qr5k6u-luwu-shared-v1-20261228.js",
+      "sha": "eceb98c4e5a0ac528f7b17d4a9cfefc04075c9dc3bebcc57c05f8168c23e23d3"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-luwu-shared-v1-20261228.js",
+      "archivePath": "mojing-pilot/assets/PilotQaSummon-CMOz_P9U-luwu-shared-v1-20261228.js",
+      "sha": "722a3148e36e0f7e696aae5e2a8b7a12a78a723d23a9e5cffd46be86ba9d2f4b"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-luwu-shared-v1-20261228.js",
+      "archivePath": "mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-luwu-shared-v1-20261228.js",
+      "sha": "83402896c7c7b9ebd7c8371bab64e0fa16ab1a50e53eb2f82424ed164c1cfcf8"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-luwu-shared-v1-20261228.js",
+      "archivePath": "mojing-pilot/assets/ProfileScene-DhUtHmJi-luwu-shared-v1-20261228.js",
+      "sha": "955089e82da0959c9e6b26da7958509ae191da5318e8527f2e8f3a0a7917f783"
+    },
+    {
+      "publicPath": "/mojing-pilot/index.html",
+      "archivePath": "mojing-pilot/index.html",
+      "sha": "cb95031368948281abae8fcf5b6b19eedc99457c081d871dba1ae551f5639884"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/luwu/hit-4-edcceb28ecdc.webp",
+      "archivePath": "mojing-pilot/assets/pvp-authored-actions-v1/luwu/hit-4-edcceb28ecdc.webp",
+      "sha": "edcceb28ecdcdf50c2f0accd6fe6114451fc0c13d1a98e28b4b6a74e0be06a4d"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/luwu/hit-impact-b2b4ec7d5a87.webp",
+      "archivePath": "mojing-pilot/assets/pvp-authored-actions-v1/luwu/hit-impact-b2b4ec7d5a87.webp",
+      "sha": "b2b4ec7d5a87db249a131d63dbfe58f2cc0c62e9d94eb6d9213c61eb05a5ea22"
+    },
+    {
+      "publicPath": "/mojing-pilot/pve/index.html",
+      "archivePath": "mojing-pilot/pve/index.html",
+      "sha": "faae96d8d7fc993c2edab80c222de2a5f930f6a9ce4b8ed41376aa315b791544"
+    },
+    {
+      "publicPath": "/mojing-pilot/pve/story-luwu-hit-3fdee3afad92.js",
+      "archivePath": "mojing-pilot/pve/story-luwu-hit-3fdee3afad92.js",
+      "sha": "3fdee3afad9244456d67ba4048c13e1079dadaa0978e8e4f0a7e1eafce3f8333"
+    }
+  ]
+}

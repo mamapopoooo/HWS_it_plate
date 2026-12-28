@@ -1,0 +1,92 @@
+{
+  "version": "second-bagua-v1-20261228",
+  "publishedBeijing": "2026-12-28 21:31",
+  "scope": "Three authored combat skills Fuzhu ward/heal and Diting thorn plus bounded atlas LRU with active leases, 36 items/144 MiB decoded-pixel budget, concurrent2 and bounded retries; original gameplay and shared LuWu/PVE unchanged.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-second-bagua-v1-20261228.js",
+      "archivePath": "public/assets/friendly-room-display-Bd0QkMx3-second-bagua-v1-20261228.js",
+      "sha": "4afde4069a4f4230244d9bec930d8646799aa295419f9e2d7ad591982294d813"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/gameConfig-BjwVTNPh-second-bagua-v1-20261228.js",
+      "archivePath": "public/assets/gameConfig-BjwVTNPh-second-bagua-v1-20261228.js",
+      "sha": "c7f7cb8b84cfb356eea815fb7ff6bdf5a3706acf7eb30923b9557a6627083347"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-second-bagua-v1-20261228.js",
+      "archivePath": "public/assets/Grade6Pilot-DH9AuWfn-second-bagua-v1-20261228.js",
+      "sha": "3f4820116d11e6b11e8a1545c6ca747101e9e668b5940883555ac91189c43390"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/index-CZAOZNTY-second-bagua-v1-20261228.js",
+      "archivePath": "public/assets/index-CZAOZNTY-second-bagua-v1-20261228.js",
+      "sha": "fa79652215dc54cd5720761db3a382dce003c97f7451aa0c72f8174f38b45009"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Login-JQmRx0rr-second-bagua-v1-20261228.js",
+      "archivePath": "public/assets/Login-JQmRx0rr-second-bagua-v1-20261228.js",
+      "sha": "95a5b5a28115deae55dfdc2279b07aae49264dd790fb0d8bba21fa7b16d724cb"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-second-bagua-v1-20261228.js",
+      "archivePath": "public/assets/own-student-appearance-76Qr5k6u-second-bagua-v1-20261228.js",
+      "sha": "1a7f9b39e97d5f4aeeb3761be45f50fd5acce034395f5fbdb70067b48092d7f8"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-second-bagua-v1-20261228.js",
+      "archivePath": "public/assets/PilotQaSummon-CMOz_P9U-second-bagua-v1-20261228.js",
+      "sha": "38da77c3306548111b1a859e2b7f6ab8785a9ee60b589e49506d5a3a1cac4d43"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-second-bagua-v1-20261228.js",
+      "archivePath": "public/assets/PilotStudentFriendlyRoom-Dsev3qWj-second-bagua-v1-20261228.js",
+      "sha": "b34688f75cfdb01dd2231ccb52d53c9da7ff3dd9db7759d89b759de587a7305a"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-second-bagua-v1-20261228.js",
+      "archivePath": "public/assets/ProfileScene-DhUtHmJi-second-bagua-v1-20261228.js",
+      "sha": "5271d9889873238d039e5aef747c818d57594ee66001024b43acc5735eb970a2"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/authored-atlas-runtime-lru-cb21378cb7d1.js",
+      "archivePath": "public/assets/authored-atlas-runtime-lru-cb21378cb7d1.js",
+      "sha": "cb21378cb7d12d0beacdfc5a80ac91e4dcb212117fea43d207025d1447b9fe5f"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/fuzhu/ward-4-1fc081b3070a.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/fuzhu/ward-4-1fc081b3070a.webp",
+      "sha": "1fc081b3070ac48455445447e90568795a2e015fba916581a456656d99cae994"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/fuzhu/ward-target-vfx-4-ed4cf8799e9f.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/fuzhu/ward-target-vfx-4-ed4cf8799e9f.webp",
+      "sha": "ed4cf8799e9f6a798cf123f774f702f0a39571179b72bf2a6fc6d61bbfee43e8"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/fuzhu/heal-4-3455a1439ab4.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/fuzhu/heal-4-3455a1439ab4.webp",
+      "sha": "3455a1439ab46270f7b1abd7a959beb0c05207eec64be4079c81f509ae7dbc46"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/fuzhu/heal-target-vfx-4-be04b9325fbf.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/fuzhu/heal-target-vfx-4-be04b9325fbf.webp",
+      "sha": "be04b9325fbf88f392c38b21678d3de805bb2fece73e8f8e19825c3900d534a7"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/diting/thorn-4-d390b92e8455.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/diting/thorn-4-d390b92e8455.webp",
+      "sha": "d390b92e845533bb77bb6c32869878544fc20905d524edcc153e1ec9b03b4c91"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/diting/thorn-vfx-4-2864146f6c32.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/diting/thorn-vfx-4-2864146f6c32.webp",
+      "sha": "2864146f6c322902f8ab0772e6690c1c213b305165f4801774fa3f33835e8a1c"
+    },
+    {
+      "publicPath": "/mojing/yunjing/",
+      "archivePath": "public/index.html",
+      "sha": "5de9db5a267566959aefb1134d0aef2f203ed60bbe41a067c965a16d82503c9e"
+    }
+  ]
+}

@@ -758,3 +758,21 @@ Public-only ZIP SHA 5b165b8a7ed86023bb7fb5d1449954920a01ed57eae2f777bf14cc3f4c25
 | three-bagua-v1-20261228 | 2026-12-28 20:40 Beijing | Three authored Bagua skill actions: Baize heal, Lushu heal and Fuzhu thorn. Four actual body poses per skill, independently drawn target VFX, server-authoritative per-target actions, facing, warmup, and cleanup. No damage, healing, mana, teacher permissions, database, or PVE story changes. | Dual Edge actual two-student rounds30/30, existing feature regressions46/46, no resource/JS/CSP/external errors. Local HTTPS46/46, independent public26/26, root-last static-only; no restart. PVE separate renderer unchanged. | ed82646f6d141e6495b5f11ac6e0c89a8aeb6bb9a8933d869dbdcdc0605fe1a7 |
 
 Public-only ZIP SHA 6d62a5eceb1ab6cbdddda01a7df83f6fead30596d4cad472c2740127fe84a1b4; 16 previously published static files incl six authored WebP. No private backend, credentials, student data, question bank or test artifacts.
+
+
+## 2026-12-28: luwu-shared-v1-20261228 (formal; batch 113)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| luwu-shared-v1-20261228 | 2026-12-28 21:05 | First genuinely shared PVP/PVE LuWu hit action and target VFX, one shared immutable asset source, optional victory-scroll delay for visible animation; original grade access, story, settlement and rewards unchanged. | PVP dual Edge LuWu30/30, old3 30/30, existing features46/46, PVE actual strict CSP6/6, external29/29; Nginx precise CSP reload only, no student restart. | 18d16e1445a3a9457b6e0e44e4f6bb24c7d7e8d9e6a06f707428f80f00a15239 |
+
+Public-only ZIP SHA 1a5ee5721374c9dcadca648e291762424a6baa56876813bf02603e7a32ac909b; 14 public static files. No private backend, Nginx configuration, credentials, student data, question bank or test artifacts.
+
+
+## 2026-12-28: second-bagua-v1-20261228 (formal; batch 114)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| second-bagua-v1-20261228 | 2026-12-28 21:31 | Three authored combat skills Fuzhu ward/heal and Diting thorn plus bounded atlas LRU with active leases, 36 items/144 MiB decoded-pixel budget, concurrent2 and bounded retries; original gameplay and shared LuWu/PVE unchanged. | Dual Edge new69 + old30 + platform46 =145/145; actual runtime50 registered stress; local HTTPS50/50 and independent public28/28 (one transient timeout rechecked exact); pure static no restart. | f5349c6d017f1fe3646cb5f646cefecf93e929379dd16f47e7c313b29a04d51a |
+
+Public-only ZIP SHA 178fcc3fd1c9e77cc29634354524d906c26a0cee0c5213c8e63034d81ef05940; 17 public static files. No private backend, Nginx configuration, credentials, student data, question bank or test artifacts.
