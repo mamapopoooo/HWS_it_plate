@@ -872,3 +872,12 @@ Public-only ZIP SHA bf74c07c42d44977a843fcb545f9593b97c82c12c7194a9b4f7eee6964d0
 | sixth-wanling-v1-20261229 | 2026-12-29 01:02 | Kaimingshou heal and LuWu ward authentic four-frame motions and separate effects; 46 clips, all previous44 held. Learning, teacher and pet growth exact unchanged. | Native merged Edge40/40; local TLS19/19; external24/24, two timeouts independently retried. No service restart. | 89a21813a770d6e0604922d80ae8c6e52b39d491aff358a51eb920f0eb8a81e1 |
 
 Public-only ZIP SHA 237cc2d8afbe5338d86c2142412feacfb7848e8241f21a5d6241a1022e4e0d48; 14 static files. No private backend, roster, credentials, answer banks, configuration or fixture data.
+
+
+## 2026-12-29: teacher-poll-focus-v1-20261229 (formal; batch 126)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| teacher-poll-focus-v1-20261229 | 2026-12-29 01:22 | Teacher poll skips identical rows, keyboard/focus, selection and page preserved, real updated roster/status remains visible. | Scale13, focus Edge7, old regression46, precise CSP alias convergence and external14/14. No restart. | 200f3ce342f66f37b998cfb370044e1d7c9b4f6f3c35b7bb3e4532f1c67b157b |
+
+Public-only ZIP SHA 8fe9cbc5f058d465d83c17d1073b818428fb624ac1d109e6157b89039fbeca69; 2 static files. No student data, backend, private configurations, credentials, or fixture contents.

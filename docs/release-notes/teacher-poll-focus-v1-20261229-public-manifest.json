@@ -1,0 +1,25 @@
+{
+  "version": "teacher-poll-focus-v1-20261229",
+  "publishedBeijing": "2026-12-29 01:22",
+  "scope": "Teacher status polling keeps selected page, checkbox and keyboard focus if rows unchanged; real online, retirement, progress and other changes still render. No backend or authorizations modified.",
+  "public": [
+    {
+      "archivePath": "public/teacher-friendly-window-36730478405f.html",
+      "publicPath": "/mojing-pilot/teacher-friendly-window-36730478405f.html",
+      "sha": "781db46bc2eb90981bb47a32d37a514acc7dd30d36dba25779f65d2fac19acf7"
+    },
+    {
+      "archivePath": "public/assets/teacher-friendly-main-rank-class-review-pet-growth-retired-archive-focus-v1-20261229.js",
+      "publicPath": "/mojing-pilot/assets/teacher-friendly-main-rank-class-review-pet-growth-retired-archive-focus-v1-20261229.js",
+      "sha": "6500b703a090fe6193e1e8ee44c71b96f62b2ec076829fed69e3aa8b2ade8f78"
+    }
+  ],
+  "zipSHA256": "8fe9cbc5f058d465d83c17d1073b818428fb624ac1d109e6157b89039fbeca69",
+  "validation": {
+    "syntheticScale": 13,
+    "focusEdge": 7,
+    "oldRegressionEdge": 46,
+    "formalExternal": 14,
+    "formalExternalReceiptSHA256": "9bbaf55eb907d1525ab1288eab56cc3bbb55e38c193bc625e510dd4d023bbfe7"
+  }
+}
