@@ -480,3 +480,11 @@ Sources: [LDNOOBW contributors / Shutterstock, CC BY 4.0](https://github.com/LDN
 | Teacher dashboard UI R1 | 2026-12-28 09:55 Beijing | Classroom controls, student accounts, learning data, boards/games, moderation/feedback separated; responsive navigation, active states; dynamic vocabulary searchable and paginated 12/page. All existing capabilities retained. | Actual native Edge103/103 across 1440 and 390px and 1000+ synthetic lexicon rules; live public3/3, anonymous2/2, exact CSP; no backend or student-service restart. Teacher root 75c6eaa563e23dcb8d04f94002127fcf1c0a6909c5d5c2e46502110c3bb31352. | b83afe8498c04450281224810aae99c662c2bd74fad3fc376b28da762b78d8aa |
 
 Public-only ZIP SHA 55ff8c92288d896f5cd785adc12ebe7f2075d936cf1c5c0f434800f05c7c6484; no private records or backend included. Physical phone and post-release real teacher interaction not yet verified.
+
+## 2026-12-28: Teacher arena authorization roster synchronization (formal policy; batch 81)
+
+| Version | Date | Change | Validation |
+|---|---|---|---|
+| Teacher arena authority R2 | 2026-12-28 10:49 Beijing | Resynchronized the existing teacher arena writer approval with the current approved roster after roster maintenance. Existing approval expiry, scope, and actual student arena open/closed state retained. | Exact released policy projection accepted, teacher room capability true, 180-minute maximum; anonymous API 403. Student service PID unchanged, no restart or student records changed. Authenticated teacher refresh still to be confirmed. |
+
+Regression rule: after every approved roster change, explicitly check the dependent teacher arena writer approval against the current signed release scope, profile binding, roster digest and route digest. Rebind only when the scope and all other checks match and current authorized owner policy remains valid; never extend an expired approval or silently reopen the student window. Validate the teacher controls and anonymous rejection before recording completion. Private policy values, roster, and backup excluded.
