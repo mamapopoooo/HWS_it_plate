@@ -740,3 +740,12 @@ Public-only ZIP SHA df7fa73397dff26d60f2a3b8b42ca929b9719ad5abc547a61db6cec39370
 | rare-draw-daily-board-r1 | 2026-12-28 19:04 Beijing | Two Yi rare-draw public banner with nickname and actual spirit; three daily rankings frozen at Beijing midnight (learning, distinct correct question groups, and survival time/kill tie-break); teacher reports actual source status. No synthetic ranks for missing sources, old history preserved. | Isolated Edge 86, SQLite21 and release gate4; initial approved service restart succeeded, final continuation verified all 22 new targets and 25 preservation pins, two local TLS rounds and external 23/23. No second service restart or database rollback. Physical devices and first real midnight rollover not yet observed. | 93b7992a6974ec231f9dbebef0f38b9d1b95f0926c45aa287d81ba495c3f3031 |
 
 Public-only ZIP SHA 81adb8bce79107a3ac42e9cee3899cee9d6051bd79369f97c03b924c490b2f23; 13 public static files. No private backend, configuration, records, credentials, question bank, or test artifacts.
+
+
+## 2026-12-28: arena-return-hitbox-r1 (formal; batch 111)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| arena-return-hitbox-r1 | 2026-12-28 19:41 Beijing | Fix the actual arena upper-left return hitbox obscured by refresh-state at 1366x768, 844x390 and 390x844; preserve both controls and ESC, hide background review link only when narrow building panel open. | Two runs of 15/15 real isolated Edge, 91 requests without errors; local HTTPS9/9 and independent public9/9, no restart. Not full PvP match. | 5d728c5dace5d88848a6d552e8dc5e30ce8b911c3505cf1906d97ec5ffb4c866 |
+
+Public-only ZIP SHA 5b165b8a7ed86023bb7fb5d1449954920a01ed57eae2f777bf14cc3f4c258f0c; 2 public static files, no backend, credentials, student data or test artifacts.
