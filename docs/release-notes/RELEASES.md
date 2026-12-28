@@ -515,3 +515,11 @@ Public-only ZIP SHA f491b3ed0089b8ba919e9e9dfd62fd8e99a916b412a3c8a5b71cb50cd2c3
 | Mojing character/achievement R1 | 2026-12-28 12:00 Beijing | Learning homepage reflects actual selected avatar, equipped skin, owned-pet companion selection and fixed review progress. G6 30 and G7 31 learning evidence badges, unique persistent receipts, original 5-stone unit rewards preserved; extra currency or exclusive pets not enabled. Teacher controls remain authoritative. | Actual synthetic Edge/HTTPS 82 grouped checks, dedicated activation policy tested, 16 server and 15 actual external checks. Dedicated badge-only database provisioned; student service restarted once by explicit teacher approval. No existing student records, balances or other databases replaced. Real classroom/device testing pending. | b78c425f1bbb4cfd08961c1501b044325062b8daeaeaa0415fa20aa9ff8292df |
 
 Public-only ZIP SHA d1ec06f69f2aab1fe94fb09f478d372f54f09e63b9dd0ba02b2253581e96f679; 6 static files, no student/teacher data, backend, internal configuration or badge database. Canonical `/mojing/` and `/mojing/achievements.html`.
+
+## 2026-12-28: G6/G7 ten-unit catalog and online worksheet preview (formal; batch 85)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| Mojing ten-unit worksheet preview R1 | 2026-12-28 12:14 Beijing | Both grades use worksheet-based W01-W10 ordering across courseware, worksheets and achievement presentation; combined units split, older titles removed from current view, legacy routes and existing records retained. Online preview first, original Word download retained. Shared split-course achievement receipts are not duplicated. | Native Edge 62/62 catalog, original preview 802/802, mapped preview 300/300, isolated Nginx 61/61; formal server 234/234 and external 37/37; all 29 original DOCX exact; student service PID unchanged. G7 W01/W02 existing activities only partly cover worksheet operations. | 99dbe0af0ac20f749479afbe9a9c12e1380b0d88069dfbc5a7e28921cfb341cd |
+
+Public UI-only ZIP SHA a4e0b911969ee591414073fac590848104712d4d62ae55cd0c5d72a15943ecb0; 62 static code/UI files archived, 164 worksheet PDF/image media hashes recorded without publishing document contents. Original Word files, private server config, student data and backend excluded.
