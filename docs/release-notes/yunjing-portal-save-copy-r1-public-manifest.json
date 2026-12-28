@@ -1,0 +1,57 @@
+{
+  "version": "yunjing-portal-save-copy-r1",
+  "publishedBeijing": "2026-12-28 15:51",
+  "scope": "Correct outdated trial-only portal copy: student accounts have three cloud slots; refresh stays in Magic and saved progress can be resumed; guest cloud save unsupported. No gameplay, permission, or centering changes.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-20261228.js",
+      "archivePath": "assets/Grade6Pilot-DH9AuWfn-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-20261228.js",
+      "sha": "93ba67478b1f7873d4319059c4feb2c94d730401fabfcc1459bda70bcd453fc5"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Login-JQmRx0rr-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-20261228.js",
+      "archivePath": "assets/Login-JQmRx0rr-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-20261228.js",
+      "sha": "d4fa83ada983c1194bd92fa36af3b69019607c733fa622e20a839908b8ef8f76"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-20261228.js",
+      "archivePath": "assets/PilotQaSummon-CMOz_P9U-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-20261228.js",
+      "sha": "22612a6c864d4cccdff5b84fe471acb556fece45e0dbef647e228e85f4765cc4"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-20261228.js",
+      "archivePath": "assets/PilotStudentFriendlyRoom-Dsev3qWj-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-20261228.js",
+      "sha": "3b12c17e255c5db3d3647bf31422c28ec253755ad8edb34fa49ee60b3ceffff8"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-20261228.js",
+      "archivePath": "assets/ProfileScene-DhUtHmJi-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-20261228.js",
+      "sha": "57ed1296f74ee87a82fe628c7dcbf72e49cc7660510bedf4aef7da94110fde90"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-20261228.js",
+      "archivePath": "assets/friendly-room-display-Bd0QkMx3-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-20261228.js",
+      "sha": "e75217646933e8a3b518d1f9e9a49c49af1452ca312245ab2542db44c1598e7b"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/gameConfig-BjwVTNPh-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-20261228.js",
+      "archivePath": "assets/gameConfig-BjwVTNPh-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-20261228.js",
+      "sha": "0279acacc4bf23bf8ebe6d114dc0d22947fa833cd0f7e72d046b03804dcd264e"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/index-CZAOZNTY-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-20261228.js",
+      "archivePath": "assets/index-CZAOZNTY-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-20261228.js",
+      "sha": "68aad096d72bba7e5be2004a27f62724e2be4b688a081a292d72320590bbb0c5"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-20261228.js",
+      "archivePath": "assets/own-student-appearance-76Qr5k6u-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-20261228.js",
+      "sha": "2b90fb6ac710c9d47f72792fe9a754c637636670baf1c4356672ab2ec11b3fd5"
+    },
+    {
+      "publicPath": "/mojing-pilot/index.html",
+      "archivePath": "index.html",
+      "sha": "8dd736926c379d14795a4a2cf183b8590265f95bbb18a583e2f170c552ff8372"
+    }
+  ]
+}

@@ -677,3 +677,12 @@ Public-only ZIP SHA f9975c14cb887ad56e591d70cc9079e4fb2fd2001d45e0b47e9b21499905
 | yunjing-teacher-all-modal-center-r1 | 2026-12-28 15:45 Beijing | Explicit own viewport centering and safe-area bounds for named student forced-password, settings, gate/portal and teacher confirmation dialogs. Existing PVP/PVE pages, full-screen try-on, card animation, and anchored UI unchanged. | Actual Edge92/92, 55 candidate viewport rectangles and corresponding 55 original A/B measurements; forced password and narrow gate overflow fixed; servers22/22 and independent external22/22; no restart. Other full-page or overlay classes audited against existing evidence, not re-played. | 8b58e58af66f4e4ac0485cd63ca87f383dc6e66dafb0d440c1f97d7c6aa1ab35 |
 
 Public-only ZIP SHA 7621db542021955233236835c76d588ac47ceede8ccf269dfa6751c00b2e00e7; four static UI files. No private configuration, credentials, student data or test artifacts.
+
+
+## 2026-12-28: Yunjing portal cloud save wording (formal; batch 104)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| yunjing-portal-save-copy-r1 | 2026-12-28 15:51 Beijing | Correct outdated trial-only portal copy: student accounts have three cloud slots; refresh stays in Magic and saved progress can be resumed; guest cloud save unsupported. No gameplay, permission, or centering changes. | Actual Edge26/26; 82 HTTP and zero missing resources/errors; real two-account portal/cloud save/F5/resume and disabled-classroom rejection, four viewport layouts; server31/31; independent external 31/31; no restart. | 77230deec9cb1e684a935457fd6aa990ff955347173e5e644bbfaaeb0f128fda |
+
+Public-only ZIP SHA f244bd639520c5fc17842756a667be1cba3df566f0a1b7c9005e03c1e360084f; ten public UI files, nine immutable version references, one root. No private configuration, credentials, student data or test artifacts.
