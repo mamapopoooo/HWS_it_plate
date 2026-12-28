@@ -1,0 +1,79 @@
+{
+  "version": "third-bagua-v1-20261228",
+  "publishedBeijing": "2026-12-28 22:35",
+  "scope": "Huashe hit and Diting ward: original four-frame body actions and isolated effects; previous 38/40 authored clips and Rank unchanged. Pure static.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-third-bagua-v1-20261228.js",
+      "archivePath": "public/assets/friendly-room-display-Bd0QkMx3-third-bagua-v1-20261228.js",
+      "sha": "dae340dae42af40e24c5dbf1b15c50e88a5fb038473f0867b09b29aedb8ef9b6"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/gameConfig-BjwVTNPh-third-bagua-v1-20261228.js",
+      "archivePath": "public/assets/gameConfig-BjwVTNPh-third-bagua-v1-20261228.js",
+      "sha": "0d15aff359031314869c995bc210c374274159dceedafe25310829a0d8903669"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-third-bagua-v1-20261228.js",
+      "archivePath": "public/assets/Grade6Pilot-DH9AuWfn-third-bagua-v1-20261228.js",
+      "sha": "4892a095c157ffb2f1946f814bf7cc23b020084a6fcb2221605dd91f7d433e51"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/index-CZAOZNTY-third-bagua-v1-20261228.js",
+      "archivePath": "public/assets/index-CZAOZNTY-third-bagua-v1-20261228.js",
+      "sha": "cccebe767821833bd06594f3582c04843b2694262bfa0dbf0bea2eccb555a3e2"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Login-JQmRx0rr-third-bagua-v1-20261228.js",
+      "archivePath": "public/assets/Login-JQmRx0rr-third-bagua-v1-20261228.js",
+      "sha": "99169759db04787d6a2bb65a5f779cbfa4754269137c82e00152ff091f64550a"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-third-bagua-v1-20261228.js",
+      "archivePath": "public/assets/own-student-appearance-76Qr5k6u-third-bagua-v1-20261228.js",
+      "sha": "25482b84df71b05bc86c6acb9af35287a1eda14e8261cbcacaaaa960b4687e46"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-third-bagua-v1-20261228.js",
+      "archivePath": "public/assets/PilotQaSummon-CMOz_P9U-third-bagua-v1-20261228.js",
+      "sha": "5a291ae250a0e87035e10de5372aa5efd4cb9a5533462b8310f512971c758e9d"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-third-bagua-v1-20261228.js",
+      "archivePath": "public/assets/PilotStudentFriendlyRoom-Dsev3qWj-third-bagua-v1-20261228.js",
+      "sha": "088661eaf716e00579e27ef34f936afc002984037c6f073cb0787edda0560c4e"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-third-bagua-v1-20261228.js",
+      "archivePath": "public/assets/ProfileScene-DhUtHmJi-third-bagua-v1-20261228.js",
+      "sha": "b651c18639e46273a39c5bba96ef9849ae9ba5efab3a1f2aa3d3d5c18ef79014"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/huashe/hit-4-a8f78648ab30.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/huashe/hit-4-a8f78648ab30.webp",
+      "sha": "a8f78648ab306d7d6a5a217119f90ac38a758135c5a04b682d5f299512320f1c"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/huashe/hit-vfx-4-a60d54acff0f.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/huashe/hit-vfx-4-a60d54acff0f.webp",
+      "sha": "a60d54acff0fb2db9543fe77b3cc08847935ed334bb3bf8f8acfabfbc19ce21b"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/diting/ward-4-a82151326b57.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/diting/ward-4-a82151326b57.webp",
+      "sha": "a82151326b57854e7cefef4468fbf0b798145b43a6eccf471913e776957ace20"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/diting/ward-vfx-4-8bfca01f823c.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/diting/ward-vfx-4-8bfca01f823c.webp",
+      "sha": "8bfca01f823c0d984c1ebcd2f5d8fc5f37751ea3ed22fd8ebf9699860e9dc79d"
+    },
+    {
+      "publicPath": "/mojing-pilot/index.html",
+      "archivePath": "public/index.html",
+      "sha": "fc81b63b8a86582956aa0ff56a44cb3c982cb41ec8a125d662865d958204a741"
+    }
+  ],
+  "archiveSHA256": "7997ac206e4e4626b300faf57fed9d2a63904cb9ac5c616cd65254a1ea082cae",
+  "validation": "Dual Edge merged42+old LuWu28+platform46=116; PVE public pins8/8; local HTTPS50/50; independent external25/25; student and teacher service not restarted."
+}

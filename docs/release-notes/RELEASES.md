@@ -785,3 +785,12 @@ Public-only ZIP SHA 178fcc3fd1c9e77cc29634354524d906c26a0cee0c5213c8e63034d81ef0
 | ranked-authority-v1-20261228 | 2026-12-28 22:01 | Public ranked lobby, live match UI and teacher control, Elo1000/K32, same grade/tier priority, explicit mirror after 30s; daily history, default closed. | Actual HTTP16/16; Edge21/21; independent55/55; formal external27/27; one student restart. | 352846cab0eed9cd9a6de20b9802ee2c49c50d367d33cc02079b4884c1a7925d |
 
 Public-only ZIP SHA ff228848731ffc664a78fa17a19e0349c7d382d575acf716d2774b477ae28b27; 12 public UI files. No private backend, Nginx/protected configuration, credentials, account data, question banks or test artifacts.
+
+
+## 2026-12-28: third-bagua-v1-20261228 (formal; batch 116)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| third-bagua-v1-20261228 | 2026-12-28 22:35 | Original Huashe hit and Diting ward action+effects, 40 real clips total, Rank and prior art unchanged. | True Edge116/116, old PVE pins8/8, local50/50, public25/25, no restart. | 7e694dd2bae0c0136dc518b8c09dcb272c2bba481a3b5d10e96a6017f3ad780e |
+
+Public-only ZIP SHA 7997ac206e4e4626b300faf57fed9d2a63904cb9ac5c616cd65254a1ea082cae; 14 static files. No private backend, protected settings, databases, credentials, student data or test fixtures.
