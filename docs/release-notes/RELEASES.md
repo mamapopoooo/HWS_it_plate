@@ -571,3 +571,11 @@ Public-only ZIP SHA e6913a656f3debc04982a452ca7c4d3e701c70e1d1ad90d597543798ba37
 | mojing-nickname-visible-12-r1 | 2026-12-28 13:13 Beijing | Nicknames support 1-12 visible graphemes including Chinese, Latin letters, numbers, punctuation and visible emoji; whitespace/invisible abuse and existing moderation rejected. On next explicit student sign-in allow one persistent free keep/rename confirmation; valid old nickname preserved exactly, invalid or flagged must rename, old live sessions not interrupted, teacher enforcement retained. Magic visitor new-name validation same, existing rank and device identity unaffected. | Actual isolated Edge/HTTPS51/51 plus achievement/learning/ledger regression45/45, server25/25 and external25/25. One approved student service restart; current achievement policy unchanged; no real student credentials used. | df50a7d37fac411c67125b99aa376750dbc897605c1e70de5b769523c14c6c02 |
 
 Public-only ZIP SHA f73c4a511a7175f54d40a0bb87d99f704d47c8df6a16c5fe66b10392c6a4e099; 15 public UI files. Private moderation vocabulary, identity databases, new server tables, private backend and authority configuration not archived.
+
+## 2026-12-28: Student wardrobe opposite side gait R2 (formal; batch 92)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| yunjing-wardrobe-opposite-gait-r2 | 2026-12-28 13:23 Beijing | Eight new generic student side atlases, original remaining three frames unchanged. Four currently available school/hanfu SKUs tested with real authorized purchase/equip; graduate/season only renderer-compatible art prepositioned, not available for purchase. Default male/female side R1 retained; vertical and teacher private art unchanged. | Native Edge56/56 incl purchase, wear, peer view, keyboard/touch, building; nickname51/51; ten costume sets 40 directions/120 rendered frames. Formal33/33 and external33/33, 48 old file pins, service unchanged. | 6ddc9620ef6cda2ab1af05e10b13936214cb50cfd982461feff5a4fd8bf32269 |
+
+Public-only ZIP SHA 788655b84684a200735562601970bba9e83141aea79048f50d19e4b0d37d2a82; 19 public files, 8 original generic student WebP assets. No teacher private art, private policy, database, student identity.

@@ -1,0 +1,113 @@
+{
+  "version": "yunjing-wardrobe-opposite-gait-r2",
+  "publishedBeijing": "2026-12-28 13:23",
+  "scope": "Eight generic student wardrobe side atlases; school and hanfu male/female actual authorized purchase and wear; graduate and season male/female renderer-tested only; default male/female R1 retained; up/down and teacher private art unchanged.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/assets/student-walk-authored-20261222-v1/school_m-right4-opposite-bd493cf6182a.webp",
+      "archivePath": "yunjing/assets/student-walk-authored-20261222-v1/school_m-right4-opposite-bd493cf6182a.webp",
+      "sha": "bd493cf6182a9af6cf28ce505ef66e0dce78db3759464955959e934af7bdfc5a"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/student-walk-authored-20261222-v1/school_f-right4-opposite-b670a82031cd.webp",
+      "archivePath": "yunjing/assets/student-walk-authored-20261222-v1/school_f-right4-opposite-b670a82031cd.webp",
+      "sha": "b670a82031cdbc1790148e46dd5f8e851bf155526e31017fea79fa629d0dd4f7"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/student-walk-authored-20261222-v1/hanfu_m-right4-opposite-26162a49a899.webp",
+      "archivePath": "yunjing/assets/student-walk-authored-20261222-v1/hanfu_m-right4-opposite-26162a49a899.webp",
+      "sha": "26162a49a8994afaa376705fb4af080475079efb602674900e47344c4c8c79e8"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/student-walk-authored-20261222-v1/hanfu_f-right4-opposite-376906fac704.webp",
+      "archivePath": "yunjing/assets/student-walk-authored-20261222-v1/hanfu_f-right4-opposite-376906fac704.webp",
+      "sha": "376906fac704d8d9caef71335405af29f820b6cab55de5a69439417274d3a97c"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/student-walk-authored-20261222-v1/graduate_m-right4-opposite-fb77570bffd6.webp",
+      "archivePath": "yunjing/assets/student-walk-authored-20261222-v1/graduate_m-right4-opposite-fb77570bffd6.webp",
+      "sha": "fb77570bffd679c5edc83628a32567033ffb029312ebd3b2660aaab0904c371b"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/student-walk-authored-20261222-v1/graduate_f-right4-opposite-4cce69333d26.webp",
+      "archivePath": "yunjing/assets/student-walk-authored-20261222-v1/graduate_f-right4-opposite-4cce69333d26.webp",
+      "sha": "4cce69333d26beddc61eec9bea90f1e51be08a0df6c20fb94fe7d1ae0a9f9ab8"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/student-walk-authored-20261222-v1/season_m-right4-opposite-42f535fd750f.webp",
+      "archivePath": "yunjing/assets/student-walk-authored-20261222-v1/season_m-right4-opposite-42f535fd750f.webp",
+      "sha": "42f535fd750f4c221d9063e0d0b9c811e5c5ce0c69e2323436169ea239231920"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/student-walk-authored-20261222-v1/season_f-right4-opposite-7830217f6d19.webp",
+      "archivePath": "yunjing/assets/student-walk-authored-20261222-v1/season_f-right4-opposite-7830217f6d19.webp",
+      "sha": "7830217f6d1984f45087468191714e9bdc3102d418b5b8c40d0990ea3ba18129"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/student-walk-atlas-v9-wardrobe-opposite-3cbc3faa4cbf.js",
+      "archivePath": "yunjing/assets/student-walk-atlas-v9-wardrobe-opposite-3cbc3faa4cbf.js",
+      "sha": "3cbc3faa4cbf157ac5c70474143320b32514a87ff52cb9e58cfcdd123a60267e"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-mojing-canonical-click-shop-gait-r2-nickname-v1-20261228.js",
+      "archivePath": "yunjing/assets/friendly-room-display-Bd0QkMx3-mojing-canonical-click-shop-gait-r2-nickname-v1-20261228.js",
+      "sha": "781d32faaff259f5b8f450f61781feed9bafd4d987c6ca5fd38e19a72cc97deb"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/gameConfig-BjwVTNPh-mojing-canonical-click-shop-gait-r2-nickname-v1-20261228.js",
+      "archivePath": "yunjing/assets/gameConfig-BjwVTNPh-mojing-canonical-click-shop-gait-r2-nickname-v1-20261228.js",
+      "sha": "2fcad5128588781f7f895c47cb8788f1d9821297787cf6eb44d432234649b45a"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-mojing-canonical-click-shop-gait-r2-nickname-v1-20261228.js",
+      "archivePath": "yunjing/assets/Grade6Pilot-DH9AuWfn-mojing-canonical-click-shop-gait-r2-nickname-v1-20261228.js",
+      "sha": "b2b593370865145a585129b72a911432d57d0afe7df0981fcf9943753f3dd257"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/index-CZAOZNTY-mojing-canonical-click-shop-gait-r2-nickname-v1-20261228.js",
+      "archivePath": "yunjing/assets/index-CZAOZNTY-mojing-canonical-click-shop-gait-r2-nickname-v1-20261228.js",
+      "sha": "ef1813147ae86040e095a14ef66f3309f43869e140dd59429bc524fae9c0cbe8"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Login-JQmRx0rr-mojing-canonical-click-shop-gait-r2-nickname-v1-20261228.js",
+      "archivePath": "yunjing/assets/Login-JQmRx0rr-mojing-canonical-click-shop-gait-r2-nickname-v1-20261228.js",
+      "sha": "68419caf9942839c8cfb83bd2cef69274f13e062592ee6471ca8b1abeddb5a81"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-mojing-canonical-click-shop-gait-r2-nickname-v1-20261228.js",
+      "archivePath": "yunjing/assets/own-student-appearance-76Qr5k6u-mojing-canonical-click-shop-gait-r2-nickname-v1-20261228.js",
+      "sha": "a1c1bd90810c594f6fdf6794b060e244a3f54f6808762b8f1cd456eb010ac36a"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-mojing-canonical-click-shop-gait-r2-nickname-v1-20261228.js",
+      "archivePath": "yunjing/assets/PilotQaSummon-CMOz_P9U-mojing-canonical-click-shop-gait-r2-nickname-v1-20261228.js",
+      "sha": "d7549164b8ae9c4f7a01b5c94e3d143263bfd14c94231e4180f459a1f66023df"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-mojing-canonical-click-shop-gait-r2-nickname-v1-20261228.js",
+      "archivePath": "yunjing/assets/PilotStudentFriendlyRoom-Dsev3qWj-mojing-canonical-click-shop-gait-r2-nickname-v1-20261228.js",
+      "sha": "4494ec45fa38d47bc5c7a1aa2cc1210d0a8e55ffcdf14e761e0602f172f28f28"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-mojing-canonical-click-shop-gait-r2-nickname-v1-20261228.js",
+      "archivePath": "yunjing/assets/ProfileScene-DhUtHmJi-mojing-canonical-click-shop-gait-r2-nickname-v1-20261228.js",
+      "sha": "032f8c2c7f40a176e3cfd7abab5cec431e3fbe345726a3f51cbb87c7f244f9fb"
+    },
+    {
+      "publicPath": "/mojing-pilot/index.html",
+      "archivePath": "yunjing/index.html",
+      "sha": "2eaa6fb151e7505bd2c08491481100f6b24afabdf01847b19a0d9267171e77d5"
+    }
+  ],
+  "checks": {
+    "liveNativeEdge": 56,
+    "nicknameNativeEdge": 51,
+    "allTenOutfitDirections": 40,
+    "renderedCells": 120,
+    "formalServerHttp": 33,
+    "externalHttp": 33,
+    "oldStaticPins": 48
+  },
+  "noTeacherPrivateArt": true,
+  "noRestart": true
+}
