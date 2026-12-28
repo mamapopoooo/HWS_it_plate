@@ -1,0 +1,85 @@
+{
+  "version": "sixth-wanling-v1-20261229",
+  "publishedBeijing": "2026-12-29 01:02",
+  "scope": "Kaimingshou heal and LuWu ward original body action and independent effect: 46 clips, prior 44 retained; prior learning, teacher and pet growth surfaces exact.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-sixth-wanling-v1-20261229.js",
+      "archivePath": "public/assets/friendly-room-display-Bd0QkMx3-sixth-wanling-v1-20261229.js",
+      "sha": "df5233b960bc4eae1bff001ec6851d5ef38898248ba7b64eff4458b73b593aff"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/gameConfig-BjwVTNPh-sixth-wanling-v1-20261229.js",
+      "archivePath": "public/assets/gameConfig-BjwVTNPh-sixth-wanling-v1-20261229.js",
+      "sha": "d14befa42a2faa8480b544fe5a1e02a94095dff36f64eee04e83126e5d13c863"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-sixth-wanling-v1-20261229.js",
+      "archivePath": "public/assets/Grade6Pilot-DH9AuWfn-sixth-wanling-v1-20261229.js",
+      "sha": "f8d1d22307d4435855ddede34bb8e83776c875d4e3c6c4b812d14a4aacddb2db"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/index-CZAOZNTY-sixth-wanling-v1-20261229.js",
+      "archivePath": "public/assets/index-CZAOZNTY-sixth-wanling-v1-20261229.js",
+      "sha": "dd5b9a99095b320fd4b653694b05a5a672262e17b40c31b19631a1bcd1defd53"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Login-JQmRx0rr-sixth-wanling-v1-20261229.js",
+      "archivePath": "public/assets/Login-JQmRx0rr-sixth-wanling-v1-20261229.js",
+      "sha": "2b8d489f655a2a73f90e601cc6d72d62bd3b04ced2c1a5bc90794ee945f5f2bf"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-sixth-wanling-v1-20261229.js",
+      "archivePath": "public/assets/own-student-appearance-76Qr5k6u-sixth-wanling-v1-20261229.js",
+      "sha": "8bee0eae480c823a788e072bf85bf1906e7b75fb24256d747b646387f2db4611"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-sixth-wanling-v1-20261229.js",
+      "archivePath": "public/assets/PilotQaSummon-CMOz_P9U-sixth-wanling-v1-20261229.js",
+      "sha": "e011c3696626d0f84b22b56e5f6c1716ffe86f05afae84ff0819258fd1219264"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-sixth-wanling-v1-20261229.js",
+      "archivePath": "public/assets/PilotStudentFriendlyRoom-Dsev3qWj-sixth-wanling-v1-20261229.js",
+      "sha": "2a231104519069038b17f3088c74856981457e15c9881c81b9daa8f56bb0dac6"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-sixth-wanling-v1-20261229.js",
+      "archivePath": "public/assets/ProfileScene-DhUtHmJi-sixth-wanling-v1-20261229.js",
+      "sha": "2b6a92629212dacdc7e117ef5e7f1fde5c38565df5997d242e724c703326ed6d"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/kaimingshou/heal-4-50e61ed192d1.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/kaimingshou/heal-4-50e61ed192d1.webp",
+      "sha": "50e61ed192d17d9ed6cb016c84de9eadb3c86f11a69ec2d781581d507474cdfc"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/kaimingshou/heal-vfx-4-f5b6cf6e2578.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/kaimingshou/heal-vfx-4-f5b6cf6e2578.webp",
+      "sha": "f5b6cf6e25783b8880abc2c538b616384d7fb6da51c0a9c10b7fd885896df55a"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/luwu/ward-4-0643ef35e20d.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/luwu/ward-4-0643ef35e20d.webp",
+      "sha": "0643ef35e20dd60fa20a1da4dd3d1f42706a1152ddf26c04c361c34983a7b73d"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/luwu/ward-vfx-4-b8db90779bad.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/luwu/ward-vfx-4-b8db90779bad.webp",
+      "sha": "b8db90779bad20e8689526e10f71c1c82513e6c1db6de1d78c17d442ce757896"
+    },
+    {
+      "publicPath": "/mojing/yunjing/",
+      "archivePath": "public/index.html",
+      "sha": "d84246989703338880717fcfcc00562c1567c188b654e3cf0d6bc9f67c9466e2"
+    }
+  ],
+  "zipSHA256": "237cc2d8afbe5338d86c2142412feacfb7848e8241f21a5d6241a1022e4e0d48",
+  "validation": {
+    "nativeMergedEdge": 40,
+    "formalLocalTLS": 19,
+    "formalExternal": 24,
+    "formalExternalFirstPass": 22,
+    "receiptSHA256": "963330bde5c492cc403e9344650e5dc893dcde6aeea8bb3af7782530dc0e5fe6"
+  }
+}

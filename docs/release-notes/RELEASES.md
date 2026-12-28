@@ -864,3 +864,11 @@ Public-only ZIP SHA 550c129b6f98259314a0a5da20a1ba936b56b7be8f1bf76c5d0b9bfa06e8
 | teacher-retired-archive-v1-20261229 | 2026-12-29 00:48 | Teacher-only retired history archive, default collapsed and read-only, grade and course/history navigation, separate from active bulk account controls, clear stale session; prior permission switches unchanged. | Real strict Edge46/46, Nginx exact CSP actual syntax and alias convergence, external14/14; no services restarted. Initial immediate CSP check rollback, R2 convergence before root switch success. | 5d4e1bd585b9ed9f7e6d62b8affefbd95e2dcf7b0cda312dad2c404710c7034c |
 
 Public-only ZIP SHA bf74c07c42d44977a843fcb545f9593b97c82c12c7194a9b4f7eee6964d0ac8e; 2 public static files. No private student records, answer banks, credentials, protected configuration, synthetic fixtures or private backend.
+
+## 2026-12-29: sixth-wanling-v1-20261229 (formal; batch 125)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| sixth-wanling-v1-20261229 | 2026-12-29 01:02 | Kaimingshou heal and LuWu ward authentic four-frame motions and separate effects; 46 clips, all previous44 held. Learning, teacher and pet growth exact unchanged. | Native merged Edge40/40; local TLS19/19; external24/24, two timeouts independently retried. No service restart. | 89a21813a770d6e0604922d80ae8c6e52b39d491aff358a51eb920f0eb8a81e1 |
+
+Public-only ZIP SHA 237cc2d8afbe5338d86c2142412feacfb7848e8241f21a5d6241a1022e4e0d48; 14 static files. No private backend, roster, credentials, answer banks, configuration or fixture data.
