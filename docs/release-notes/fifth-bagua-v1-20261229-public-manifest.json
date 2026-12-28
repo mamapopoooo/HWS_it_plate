@@ -1,0 +1,85 @@
+{
+  "version": "fifth-bagua-v1-20261229",
+  "publishedBeijing": "2026-12-29 00:13",
+  "scope": "Huashe ward and LuWu cleave original 4-frame action and independent 4-frame effect; previous 42 clips preserved, total 44; gameplay authority unchanged.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-fifth-bagua-v1-20261228.js",
+      "archivePath": "public/assets/friendly-room-display-Bd0QkMx3-fifth-bagua-v1-20261228.js",
+      "sha": "997888d0a4a59771f3c7e2356fbeb4baf8193c8c45868aea0e7f8840d7fd6b7d"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/gameConfig-BjwVTNPh-fifth-bagua-v1-20261228.js",
+      "archivePath": "public/assets/gameConfig-BjwVTNPh-fifth-bagua-v1-20261228.js",
+      "sha": "dba7caa8303a51185755bb23554e080a12bffb2fe8de64da1936cf6401273df5"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-fifth-bagua-v1-20261228.js",
+      "archivePath": "public/assets/Grade6Pilot-DH9AuWfn-fifth-bagua-v1-20261228.js",
+      "sha": "389916b214309ead0c279470a013e7182924a682e7b66027d4746950de7e1dc6"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/index-CZAOZNTY-fifth-bagua-v1-20261228.js",
+      "archivePath": "public/assets/index-CZAOZNTY-fifth-bagua-v1-20261228.js",
+      "sha": "6ef78bcc82c6c8a2b7b1a15c07ba082351ca32cd4abf99134f076555612664e6"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Login-JQmRx0rr-fifth-bagua-v1-20261228.js",
+      "archivePath": "public/assets/Login-JQmRx0rr-fifth-bagua-v1-20261228.js",
+      "sha": "897b89fc8f70b4926d8918adff77e37ebe662c6a8158a051b6d0bef64bc24f6c"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-fifth-bagua-v1-20261228.js",
+      "archivePath": "public/assets/own-student-appearance-76Qr5k6u-fifth-bagua-v1-20261228.js",
+      "sha": "27df4d3f5676e18ca4f00255d4624c77da0dd1ec4bf68e575d0eeea9fa273d42"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-fifth-bagua-v1-20261228.js",
+      "archivePath": "public/assets/PilotQaSummon-CMOz_P9U-fifth-bagua-v1-20261228.js",
+      "sha": "067d4096d6b47cab8dac2ee0eee14543044555a255156ec95a4b95df828f4edc"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-fifth-bagua-v1-20261228.js",
+      "archivePath": "public/assets/PilotStudentFriendlyRoom-Dsev3qWj-fifth-bagua-v1-20261228.js",
+      "sha": "d4c5288d41fbeafd794e748b687cf21df20800c2464c1a7b0a7170ed04fed2ff"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-fifth-bagua-v1-20261228.js",
+      "archivePath": "public/assets/ProfileScene-DhUtHmJi-fifth-bagua-v1-20261228.js",
+      "sha": "b33512f6848771fe04d694a0ec7b98bbfb1b5e81971b9c52cf141aca8491511e"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/huashe/ward-4-910488e4709a.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/huashe/ward-4-910488e4709a.webp",
+      "sha": "910488e4709ad8befd2f922a2c22c1a1d82b5ef0b569ec03e1913bd902503b76"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/huashe/ward-vfx-4-1f2dab9b76af.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/huashe/ward-vfx-4-1f2dab9b76af.webp",
+      "sha": "1f2dab9b76af6a66a64344d7d696cbac31b580fe9d0e4314965ba7b2fb8cbc59"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/luwu/cleave-4-30adf6b1507e.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/luwu/cleave-4-30adf6b1507e.webp",
+      "sha": "30adf6b1507ea62803cb32dd7e21f5865682e4f29bed6bc17702f18da4ae5a9b"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/luwu/cleave-vfx-4-65e492fb5976.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/luwu/cleave-vfx-4-65e492fb5976.webp",
+      "sha": "65e492fb5976969a4f2bcd432f219d9c1e233e1ce24335c88b0df9f4d209b393"
+    },
+    {
+      "publicPath": "/mojing/yunjing/",
+      "archivePath": "public/index.html",
+      "sha": "b60b4f91fbab6bf5310133baa9e060330f34e93f7ad8cb6a33f03db53fe1d8f4"
+    }
+  ],
+  "zipSHA256": "0e82c9a44188b45f18be2f7c306c593d3bc6c96bc3ce9fd7856859cca9540ac9",
+  "validation": {
+    "nativeEdge": 162,
+    "priorPublicPins": 11,
+    "formalLocalTLS": 19,
+    "formalExternal": 24,
+    "receiptSHA256": "2df032675d193998f672c28650fd4932eef9beb02e3bca5be729788f509066bb"
+  }
+}

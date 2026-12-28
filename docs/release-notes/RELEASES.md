@@ -821,3 +821,19 @@ Public-only ZIP SHA 368a6c91e9c16488bcb992931dcda2ac5fea32fbc8a29a237edf5b49f140
 | fourth-bagua-v1-20261228 | 2026-12-28 23:43 | Huashe wave + Diting heal original animation and isolated effect; 42 clips with previous40 unchanged. | Edge153, previous public pins11, local52, independent public27 all pass; no restart. | b72ea43a4cb82ee13a59935d3031cddef6bfcfc036fe6eddc8506efc6b7a9c37 |
 
 Public-only ZIP SHA 11695a34c0807d9ab66ab00d3e5b6196862963e0f22cfa6a7972d619df7ea8b7; 14 static files. No private backend, configuration, credentials, roster, answer banks, or data.
+
+## 2026-12-29: student-retirement-overlay-v1 (formal; batch 120)
+
+| Version | Date | Change | Validation |
+|---|---|---|---|
+| student-retirement-overlay-v1 | 2026-12-29 00:09 | Separate active eligibility from immutable signed membership, revoke retired access without deleting historical grades, rewards or board snapshots. Teacher history read-only. | Real synthetic native Edge/HTTP 10/10, independent 57/57, signed census and old snapshots preserved after formal operation. |
+
+Private authority files and real account data intentionally excluded. No student identifiers, names, credentials, roster, local state or private operator configuration in this archive.
+
+## 2026-12-29: fifth-bagua-v1-20261229 (formal; batch 121)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| fifth-bagua-v1-20261229 | 2026-12-29 00:13 | Huashe ward and LuWu cleave original actions and separate effects; all 42 earlier clips preserved, total 44. | Native Edge162/162, prior public11/11, local TLS19/19, external24/24. No restart or data change. | 442f745b75a365fe8e289739bbe90ef7ef5b92e890c4bbaccf787ee5f0bfa548 |
+
+Public-only ZIP SHA 0e82c9a44188b45f18be2f7c306c593d3bc6c96bc3ce9fd7856859cca9540ac9; 14 static files. No private backend, roster, assessment bank, configuration, credentials, personal data or fixtures.
