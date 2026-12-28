@@ -794,3 +794,12 @@ Public-only ZIP SHA ff228848731ffc664a78fa17a19e0349c7d382d575acf716d2774b477ae2
 | third-bagua-v1-20261228 | 2026-12-28 22:35 | Original Huashe hit and Diting ward action+effects, 40 real clips total, Rank and prior art unchanged. | True Edge116/116, old PVE pins8/8, local50/50, public25/25, no restart. | 7e694dd2bae0c0136dc518b8c09dcb272c2bba481a3b5d10e96a6017f3ad780e |
 
 Public-only ZIP SHA 7997ac206e4e4626b300faf57fed9d2a63904cb9ac5c616cd65254a1ea082cae; 14 static files. No private backend, protected settings, databases, credentials, student data or test fixtures.
+
+
+## 2026-12-28: review-start-cta-v1-20261228 (formal; batch 117)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| review-start-cta-v1-20261228 | 2026-12-28 22:41 | Central prominent Start Review CTA, replaces corner button, desktop/mobile and keyboard, retains existing unit actions. | Native Edge36/36, local12/12, public7/7; no restart or data change. | 3016a73fdb0b2149aeb108618b0849d4874e91d5cdcc779c56ccdd0d203bb922 |
+
+Public-only ZIP SHA cc1103ba924e4bc9da2f2ba1f8f200b8e4794abadcb8020f39d9f4b57799f158; 3 static files, no private data or answer banks.

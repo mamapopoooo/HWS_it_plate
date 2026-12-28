@@ -1,0 +1,24 @@
+{
+  "version": "review-start-cta-v1-20261228",
+  "publishedBeijing": "2026-12-28 22:41",
+  "scope": "Centered prominent Start Review CTA on original unit workbench, replaces old corner button. Responsive desktop/mobile, keyboard and redo/next unchanged, preserves prior scoring and rewards.",
+  "public": [
+    {
+      "publicPath": "/mojing/resources.html",
+      "archivePath": "resources.html",
+      "sha": "bf01390f167d253aab19d85e174d00804dd4da71ce8bd76ab84f7dbfaa227ac7"
+    },
+    {
+      "publicPath": "/assets/css/review-start-cta-v1-20261228.css",
+      "archivePath": "assets/css/review-start-cta-v1-20261228.css",
+      "sha": "747b2d11ea18dcfe7940af44480beb6d92adf1a82a26e9e1953683d87b24e3f2"
+    },
+    {
+      "publicPath": "/assets/js/review-units-workbench-start-cta-v1-20261228.js",
+      "archivePath": "assets/js/review-units-workbench-start-cta-v1-20261228.js",
+      "sha": "aefdfccf1c5bc937bb99ccff0ddf0a1aec153fa1fadecda39115610ac281e790"
+    }
+  ],
+  "archiveSHA256": "cc1103ba924e4bc9da2f2ba1f8f200b8e4794abadcb8020f39d9f4b57799f158",
+  "validation": "Native Windows Edge36/36; HTTPS local12/12 and independent public7/7; no restart."
+}
