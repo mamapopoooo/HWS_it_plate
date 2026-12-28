@@ -1,0 +1,87 @@
+{
+  "version": "three-bagua-v1-20261228",
+  "publishedBeijing": "2026-12-28 20:40",
+  "scope": "Three authored Bagua skill actions: Baize heal, Lushu heal and Fuzhu thorn. Four actual body poses per skill, independently drawn target VFX, server-authoritative per-target actions, facing, warmup, and cleanup. No damage, healing, mana, teacher permissions, database, or PVE story changes.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-three-bagua-v1-20261228.js",
+      "archivePath": "public/assets/friendly-room-display-Bd0QkMx3-three-bagua-v1-20261228.js",
+      "sha": "9c3029ec730368401730b11d1c84cb9720097352fbeb29326d5403efaccd0166"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/gameConfig-BjwVTNPh-three-bagua-v1-20261228.js",
+      "archivePath": "public/assets/gameConfig-BjwVTNPh-three-bagua-v1-20261228.js",
+      "sha": "9f1db0ed2f6de1f504d6550c3f471652ef23392ded8b57f294a7da170706d20a"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-three-bagua-v1-20261228.js",
+      "archivePath": "public/assets/Grade6Pilot-DH9AuWfn-three-bagua-v1-20261228.js",
+      "sha": "67410c5a4c8135de6c5fddc6b9065d3ee8ab39f7bd0479ff2fb7e5494af074d2"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/index-CZAOZNTY-three-bagua-v1-20261228.js",
+      "archivePath": "public/assets/index-CZAOZNTY-three-bagua-v1-20261228.js",
+      "sha": "912d5ac3f7b719053bf3ffe7aee9993f3fcdd168b38c0fc0adf6cf0a987d5382"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Login-JQmRx0rr-three-bagua-v1-20261228.js",
+      "archivePath": "public/assets/Login-JQmRx0rr-three-bagua-v1-20261228.js",
+      "sha": "9d0c4ece758250b65dfff4d2d0c053b734291b1194f913cda4dd7e46eca344f3"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-three-bagua-v1-20261228.js",
+      "archivePath": "public/assets/own-student-appearance-76Qr5k6u-three-bagua-v1-20261228.js",
+      "sha": "208d884ca52d30febc46911c3743887df337af5f16dc6661d866618e9d21d5ba"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-three-bagua-v1-20261228.js",
+      "archivePath": "public/assets/PilotQaSummon-CMOz_P9U-three-bagua-v1-20261228.js",
+      "sha": "ae3c61d87c6450e6f853e0f0083973650a732ed61605bff146439e2579f284b9"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-three-bagua-v1-20261228.js",
+      "archivePath": "public/assets/PilotStudentFriendlyRoom-Dsev3qWj-three-bagua-v1-20261228.js",
+      "sha": "f098d15bca7c58badfaa2c4bbb05dbb6c41ff4842b44b7e42fb756d1f3b45bd5"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-three-bagua-v1-20261228.js",
+      "archivePath": "public/assets/ProfileScene-DhUtHmJi-three-bagua-v1-20261228.js",
+      "sha": "bed45de2aeee9b1dc202638eacc546dfd7d6008bb219205c00eadba75a5ebc28"
+    },
+    {
+      "publicPath": "/mojing/yunjing/",
+      "archivePath": "public/index.html",
+      "sha": "c01617dd96fa199f8b9e1d151c1acbef2816b184e5529a2d73288a8d886c868e"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/fuzhu/thorn-4-4551514f5518.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/fuzhu/thorn-4-4551514f5518.webp",
+      "sha": "4551514f551848ec792725d915d656e7f7e32cd94c1a223b226e3e4e85db1928"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/fuzhu/thorn-impact-035255856d57.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/fuzhu/thorn-impact-035255856d57.webp",
+      "sha": "035255856d57d4c7d0194874eac8d522e1b8937428361148e32fbc45e49904b2"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/baize/heal-4-5f99a0fc8ddd.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/baize/heal-4-5f99a0fc8ddd.webp",
+      "sha": "5f99a0fc8ddd691e221eee81fa290d4e326044d3cb934150904e2c1922715e1c"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/baize/heal-target-vfx-4-690649e95934.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/baize/heal-target-vfx-4-690649e95934.webp",
+      "sha": "690649e95934d2359f3cd04a05e5348073e27459b05c5c1f2031b2fc21ce7401"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/lushu/heal-4-30febf3c4965.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/lushu/heal-4-30febf3c4965.webp",
+      "sha": "30febf3c4965405e12f737d70f92fc6858ae7fe6968c55a7b801b7498bc22872"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/pvp-authored-actions-v1/lushu/heal-vfx-4-6881cbfe3e02.webp",
+      "archivePath": "public/assets/pvp-authored-actions-v1/lushu/heal-vfx-4-6881cbfe3e02.webp",
+      "sha": "6881cbfe3e025872ef93c9d4388e688703e17e89de31d596f780eb7db5e8f95e"
+    }
+  ]
+}

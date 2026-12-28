@@ -749,3 +749,12 @@ Public-only ZIP SHA 81adb8bce79107a3ac42e9cee3899cee9d6051bd79369f97c03b924c490b
 | arena-return-hitbox-r1 | 2026-12-28 19:41 Beijing | Fix the actual arena upper-left return hitbox obscured by refresh-state at 1366x768, 844x390 and 390x844; preserve both controls and ESC, hide background review link only when narrow building panel open. | Two runs of 15/15 real isolated Edge, 91 requests without errors; local HTTPS9/9 and independent public9/9, no restart. Not full PvP match. | 5d728c5dace5d88848a6d552e8dc5e30ce8b911c3505cf1906d97ec5ffb4c866 |
 
 Public-only ZIP SHA 5b165b8a7ed86023bb7fb5d1449954920a01ed57eae2f777bf14cc3f4c258f0c; 2 public static files, no backend, credentials, student data or test artifacts.
+
+
+## 2026-12-28: three-bagua-v1-20261228 (formal; batch 112)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| three-bagua-v1-20261228 | 2026-12-28 20:40 Beijing | Three authored Bagua skill actions: Baize heal, Lushu heal and Fuzhu thorn. Four actual body poses per skill, independently drawn target VFX, server-authoritative per-target actions, facing, warmup, and cleanup. No damage, healing, mana, teacher permissions, database, or PVE story changes. | Dual Edge actual two-student rounds30/30, existing feature regressions46/46, no resource/JS/CSP/external errors. Local HTTPS46/46, independent public26/26, root-last static-only; no restart. PVE separate renderer unchanged. | ed82646f6d141e6495b5f11ac6e0c89a8aeb6bb9a8933d869dbdcdc0605fe1a7 |
+
+Public-only ZIP SHA 6d62a5eceb1ab6cbdddda01a7df83f6fead30596d4cad472c2740127fe84a1b4; 16 previously published static files incl six authored WebP. No private backend, credentials, student data, question bank or test artifacts.
