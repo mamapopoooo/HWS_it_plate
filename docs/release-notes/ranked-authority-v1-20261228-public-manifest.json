@@ -1,0 +1,69 @@
+{
+  "version": "ranked-authority-v1-20261228",
+  "publishedBeijing": "2026-12-28 22:01",
+  "scope": "Ranked PvP / teacher controls public UI only; Elo start 1000 K32, same-grade same-tier real priority, labeled system mirror at 30 s, daily history; default closed. Recovery fixes and all private authority remain private.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-rank-current-v1-20261228.js",
+      "archivePath": "public/assets/friendly-room-display-Bd0QkMx3-rank-current-v1-20261228.js",
+      "sha": "fd50825073acb228e48f731134bd88c38403d55aa9aba547cff97fb31f793de0"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/gameConfig-BjwVTNPh-rank-current-v1-20261228.js",
+      "archivePath": "public/assets/gameConfig-BjwVTNPh-rank-current-v1-20261228.js",
+      "sha": "5470a3841ea2634c8f2bc1db98a1759a013361bd52308a54e8e755c7bca35537"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-rank-current-v1-20261228.js",
+      "archivePath": "public/assets/Grade6Pilot-DH9AuWfn-rank-current-v1-20261228.js",
+      "sha": "d64c3430b4dda12d33921d2d46dd7213ab6e9f8410d5c1592561418e2dcce2d3"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/index-CZAOZNTY-rank-current-v1-20261228.js",
+      "archivePath": "public/assets/index-CZAOZNTY-rank-current-v1-20261228.js",
+      "sha": "ac5ffcd70cc312b6af65fee595d7f2db776248ee62e37f8a9dea8b3bbf0cfed2"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Login-JQmRx0rr-rank-current-v1-20261228.js",
+      "archivePath": "public/assets/Login-JQmRx0rr-rank-current-v1-20261228.js",
+      "sha": "4ec8bec02ee07c65e03557e54a0ae7e80344446367d1f195c509c86e2a9ae26d"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-rank-current-v1-20261228.js",
+      "archivePath": "public/assets/own-student-appearance-76Qr5k6u-rank-current-v1-20261228.js",
+      "sha": "5bfc9f2b5754a0d5eaf29edb2b123a4bd175115ec9bbbc6be7e95928b914c3a3"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-rank-current-v1-20261228.js",
+      "archivePath": "public/assets/PilotQaSummon-CMOz_P9U-rank-current-v1-20261228.js",
+      "sha": "3813b1294c8cd6a515aece406b373c7f9c8368c29e90011fc1fe6a4859fc5113"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-rank-current-v1-20261228.js",
+      "archivePath": "public/assets/PilotStudentFriendlyRoom-Dsev3qWj-rank-current-v1-20261228.js",
+      "sha": "82c12811bc5444c2bb35c9d66b0f4db29756d915ead50c364b286c318e6c7081"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-rank-current-v1-20261228.js",
+      "archivePath": "public/assets/ProfileScene-DhUtHmJi-rank-current-v1-20261228.js",
+      "sha": "32bb1c3dc82531be5c99e8133889d4931791f856d57bf68dd6ead70596a21310"
+    },
+    {
+      "publicPath": "/mojing-pilot/index.html",
+      "archivePath": "public/index.html",
+      "sha": "2761dddd3a6b4d624b538b25aab14684025a8403f93ff147affb707d25374231"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/teacher-friendly-main-rank-control-v1-20261228.js",
+      "archivePath": "public/assets/teacher-friendly-main-rank-control-v1-20261228.js",
+      "sha": "1daf6c19284ec457442364eff0cf2f979db1361b86001e881e7fcaac7faf2bee"
+    },
+    {
+      "publicPath": "/mojing-pilot/teacher-friendly-window-36730478405f.html",
+      "archivePath": "public/teacher-friendly-window-36730478405f.html",
+      "sha": "c0cb2200cc92ab042d33ad841002e725cf41f35bfcc2ae7e7f17c37b8d15c934"
+    }
+  ],
+  "archiveSHA256": "ff228848731ffc664a78fa17a19e0349c7d382d575acf716d2774b477ae28b27",
+  "validation": "HTTP 16/16; Edge 21/21; independent 55/55; public 27/27; one student service restart; no real score history fabricated."
+}

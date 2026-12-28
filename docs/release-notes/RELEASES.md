@@ -776,3 +776,12 @@ Public-only ZIP SHA 1a5ee5721374c9dcadca648e291762424a6baa56876813bf02603e7a32ac
 | second-bagua-v1-20261228 | 2026-12-28 21:31 | Three authored combat skills Fuzhu ward/heal and Diting thorn plus bounded atlas LRU with active leases, 36 items/144 MiB decoded-pixel budget, concurrent2 and bounded retries; original gameplay and shared LuWu/PVE unchanged. | Dual Edge new69 + old30 + platform46 =145/145; actual runtime50 registered stress; local HTTPS50/50 and independent public28/28 (one transient timeout rechecked exact); pure static no restart. | f5349c6d017f1fe3646cb5f646cefecf93e929379dd16f47e7c313b29a04d51a |
 
 Public-only ZIP SHA 178fcc3fd1c9e77cc29634354524d906c26a0cee0c5213c8e63034d81ef05940; 17 public static files. No private backend, Nginx configuration, credentials, student data, question bank or test artifacts.
+
+
+## 2026-12-28: ranked-authority-v1-20261228 (formal; batch 115)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| ranked-authority-v1-20261228 | 2026-12-28 22:01 | Public ranked lobby, live match UI and teacher control, Elo1000/K32, same grade/tier priority, explicit mirror after 30s; daily history, default closed. | Actual HTTP16/16; Edge21/21; independent55/55; formal external27/27; one student restart. | 352846cab0eed9cd9a6de20b9802ee2c49c50d367d33cc02079b4884c1a7925d |
+
+Public-only ZIP SHA ff228848731ffc664a78fa17a19e0349c7d382d575acf716d2774b477ae28b27; 12 public UI files. No private backend, Nginx/protected configuration, credentials, account data, question banks or test artifacts.
