@@ -641,3 +641,21 @@ Public-only ZIP SHA d1ae2f9ecd238b5caa27a2789dd068697c901256eb3dbbd287b5b15408ca
 | arcade-cloud-save-v1 | 2026-12-28 15:20 Beijing | Authenticated cloud save three slots shared by normal and endless mode; restore across devices, optimistic revision, explicit overwrite, reconnect retry and no score award from saves. Existing guest play preserved; old local saves not overwritten, no automatic import. | Native Edge35/35 including complex real combat snapshot, cross-device and SQLite reopen; official ACTIVE_OK, both public entry hashes checked by server, anonymous slots denied and wrong method405; one successful restart. Initial Nginx syntax failed pre-exposure, rolled back without restart; corrected dedicated upload header. Separate Windows external parallel probe timed out; formal endpoint confirmed. | 3454294bb5e02945aaa04db487f23b04a515a2f6613c9f382a8eb326db3bd10a |
 
 Public-only ZIP SHA 52b9165bdd2fd360eed27951ffd8dfa026d594c7814baf8223eaf95cc3b7e194; one public UI file. No private server auth, cloud saves, student data, or configuration.
+
+
+## 2026-12-28: classroom-1532-integrated-r3 (formal; batch 100)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| classroom-1532-integrated-r3 | 2026-12-28 15:32 Beijing | Student portal now opens canonical Magic as a top-level same-origin page; login identity and teacher access checks preserved, refresh keeps Magic and cloud slots. New password minimum 8 for students only, teacher pending reset-request delete and batch operations, nickname modal and R specialization fixed viewport-centered. Per-account per-unit random question selection persists with original started units, history and reward policy retained. | Actual Edge portal18/18 (two accounts save, F5, restore, closed access), teacher/password86/86, nickname43/43, cloud save35/35 plus modal5/5, R specialization9/9, review real-bank/SQLite365 and Edge27/27; official31/31 root/protection probes after one restart; independent public combined37/37 and transient reload404 resolved. Three protected databases backed up; no actual student reset or save test. | 76ee794c56773bca3f32fa8a34bccaa7d48bcab0960669ae273e0a40cbb3f1e7 |
+
+Public-only ZIP SHA 476bcdab54548d07112455e7a53a4c6e3fafcd4bd20bd0e2b31f2dc443d96453; 17 public UI files. No private question bank, random pool, private storage/authority, passwords, verifiers, private art, or student data.
+
+
+## 2026-12-28: mojing-review-workbench-r1 (formal; batch 101)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| mojing-review-workbench-r1 | 2026-12-28 15:32 Beijing | Fixed review compact unit selection, central quiz with left/right knowledge columns, mobile folded knowledge; explicit retry and local cooldown, next unit, additional subjective practice still disabled. All 20 unit knowledge sources retained. | Actual Edge56/56, official10/10, no additional restart. Existing answer/identity/reward state preserved. | b7fb77e56c9abcacf57b6626b107c021b68f8a4ba0a6cf356afc7a3b13f1a84b |
+
+Public-only ZIP SHA 4ea470e2f9603f51764931def945b63c2a2b1159949609b3c76b01c079afe716; 3 public UI files. No private question bank, random pool, private storage/authority, passwords, verifiers, private art, or student data.

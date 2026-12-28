@@ -1,0 +1,92 @@
+{
+  "version": "classroom-1532-integrated-r3",
+  "publishedBeijing": "2026-12-28 15:32",
+  "scope": "Student portal now opens canonical Magic as a top-level same-origin page; login identity and teacher access checks preserved, refresh keeps Magic and cloud slots. New password minimum 8 for students only, teacher pending reset-request delete and batch operations, nickname modal and R specialization fixed viewport-centered. Per-account per-unit random question selection persists with original started units, history and reward policy retained.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/teacher-account-admin-25fdc702fee1.html",
+      "archivePath": "yunjing/teacher-account-admin-25fdc702fee1.html",
+      "sha": "6837050f64f6fe95155adca0c2119222e6104bb0a1be261f61f624f655cb3015"
+    },
+    {
+      "publicPath": "/mojing-pilot/teacher-friendly-window-36730478405f.html",
+      "archivePath": "yunjing/teacher-friendly-window-36730478405f.html",
+      "sha": "ec51d21afb8b936bf68c91f56fd25b812e1f266e02ed23388188af46a4218bc1"
+    },
+    {
+      "publicPath": "/mojing-pilot/index.html",
+      "archivePath": "yunjing/index.html",
+      "sha": "281e4c1bde6d856146d68802011c0616b2c9358eac41b49ce00456d5e45bcb4c"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/teacher-account-admin-friendly-initial-batch-delete-20261228.js",
+      "archivePath": "yunjing/assets/teacher-account-admin-friendly-initial-batch-delete-20261228.js",
+      "sha": "dfbd967a46760e0ff0f42be780a450cc5b92ae302a90750014447d2897aadfe8"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/teacher-account-admin-initial-batch-delete-20261228.js",
+      "archivePath": "yunjing/assets/teacher-account-admin-initial-batch-delete-20261228.js",
+      "sha": "f5a2e77d90efc3cd83f444560d6b0a22d9f3fb0de5edcd370d5a23f871bbcae1"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-20261228.js",
+      "archivePath": "yunjing/assets/friendly-room-display-Bd0QkMx3-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-20261228.js",
+      "sha": "2f19744f5738c0a8a5b9fad6b8651c5294709217e542412f006a6d930b106e12"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/gameConfig-BjwVTNPh-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-20261228.js",
+      "archivePath": "yunjing/assets/gameConfig-BjwVTNPh-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-20261228.js",
+      "sha": "8b113efd1855fa5296bab68a485a75153cbf68666fde1d860242fe44c7c0b27f"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-20261228.js",
+      "archivePath": "yunjing/assets/Grade6Pilot-DH9AuWfn-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-20261228.js",
+      "sha": "36cb85323e91ad7b99665d9ad3eb09c04e1687ac02e7e2b2ca7467476d66db84"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/index-CZAOZNTY-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-20261228.js",
+      "archivePath": "yunjing/assets/index-CZAOZNTY-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-20261228.js",
+      "sha": "0731b51c626471c9fbd57e0d54f8f8748719395919369e9fab0c37ba4c692be5"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Login-JQmRx0rr-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-20261228.js",
+      "archivePath": "yunjing/assets/Login-JQmRx0rr-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-20261228.js",
+      "sha": "f088efa277c58791c3f8dcf14eee1188fc0a7f610f309b76c7976052dcc818ff"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-20261228.js",
+      "archivePath": "yunjing/assets/own-student-appearance-76Qr5k6u-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-20261228.js",
+      "sha": "dc312df8b41033d72b5bc1fac2fa6e2863ec91fec92a262f8d594c52351c0938"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-20261228.js",
+      "archivePath": "yunjing/assets/PilotQaSummon-CMOz_P9U-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-20261228.js",
+      "sha": "0bef579b628c876be36b7e4e08c2d4f638afa00ba2b50ad3ec2ea8d18fefb8d5"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-20261228.js",
+      "archivePath": "yunjing/assets/PilotStudentFriendlyRoom-Dsev3qWj-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-20261228.js",
+      "sha": "30929e60fd5810cb15e61149e567388238fa8b94d5d48d81abac461171e305bc"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-20261228.js",
+      "archivePath": "yunjing/assets/ProfileScene-DhUtHmJi-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-20261228.js",
+      "sha": "a9780e474e0cd51f5f16c6c9092eb4353349f197aa8ee5118bc913d5c27a84a7"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/student-nickname-review-centered-ab6728fe01c2.css",
+      "archivePath": "yunjing/assets/student-nickname-review-centered-ab6728fe01c2.css",
+      "sha": "ab6728fe01c2f9bfd76ba65d76a1d6da65b6082c9b4d95bf6a71283bc732a1be"
+    },
+    {
+      "publicPath": "/index.html",
+      "archivePath": "learning/index.html",
+      "sha": "0c6d2eee7d68c78f59277b021918bcb7ffc84847a54840b8d759a35c7c60caba"
+    },
+    {
+      "publicPath": "/mojing-pilot/arcade/index.html",
+      "archivePath": "arcade/index.html",
+      "sha": "5fdf4ab665cceac9353f1a8955aa92e6b5352c270ec08a141bb2703da4f9e2fb"
+    }
+  ]
+}

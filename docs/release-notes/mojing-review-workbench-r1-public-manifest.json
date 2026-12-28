@@ -1,0 +1,22 @@
+{
+  "version": "mojing-review-workbench-r1",
+  "publishedBeijing": "2026-12-28 15:32",
+  "scope": "Fixed review compact unit selection, central quiz with left/right knowledge columns, mobile folded knowledge; explicit retry and local cooldown, next unit, additional subjective practice still disabled. All 20 unit knowledge sources retained.",
+  "public": [
+    {
+      "publicPath": "/assets/js/review-units-workbench-20261228-56f9a2f12449.js",
+      "archivePath": "learning/assets/js/review-units-workbench-20261228-56f9a2f12449.js",
+      "sha": "56f9a2f12449faafd4e2cb3d9782aa967b2d29b3578caa2ec88b2b21a94279d9"
+    },
+    {
+      "publicPath": "/assets/css/review-workbench-20261228-8e0785358982.css",
+      "archivePath": "learning/assets/css/review-workbench-20261228-8e0785358982.css",
+      "sha": "8e0785358982d993752179b95c9b61cf6d1ca2326981913f7b8b8c71f34df8bb"
+    },
+    {
+      "publicPath": "/resources.html",
+      "archivePath": "learning/resources.html",
+      "sha": "3abdbf63b369703e0c4f8c6dce1e5282506477274a6ea624196e9d5b89cb2ec7"
+    }
+  ]
+}
