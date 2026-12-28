@@ -1,0 +1,66 @@
+{
+  "version": "yunjing-teacher-gait-geometry-r1",
+  "publishedBeijing": "2026-12-28 13:31",
+  "scope": "Public geometry-only change for authorized teacher side gait, preserve world anchor. Teacher image and its server binding remain private and are excluded from public archives; independent owner service restart, student service unchanged.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-mojing-canonical-click-shop-gait-r2-nickname-teachergait-v1-20261228.js",
+      "archivePath": "yunjing/assets/friendly-room-display-Bd0QkMx3-mojing-canonical-click-shop-gait-r2-nickname-teachergait-v1-20261228.js",
+      "sha": "57318f5c59d8d763a1b328af6072454f95c50ab6d4c01efed8cd88de958fa28a"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/gameConfig-BjwVTNPh-mojing-canonical-click-shop-gait-r2-nickname-teachergait-v1-20261228.js",
+      "archivePath": "yunjing/assets/gameConfig-BjwVTNPh-mojing-canonical-click-shop-gait-r2-nickname-teachergait-v1-20261228.js",
+      "sha": "33954605f9d15b8433cdabe55a640c0c9d8c01f2648402c0912ef0f1bf79a54e"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-mojing-canonical-click-shop-gait-r2-nickname-teachergait-v1-20261228.js",
+      "archivePath": "yunjing/assets/Grade6Pilot-DH9AuWfn-mojing-canonical-click-shop-gait-r2-nickname-teachergait-v1-20261228.js",
+      "sha": "8f609a0ec88d190a94ef100f0b7b27949bc951c37867b2c80800dba545ccccdd"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/index-CZAOZNTY-mojing-canonical-click-shop-gait-r2-nickname-teachergait-v1-20261228.js",
+      "archivePath": "yunjing/assets/index-CZAOZNTY-mojing-canonical-click-shop-gait-r2-nickname-teachergait-v1-20261228.js",
+      "sha": "d42df69e80d02180588e8ba28d3df63670e1989185771fd5c7f4047f2f633da7"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Login-JQmRx0rr-mojing-canonical-click-shop-gait-r2-nickname-teachergait-v1-20261228.js",
+      "archivePath": "yunjing/assets/Login-JQmRx0rr-mojing-canonical-click-shop-gait-r2-nickname-teachergait-v1-20261228.js",
+      "sha": "36b09d19997389492301d7a746f333576d610cfebc660dc30018392d9c1c72c0"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-mojing-canonical-click-shop-gait-r2-nickname-teachergait-v1-20261228.js",
+      "archivePath": "yunjing/assets/own-student-appearance-76Qr5k6u-mojing-canonical-click-shop-gait-r2-nickname-teachergait-v1-20261228.js",
+      "sha": "487a00186bf7a504e9f323fbc5f7c50c7aa6e30a62f5e30c04232e75e8461abc"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-mojing-canonical-click-shop-gait-r2-nickname-teachergait-v1-20261228.js",
+      "archivePath": "yunjing/assets/PilotQaSummon-CMOz_P9U-mojing-canonical-click-shop-gait-r2-nickname-teachergait-v1-20261228.js",
+      "sha": "497e24a42a4978a2560d0bbf2fc2bee81cc47ce7f94e3bb187e0cb78a608b011"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-mojing-canonical-click-shop-gait-r2-nickname-teachergait-v1-20261228.js",
+      "archivePath": "yunjing/assets/PilotStudentFriendlyRoom-Dsev3qWj-mojing-canonical-click-shop-gait-r2-nickname-teachergait-v1-20261228.js",
+      "sha": "48e9f47087ebe9c3fe67ebee2bd7eb186a670810a7083010a9d2498600a41d81"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-mojing-canonical-click-shop-gait-r2-nickname-teachergait-v1-20261228.js",
+      "archivePath": "yunjing/assets/ProfileScene-DhUtHmJi-mojing-canonical-click-shop-gait-r2-nickname-teachergait-v1-20261228.js",
+      "sha": "c49caf8637a5241912fb6a178a86054ad13a59cdefdce3f39bc2fcd06e702ef4"
+    },
+    {
+      "publicPath": "/mojing-pilot/index.html",
+      "archivePath": "yunjing/index.html",
+      "sha": "8feadb1444745d74bcb55ef9df6d28152ba103926638d07f46e1366077213147"
+    }
+  ],
+  "checks": {
+    "teacherPrivateIsolatedEdge": 17,
+    "teacherPrivateLinuxRoute": 12,
+    "nicknameRegression": 51,
+    "formalPublicHttp": 18,
+    "externalHttp": 18
+  },
+  "noPrivateArtOrConfig": true,
+  "studentServiceRestarted": false
+}

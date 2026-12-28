@@ -579,3 +579,11 @@ Public-only ZIP SHA f73c4a511a7175f54d40a0bb87d99f704d47c8df6a16c5fe66b10392c6a4
 | yunjing-wardrobe-opposite-gait-r2 | 2026-12-28 13:23 Beijing | Eight new generic student side atlases, original remaining three frames unchanged. Four currently available school/hanfu SKUs tested with real authorized purchase/equip; graduate/season only renderer-compatible art prepositioned, not available for purchase. Default male/female side R1 retained; vertical and teacher private art unchanged. | Native Edge56/56 incl purchase, wear, peer view, keyboard/touch, building; nickname51/51; ten costume sets 40 directions/120 rendered frames. Formal33/33 and external33/33, 48 old file pins, service unchanged. | 6ddc9620ef6cda2ab1af05e10b13936214cb50cfd982461feff5a4fd8bf32269 |
 
 Public-only ZIP SHA 788655b84684a200735562601970bba9e83141aea79048f50d19e4b0d37d2a82; 19 public files, 8 original generic student WebP assets. No teacher private art, private policy, database, student identity.
+
+## 2026-12-28: Teacher side gait public geometry compatibility (formal; batch 93)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| yunjing-teacher-gait-geometry-r1 | 2026-12-28 13:31 Beijing | Teacher side stride updated through existing authorized private artwork endpoint. Public frame geometry adjusted without moving the world foot anchor; teacher image, binding and service config remain private. Student wardrobe, nickname and movement unaffected. | Isolated native Edge17/17, Linux authorization12/12, nickname regression51/51; formal public18/18 and external18/18, anonymous private image endpoint still hidden/no-cache. Independent teacher service restarted once; student process unchanged. Physical owner login/visual check pending. | 9d41ee703f6d51a062327dc16c60547917e9bd92fa444e46cd0613d8c235b050 |
+
+Public-only ZIP SHA 5ceaaca95d6a29026a73ce7b8629972e611ba23b3719ec8537edce10f7ba3c91; 10 public renderer/entry files. No private teacher artwork, private configuration, private asset hash, credentials or student records included.
