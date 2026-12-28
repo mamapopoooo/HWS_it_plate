@@ -614,3 +614,12 @@ Public-only ZIP SHA c30aa5cf83362209f3e5c025fe9e24c02fc81627fabf09a24e859818eff3
 | mojing-review-next-unit-r1 | 2026-12-28 14:00 Beijing | Fixed review receipt now has a right-side start-next-unit action, retains retry, preserves scores/rewards and protects final unit, paused and qualified states. Extra fill-in/short-answer practice shown disabled, no access enabled. | Actual Edge30/30, server9/9, external9/9; no service restart, no backend or quiz data change. | 1c14a75a654740eb285fc4b0a6f315a15887bcfc90e2002610419dbc562dd63b |
 
 Public-only ZIP SHA dc2f5836aaf64200bde72da88ed3c0f8ae083ea4b7b63947f45ba5a39938e7a8; 2 public UI files. No answer bank or student data.
+
+
+## 2026-12-28: Student wardrobe front gait R4 (formal; batch 97)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| yunjing-wardrobe-front-gait-r4 | 2026-12-28 14:11 Beijing | Two existing generic student outfits front walk fixed: hanfu_f real alternating support four phases; graduate_f preserves first two frames and reconstructs opposite phases. Graduate renderer-compatible only, not a newly opened SKU. Other orientations, costumes, teacher private art and game rules retained. | Actual Edge64/64 dual window, ten outfits forty directions 120 frames, 83 resources with no errors; formal server30/30 and external30/30; no service restart. | bbc5c6551da6b24e5bbfff438587464135e387f8d7484a2fe96a03c4ab16b72f |
+
+Public-only ZIP SHA fe3fdccc3ba0d7ad0a42ff5a8b8c28a318ba92834cb8eb7941f1bbfb6971b0f1; 13 public files, 2 generic student WebP assets. No teacher private artwork, private configuration, answer data, or credentials.
