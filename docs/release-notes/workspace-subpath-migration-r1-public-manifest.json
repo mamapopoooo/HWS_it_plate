@@ -1,0 +1,362 @@
+{
+  "version": "workspace-subpath-migration-r1",
+  "publishedBeijing": "2026-12-28 11:39",
+  "public": [
+    {
+      "publicPath": "/assets/js/portal-account-20261227-3f85aabda64d-migration-20261228-69b8767fb56d.js",
+      "archivePath": "workspace/assets/js/portal-account-20261227-3f85aabda64d-migration-20261228-69b8767fb56d.js",
+      "sha": "69b8767fb56d3bc82189d9b6314f0974f06d01071e265d7b14a9b0d89bdf4399",
+      "group": "new"
+    },
+    {
+      "publicPath": "/assets/js/review-units-brand-20261228-1a5edca714f6-migration-20261228-d04798b9e161.js",
+      "archivePath": "workspace/assets/js/review-units-brand-20261228-1a5edca714f6-migration-20261228-d04798b9e161.js",
+      "sha": "d04798b9e161028ea2175f3bd32abdde4be0e977de33fd0658a651711d974651",
+      "group": "new"
+    },
+    {
+      "publicPath": "/index.html",
+      "archivePath": "workspace/index.html",
+      "sha": "febc1717e6207be6c491c98f6fe8e2eabf7d9e909972d8c47622e78b3443f6ce",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/courseware.html",
+      "archivePath": "workspace/courseware.html",
+      "sha": "5132077d8f9c4cbb85ed0ec0e4c393acce462c2fe26443dccf94f601d6ec2304",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/resources.html",
+      "archivePath": "workspace/resources.html",
+      "sha": "ef5601a2b0d61a97b02159da7459a15aadddc6396e061a1e7d90ebbf63908a55",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/worksheets.html",
+      "archivePath": "workspace/worksheets.html",
+      "sha": "ae4392913b8456598cefd1ec1975b3c1efb839e6babc2d90e4a3a55cbd1ff0a0",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/pet.html",
+      "archivePath": "workspace/pet.html",
+      "sha": "085b60514c6eca09364c62e3d3640890b374d023c46a69556fd8bb8506b6f9e2",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/mojing-pilot/practice-review.html",
+      "archivePath": "mojing-pilot/practice-review.html",
+      "sha": "e02cfcd42f0b3718db20b6d99b3997815334cf544839f944a8c8f991d5acba37",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/g6/w01/index.html",
+      "archivePath": "workspace/g6/w01/index.html",
+      "sha": "5edb8d599be735c40b39ea4880c9b7093688aa84e9549056214d3f0c89cbb26a",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/g6/w02/index.html",
+      "archivePath": "workspace/g6/w02/index.html",
+      "sha": "9767f98b96c978a161ea0eb5142960c74e185bc6e2742f64211c8f8ec40c3a30",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/g6/w03/study-w03-fb8f304c602b-migration-20261228-b2a1e7c26993.js",
+      "archivePath": "workspace/g6/w03/study-w03-fb8f304c602b-migration-20261228-b2a1e7c26993.js",
+      "sha": "b2a1e7c269937a1db2fad0ea0c3f530d89a1ea809be0c907facef302c874360c",
+      "group": "new"
+    },
+    {
+      "publicPath": "/g6/w03/index.html",
+      "archivePath": "workspace/g6/w03/index.html",
+      "sha": "a9c501a7bce8c7d48a7724d0396d73f06d60fa92048cd7566fb7bed95dcc27ad",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/g6/w03-current/index.html",
+      "archivePath": "workspace/g6/w03-current/index.html",
+      "sha": "de9cf64fff83d0040531f6a277375f05db5ef13397321c4202265c44fb748f73",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/g6/w04/index.html",
+      "archivePath": "workspace/g6/w04/index.html",
+      "sha": "c7b6819d883d8dcb24f1aa2eb88fb83a574ca084cbb38c3a0c69fcc6b6a1f805",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/g6/w05/index.html",
+      "archivePath": "workspace/g6/w05/index.html",
+      "sha": "f4cb82b833fcbe21e36da76b7a5e412ec80004107dac3f50a12a5267193f61d2",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/g6/w06/index.html",
+      "archivePath": "workspace/g6/w06/index.html",
+      "sha": "b3f64ff44610f2d68684a00e6dbb3aaf5b8be715a7cc64cd7ae9128bec631cb3",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/g6/w07/index.html",
+      "archivePath": "workspace/g6/w07/index.html",
+      "sha": "c2c2b9da517aa3580405aa917e940df989a3278e7cb483c2d816be0dfa68a46e",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/g6/w08/index.html",
+      "archivePath": "workspace/g6/w08/index.html",
+      "sha": "92d3a6aa63a2d83dcf647d2a0731c956c3eaa20df79a9cfaa12562f6529ed59c",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/g6/w09/index.html",
+      "archivePath": "workspace/g6/w09/index.html",
+      "sha": "3987417d63a6bcc30988c38ad7ccdf0f060d39edc032f52879ace88e7eb1940c",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/g7/w01/index.html",
+      "archivePath": "workspace/g7/w01/index.html",
+      "sha": "7cade705feae17ec0b9d8de9687fd8cd2b14412e69cacf7a3577367f52950552",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/g7/w02/index.html",
+      "archivePath": "workspace/g7/w02/index.html",
+      "sha": "f1d20b7f2b271c2fe79b3f8973e8e85e21d154cee4a0d75eb7f6fcdf841eea44",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/g7/w03/index.html",
+      "archivePath": "workspace/g7/w03/index.html",
+      "sha": "f6ce5f75be315b7bf9f144187e50720f5cc1f69370a2bf03baac06d9763af1bd",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/g7/w03-current/w03-task-migration-20261228-75f69ebe10a7.js",
+      "archivePath": "workspace/g7/w03-current/w03-task-migration-20261228-75f69ebe10a7.js",
+      "sha": "75f69ebe10a70d373fe0703d811077e8226d69f74def1f3d7baa1cffecd3d44a",
+      "group": "new"
+    },
+    {
+      "publicPath": "/g7/w03-current/index.html",
+      "archivePath": "workspace/g7/w03-current/index.html",
+      "sha": "1c14cdf583263f1e732c1c73fcd2816ffe1c8c318e328d7573b3a8c4fe276dbc",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/g7/w04/w04-task-migration-20261228-82fa9a9cc6b6.js",
+      "archivePath": "workspace/g7/w04/w04-task-migration-20261228-82fa9a9cc6b6.js",
+      "sha": "82fa9a9cc6b66f9d46b85fd2c133d7c74fbbb28b8bae6ab61658ce2ee43c67db",
+      "group": "new"
+    },
+    {
+      "publicPath": "/g7/w04/index.html",
+      "archivePath": "workspace/g7/w04/index.html",
+      "sha": "aa728b7e2d8a7b7a1722e94c1761e142b94f7d1d8df3861850b0f9c6a57d765e",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/g7/w05/w05-authority-migration-20261228-5c0caff63a35.js",
+      "archivePath": "workspace/g7/w05/w05-authority-migration-20261228-5c0caff63a35.js",
+      "sha": "5c0caff63a35168d0e3b6f640cf79bddaa62794dc88d2dd38cc97087742c25e6",
+      "group": "new"
+    },
+    {
+      "publicPath": "/g7/w05/index.html",
+      "archivePath": "workspace/g7/w05/index.html",
+      "sha": "02fc8bc4bdd3f6aa3efb099a5b8a1457345fe6923c18e8362d39a66ca9c90295",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/g7/w06/index.html",
+      "archivePath": "workspace/g7/w06/index.html",
+      "sha": "18cdb7bcba0c60ccadc9a0526bd39d9ac871f0a783b0cc342d544701f59180ac",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/g7/w07/index.html",
+      "archivePath": "workspace/g7/w07/index.html",
+      "sha": "5072d52d4ecf2f7e2eab758461e9f365c6315054a65ace60dccf4b2db9e4aefa",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/g7/w08/index.html",
+      "archivePath": "workspace/g7/w08/index.html",
+      "sha": "7af6fb3b7bede2c1aba76bc15fa09912082e986884c967c07267a2063ea813e0",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/g7/w09/index.html",
+      "archivePath": "workspace/g7/w09/index.html",
+      "sha": "90be52238744b4fc8aadc4d050ff98f91122568055ed7931fd89316acf4f7a43",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/g7/w16/submit-migration-20261228-07b210f8106f.js",
+      "archivePath": "workspace/g7/w16/submit-migration-20261228-07b210f8106f.js",
+      "sha": "07b210f8106ffe6cc73db4d69f560688d65f9c07356195af97549896ffc2c609",
+      "group": "new"
+    },
+    {
+      "publicPath": "/g7/w16/index.html",
+      "archivePath": "workspace/g7/w16/index.html",
+      "sha": "ed05a8e829d82a050182c4fbebc55e9efeb8fe130d6dccaa08917b4a3717bfd5",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/",
+      "archivePath": "workspace-home/index.html",
+      "sha": "69b7d2d707828a83ab786b145f04ff00ab4589d86854b875c45829257bfe7198",
+      "group": "new"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-mojing-canonical-20261228.js",
+      "archivePath": "mojing-pilot/assets/friendly-room-display-Bd0QkMx3-mojing-canonical-20261228.js",
+      "sha": "2b944bf450a0976b1b484b9b2d9748cd0aa26b227001d3c163ac5d98606f2d06",
+      "group": "new"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/gameConfig-BjwVTNPh-mojing-canonical-20261228.js",
+      "archivePath": "mojing-pilot/assets/gameConfig-BjwVTNPh-mojing-canonical-20261228.js",
+      "sha": "8c16382324228661ad3a2b5bbf94e1f7dbe774616c9dd5ec9f305fd514891a26",
+      "group": "new"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-mojing-canonical-20261228.js",
+      "archivePath": "mojing-pilot/assets/Grade6Pilot-DH9AuWfn-mojing-canonical-20261228.js",
+      "sha": "e79f484b1aecd79425bab22bdf74ff53356872e706b954bafdeef2daadebdc26",
+      "group": "new"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/index-CZAOZNTY-mojing-canonical-20261228.js",
+      "archivePath": "mojing-pilot/assets/index-CZAOZNTY-mojing-canonical-20261228.js",
+      "sha": "42facd215319e4a7c1861316a719c8ad1a8b1a5e2d5dd5c0b1c526f0bc332dfd",
+      "group": "new"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Login-JQmRx0rr-mojing-canonical-20261228.js",
+      "archivePath": "mojing-pilot/assets/Login-JQmRx0rr-mojing-canonical-20261228.js",
+      "sha": "65d630cfe34156d751aa55cd6e9401d81f1683e499319bb38de3091dfe8d1521",
+      "group": "new"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-mojing-canonical-20261228.js",
+      "archivePath": "mojing-pilot/assets/own-student-appearance-76Qr5k6u-mojing-canonical-20261228.js",
+      "sha": "398ab71bfedf386e116b57d7cbd25850ea16523c297553ec43aadf0ac068ff6c",
+      "group": "new"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-mojing-canonical-20261228.js",
+      "archivePath": "mojing-pilot/assets/PilotQaSummon-CMOz_P9U-mojing-canonical-20261228.js",
+      "sha": "52745e2b66efb0e0edb7399558de2f24e804b559c17b3ddb688d6c4a72e60eac",
+      "group": "new"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-mojing-canonical-20261228.js",
+      "archivePath": "mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-mojing-canonical-20261228.js",
+      "sha": "608b44461024b4c0db556c0d52ec65549ea483ece67b3f6082ac9cd01a2c38b3",
+      "group": "new"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-mojing-canonical-20261228.js",
+      "archivePath": "mojing-pilot/assets/ProfileScene-DhUtHmJi-mojing-canonical-20261228.js",
+      "sha": "9affec15bd07eca7af89272cbd8f0d9e92ea3137fa5ddd3ac4bb2364a4f60e67",
+      "group": "new"
+    },
+    {
+      "publicPath": "/mojing-pilot/index.html",
+      "archivePath": "mojing-pilot/index.html",
+      "sha": "eaa8c4a0fe905aff16c1d514b0c6fae79f573a36c1ccc88944a542b15ab7f398",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/teacher-admin-main-mojing-canonical-20261228.js",
+      "archivePath": "mojing-pilot/assets/teacher-admin-main-mojing-canonical-20261228.js",
+      "sha": "183ec6d79249decca9d549b139235e00a57d2a3e84021e3160036e636a94b6f2",
+      "group": "new"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/teacher-desk-v12-mojing-canonical-20261228.js",
+      "archivePath": "mojing-pilot/assets/teacher-desk-v12-mojing-canonical-20261228.js",
+      "sha": "79cd41879ddcb31513187f065148934687efb0058c68879bbd37d81e5e641413",
+      "group": "new"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/teacher-friendly-controls-mojing-canonical-20261228.js",
+      "archivePath": "mojing-pilot/assets/teacher-friendly-controls-mojing-canonical-20261228.js",
+      "sha": "c4483889f68026fb1535202e8244b02d7f2591931798a2dbe656686a9a86e030",
+      "group": "new"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/teacher-friendly-main-mojing-canonical-20261228.js",
+      "archivePath": "mojing-pilot/assets/teacher-friendly-main-mojing-canonical-20261228.js",
+      "sha": "442e8e352e765173147c8ceb13502dd31d39d1a77ba838bcc621b3cbb4b9fcf9",
+      "group": "new"
+    },
+    {
+      "publicPath": "/mojing-pilot/teacher-friendly-window-36730478405f.html",
+      "archivePath": "mojing-pilot/teacher-friendly-window-36730478405f.html",
+      "sha": "8ecc9ba3c9a4d81c673eda3b42bd4570682de2f2b705442cb0f4744039c9d1cb",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/mojing-pilot/teacher-account-admin-25fdc702fee1.html",
+      "archivePath": "mojing-pilot/teacher-account-admin-25fdc702fee1.html",
+      "sha": "f2add0b87b325e84391ad349368de995d7652f113970fb188afcd8ea9cd9ab03",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/mojing-pilot/teacher-desk-v12-3e4efe843fab.html",
+      "archivePath": "mojing-pilot/teacher-desk-v12-3e4efe843fab.html",
+      "sha": "7833df2bbdeed6649efdbb131fbd15b559857e6c388019b7614ea2413092f0b9",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/mojing-pilot/pve/index.html",
+      "archivePath": "mojing-pilot/pve/index.html",
+      "sha": "bfb7a9dfca3cc65dcb9dea1d46793212cd147c958b5f883009de9c543e97445f",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/mojing-pilot/arcade/index.html",
+      "archivePath": "mojing-pilot/arcade/index.html",
+      "sha": "9903f63ffd1f6b45a847fe721a86deee51994cafd8b10d4668ec7bb6f335f4ab",
+      "group": "updated"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/ink-return-rail-yun-jing-brand-20261228.js",
+      "archivePath": "mojing-pilot/assets/ink-return-rail-yun-jing-brand-20261228.js",
+      "sha": "9cd3c20aacf841d9df40b1e94ef09105f1585f7ba4b9ad6011ea9805adb653ed",
+      "group": "new"
+    },
+    {
+      "publicPath": "/mojing-pilot/pve/story.js",
+      "archivePath": "mojing-pilot/pve/story.js",
+      "sha": "9b142de27ac4f6674ccbb4870a8598fb70d632ff54c4b19d95f28d46cb500a31",
+      "group": "updated"
+    }
+  ],
+  "canonical": {
+    "root": "/",
+    "learning": "/mojing/",
+    "login": "/mojing/login",
+    "yunjing": "/mojing/yunjing/",
+    "arcade": "/mojing/arcade/",
+    "teacher": "/mojing/teacher/"
+  },
+  "checks": {
+    "brandPortalEdge": 106,
+    "brandGameEdge": 128,
+    "migrationPortalEdge": 107,
+    "isolatedNginxHttp": 208,
+    "canonicalEdge": 26,
+    "formalLocalHttp": 101,
+    "externalCriticalHttp": 16
+  },
+  "studentServiceRestarted": false,
+  "privateBackendExcluded": true,
+  "serverConfigExcluded": true
+}
