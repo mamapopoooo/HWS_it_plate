@@ -523,3 +523,27 @@ Public-only ZIP SHA d1ec06f69f2aab1fe94fb09f478d372f54f09e63b9dd0ba02b2253581e96
 | Mojing ten-unit worksheet preview R1 | 2026-12-28 12:14 Beijing | Both grades use worksheet-based W01-W10 ordering across courseware, worksheets and achievement presentation; combined units split, older titles removed from current view, legacy routes and existing records retained. Online preview first, original Word download retained. Shared split-course achievement receipts are not duplicated. | Native Edge 62/62 catalog, original preview 802/802, mapped preview 300/300, isolated Nginx 61/61; formal server 234/234 and external 37/37; all 29 original DOCX exact; student service PID unchanged. G7 W01/W02 existing activities only partly cover worksheet operations. | 99dbe0af0ac20f749479afbe9a9c12e1380b0d88069dfbc5a7e28921cfb341cd |
 
 Public UI-only ZIP SHA a4e0b911969ee591414073fac590848104712d4d62ae55cd0c5d72a15943ecb0; 62 static code/UI files archived, 164 worksheet PDF/image media hashes recorded without publishing document contents. Original Word files, private server config, student data and backend excluded.
+
+## 2026-12-28: mojing-achievement-talent-orb-r2 (formal; batch 86)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| mojing-achievement-talent-orb-r2 | 2026-12-28 12:39 Beijing | Compact achievement talent tree with three branches and circular/polygon/diamond nodes. Hover/touch real current conditions, progress and reward status. Prior badge-only policy and fixed review rewards unchanged in this release; additional 5-stone reward requested afterward, not yet active. | Native Edge81/81, 9 server and 9 external, student service PID unchanged. Previous visual retained; no new reward or database changes. | 92c60127d95669661819503563500873c5d8f1ab7d17834ac105296a8c69be8c |
+
+Public-only ZIP SHA 50856799faa2da436ec63fe0eb38fc73bb47d5762d01bb71295992b09cd0f65b; 3 static code/UI files. No private configuration, database, student records, or document media.
+
+## 2026-12-28: yunjing-click-shop-portal-r1 (formal; batch 87)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| yunjing-click-shop-portal-r1 | 2026-12-28 12:42 Beijing | Ground click/touch movement with keyboard takeover and existing obstacles, chat and entry. Shop defaults rarity ascending, numbers before crystal currency icon, prices/economy unchanged. Portal uses existing approved 45-degree gate mirrored, purple animated interior mask and reduced-motion support; other buildings unchanged. | Actual merged Edge 23 movement/70 store/43 portal checks, 9861 route source pressure checks (1415 detours, no penetration); server20/20 and external20/20, no restart. Physical mobile and full classroom unverified. Gait art separate pending. | 30fadca028f10ddf02d2742cbeff4ceca1b0ee36a37197f1c6fae6b569f8e41a |
+
+Public-only ZIP SHA db448def1a1e4ce2099ca3e5ab733c1fc97166e4317fbcc0eadaa147ec664f81; 13 static code/UI files. No private configuration, database, student records, or document media.
+
+## 2026-12-28: mojing-worksheet-answer-version-r1 (formal; batch 88)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| mojing-worksheet-answer-version-r1 | 2026-12-28 12:44 Beijing | G6/G7 W01-W10 online page segments, full PDF, and Word downloads all point to the verified existing answer versions, 20 units /11 original answer documents. Historical and blank originals retained. | Actual Edge407/407, 117 read-only preflight, 91 source assets verified before and after, server117/117, external37/37. No backend or Nginx changes, no restart. Original learning-sheet documents and rendered document contents excluded from archive. | 6f5781a4600eaad7527e147b7e61dfab50b8f07db372b0d33e001f608c1e2c53 |
+
+Public-only ZIP SHA 38e532125587d83ce02cdc74fc742729b80a892c19e90f1da3e501ac856e92ea; 21 static code/UI files. No private configuration, database, student records, or document media.

@@ -1,0 +1,23 @@
+{
+  "version": "mojing-achievement-talent-orb-r2",
+  "publishedBeijing": "2026-12-28 12:39",
+  "public": [
+    {
+      "publicPath": "/mojing/achievements.html",
+      "archivePath": "workspace/achievements.html",
+      "sha": "580ef089c2c321cdf0e7e5b9aa47a68eda8d6e72e4c01d065bb5aae15f7361ec"
+    },
+    {
+      "publicPath": "/assets/css/achievement-talent-tree-20261228-orb-e2ef922ff509.css",
+      "archivePath": "workspace/assets/css/achievement-talent-tree-20261228-orb-e2ef922ff509.css",
+      "sha": "e2ef922ff5097644a7cc2f9c86731df12894b3ad0a6b2f258c2d75435e284d2a"
+    },
+    {
+      "publicPath": "/assets/js/achievement-talent-tree-20261228-orb-269a434c348d.js",
+      "archivePath": "workspace/assets/js/achievement-talent-tree-20261228-orb-269a434c348d.js",
+      "sha": "269a434c348d398d45361d94dee97ba3f12e9019cd4a63d0710c1feabb95245b"
+    }
+  ],
+  "checks": "Native Edge81/81, 9 server and 9 external, student service PID unchanged. Previous visual retained; no new reward or database changes.",
+  "privateBackendAndStudentInfoExcluded": true
+}

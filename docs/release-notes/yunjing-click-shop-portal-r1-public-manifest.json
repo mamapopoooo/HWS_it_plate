@@ -1,0 +1,73 @@
+{
+  "version": "yunjing-click-shop-portal-r1",
+  "publishedBeijing": "2026-12-28 12:42",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-mojing-canonical-click-shop-20261228.js",
+      "archivePath": "yunjing/assets/friendly-room-display-Bd0QkMx3-mojing-canonical-click-shop-20261228.js",
+      "sha": "587f5fb3d3a22c741d399df58a5c120c6c3df3d4db720e1d9f9a2da290e6a143"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/gameConfig-BjwVTNPh-mojing-canonical-click-shop-20261228.js",
+      "archivePath": "yunjing/assets/gameConfig-BjwVTNPh-mojing-canonical-click-shop-20261228.js",
+      "sha": "7a7335bebd93a10185701e190e71e4c214abd35717254081011ed388794acdf6"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-mojing-canonical-click-shop-20261228.js",
+      "archivePath": "yunjing/assets/Grade6Pilot-DH9AuWfn-mojing-canonical-click-shop-20261228.js",
+      "sha": "c67644b445d3532b6ab2b8de9888ec16486160615affa9c72a37673a17ca3d1e"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/index-CZAOZNTY-mojing-canonical-click-shop-20261228.js",
+      "archivePath": "yunjing/assets/index-CZAOZNTY-mojing-canonical-click-shop-20261228.js",
+      "sha": "8e6cf7acb60e5589abcf4e51a3f617a7e05eed3e7f17fa5e3b6b88581260981a"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Login-JQmRx0rr-mojing-canonical-click-shop-20261228.js",
+      "archivePath": "yunjing/assets/Login-JQmRx0rr-mojing-canonical-click-shop-20261228.js",
+      "sha": "58fce33355c42852770d32ff58f19a7c42558aadd59e04418d4835b42d4a9657"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-mojing-canonical-click-shop-20261228.js",
+      "archivePath": "yunjing/assets/own-student-appearance-76Qr5k6u-mojing-canonical-click-shop-20261228.js",
+      "sha": "808183da92445f1ce8ff966fb2f44147a3a88db871e70aeda05ad8acd6d4356b"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-mojing-canonical-click-shop-20261228.js",
+      "archivePath": "yunjing/assets/PilotQaSummon-CMOz_P9U-mojing-canonical-click-shop-20261228.js",
+      "sha": "295bae1916bea7814f2d2df618f5de3d4b079c731df1d89bd1af770e3e90fd72"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-mojing-canonical-click-shop-20261228.js",
+      "archivePath": "yunjing/assets/PilotStudentFriendlyRoom-Dsev3qWj-mojing-canonical-click-shop-20261228.js",
+      "sha": "b4f396d083533c808de2f2d9e486d53e4f1cd095e6b8619c16ae7aa1aa1abfa1"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-mojing-canonical-click-shop-20261228.js",
+      "archivePath": "yunjing/assets/ProfileScene-DhUtHmJi-mojing-canonical-click-shop-20261228.js",
+      "sha": "8c0e9cdaf08f7f2031e8a553974fd90e52425abdeeb3a8b2c8ae8682a67d9869"
+    },
+    {
+      "publicPath": "/mojing-pilot/index.html",
+      "archivePath": "yunjing/index.html",
+      "sha": "d709dfb7448d7116906602321331c0bf6d670de2b8174cad8cd82e68dbe21361"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/student-ticket-exchange-crystal-e7d1cc1b45aa.js",
+      "archivePath": "yunjing/assets/student-ticket-exchange-crystal-e7d1cc1b45aa.js",
+      "sha": "e7d1cc1b45aaedf63e8f867b9271f4ec593088aee11c16c3c3d3f4c6bcf70695"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/spirit-stone-crystal-d2d5f58ec40d.svg",
+      "archivePath": "yunjing/assets/spirit-stone-crystal-d2d5f58ec40d.svg",
+      "sha": "d2d5f58ec40dd9c424d1fe9f2dfd0b17b9da2e19393e6e36537abce11b31e14e"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/magic-portal-left45-87894c7ea304.css",
+      "archivePath": "yunjing/assets/magic-portal-left45-87894c7ea304.css",
+      "sha": "87894c7ea304657c3747ba760e7146e7f76f88ad578e054d45713fc775133555"
+    }
+  ],
+  "checks": "Actual merged Edge 23 movement/70 store/43 portal checks, 9861 route source pressure checks (1415 detours, no penetration); server20/20 and external20/20, no restart. Physical mobile and full classroom unverified. Gait art separate pending.",
+  "privateBackendAndStudentInfoExcluded": true
+}

@@ -1,0 +1,571 @@
+{
+  "version": "mojing-worksheet-answer-version-r1",
+  "publishedBeijing": "2026-12-28 12:44",
+  "public": [
+    {
+      "publicPath": "/mojing/worksheet-preview/g6-w01.html",
+      "archivePath": "workspace/worksheet-previews/g6-w01.html",
+      "sha": "10ab3995367323b7d172e784aceab21f7f6c3cc7c82a65ccccdc169accbd9369"
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/g6-w02.html",
+      "archivePath": "workspace/worksheet-previews/g6-w02.html",
+      "sha": "60d218e8e4275e7d2977fe84b989bd5429d1d016c468afb5c9b671db9f6d1c0e"
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/g6-w03.html",
+      "archivePath": "workspace/worksheet-previews/g6-w03.html",
+      "sha": "b52a2c54092103af723b455109af9f377675ac52fa52149200eadee379e09748"
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/g6-w04.html",
+      "archivePath": "workspace/worksheet-previews/g6-w04.html",
+      "sha": "1837f89d67e03a51c1627ef44566179dc9d6b834d8daf8bd4a6ec617154d4822"
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/g6-w05.html",
+      "archivePath": "workspace/worksheet-previews/g6-w05.html",
+      "sha": "640e63569a451a1404f9645761dbb66037d0d7fb3df3e2ec7d10686ce7ccb987"
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/g6-w06.html",
+      "archivePath": "workspace/worksheet-previews/g6-w06.html",
+      "sha": "1f7ac4b4418c9b1708a2d108f1b859224bc66c8f15b615a9b8309692f76ff19b"
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/g6-w07.html",
+      "archivePath": "workspace/worksheet-previews/g6-w07.html",
+      "sha": "8c5ae5da0484acd6d0d3113e9e2316cddbd8e10e43571cf5174c0aed8bd44d36"
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/g6-w08.html",
+      "archivePath": "workspace/worksheet-previews/g6-w08.html",
+      "sha": "925245fd12a8522116dc17f8c5868ac941d3b25894fd02aab145bd2a393f0411"
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/g6-w09.html",
+      "archivePath": "workspace/worksheet-previews/g6-w09.html",
+      "sha": "f714fb5bb724534dec48ef2e9ba786f56d325e49487c6a43eec2b3db6c0502f7"
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/g6-w10.html",
+      "archivePath": "workspace/worksheet-previews/g6-w10.html",
+      "sha": "2c6141b6c6510f2945c85119a50eec4f914a38e20db18070b740d119cbe48e5e"
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/g7-w01.html",
+      "archivePath": "workspace/worksheet-previews/g7-w01.html",
+      "sha": "0b9459fe477e3bd761a413baec3907bc467e94f9f14ca54de1b01ef70877e2db"
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/g7-w02.html",
+      "archivePath": "workspace/worksheet-previews/g7-w02.html",
+      "sha": "6a2f6ad6a1bed11b1ae3ce1a3e0e82a49f795cda4d9689ab6a11939b368fe434"
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/g7-w03.html",
+      "archivePath": "workspace/worksheet-previews/g7-w03.html",
+      "sha": "a6bf00f709a227073cb580f4f5b63f918bee70f498dfb8598b073f9935ab2724"
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/g7-w04.html",
+      "archivePath": "workspace/worksheet-previews/g7-w04.html",
+      "sha": "66428df68d6a791a18c9c8df0279ec538084618382f789d50257c899cb70b6c6"
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/g7-w05.html",
+      "archivePath": "workspace/worksheet-previews/g7-w05.html",
+      "sha": "87a4d34d4caf3fd3bf51b2e70a4cab676a4e71012611e67f69951172b5abca5a"
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/g7-w06.html",
+      "archivePath": "workspace/worksheet-previews/g7-w06.html",
+      "sha": "9598554383d476357aaeb4ec2c9d5ad3a0fb9ae5ead0ba4d849d21a5c691d148"
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/g7-w07.html",
+      "archivePath": "workspace/worksheet-previews/g7-w07.html",
+      "sha": "8afcd489f3835ef49dc19c721195b9e97ac77c583258d35e452750ce211c81f3"
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/g7-w08.html",
+      "archivePath": "workspace/worksheet-previews/g7-w08.html",
+      "sha": "aed0e1811d6ab702e2af79c738246c0e1acadbad408bea8aff79857790dd7c9e"
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/g7-w09.html",
+      "archivePath": "workspace/worksheet-previews/g7-w09.html",
+      "sha": "c557d63cff972ebeabacbf013890433bccb53ac2a1a9d3cf4e6f2c850e9f4b40"
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/g7-w10.html",
+      "archivePath": "workspace/worksheet-previews/g7-w10.html",
+      "sha": "be3bece3678beae95ef6a917b94031147037bea1102b9cf36854ebf491832314"
+    },
+    {
+      "publicPath": "/mojing/worksheets.html",
+      "archivePath": "workspace/worksheets.html",
+      "sha": "eda5ec96deeb7047b52bc915af87da749be77a94c664addbe80a435df0e394b8"
+    }
+  ],
+  "checks": "Actual Edge407/407, 117 read-only preflight, 91 source assets verified before and after, server117/117, external37/37. No backend or Nginx changes, no restart. Original learning-sheet documents and rendered document contents excluded from archive.",
+  "privateBackendAndStudentInfoExcluded": true,
+  "sourceHashesOnly": [
+    {
+      "publicPath": "/worksheets/G6-W01-W05%E5%AD%A6%E4%B9%A0%E5%8D%95%E7%AD%94%E6%A1%88%E7%89%88.docx",
+      "sha": "d5a670ed479f2e701d45bf9c94e0a6e781c797689d47e336872a6912a5a2f272",
+      "bytes": 14848
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w04-63e44354d7dcc171/preview.pdf",
+      "sha": "de9e084c2fd0dbd992b0541ab2afa9cf778d56dac54efc1a8614a703592b9d20",
+      "bytes": 171721
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w04-63e44354d7dcc171/page-001.jpg",
+      "sha": "3ba33f4309272d9b111d708d7172dee397837634dc0a1ebd8256afca59197be4",
+      "bytes": 217597
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w04-63e44354d7dcc171/page-002.jpg",
+      "sha": "a1d7a1c5157d6db3dd083663ddfa0203a20cc472957d0ce83bce8cf2900c1121",
+      "bytes": 137457
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/w04-63e44354d7dcc171.html",
+      "sha": "2285b38460ab19f6951e7a55663c2ee11f16e20079db3428435cf63d94f7e9d3",
+      "bytes": 2878
+    },
+    {
+      "publicPath": "/worksheets/G6-W06-W07%E5%AD%A6%E4%B9%A0%E5%8D%95%EF%BC%88%E7%AD%94%E6%A1%88%E7%89%88%EF%BC%89.docx",
+      "sha": "c1ba83c8b70ef5470fcea24427c070dd80d6afffae2fdbdbd24d7fc553649c3b",
+      "bytes": 706460
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w06-44bd13aad93772f4/preview.pdf",
+      "sha": "e11dcd90851e4b3d43f9d18c968afc36937dd5932769003b87be7d1909358ca2",
+      "bytes": 533072
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w06-44bd13aad93772f4/page-001.jpg",
+      "sha": "427da68d4cb86b56652d9dd10bd8417af9688bd3e13d29ef0eb139c7befada6c",
+      "bytes": 264516
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w06-44bd13aad93772f4/page-002.jpg",
+      "sha": "5156fd66c0df35cae1d5a694f9b6a36e7952e6861171586b7f152136badac8da",
+      "bytes": 241078
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w06-44bd13aad93772f4/page-003.jpg",
+      "sha": "9f5ad65a2e2aeee3e68a4449abfc3c6a8ad12795565eb0dbc5234936ca572b47",
+      "bytes": 218450
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w06-44bd13aad93772f4/page-004.jpg",
+      "sha": "d1c0e5b0d270acc39ce10607f81ee77874f74567d78e20e2b52973445fe84587",
+      "bytes": 115760
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/w06-44bd13aad93772f4.html",
+      "sha": "4b5bf29444aae593749edd988004d9e56bb7739bfb40a0a3038bc2136125c54e",
+      "bytes": 3002
+    },
+    {
+      "publicPath": "/worksheets/G6-W08%E5%AD%A6%E4%B9%A0%E5%8D%95%EF%BC%88%E7%AD%94%E6%A1%88%E7%89%88%EF%BC%89.docx",
+      "sha": "2fd99b851fd5dba2f1737669d8d638afef24b93d481f6947311b0ed9fcc6af60",
+      "bytes": 1123674
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w08-c51592f5c09dac46/preview.pdf",
+      "sha": "4ec7be1cdb4d5785cedda595e3a912e0b0cc137aa6355a1c877846bfb493595f",
+      "bytes": 847148
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w08-c51592f5c09dac46/page-001.jpg",
+      "sha": "f29e674c4324a83963fdfb15867a5a22fed0f13d5de3b01f3937a836ea4c44e4",
+      "bytes": 191951
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w08-c51592f5c09dac46/page-002.jpg",
+      "sha": "d0d54c7f602ea08c28544bee6868061c5e5718ff0da9efac83103afbf87b9718",
+      "bytes": 191446
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w08-c51592f5c09dac46/page-003.jpg",
+      "sha": "6cdf034cfb372aba67cfa533c09ef83b5db223b75c4f728e46b78c06e5d66ef8",
+      "bytes": 188514
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w08-c51592f5c09dac46/page-004.jpg",
+      "sha": "d1471ae61f7894e66c854004dcf7600e3956d656b948d7f9a54bc9a2727595c8",
+      "bytes": 204212
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w08-c51592f5c09dac46/page-005.jpg",
+      "sha": "1815f38710244d82a297567482e6a35a9330dea6276a264626fedfbdf70814ee",
+      "bytes": 171651
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w08-c51592f5c09dac46/page-006.jpg",
+      "sha": "c327d718d2edcc38d2038a7c724a27daceb450af189054f9b396d80f0724ba5e",
+      "bytes": 195784
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w08-c51592f5c09dac46/page-007.jpg",
+      "sha": "48065daa7f4bcd0c2a4e76d5d6acecfa40b97a72a3228cdf0308bd2dd345e6cf",
+      "bytes": 129340
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/w08-c51592f5c09dac46.html",
+      "sha": "21ff494aa98792fab112dec3946a7b934db1eab3c8b7a77a01fc4e039f87c1b3",
+      "bytes": 3102
+    },
+    {
+      "publicPath": "/worksheets/G6-W09%E5%AD%A6%E4%B9%A0%E5%8D%95%EF%BC%88%E7%AD%94%E6%A1%88%E7%89%88%EF%BC%89.docx",
+      "sha": "05f6d5ec0096b1d9b4d46fe25125ee82dc038cac64befd26ec61573a73b8e5c5",
+      "bytes": 2490851
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w10-2c88250df4c13f60/preview.pdf",
+      "sha": "2f74fd89bb6c5ca2f493726d6055e5204e37b29b6dc86ca170027d54efeb3093",
+      "bytes": 656795
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w10-2c88250df4c13f60/page-001.jpg",
+      "sha": "31927867178e364a90ffb94d7bb7740eda978711391c85c144c9e59f1edeba18",
+      "bytes": 187294
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w10-2c88250df4c13f60/page-002.jpg",
+      "sha": "44f87d4bd5a73fb46d5073b6331d8b117e31db55c199d8a2b65894b305eb017e",
+      "bytes": 192291
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w10-2c88250df4c13f60/page-003.jpg",
+      "sha": "8a9aa5838357a8ebaa40095054e805c57bc9a94f493160a4ebea67940a5555e4",
+      "bytes": 105219
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w10-2c88250df4c13f60/page-004.jpg",
+      "sha": "a41d582d52c682438fe7b9a47533ec66a3f7c64175b59e4f86451e0399a794b0",
+      "bytes": 211110
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w10-2c88250df4c13f60/page-005.jpg",
+      "sha": "a750d22cac02d00759770c5990aab2d073d2002cc68f87f9a096b037fc8f7227",
+      "bytes": 222478
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w10-2c88250df4c13f60/page-006.jpg",
+      "sha": "52d7069ad12100e129193460eb84e9a81d446647b7c1f9dba0e9aaae0768cfb3",
+      "bytes": 176131
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/w10-2c88250df4c13f60.html",
+      "sha": "8bbc96e5aa2cebebcb7543c7b713b9c0a255c1cecdf24c602b1f33cd70a78dc7",
+      "bytes": 3078
+    },
+    {
+      "publicPath": "/worksheets/G6-W01-W05%E5%90%88%E5%B9%B6%E5%AD%A6%E4%B9%A0%E5%8D%95_%E5%B7%B2%E5%A1%AB%E5%86%99%E7%AD%94%E6%A1%88.docx",
+      "sha": "6dbbc7a1369a92d73127b7e0ecae531f0b170fa4565b89083298c2dade5da725",
+      "bytes": 48737
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w12-71d9bf4d6173b1ea/preview.pdf",
+      "sha": "e008814ca19be9addae0fc037ed95af5f6809f60f391b1197860747621f3b43e",
+      "bytes": 367701
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w12-71d9bf4d6173b1ea/page-001.jpg",
+      "sha": "7d5d68290fc31f6d698848ca3306c505ba9e53e3b25e0f0394f2227fa98a4eb3",
+      "bytes": 191215
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w12-71d9bf4d6173b1ea/page-002.jpg",
+      "sha": "b9d77359d4290d4cfee3ef6c396d4cc1c0e6760f3fced62b259b5b9968facbf1",
+      "bytes": 160960
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w12-71d9bf4d6173b1ea/page-003.jpg",
+      "sha": "a328161f2b7cf006af59d41e2838f078f6a7787154f094d3ac0ff1f127c75cf0",
+      "bytes": 82423
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w12-71d9bf4d6173b1ea/page-004.jpg",
+      "sha": "340904f1e1a227088f57e80d5066dab9b7c500fc1fd4d1d11f89a5f0d299a98e",
+      "bytes": 170903
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w12-71d9bf4d6173b1ea/page-005.jpg",
+      "sha": "fa459716fe727342a7117ce3ef86dfdf3c1b72bea0f85d0c28199fa6ffdd86fd",
+      "bytes": 111333
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w12-71d9bf4d6173b1ea/page-006.jpg",
+      "sha": "0f1ec4f908447e8f36dde3ee41705d7e787d60e80dc6d3fc3eb2559936cda977",
+      "bytes": 121930
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w12-71d9bf4d6173b1ea/page-007.jpg",
+      "sha": "9db6836ac81982df3d0bc370c39a32d8e97e0164f675c3594f770e6e7f247cf1",
+      "bytes": 31827
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w12-71d9bf4d6173b1ea/page-008.jpg",
+      "sha": "966fd577da21afa7b253ecc63e68594967061736845e8bc0dfbaf48cf91d4258",
+      "bytes": 202976
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w12-71d9bf4d6173b1ea/page-009.jpg",
+      "sha": "9193645df8ff07258cdfeb59d79b59fbce0f187a060e6e44789128538a41e058",
+      "bytes": 189974
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/w12-71d9bf4d6173b1ea.html",
+      "sha": "5658cfc554dcb88bd9defa62066d299896f73bca690c9c62b485045b1a780886",
+      "bytes": 3267
+    },
+    {
+      "publicPath": "/worksheets/G7-W05%E4%B8%B0%E5%AF%8C%E6%88%91%E7%9A%84%E4%B8%AA%E4%BA%BA%E7%BD%91%E9%A1%B5-%E5%AD%A6%E4%B9%A0%E5%8D%95%E7%AD%94%E6%A1%88.docx",
+      "sha": "7d592b76f0cdca61ed0334278233b8397ce69083ad079ced2b4cd2f8ec559e9f",
+      "bytes": 58060
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w18-34a36f734177bddb/preview.pdf",
+      "sha": "1405bdb4a448f041c2e94cf4524917aff86e300794904ca38d2f66d7e5196896",
+      "bytes": 173198
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w18-34a36f734177bddb/page-001.jpg",
+      "sha": "2de1bebe49881357d78148c5a49b1459e30eb26ca9c859f84a001fea83bade2c",
+      "bytes": 198652
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w18-34a36f734177bddb/page-002.jpg",
+      "sha": "45254200ffe41cf33115a0255a746fdb9959ca32a0662ce47c4a82cc546a96c2",
+      "bytes": 136217
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w18-34a36f734177bddb/page-003.jpg",
+      "sha": "41074a94e1c3070ebeac1dd4142e8324734633be4d4d164caac998bd76c6e26f",
+      "bytes": 108564
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w18-34a36f734177bddb/page-004.jpg",
+      "sha": "31b377ad6ec1252bdca10d49686893bf75c0c41d2f4c4c1854ed98a55954c3bc",
+      "bytes": 155248
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/w18-34a36f734177bddb.html",
+      "sha": "88cbd645f0ad638482e41ed2d8696b53292ebb666ba8a6705a05579af884e4e5",
+      "bytes": 3072
+    },
+    {
+      "publicPath": "/worksheets/%E4%B8%83%E5%B9%B4%E7%BA%A7%E4%BF%A1%E6%81%AF%E7%A7%91%E6%8A%80%E5%AD%A6%E4%B9%A0%E5%8D%95%EF%BC%88W6%20%E5%AF%86%E7%A0%81%E4%B8%8E%E5%8A%A0%E5%AF%86%EF%BC%89%E5%90%AB%E7%AD%94%E6%A1%88.docx",
+      "sha": "632133b990160659c9bb38c0d7903851ac64fe18750e7b6f27c6c1e2ba76d754",
+      "bytes": 1263368
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w20-434237005c008683/preview.pdf",
+      "sha": "1211b5541dc93bfecee275c5d425aecae0928772a5d4f5211a245cd690e33214",
+      "bytes": 221933
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w20-434237005c008683/page-001.jpg",
+      "sha": "328a609c21d4bb59a7197011436bbf5fb13408627cf0221ff037f08cfe96ebd1",
+      "bytes": 166413
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w20-434237005c008683/page-002.jpg",
+      "sha": "7708ae59e48908f0b28883bbf08bad5fbc16273fec3fb9b3c1b1e823d01554d2",
+      "bytes": 111680
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w20-434237005c008683/page-003.jpg",
+      "sha": "63880b97eaf097cd612491b417f771f1bc4d8e3e4ccf4ad5e64666312ef95055",
+      "bytes": 148450
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w20-434237005c008683/page-004.jpg",
+      "sha": "d20d90fe0262be4509f1aa7f82713ec9e619f6c8b42a65f91d0d3ed8e5bf2437",
+      "bytes": 47845
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/w20-434237005c008683.html",
+      "sha": "cff5a4dded7ff7150bf592db6b7dfdf4a4977e75de353631f218682b67dbe04a",
+      "bytes": 3149
+    },
+    {
+      "publicPath": "/worksheets/%E4%B8%83%E5%B9%B4%E7%BA%A7%E4%BF%A1%E6%81%AF%E7%A7%91%E6%8A%80%20W7%20%E5%AD%A6%E4%B9%A0%E5%8D%95%EF%BC%88%E5%90%AB%E7%AD%94%E6%A1%88%EF%BC%89.docx",
+      "sha": "78681077963d62e270b67c69b8210d70f50d38617e68129fd1b91a1800302917",
+      "bytes": 226443
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w22-34c94b8df1da2caf/preview.pdf",
+      "sha": "620f7b776972090f6f06c752717539579b2ae6379d9757c09f8646db0219b5e3",
+      "bytes": 361335
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w22-34c94b8df1da2caf/page-001.jpg",
+      "sha": "80805269e0bf434e384779620843b71b364809632bfbbd72ddbb77a3d4df285c",
+      "bytes": 174932
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w22-34c94b8df1da2caf/page-002.jpg",
+      "sha": "c65cde0f8146c15caeaa92a2f755273e612a2d58ecf54e23057f4f994e19b552",
+      "bytes": 218018
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w22-34c94b8df1da2caf/page-003.jpg",
+      "sha": "3121e6b6ba249fe1bd675db9284b264868dcc194da3c4583293394156844e5f9",
+      "bytes": 181348
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w22-34c94b8df1da2caf/page-004.jpg",
+      "sha": "83d17666b060a6e4c3b9025b35274854bfd6054aa2df5bdccf805339c04fd51c",
+      "bytes": 186572
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w22-34c94b8df1da2caf/page-005.jpg",
+      "sha": "337e655329c2564782ed6db61e5aa3c8332afe9d14609d4b9653f6571b37acc4",
+      "bytes": 89041
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/w22-34c94b8df1da2caf.html",
+      "sha": "383d8879ccaf71d97558e6ecbd857bf98270493d5afc23933c01c8d4a1dd4d83",
+      "bytes": 3135
+    },
+    {
+      "publicPath": "/worksheets/%E4%B8%83%E5%B9%B4%E7%BA%A7%E4%BF%A1%E6%81%AF%E7%A7%91%E6%8A%80%20W8%20%E5%AD%A6%E4%B9%A0%E5%8D%95%EF%BC%88%E5%90%AB%E7%AD%94%E6%A1%88%EF%BC%89.docx",
+      "sha": "c4e7d177b5aad76009532ad1a97fcf095fae6fc8b5d2f35073fa3fca2f842946",
+      "bytes": 262835
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w24-6bb278b80fcdde87/preview.pdf",
+      "sha": "1536ce045b8577b9019008b41d08c07d93e41414531aa4dfbd44b82b81b59e97",
+      "bytes": 416671
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w24-6bb278b80fcdde87/page-001.jpg",
+      "sha": "9fe315f6a5ee119c570da576a4d1c3c5e6c07bb0a2308362ad67176e31b93a28",
+      "bytes": 213346
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w24-6bb278b80fcdde87/page-002.jpg",
+      "sha": "5fae22a8623503d61bc1a2f6d26f4cd3c88863ddb819d3c6d5510b75f2abfa71",
+      "bytes": 214522
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w24-6bb278b80fcdde87/page-003.jpg",
+      "sha": "0dc167e671cb3584c0c46badcb2bb86f5c183267c2f51e1a0d223adf5630a685",
+      "bytes": 216850
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w24-6bb278b80fcdde87/page-004.jpg",
+      "sha": "f2aedb0759cb4f6b7055526e5d7028d89ce825c7bc97406f757636572cb46a67",
+      "bytes": 204412
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/w24-6bb278b80fcdde87.html",
+      "sha": "0e35f148aebff39be9feb05a83757be2d8a0268bcca94e7f2c7757791409b439",
+      "bytes": 3085
+    },
+    {
+      "publicPath": "/worksheets/%E4%B8%83%E5%B9%B4%E7%BA%A7%E4%BF%A1%E6%81%AF%E7%A7%91%E6%8A%80%20W9%20%E5%AD%A6%E4%B9%A0%E5%8D%95%EF%BC%88%E5%90%AB%E7%AD%94%E6%A1%88%EF%BC%89.docx",
+      "sha": "bd9eb398f27bee4e93e8fdd878c981ba066a94d8c7c7b08df2ba2c0658095da9",
+      "bytes": 359250
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w26-e872311b3dd7f7ed/preview.pdf",
+      "sha": "f83974db3acd40fbac0f01f144d64b77bc2b2987d752c9e1937513fc1093037d",
+      "bytes": 510396
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w26-e872311b3dd7f7ed/page-001.jpg",
+      "sha": "c0eb153f96976e3ad84885bda14cf98697155b696c5cd2701002456703499209",
+      "bytes": 220624
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w26-e872311b3dd7f7ed/page-002.jpg",
+      "sha": "aaa792abce5286c0b11bb7e5eedceef246a82bb9611f519fdcf5f0a543155aa0",
+      "bytes": 240022
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w26-e872311b3dd7f7ed/page-003.jpg",
+      "sha": "e0be32f3939ebc3c607ccb71a004d8b716ab47730c5472388a98f7b952a6ca46",
+      "bytes": 221856
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w26-e872311b3dd7f7ed/page-004.jpg",
+      "sha": "f20c3501497c5929a93c44eb6225aca45a4c4def376002d59b0e4a172c039868",
+      "bytes": 190478
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w26-e872311b3dd7f7ed/page-005.jpg",
+      "sha": "6659555eccd25d000287058dcab9cf90f36425a99c87c57b59a1f0d00714a8f1",
+      "bytes": 181418
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/w26-e872311b3dd7f7ed.html",
+      "sha": "fc15b246089d4160132bb17dbf17af7a5b744195fd1440a7df4524edd1310efc",
+      "bytes": 3131
+    },
+    {
+      "publicPath": "/worksheets/G7-W1-W5%E5%90%88%E5%B9%B6%E5%AD%A6%E4%B9%A0%E5%8D%95%EF%BC%88%E5%90%AB%E7%AD%94%E6%A1%88%EF%BC%89.docx",
+      "sha": "c1f86f5d36136722ff71dfef39996ca3e1df92747ef2a0c1320aa001a5779673",
+      "bytes": 44248
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w27-8903efe4d1bc9bc0/preview.pdf",
+      "sha": "ecb0086524093ef1cd5aa997031c844875118c3ef6f9649e77845bd395971b47",
+      "bytes": 376778
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w27-8903efe4d1bc9bc0/page-001.jpg",
+      "sha": "ebe005e7b90a370fc713fe97db6d364439615dcf83e2ee0a5b6564973d4e44ed",
+      "bytes": 226666
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w27-8903efe4d1bc9bc0/page-002.jpg",
+      "sha": "4da693dfb51af0dee74ee1759c155cfbb3a8f63a4da664b9cedbd3aeec83224b",
+      "bytes": 193263
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w27-8903efe4d1bc9bc0/page-003.jpg",
+      "sha": "ab939dac7c4a8a18954611bb98d6b7e3957a8114f0d07236e936f6aa0e46c1e7",
+      "bytes": 203905
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w27-8903efe4d1bc9bc0/page-004.jpg",
+      "sha": "98925a6969646750eca4e4bf16837169c53ffc1b451e62853f76c9c8c1abfe01",
+      "bytes": 175489
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w27-8903efe4d1bc9bc0/page-005.jpg",
+      "sha": "d7d84915e13058dea09dbcc16cf9e2e2784926b907c50d8cc0f280d98ff5f23d",
+      "bytes": 159846
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w27-8903efe4d1bc9bc0/page-006.jpg",
+      "sha": "36e704bb440e768c3c6bf2b58ffa0312fdb373d0a6deef55b2f3c700bcc4be1e",
+      "bytes": 204419
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w27-8903efe4d1bc9bc0/page-007.jpg",
+      "sha": "1be08ceebd39198cfb3c0ca0231afb8dba451e8f7319524cc1cc59cd04678c91",
+      "bytes": 129189
+    },
+    {
+      "publicPath": "/assets/worksheet-previews/w27-8903efe4d1bc9bc0/page-008.jpg",
+      "sha": "c2ace3745e7482e7be732e8fa33498213ed9d3cbe53dc065a750d0917ba5f842",
+      "bytes": 168082
+    },
+    {
+      "publicPath": "/mojing/worksheet-preview/w27-8903efe4d1bc9bc0.html",
+      "sha": "8cf24413c91779eb0d9bde2ccceb3821b06cab9f04f8b8c4852a9ef47fcacb57",
+      "bytes": 3236
+    }
+  ],
+  "originalAnswerContentsExcluded": true
+}
