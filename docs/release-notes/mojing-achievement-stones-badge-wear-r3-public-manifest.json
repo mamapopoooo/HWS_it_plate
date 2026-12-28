@@ -1,0 +1,49 @@
+{
+  "version": "mojing-achievement-stones-badge-wear-r3",
+  "publishedBeijing": "2026-12-28 13:02",
+  "public": [
+    {
+      "publicPath": "/assets/js/achievement-talent-tree-reward-20261228-8eb1fed071ad.js",
+      "archivePath": "workspace/assets/js/achievement-talent-tree-reward-20261228-8eb1fed071ad.js",
+      "sha": "8eb1fed071ad7868289f755e0f48c5348aab1ae4e77625d0a307410bf62bed1c"
+    },
+    {
+      "publicPath": "/mojing/achievements.html",
+      "archivePath": "workspace/achievements.html",
+      "sha": "be2d856a9858f6f57011ea83d16d9ac1ffcb0e8481e802ccab3075099ece8e3c"
+    },
+    {
+      "publicPath": "/assets/js/achievement-home-badge-20261228-f76d0662c161.js",
+      "archivePath": "workspace/assets/js/achievement-home-badge-20261228-f76d0662c161.js",
+      "sha": "f76d0662c16126d94f5792ed50f96fd7a78cd6c808b909f3855d4a67fc2755d9"
+    },
+    {
+      "publicPath": "/assets/css/achievement-home-badge-20261228-5a4a0cb6247d.css",
+      "archivePath": "workspace/assets/css/achievement-home-badge-20261228-5a4a0cb6247d.css",
+      "sha": "5a4a0cb6247d5a4153becde157722854fff463839b664bb1f40a50854d939bf5"
+    },
+    {
+      "publicPath": "/mojing/",
+      "archivePath": "workspace/index.html",
+      "sha": "f1ffaa568b0732b7baa3043e4b2efb5360ba92c244a43f96ebad10b56448dbeb"
+    }
+  ],
+  "rewardPolicy": {
+    "amountStonesPerIndependentAchievement": 5,
+    "historicalEarnedBackfillOnce": true,
+    "sharedUnitNoDuplicate": true,
+    "badgeCosmeticOnly": true,
+    "originalReviewRewardPreserved": true,
+    "initialTwentyDrawPolicyUnchanged": true
+  },
+  "checks": {
+    "actualHTTPS": 65,
+    "hardProcessCrash": 17,
+    "protectedPolicy": 15,
+    "uiNativeEdge": 45,
+    "pilotCompatibilityBothModes": 140,
+    "externalHttp": 15
+  },
+  "studentServiceRestartedOnce": true,
+  "privateBackendConfigDatabasesExcluded": true
+}

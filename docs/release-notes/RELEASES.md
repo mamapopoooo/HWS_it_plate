@@ -555,3 +555,11 @@ Public-only ZIP SHA 38e532125587d83ce02cdc74fc742729b80a892c19e90f1da3e501ac856e
 | yunjing-default-opposite-gait-r1 | 2026-12-28 12:52 Beijing | Two new authored student atlas third frames for opposite-arm/leg contact; previous frames unchanged. Default male/female right and mirrored left only, no claimed update to other outfits/up/down/teacher. | Native Windows Edge30/30, all ten outfit 40 directions and 120 rendered cells (not new art), shop70/70 and portal43/43; 43 old public asset pins, server and external21/21, no restart. | 195ea600a836c34cf488b28e2dfe28340f8d2bb72a152ab6bd7d020a705a20aa |
 
 Public-only ZIP SHA 937f1f2d22d77faf08c16cbe484aabbaec48d4f2165f1b45e7fa4676604d9c6d; 13 public static files including the two generic student WebP assets. No teacher private art, account data or server config.
+
+## 2026-12-28: Achievement 5-stone reward and cosmetic badge wear (formal; batch 90)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| mojing-achievement-stones-badge-wear-r3 | 2026-12-28 13:02 Beijing | Each independently earned learning achievement grants 5 stones once; historical earned badges backfill on sync; shared aliases not duplicated. Game balance and unique reward receipt commit in one transaction. Existing review and 20-draw policies unchanged. Badge wear, change, remove on learning homepage only, cosmetic no battle stats. Display actual earned/pending status, no long receipt ID in UI. | Real synthetic HTTPS65, hard process crash17, policy15, UI Native Edge45; two pilot modes 70/70 each. Online backup, one explicitly approved restart while payments off, strict protection/health, then policy activation with unchanged PID. External15/15; no actual student credentials used. | d58a11c42b63a673b143e08b0862d89a99b267e04cc1cf9fc13f4d50c0dc1c13 |
+
+Public-only ZIP SHA e6913a656f3debc04982a452ca7c4d3e701c70e1d1ad90d597543798ba37e1b0; 5 static UI files. No private server, policy, database or student data. Existing reward receipts retained on emergency disable; never restore older whole database over newly paid balances.
