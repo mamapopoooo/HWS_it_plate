@@ -79,3 +79,8 @@ python validate_item.py new-item.json
 ~~~
 
 新商品逐项工单：SKU/类型/适配角色→美术稿和源文件→15姿态/模型→透明叠层与锚点→哈希和清单→结构校验→真实 Edge 角色与远端同步/PVP/刷新和移动触控→报价/购买/扣费幂等→无缓存串版→版本与回滚记录。验证失败回到相应工序，不替换基础模型救急。
+
+
+## P0 neutral art and pose-axis candidate (2026-12-28)
+
+Read [P0 original-art persistence and pose-axis workflow](work-queue-v1/P0-NEUTRAL-ART-AXIS-WORKFLOW.md) and [evidence hashes](work-queue-v1/P0-NEUTRAL-ART-AXIS-PROOF.json) before commissioning apparel layers. Base-only renderer compatibility passed, but landmark approval and sale eligibility remain false.

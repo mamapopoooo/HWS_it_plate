@@ -1,0 +1,180 @@
+{
+  "version": "wardrobe-p0-neutral-art-axis-r1",
+  "verifiedAtBeijing": "2026-12-28T19:53:38",
+  "production": false,
+  "rigApproved": false,
+  "saleEligible": false,
+  "sourceImages": 12,
+  "newOriginalArt": 4,
+  "totalPoses": 30,
+  "normalizedIdleFiles": 6,
+  "existingFormalResourcesHTTPSVerified": 7,
+  "edgeBaseOnly": {
+    "rendered": 30,
+    "mirrorSafeChecks": 10,
+    "externalRequests": 0,
+    "pageErrors": 0,
+    "failedRequests": 0,
+    "groundDeltaPx": [
+      -2,
+      -1
+    ],
+    "defaultRegistryActive": false,
+    "cacheCleared": true
+  },
+  "landmark": {
+    "slotsPerPose": 19,
+    "visibleStaticDraftProxyPoints": 91,
+    "unresolvedOrNotManuallyApproved": 479,
+    "approvedPointCount": 0,
+    "draftUncertaintyPx": 8
+  },
+  "sourcePins": [
+    {
+      "model": "student_m_neutral_v1",
+      "pose": "idle-right",
+      "frames": 1,
+      "sha256": "836fb40a3c9324bc2825900c149c5adc65a9e8cc0f27360cc2eafd9a10d5d8ea",
+      "sourceType": "approved-reference-original"
+    },
+    {
+      "model": "student_m_neutral_v1",
+      "pose": "idle-up",
+      "frames": 1,
+      "sha256": "71e4674cd95d981d0e78731a2b5141f0e0c8f27e9495bf25672d3047a567005c",
+      "sourceType": "real-imagegen-original"
+    },
+    {
+      "model": "student_m_neutral_v1",
+      "pose": "idle-down",
+      "frames": 1,
+      "sha256": "1b42e8c57c34f742f69fc10fc2dbb657d9f08db0c5bd3cf179f2cce8d659493d",
+      "sourceType": "real-imagegen-original"
+    },
+    {
+      "model": "student_m_neutral_v1",
+      "pose": "walk-right",
+      "frames": 4,
+      "sha256": "d1660a6ccbe62e273596fe7ad9bd8baf64a6c8b6e30a8664f911f9b1d69ba29a",
+      "sourceType": "already-formal-authored-walk-atlas"
+    },
+    {
+      "model": "student_m_neutral_v1",
+      "pose": "walk-up",
+      "frames": 4,
+      "sha256": "e774a3904dc80cf19dd0daf420d7635d21f38b8ed15b0d3780fc39c16a2804c0",
+      "sourceType": "already-formal-authored-walk-atlas"
+    },
+    {
+      "model": "student_m_neutral_v1",
+      "pose": "walk-down",
+      "frames": 4,
+      "sha256": "0dd387d7cdd70eda0451faff2a663855c5b24c845ce4aa2df81352776db8e782",
+      "sourceType": "already-formal-authored-walk-atlas"
+    },
+    {
+      "model": "student_f_neutral_v1",
+      "pose": "idle-right",
+      "frames": 1,
+      "sha256": "49f4eb7b54684111df393d4d3508da6033f3d5189a4b858f01272656500d5ada",
+      "sourceType": "approved-reference-original"
+    },
+    {
+      "model": "student_f_neutral_v1",
+      "pose": "idle-up",
+      "frames": 1,
+      "sha256": "85bc36927c50e22f57460157eec5a4b61e18e00f1bae41bba73f07a1c17cdecf",
+      "sourceType": "real-imagegen-original"
+    },
+    {
+      "model": "student_f_neutral_v1",
+      "pose": "idle-down",
+      "frames": 1,
+      "sha256": "c7a320ba207c5b1092b227fe9dfeabf7e67f143ab144f12cd7ce42dcb341b815",
+      "sourceType": "real-imagegen-original"
+    },
+    {
+      "model": "student_f_neutral_v1",
+      "pose": "walk-right",
+      "frames": 4,
+      "sha256": "76746d094145d52d5e0038329d626fce69e309deac430c8c06696ba4ed74357e",
+      "sourceType": "already-formal-authored-walk-atlas"
+    },
+    {
+      "model": "student_f_neutral_v1",
+      "pose": "walk-up",
+      "frames": 4,
+      "sha256": "b0e1a64cb32524647d573f08cf1fb8297f4543333ac44c5b2b3e7d0faf092401",
+      "sourceType": "already-formal-authored-walk-atlas"
+    },
+    {
+      "model": "student_f_neutral_v1",
+      "pose": "walk-down",
+      "frames": 4,
+      "sha256": "bc7f028276d6c20e61deb82c974058613d54ccc0f3765a0002a50a0e20353f27",
+      "sourceType": "already-formal-authored-walk-atlas"
+    }
+  ],
+  "normalizedIdlePins": [
+    {
+      "model": "student_m_neutral_v1",
+      "pose": "idle-right",
+      "sha256": "9b9e0dc43be1bc628cc8600ed12c2b4fabd3782bf3b1e656d023ba46db21b12c",
+      "sourceSha256": "836fb40a3c9324bc2825900c149c5adc65a9e8cc0f27360cc2eafd9a10d5d8ea",
+      "width": 427,
+      "height": 640
+    },
+    {
+      "model": "student_m_neutral_v1",
+      "pose": "idle-up",
+      "sha256": "d5a9b05a8de4f286d2fe32f9b4dad23cb4b76a30c0aaf334aa3b804dd468eb6a",
+      "sourceSha256": "71e4674cd95d981d0e78731a2b5141f0e0c8f27e9495bf25672d3047a567005c",
+      "width": 427,
+      "height": 640
+    },
+    {
+      "model": "student_m_neutral_v1",
+      "pose": "idle-down",
+      "sha256": "4f45a6aff16447ac259646ee9ebb79b5a02c409772d5906ea2a8d22ce9ba6151",
+      "sourceSha256": "1b42e8c57c34f742f69fc10fc2dbb657d9f08db0c5bd3cf179f2cce8d659493d",
+      "width": 427,
+      "height": 640
+    },
+    {
+      "model": "student_f_neutral_v1",
+      "pose": "idle-right",
+      "sha256": "b6f12bf054a359edf13f8af0ec3cea71fb78b24d1bbdf6a548407a4a3727a7da",
+      "sourceSha256": "49f4eb7b54684111df393d4d3508da6033f3d5189a4b858f01272656500d5ada",
+      "width": 427,
+      "height": 640
+    },
+    {
+      "model": "student_f_neutral_v1",
+      "pose": "idle-up",
+      "sha256": "f50afa5f2f5d04efa30ad7e12a467916dd6ff4061364c59ad993513795359b7b",
+      "sourceSha256": "85bc36927c50e22f57460157eec5a4b61e18e00f1bae41bba73f07a1c17cdecf",
+      "width": 427,
+      "height": 640
+    },
+    {
+      "model": "student_f_neutral_v1",
+      "pose": "idle-down",
+      "sha256": "b30921768cc7763632c4dc147f73f69c240c56c2f232b2e7cd1196e35037f5c9",
+      "sourceSha256": "c7a320ba207c5b1092b227fe9dfeabf7e67f143ab144f12cd7ce42dcb341b815",
+      "width": 427,
+      "height": 640
+    }
+  ],
+  "evidenceSHA256": {
+    "P0-REAL-ART-INVENTORY.json": "c19d77880dc96bacc530f9d4a5f332e7b80aab0b7835dafaefc50724a3cab1ba",
+    "P0-POSE-AXIS-EDGE-RECEIPT.json": "a776fb46a715ba4eefb2c8c67199263eb9a1d5132d3850616cd8ba350f4216f7",
+    "P0-REAL-POSES-EDGE-GRID.png": "444fe18538354590a4bf4041d9493d6561a2e72e7fd8977e17872f03a4fce980",
+    "P0-19-LANDMARKS-VISUAL-PROXIES.json": "06daafa7d7fd0a1354b5ec7ace77dc90fc1eec481ed70117150f05a3498838c6",
+    "P0-STATIC-LANDMARK-PROXY-GRID.png": "483e74e5e7f599f479fed62bb370137840e8054bba928086c27c7ef14549fa25"
+  },
+  "limitations": [
+    "Public archive metadata only, no source images, local/private paths, Library IDs, or registry authority.",
+    "Base art includes opaque clothing; 19 anatomical garment fit landmarks cannot be independently recovered to 1–2 px from current source.",
+    "No segmented or wearable layered art, no SKU sale or registry approval."
+  ]
+}
