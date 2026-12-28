@@ -1,0 +1,72 @@
+{
+  "version": "rare-draw-daily-board-r1",
+  "publishedBeijing": "2026-12-28 19:04",
+  "scope": "Two Yi rare-draw public banner with nickname and actual spirit; three daily rankings frozen at Beijing midnight (learning, distinct correct question groups, and survival time/kill tie-break); teacher reports actual source status. No synthetic ranks for missing sources, old history preserved.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-raredraw-v2-daily-v1-20261228.js",
+      "archivePath": "mojing-pilot/assets/friendly-room-display-Bd0QkMx3-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-raredraw-v2-daily-v1-20261228.js",
+      "sha": "5632b683a18d27f11d4168861499d33549458b6a312b18a4b2749a9184dada8c"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/gameConfig-BjwVTNPh-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-raredraw-v2-daily-v1-20261228.js",
+      "archivePath": "mojing-pilot/assets/gameConfig-BjwVTNPh-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-raredraw-v2-daily-v1-20261228.js",
+      "sha": "95bbdad3f9ce07c6d5b71202ad312d25566a2eaff0ebafd083ce47cb39b0c87d"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-raredraw-v2-daily-v1-20261228.js",
+      "archivePath": "mojing-pilot/assets/Grade6Pilot-DH9AuWfn-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-raredraw-v2-daily-v1-20261228.js",
+      "sha": "d12c210925372e7f900620eac279e5682bdc2ebbc048f0ea1b0a39531fb592cf"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/index-CZAOZNTY-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-raredraw-v2-daily-v1-20261228.js",
+      "archivePath": "mojing-pilot/assets/index-CZAOZNTY-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-raredraw-v2-daily-v1-20261228.js",
+      "sha": "fecc28e8995c030897b3440ac19c5c3305ca384826857c9b8dbd8985cc0bf0e1"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/Login-JQmRx0rr-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-raredraw-v2-daily-v1-20261228.js",
+      "archivePath": "mojing-pilot/assets/Login-JQmRx0rr-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-raredraw-v2-daily-v1-20261228.js",
+      "sha": "5c4c4c0b313ef74285123246a194f884d8e897beec5c93c6cdb764b02c477623"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-raredraw-v2-daily-v1-20261228.js",
+      "archivePath": "mojing-pilot/assets/own-student-appearance-76Qr5k6u-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-raredraw-v2-daily-v1-20261228.js",
+      "sha": "8065ac4df968304826e4adfbfbfd1240cf7eb2b14f4a73afed0a75dde4547d1b"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-raredraw-v2-daily-v1-20261228.js",
+      "archivePath": "mojing-pilot/assets/PilotQaSummon-CMOz_P9U-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-raredraw-v2-daily-v1-20261228.js",
+      "sha": "75de3faafaa1c920d76884d4ff32081e1c8dd7207dc300c16d4ab1404c82ef91"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-raredraw-v2-daily-v1-20261228.js",
+      "archivePath": "mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-raredraw-v2-daily-v1-20261228.js",
+      "sha": "562daf791ca90f8a047b697d9751f457abd8c3a92efff17d54731d69a5cb16f5"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-raredraw-v2-daily-v1-20261228.js",
+      "archivePath": "mojing-pilot/assets/ProfileScene-DhUtHmJi-mojing-canonical-click-shop-gait-r4-nickname-teachergait-v2-pw8-arcade-direct-v1-savecopy-v1-gatepoll-v2-raredraw-v2-daily-v1-20261228.js",
+      "sha": "12b0d13d6d37602f3252d2eb65420dac0f71853ae5ca4c93eafd167d0a98311b"
+    },
+    {
+      "publicPath": "/mojing-pilot/index.html",
+      "archivePath": "mojing-pilot/index.html",
+      "sha": "dd462c30182647fa47446b1b309ce9f553b019b2634ed2b355b47c579b17188a"
+    },
+    {
+      "publicPath": "/mojing-pilot/teacher-friendly-window-36730478405f.html",
+      "archivePath": "mojing-pilot/teacher-friendly-window-36730478405f.html",
+      "sha": "5e703fb4c301f2e9b516c07e87683859aa92b2c0734f65b7ff79d84114215e15"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/teacher-friendly-main-daily-board-v1-20261228.js",
+      "archivePath": "mojing-pilot/assets/teacher-friendly-main-daily-board-v1-20261228.js",
+      "sha": "9e59b376a6b04c76c356f7c0cbac5659f18a8cab82844283db700091e895151e"
+    },
+    {
+      "publicPath": "/mojing-pilot/arcade/index.html",
+      "archivePath": "mojing-pilot/arcade/index.html",
+      "sha": "305fac9bc4cba2fcfba8c19b052f4e91f2f2c26e10d4a3cc1a04a42b3b99e327"
+    }
+  ]
+}

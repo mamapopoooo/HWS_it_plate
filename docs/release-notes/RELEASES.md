@@ -731,3 +731,12 @@ Public-only ZIP SHA 0ac560b3f5dbe7c1084b7e8e7b8cd20f7d87eb3b7c519eceff2f5338b77b
 | review-unit-80-reward-r1 | 2026-12-28 16:56 Beijing | Award five stones once per unit only after 8/10 correct, allow retries even after overall qualification for unpaid subthreshold units, preserve actual historical awards and defer below-threshold unpaid historical outbox until qualification; no clawback. Existing random groups and global 100/80 gate unchanged. | SQLite27/27, real question bank362/362, Edge31/31, historical real HTTP8/8; three private SQLite online backups, explicitly approved one student service restart, ACTIVE_OK and required source pins/authorization probes; independent external 13/13. | c4ed706e1107e5cd34ee46c20de6a160163c7020674a100a964e89a657263f77 |
 
 Public-only ZIP SHA df7fa73397dff26d60f2a3b8b42ca929b9719ad5abc547a61db6cec393709765; two UI files. No authority backend, question bank, credentials, actual student data, or test artifacts in archive.
+
+
+## 2026-12-28: rare-draw-daily-board-r1 (formal; batch 110)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| rare-draw-daily-board-r1 | 2026-12-28 19:04 Beijing | Two Yi rare-draw public banner with nickname and actual spirit; three daily rankings frozen at Beijing midnight (learning, distinct correct question groups, and survival time/kill tie-break); teacher reports actual source status. No synthetic ranks for missing sources, old history preserved. | Isolated Edge 86, SQLite21 and release gate4; initial approved service restart succeeded, final continuation verified all 22 new targets and 25 preservation pins, two local TLS rounds and external 23/23. No second service restart or database rollback. Physical devices and first real midnight rollover not yet observed. | 93b7992a6974ec231f9dbebef0f38b9d1b95f0926c45aa287d81ba495c3f3031 |
+
+Public-only ZIP SHA 81adb8bce79107a3ac42e9cee3899cee9d6051bd79369f97c03b924c490b2f23; 13 public static files. No private backend, configuration, records, credentials, question bank, or test artifacts.
