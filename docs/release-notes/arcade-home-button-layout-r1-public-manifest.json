@@ -1,0 +1,12 @@
+{
+  "version": "arcade-home-button-layout-r1",
+  "publishedBeijing": "2026-12-28 16:23",
+  "scope": "Six home menu actions use uniform pixel rectangles and logical order, two columns in landscape; short viewport scroll; existing ranking unique control returns to original in-game position; cloud save/fullscreen/gameplay unchanged.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/arcade/index.html",
+      "archivePath": "arcade/index.html",
+      "sha": "ddbf139b4df77b82a1f1a5d4f56c581a39a06bae8204ff24eadb1caf68acc30f"
+    }
+  ]
+}

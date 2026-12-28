@@ -1,0 +1,57 @@
+{
+  "version": "learning-return-upper-left-r1",
+  "publishedBeijing": "2026-12-28 16:20",
+  "scope": "All current learning subpage navigation reviewed; nine pages normalized to a visible upper-left parent return and one shared CSS; three directories, random practice and five course labs; other 13 course labs and 20 previews retained.",
+  "public": [
+    {
+      "publicPath": "/resources.html",
+      "archivePath": "resources.html",
+      "sha": "9a972d528a5e8e6f2135dfabda95084b43f4de26dcb5464cb879c4a0ccc9414b"
+    },
+    {
+      "publicPath": "/courseware.html",
+      "archivePath": "courseware.html",
+      "sha": "3254a5722c02818034d833365f22526ce9901e24f9b421e89965fba4d1ef63eb"
+    },
+    {
+      "publicPath": "/worksheets.html",
+      "archivePath": "worksheets.html",
+      "sha": "be24d965fd221994553db7fb5e3b51f238a44bb3c193eecbb9eb92b88f209670"
+    },
+    {
+      "publicPath": "/g6/w05/index.html",
+      "archivePath": "g6/w05/index.html",
+      "sha": "bb53c599ff4db8a79d7b4b0c71b32151933efbac185cb0eb944b39d876325932"
+    },
+    {
+      "publicPath": "/g7/w06/index.html",
+      "archivePath": "g7/w06/index.html",
+      "sha": "f23458de80f544303e584c9bc71f0ca4fb33c8149cab39fc5b2b29b3f0eedd1d"
+    },
+    {
+      "publicPath": "/g7/w07/index.html",
+      "archivePath": "g7/w07/index.html",
+      "sha": "1499df7974bb7f6c490d3d2b68199bbefef36739ce988d7d71ffc4b09eb82ab3"
+    },
+    {
+      "publicPath": "/g7/w01/index.html",
+      "archivePath": "g7/w01/index.html",
+      "sha": "dafeb1b2355b968b09d31cc34a095858b1ea20a6030f137b421023612892c6b0"
+    },
+    {
+      "publicPath": "/g7/w02/index.html",
+      "archivePath": "g7/w02/index.html",
+      "sha": "53d2dfcd2859bf20a5779f5b75f61ddaec75eee189d10066aed821be565bb788"
+    },
+    {
+      "publicPath": "/mojing-pilot/practice-review.html",
+      "archivePath": "mojing-pilot/practice-review.html",
+      "sha": "709735b391615be2cbc05afc3454f7da45fc386a8fa76af9d5b08fb081ab46d4"
+    },
+    {
+      "publicPath": "/assets/css/learning-return-2ff0177a34fe.css",
+      "archivePath": "assets/css/learning-return-2ff0177a34fe.css",
+      "sha": "2ff0177a34fe1c913a347ff53de017e66d1de667e92245bf6d264d0baacc6a5b"
+    }
+  ]
+}

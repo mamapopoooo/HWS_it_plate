@@ -1,0 +1,27 @@
+{
+  "version": "teacher-selectall-tabs-r1",
+  "publishedBeijing": "2026-12-28 16:19",
+  "scope": "Teacher dashboard true five tabs; existing standalone three tabs; visible-batch select all, clear all, partial state and 30 unique students cap; confirmation and exact prior permissions retained.",
+  "public": [
+    {
+      "publicPath": "/mojing-pilot/teacher-account-admin-25fdc702fee1.html",
+      "archivePath": "teacher-account-admin-25fdc702fee1.html",
+      "sha": "98dae52f71ef1102baaf8f13c4680bdfe37f5a761a68652662e596704cb4db6e"
+    },
+    {
+      "publicPath": "/mojing-pilot/teacher-friendly-window-36730478405f.html",
+      "archivePath": "teacher-friendly-window-36730478405f.html",
+      "sha": "13498ab5bcb37552946b819d5d7e74b82c83615dd8ae9fe84fed325c57714927"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/teacher-account-admin-friendly-initial-batch-delete-selectall-20261228.js",
+      "archivePath": "assets/teacher-account-admin-friendly-initial-batch-delete-selectall-20261228.js",
+      "sha": "d96d25b590c3ae8ef5c452caa951843af4a7b8ccf1f7f53d473f619b9e413e1a"
+    },
+    {
+      "publicPath": "/mojing-pilot/assets/teacher-account-admin-initial-batch-delete-selectall-20261228.js",
+      "archivePath": "assets/teacher-account-admin-initial-batch-delete-selectall-20261228.js",
+      "sha": "383603bb8c11fbc2a486be7c006ca1e753d978e9ab31b60ef3258f32723e32d8"
+    }
+  ]
+}

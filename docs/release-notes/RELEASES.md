@@ -686,3 +686,30 @@ Public-only ZIP SHA 7621db542021955233236835c76d588ac47ceede8ccf269dfa6751c00b2e
 | yunjing-portal-save-copy-r1 | 2026-12-28 15:51 Beijing | Correct outdated trial-only portal copy: student accounts have three cloud slots; refresh stays in Magic and saved progress can be resumed; guest cloud save unsupported. No gameplay, permission, or centering changes. | Actual Edge26/26; 82 HTTP and zero missing resources/errors; real two-account portal/cloud save/F5/resume and disabled-classroom rejection, four viewport layouts; server31/31; independent external 31/31; no restart. | 77230deec9cb1e684a935457fd6aa990ff955347173e5e644bbfaaeb0f128fda |
 
 Public-only ZIP SHA f244bd639520c5fc17842756a667be1cba3df566f0a1b7c9005e03c1e360084f; ten public UI files, nine immutable version references, one root. No private configuration, credentials, student data or test artifacts.
+
+
+## 2026-12-28: teacher-selectall-tabs-r1 (formal; batch 105)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| teacher-selectall-tabs-r1 | 2026-12-28 16:19 Beijing | Teacher dashboard true five tabs; existing standalone three tabs; visible-batch select all, clear all, partial state and 30 unique students cap; confirmation and exact prior permissions retained. | Edge124/124, isolated TLS/CSP7/7; initial reload CSP propagation check rolled back safely, verified continuation old root/new CSP then new root/new CSP two consecutive rounds; external13/13; student PID unchanged. | 9828b46ffce720d3f431a52a815028e611b448f9f3767ec95fcaaa9af35df060 |
+
+Public-only ZIP SHA 2af286c72173d2ed99fec837d1a1eb8ac531c7295c02b2e18810c26ba7681305; 4 public static files. No private backend, configuration, credentials, student data, or test artifacts.
+
+
+## 2026-12-28: learning-return-upper-left-r1 (formal; batch 106)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| learning-return-upper-left-r1 | 2026-12-28 16:20 Beijing | All current learning subpage navigation reviewed; nine pages normalized to a visible upper-left parent return and one shared CSS; three directories, random practice and five course labs; other 13 course labs and 20 previews retained. | Edge135/135 navigation and 59/59 review/session regression; server35/35, external35/35; no restart or DB change. | e8400c83e61805b823b83b050f88af873904a48f88e0c2250f154a2f37c20716 |
+
+Public-only ZIP SHA fb649c763dc45838400410e4667f7037a7942fec1da58370209fed4fcb25b7b6; 10 public static files. No private backend, configuration, credentials, student data, or test artifacts.
+
+
+## 2026-12-28: arcade-home-button-layout-r1 (formal; batch 107)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| arcade-home-button-layout-r1 | 2026-12-28 16:23 Beijing | Six home menu actions use uniform pixel rectangles and logical order, two columns in landscape; short viewport scroll; existing ranking unique control returns to original in-game position; cloud save/fullscreen/gameplay unchanged. | Native Edge39/39, four viewport configurations with zero missing assets or JS/CSP errors; server9/9 and external9/9; no restart. | 242c878edaad15465ee14f654d4e2ab29a2c72af7027b724d0ee8552e79440bd |
+
+Public-only ZIP SHA 5f0808f345976650cfc8163a44804fb749f11cac7125ce3e890ca19f69074f1e; 1 public static files. No private backend, configuration, credentials, student data, or test artifacts.
