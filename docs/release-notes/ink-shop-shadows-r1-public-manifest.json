@@ -1,0 +1,82 @@
+{
+  "version": "ink-shop-shadows-r1",
+  "publishedBeijing": "2026-12-28 11:07",
+  "public": [
+    {
+      "path": "/mojing-pilot/index.html",
+      "sha": "89d9ec26d5e4abeccc8ac9758824ba62b968bdb6c01636d944b13d79db69bebd",
+      "group": "updated"
+    },
+    {
+      "path": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-shop-shadows-20261228.js",
+      "sha": "409ca5d02d610db010b5ae62722acf76d0533cf8b0ab595c981c5bdff3e120c6",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/gameConfig-BjwVTNPh-shop-shadows-20261228.js",
+      "sha": "02a8d2725872ede7b7b434508eb3aee11f42a21b910ee3f969cd2c36d5dca3f0",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-shop-shadows-20261228.js",
+      "sha": "d71039dce1dd1fe0a72b77cddfca415923bb2963fa24c436c97403ed68fca608",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/index-CZAOZNTY-shop-shadows-20261228.js",
+      "sha": "4687350428eefa687d3c0958ef1a42b39b9b5f1cdaa0bad00e3bdce24663f01d",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/Login-JQmRx0rr-shop-shadows-20261228.js",
+      "sha": "a5623534662b191e3bddcd761a465a57bf3a4803e9b696eb3da4f3382e05082c",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-shop-shadows-20261228.js",
+      "sha": "cce7eea82ffbd6528e92580a467627e9830bd822ac4038d33c60709af53cba9c",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-shop-shadows-20261228.js",
+      "sha": "6f666ec4d01e07de754d59c10bcb43007dafc5ae25e9700d055d2593d9579ba0",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-shop-shadows-20261228.js",
+      "sha": "7c7377999283aeaace8bd9620f73ad50a0d9ecb80bd114a9b6f01ede39272db8",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-shop-shadows-20261228.js",
+      "sha": "6d22b5c47c3aa301ed4c9c3a256044da787eee98ed04b0bf8e24017ec1bdbe10",
+      "group": "new"
+    },
+    {
+      "path": "/mojing-pilot/assets/plaza-ground-contact-60e214d1fd05.css",
+      "sha": "60e214d1fd058dfeb533b600d1f43dfd6475b3f0d023e7753b5697f219e39d3f",
+      "group": "new"
+    }
+  ],
+  "root": "89d9ec26d5e4abeccc8ac9758824ba62b968bdb6c01636d944b13d79db69bebd",
+  "checks": {
+    "isolatedEdge": 122,
+    "groups": {
+      "MERGED-LOBBY-EDGE-RECEIPT.json": 47,
+      "SHADOW-EDGE-RECEIPT.json": 26,
+      "MERGED-PVP-EDGE-RECEIPT.json": 20,
+      "MERGED-INTERACTION-EDGE-RECEIPT.json": 29
+    },
+    "publicExactSHA": 11,
+    "anonymousProtection": 1,
+    "renderPressure": {
+      "actors": 26,
+      "buildings": 8,
+      "medianOnMs": 4.2,
+      "medianOffMs": 4.2,
+      "naturalNetworkClassroom": false
+    }
+  },
+  "studentServiceRestarted": false,
+  "privateBackendExcluded": true
+}

@@ -488,3 +488,12 @@ Public-only ZIP SHA 55ff8c92288d896f5cd785adc12ebe7f2075d936cf1c5c0f434800f05c7c
 | Teacher arena authority R2 | 2026-12-28 10:49 Beijing | Resynchronized the existing teacher arena writer approval with the current approved roster after roster maintenance. Existing approval expiry, scope, and actual student arena open/closed state retained. | Exact released policy projection accepted, teacher room capability true, 180-minute maximum; anonymous API 403. Student service PID unchanged, no restart or student records changed. Authenticated teacher refresh still to be confirmed. |
 
 Regression rule: after every approved roster change, explicitly check the dependent teacher arena writer approval against the current signed release scope, profile binding, roster digest and route digest. Rebind only when the scope and all other checks match and current authorized owner policy remains valid; never extend an expired approval or silently reopen the student window. Validate the teacher controls and anonymous rejection before recording completion. Private policy values, roster, and backup excluded.
+
+
+## 2026-12-28: Ink shop purchase, wardrobe and plaza contact shadows (formal; batch 82)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| Ink shop and shadows R1 | 2026-12-28 11:07 Beijing | Gem icon and highlighted price, direct buy with confirmation, color-coded owned/equip state, rarity filter and sort, actual compatible avatar trial; profile owned wardrobe and dress/restore. Ground contact shadows under eight plaza locations and all characters, independent world layer. Existing prices, ownership authority and game rules preserved. | Actual Windows Edge 122/122 grouped regression (47 shop,26 shadows,20 PvP,29 teacher/login), public11/11 and anonymous403. Synthetic 26 rendered actors +8 structures median 4.2ms with/without shadows, not real network concurrency. No backend or service restart. | f8f8be02a6d474761c10bf4ec637ad5be2f2bda788b5751d452b9a88fcb0ffe4 |
+
+Public-only ZIP SHA b89cc89931bb017ba16504b3908e86fca229bab0e1c48a97627d2c20e7ff623a; root 89d9ec26d5e4abeccc8ac9758824ba62b968bdb6c01636d944b13d79db69bebd. Old assets kept for already-open tabs, no student data or private server configuration included. Physical mobile and classroom peak testing pending.
