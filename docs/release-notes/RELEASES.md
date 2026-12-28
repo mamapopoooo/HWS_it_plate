@@ -881,3 +881,12 @@ Public-only ZIP SHA 237cc2d8afbe5338d86c2142412feacfb7848e8241f21a5d6241a1022e4e
 | teacher-poll-focus-v1-20261229 | 2026-12-29 01:22 | Teacher poll skips identical rows, keyboard/focus, selection and page preserved, real updated roster/status remains visible. | Scale13, focus Edge7, old regression46, precise CSP alias convergence and external14/14. No restart. | 200f3ce342f66f37b998cfb370044e1d7c9b4f6f3c35b7bb3e4532f1c67b157b |
 
 Public-only ZIP SHA 8fe9cbc5f058d465d83c17d1073b818428fb624ac1d109e6157b89039fbeca69; 2 static files. No student data, backend, private configurations, credentials, or fixture contents.
+
+
+## 2026-12-29: current-course-visible-labels-20261229-v1 (formal; batch 127)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| current-course-visible-labels-20261229-v1 | 2026-12-29 01:40 | Five course HTML visible labels amended to current W01–W10, shared pages label both units. Preserve old URLs, scripts, styles, identifiers and existing learning records. | Native Edge13, local alias10, formal external17/17, exact visible replacements16; no restart. | 23d0c9342f9923fde52e4332b2e89fa7e130e0a1b5e0a90d5a092db1b69f8733 |
+
+Public-only ZIP SHA cfd1f58e9d62f8920e138d7b34403bb98d54a5f35000feb613d5af73d9dc844e; 5 public course HTML files. No private worksheet source, question bank, student records, credentials or protected configs.

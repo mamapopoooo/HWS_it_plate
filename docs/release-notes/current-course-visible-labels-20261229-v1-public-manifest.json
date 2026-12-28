@@ -1,0 +1,40 @@
+{
+  "version": "current-course-visible-labels-20261229-v1",
+  "publishedBeijing": "2026-12-29 01:40",
+  "scope": "Five current course pages correct visible legacy week labels to W01\u2013W10; shared units show both. Old URLs, scripts, IDs, course records and question/answer authority unchanged.",
+  "public": [
+    {
+      "archivePath": "g6/w08/index.html",
+      "publicPath": "/mojing/g6/w08/index.html",
+      "sha": "e601e0faa889a11fd609a417ff0264f702ca9bb086aea2ffbad2a3529a05b2a4"
+    },
+    {
+      "archivePath": "g6/w09/index.html",
+      "publicPath": "/mojing/g6/w09/index.html",
+      "sha": "3b2db79bd0b7d062fc5e47dcfbcc3502bb25c08c2967fe13d2b33340bad750af"
+    },
+    {
+      "archivePath": "g7/w07/index.html",
+      "publicPath": "/mojing/g7/w07/index.html",
+      "sha": "ada54c2471febc340ee55c106a3f8c015765201999cdf2440021b2fd56374973"
+    },
+    {
+      "archivePath": "g7/w08/index.html",
+      "publicPath": "/mojing/g7/w08/index.html",
+      "sha": "3f2dd6634db5c568a7c3e534903bc7be4915ee61d5a58e092e34e04c21b140af"
+    },
+    {
+      "archivePath": "g7/w09/index.html",
+      "publicPath": "/mojing/g7/w09/index.html",
+      "sha": "cbf3ed13b039a5df11cdd92ea724616638fc49188bdaa600e8cb88689c1cfeb3"
+    }
+  ],
+  "zipSHA256": "cfd1f58e9d62f8920e138d7b34403bb98d54a5f35000feb613d5af73d9dc844e",
+  "validation": {
+    "nativeEdge": 13,
+    "actualLocalAliasChecks": 10,
+    "exactVisibleReplacements": 16,
+    "formalExternal": 17,
+    "formalExternalReceiptSHA256": "cab7f4e535162340d369104929a81e608e0e1cd48bbb5ea9b1b8c23ff9c59791"
+  }
+}
