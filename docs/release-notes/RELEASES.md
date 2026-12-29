@@ -926,3 +926,12 @@ Public-only ZIP SHA a3805eb65c408d909d4e8c84e5327a83fce6b021e8aecdb44136bdca06e3
 | teacher-review-records-r2-20261229 | 2026-12-29 11:42 | Teacher review records management: grade/class/student lookup, safe mistaken review deletion, question correction, distinct teacher evidence and audit undo; rewards and actual student receipts preserved. | Native HTTP30, presence9, actual Edge16; disk7, independent HTTPS3/3 plus protected API4/4. One student service restart. | e90ca176b551356d2f69ecdb38111372c994550c7272edbdb27ad2c8c7b115ec |
 
 Public-only ZIP SHA 3f8cd8ac8babffa1bbfc1bcc4976fb575047051226f40c2183e0ae5c62e299b6; 3 static HTML/JS files. No actual student data, answers, backend, configuration or audit data.
+
+
+## 2026-12-29: yunjing-classroom-ui-v1-20261229 (formal; batch 132)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| yunjing-classroom-ui-v1-20261229 | 2026-12-29 11:47 | Prevent decorative texture dragging, nickname-only plaza labels with whisper identity preserved, top-positioned team save. Existing 46 clips and old gameplay unchanged. | Actual Edge21/21 plus combat/Rank40/40, independent external11/11; no service restart. | 97f7d0118cd1a113aae6fb6f4bd6c1bd1e89bd17d197be92c17b4a6a2f4ea2e9 |
+
+Public-only ZIP SHA 936c879407850cc5ca1a9cbc5ccab71857a786ea7ac52fd365af42b44dee0c0d; 10 static files. No backend, data or protected configuration.

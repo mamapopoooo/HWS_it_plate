@@ -1,0 +1,77 @@
+{
+  "version": "yunjing-classroom-ui-v1-20261229",
+  "publishedBeijing": "2026-12-29 11:47",
+  "scope": "Lock decorative texture drag, nickname-only player nameplates retaining whisper identity, move authoritative team save above selection. Old assets and all 46 combat clips unchanged.",
+  "public": [
+    {
+      "archivePath": "public/assets/friendly-room-display-Bd0QkMx3-classroom-ui-v1-20261229.js",
+      "publicPath": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-classroom-ui-v1-20261229.js",
+      "sha": "a8e40d4e4c15ea49ed280c67e3c52c7086c0dc1ca43ae3c3f02844d6ac298f78",
+      "bytes": 53595
+    },
+    {
+      "archivePath": "public/assets/gameConfig-BjwVTNPh-classroom-ui-v1-20261229.js",
+      "publicPath": "/mojing-pilot/assets/gameConfig-BjwVTNPh-classroom-ui-v1-20261229.js",
+      "sha": "9907faa7f47a07049f1e9a1d3a3a3c86f60fb7d73ff34e6f06204a42c61ea5de",
+      "bytes": 27213
+    },
+    {
+      "archivePath": "public/assets/Grade6Pilot-DH9AuWfn-classroom-ui-v1-20261229.js",
+      "publicPath": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-classroom-ui-v1-20261229.js",
+      "sha": "8c3c09a52159ef60f37cf0c7889e285248c354883f2917a6b1e4ef698c5251c3",
+      "bytes": 317174
+    },
+    {
+      "archivePath": "public/assets/index-CZAOZNTY-classroom-ui-v1-20261229.js",
+      "publicPath": "/mojing-pilot/assets/index-CZAOZNTY-classroom-ui-v1-20261229.js",
+      "sha": "93f1dfb217ee04aefa31b69fe7c3a83f57b6066577150a9564fca4d59bdef775",
+      "bytes": 132271
+    },
+    {
+      "archivePath": "public/assets/Login-JQmRx0rr-classroom-ui-v1-20261229.js",
+      "publicPath": "/mojing-pilot/assets/Login-JQmRx0rr-classroom-ui-v1-20261229.js",
+      "sha": "809497fb0cb1c14184ac04c1923e195296c317803f37510c689cadd3c89b9596",
+      "bytes": 23119
+    },
+    {
+      "archivePath": "public/assets/own-student-appearance-76Qr5k6u-classroom-ui-v1-20261229.js",
+      "publicPath": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-classroom-ui-v1-20261229.js",
+      "sha": "188b7a1186e10acfaaffb0ed85c90c0ae9f9a9654df7205784a01549acdf5d8c",
+      "bytes": 4404
+    },
+    {
+      "archivePath": "public/assets/PilotQaSummon-CMOz_P9U-classroom-ui-v1-20261229.js",
+      "publicPath": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-classroom-ui-v1-20261229.js",
+      "sha": "99597b451d39814052b3403f599a299bc6646c1d6894292ef646bfbfd02e71b2",
+      "bytes": 33429
+    },
+    {
+      "archivePath": "public/assets/PilotStudentFriendlyRoom-Dsev3qWj-classroom-ui-v1-20261229.js",
+      "publicPath": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-classroom-ui-v1-20261229.js",
+      "sha": "c4b6bb2eef784ac77f72eab5f0fd4c91767192f7b34cf8c319f2fe033bb52149",
+      "bytes": 16820
+    },
+    {
+      "archivePath": "public/assets/ProfileScene-DhUtHmJi-classroom-ui-v1-20261229.js",
+      "publicPath": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-classroom-ui-v1-20261229.js",
+      "sha": "babe74432ab8f1e628e3298e34fded290a79268d6105963e7a5ed3d34e3caae2",
+      "bytes": 9192
+    },
+    {
+      "archivePath": "public/index.html",
+      "publicPath": "/mojing/yunjing/",
+      "sha": "1c6c7229ff89f9e15ead053bb1098aa5006e914fccb2716805c2c4ca5f3958de",
+      "bytes": 2866
+    }
+  ],
+  "archiveSHA256": "936c879407850cc5ca1a9cbc5ccab71857a786ea7ac52fd365af42b44dee0c0d",
+  "validation": {
+    "nativeEdgeUI": 21,
+    "nativeEdgeCombatRankRegression": 40,
+    "externalHTTPS": 11,
+    "externalReceiptSHA256": "6710e87140d4ec89903356f72d6b4718a96a7f3b1f8d6c6b872d86ea278f68c2",
+    "applicationRestart": false
+  },
+  "rollback": "Restore prior root; existing immutable graph retained. No database migration.",
+  "excluded": "Private backend, student data, credentials, fixture contents, protected configurations."
+}
