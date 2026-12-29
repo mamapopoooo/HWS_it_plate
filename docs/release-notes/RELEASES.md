@@ -980,3 +980,11 @@ Public-only ZIP SHA 6f44c187ab577855848c277278e570e1492f05bc2f50f25f87d3d297588e
 | class-review-subject-scope-retry-stats-r4-20261229 | 2026-12-29 13:47:50 | Independent objective/subjective class goal controls, same-batch and wrong-question retry with 15s shared cooldown, correction without duplicate completion/reward even after all 239 objective sources used, teacher read-only class/grade statistics. Preserve old records and permissions. | Native HTTP44/44, Edge55/55, formal independent public20/20 at 13:48:44 including unauthorized checks7/7; one student restart, dependent growth worker restored; independent arcade root and service unchanged, no forced refresh or live student data changes. | f9eaeae1ecec78c078069336667250051cb0932b6c495804f3e4206d1f357b40 |
 
 Public-only ZIP SHA fbf5cceeeb97a0cdb54b70c19db0110e78adf1c6874933cc8837b66dd79995e8; 5 static HTML/JS files. Prior two roots retained in batches 135/136; old immutable assets retained. No private backend, configurations, student data, question banks, answers, credentials or fixtures.
+
+## 2026-12-29: review-permission-generation-v5-20261229 (formal; batch 138)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| review-permission-generation-v5-20261229 | 2026-12-29 14:22:37 | Separate physical game switches, classroom practice pause and manual gate authorization; preserve original class/student targets and history, no legacy gate reactivation. Pending attempts remain submittable. | Native HTTP51/51, Edge70/70, independent public25/25 at 14:23:30 including anonymous7/7. One student restart, dependent worker restored; independent arcade root/service unchanged. | 508eb4f0d6409826afbebd1e21b85d8a320f7e89ecc47e9085b04f539ad316b8 |
+
+Public-only ZIP SHA c997a04ca588e0c911035114392e415ddf7dc15166ce1f1f2a305629d4f97ecf; 6 static HTML/JS files. Prior roots and immutable assets retained. No private backend, configuration, question banks, answers, credentials, fixtures or student records.

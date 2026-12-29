@@ -1,0 +1,77 @@
+{
+  "version": "review-permission-generation-v5-20261229",
+  "publishedBeijing": "2026-12-29 14:22:37",
+  "verifiedBeijing": "2026-12-29 14:23:30",
+  "scope": "Independent physical game switches, classroom practice activity, and explicit review-gate authorization; manual-all pauses gates while retaining all class/student targets and history. Legacy inactive gates are not reactivated. Pending attempts can submit while new classroom issuance is paused. Existing free practice remains separate.",
+  "public": [
+    {
+      "archivePath": "class-review-student-permission-layers-20261229-728050c4fa0d.js",
+      "publicPath": "/assets/js/class-review-student-permission-layers-20261229-728050c4fa0d.js",
+      "sha": "728050c4fa0db7666d24f09827596585e4e2c97361a5cfb205c0cbd695a06119",
+      "bytes": 31217,
+      "priorPublicPath": "/assets/js/class-review-student-retry-20261229-fceeed078167.js",
+      "priorSHA256": "fceeed078167bcdfbe32a3d9343da15cca361f1e939ed1f5f84bb64ab6b26b95",
+      "priorImmutableRetained": true
+    },
+    {
+      "archivePath": "class-review-teacher-permission-layers-20261229-a5e9399f16f7.js",
+      "publicPath": "/mojing-pilot/assets/class-review-teacher-permission-layers-20261229-a5e9399f16f7.js",
+      "sha": "a5e9399f16f70459327f0a091cf9092d05b55eac2df013539d6f65326db0cbe8",
+      "bytes": 29242,
+      "priorPublicPath": "/mojing-pilot/assets/class-review-teacher-subject-scope-20261229-56746cf587b2.js",
+      "priorSHA256": "56746cf587b24d4611c5100859b2f93d96313facb0108d08d60bf49585d8896f",
+      "priorImmutableRetained": true
+    },
+    {
+      "archivePath": "resources.html",
+      "publicPath": "/mojing/resources.html",
+      "sha": "cab3319dff2eba3812a69e91f47de760aabfcf9b4e5f7786cf064c7b5ce8a9eb",
+      "bytes": 9454,
+      "priorPublicPath": "/mojing/resources.html",
+      "priorSHA256": "91fbc96a8c45c2867b24c3dfc933e135baa4d9c4941cf4fa225325158d2f602b",
+      "priorImmutableRetained": false
+    },
+    {
+      "archivePath": "review-units-permission-layers-20261229-29720b3d3cc7.js",
+      "publicPath": "/assets/js/review-units-permission-layers-20261229-29720b3d3cc7.js",
+      "sha": "29720b3d3cc7aa34bbff9672c28389cfffa5e401c6d28d401cdc2e42f7450d12",
+      "bytes": 18723,
+      "priorPublicPath": "/assets/js/review-units-workbench-g7-scope-20261229-7e18c457d08b.js",
+      "priorSHA256": "7e18c457d08b873949e2fdce2acbab25d1c6ea49e2187d10b65a73239af6b841",
+      "priorImmutableRetained": true
+    },
+    {
+      "archivePath": "teacher-friendly-main-permission-layers-20261229-5c1a86473088.js",
+      "publicPath": "/mojing-pilot/assets/teacher-friendly-main-permission-layers-20261229-5c1a86473088.js",
+      "sha": "5c1a864730880e96c50fac812d0bdd869d7d706a57ef0a6c1b00d14e9aca465f",
+      "bytes": 47590,
+      "priorPublicPath": "/mojing-pilot/assets/teacher-friendly-main-review-records-v2-20261229.js",
+      "priorSHA256": "4cad98fdd3e80ee97884b74298de6adf53045bbf5b78042ea4976d15f8372f72",
+      "priorImmutableRetained": true
+    },
+    {
+      "archivePath": "teacher.html",
+      "publicPath": "/mojing/teacher/",
+      "sha": "1cc428db089c4ba096f757a3092862f65e3191c09ff1e9acbfc42d5eddd510c9",
+      "bytes": 15455,
+      "priorPublicPath": "/mojing/teacher/",
+      "priorSHA256": "8fb7dc77bc5cb256fa13ff6cf1aafc084b322404858ec17c59beb33550428084",
+      "priorImmutableRetained": false
+    }
+  ],
+  "archiveSHA256": "c997a04ca588e0c911035114392e415ddf7dc15166ce1f1f2a305629d4f97ecf",
+  "validation": {
+    "nativeHTTP": 51,
+    "nativeEdge": 70,
+    "independentPublicChecks": 25,
+    "anonymousAuthorization": 7,
+    "externalReceiptSHA256": "0b91929a22d4870b58bf33afd5f75c5ee92118aa2e69848b05fb62ecdbe86946",
+    "studentApplicationRestartCount": 1,
+    "dependentPetGrowthRestored": true,
+    "independentArcadeRootAndServiceUnchanged": true,
+    "forcedClientRefresh": false,
+    "realDataMutation": false
+  },
+  "rollback": "Retain prior roots and immutable static assets from batch 137. Authorization metadata is additive; if new policy actions, gate bindings or submissions occur, keep compatible code and forward-fix. Do not delete history or restore the database.",
+  "excluded": "All private backend, protected configuration, deploy scripts, credentials, question banks, answers, fixtures and student records."
+}
