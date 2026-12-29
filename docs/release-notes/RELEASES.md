@@ -962,3 +962,12 @@ Public-only ZIP SHA 00313cc4c831da10f704502620514505990dfdad8cd21d082ebd3a108952
 | teacher-class-cancel-goal-v1-20261229 | 2026-12-29 13:16:47 | Explicit selected-class review goal cancellation, confirmation/refresh and clear inactive status. Retain previous unique practice, earned rewards, old pending work and unrelated classes. | Actual native Edge10/10; independent public checks6/6 including aliases/assets4/4 and anonymous authorization2/2; no application restart. | 7db7772b5ce862bc89dc24cbe29481d693320e795dd13def720a47f0cc7a1cf0 |
 
 Public-only ZIP SHA 7b5e3aaab501422ab23c1eead2a081c2fa7a8a3cb7cf954f6540c0601db60013; 2 static HTML/JS files. Prior teacher root retained in batch 131, old shared immutable JS kept. No private backend, protected configuration, data, credentials or fixtures.
+
+
+## 2026-12-29: student-class-target-priority-v1-20261229 (formal; batch 136)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| student-class-target-priority-v1-20261229 | 2026-12-29 13:27:52 | Active class review target prioritized; persistent actual cumulative progress and new-question continuation in both tabs. Historical fixed units/reward preserved, live policy changes retain ongoing work and cancellation restores legacy. | Real native Edge11/11, external HTTPS5/5 plus anonymous authorization2/2; no Nginx reload, restart or forced refresh. | 256aa90621fb11722ec976c2f3fdd94051ef2b5fc2cf5e91463c7b55742ec1c5 |
+
+Public-only ZIP SHA 6f44c187ab577855848c277278e570e1492f05bc2f50f25f87d3d297588ef0fe; 2 static HTML/JS files. Prior root in batch 134 and prior immutable asset retained. No private backend/configuration, credentials, question bank or student data.

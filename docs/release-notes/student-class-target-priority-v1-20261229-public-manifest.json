@@ -1,0 +1,38 @@
+{
+  "version": "student-class-target-priority-v1-20261229",
+  "publishedBeijing": "2026-12-29 13:27:52",
+  "verifiedBeijing": "2026-12-29 13:28:17",
+  "scope": "Student review prioritizes real active class goal, displays completed/target/remaining/accuracy and next fresh practice on either tab. Fixed ten-unit records/rewards remain historical; never imply current class qualification. New revisions update without discarding any in-progress student answers; no forced refresh. Cancellation returns to original review mode.",
+  "public": [
+    {
+      "archivePath": "resources.html",
+      "publicPath": "/mojing/resources.html",
+      "sha": "1b5be9c489b10056c377bae5442ad19e2303902d7fdbdc57cc5b1ad0fb409e3b",
+      "priorPublicPath": "/mojing/resources.html",
+      "priorSHA256": "400601fd260d48946adf4392041883867107d7c940ec42cc46ceaf9161ead0fd",
+      "priorImmutableRetained": false,
+      "bytes": 9508
+    },
+    {
+      "archivePath": "class-review-student-priority-20261229-47a8bff920c9.js",
+      "publicPath": "/assets/js/class-review-student-priority-20261229-47a8bff920c9.js",
+      "sha": "47a8bff920c9f6feb18b7ccef873f6469cdfd872d2ddca387667f8063a96de2e",
+      "priorPublicPath": "/mojing-pilot/assets/class-review-ui-v1-20261228.js",
+      "priorSHA256": "914b2f612319ba89d5e83afc430c7aad06c2d5f8961b4711ab6f08f57569ee38",
+      "priorImmutableRetained": true,
+      "bytes": 26453
+    }
+  ],
+  "archiveSHA256": "6f44c187ab577855848c277278e570e1492f05bc2f50f25f87d3d297588ef0fe",
+  "validation": {
+    "actualNativeEdge": 11,
+    "externalHTTPS": 5,
+    "anonymousAuthorization": 2,
+    "externalReceiptSHA256": "7ff0e7b9d3a808aa5813ef8860e036a15ab82de2e1dacda40cc77ddfc3abcdf8",
+    "applicationRestart": false,
+    "nginxReload": false,
+    "dataMutation": false
+  },
+  "rollback": "Previous public root preserved in batch134 (resources.html SHA400601fd260d48946adf4392041883867107d7c940ec42cc46ceaf9161ead0fd); old shared JS retained and previous fixed workbench unchanged. Restore root reference only; never restore any student data.",
+  "excluded": "Private backend, Nginx configuration, deployment scripts, credentials, bank answers and student data or fixtures."
+}
