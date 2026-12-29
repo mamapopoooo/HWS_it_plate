@@ -988,3 +988,11 @@ Public-only ZIP SHA fbf5cceeeb97a0cdb54b70c19db0110e78adf1c6874933cc8837b66dd799
 | review-permission-generation-v5-20261229 | 2026-12-29 14:22:37 | Separate physical game switches, classroom practice pause and manual gate authorization; preserve original class/student targets and history, no legacy gate reactivation. Pending attempts remain submittable. | Native HTTP51/51, Edge70/70, independent public25/25 at 14:23:30 including anonymous7/7. One student restart, dependent worker restored; independent arcade root/service unchanged. | 508eb4f0d6409826afbebd1e21b85d8a320f7e89ecc47e9085b04f539ad316b8 |
 
 Public-only ZIP SHA c997a04ca588e0c911035114392e415ddf7dc15166ce1f1f2a305629d4f97ecf; 6 static HTML/JS files. Prior roots and immutable assets retained. No private backend, configuration, question banks, answers, credentials, fixtures or student records.
+
+## 2026-12-29: first-login-wrong-book-r1-20261229 (formal; batch 139)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| first-login-wrong-book-r1-20261229 | 2026-12-29 15:34 | Teacher first-activation reset/unlock, individual and batch; three practice modes and personal wrong book with no-answer hints. Preserve original history/rewards and synchronize growth serve and worker. | Native HTTP12+12, Edge13+12 combined25/25, wrong regression51/51, hints479; independent public29/29 at 15:34:45; one student restart, worker healthy, independent arcade unchanged. | 4d35fc440c939bd231455082c61219ab43ca39e921d12892d4662b50c78d3f8e |
+
+Public-only ZIP SHA f0cbc416dc6930c44a6b0c9b4aa867705e28fa54fd117833c9ccc27220f745f5; 10 public static HTML/JS files. Prior roots and immutable assets retained. No private backends, policy, answer bank, student records, credentials or fixtures.

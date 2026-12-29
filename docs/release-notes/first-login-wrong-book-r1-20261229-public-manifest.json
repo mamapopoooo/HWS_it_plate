@@ -1,0 +1,118 @@
+{
+  "version": "first-login-wrong-book-r1-20261229",
+  "publishedBeijing": "2026-12-29 15:34",
+  "verifiedBeijing": "2026-12-29 15:34:45",
+  "scope": "Teacher initial activation reset/unlock for unactivated signed students, individual/batch and request approval; preserve existing identity, use safe initial verifier, clear both lock layers, require first password setup. Student correction and personal wrong book for fixed, random and class objective practice show non-answer hints and correct/wrong status without standard answers; preserve records, grading, rewards. Growth worker and student view synchronized without manufacturing historical baselines.",
+  "public": [
+    {
+      "archivePath": "teacher-account-admin-first-login-20261229-63b785adfcce.js",
+      "publicPath": "/mojing-pilot/assets/teacher-account-admin-first-login-20261229-63b785adfcce.js",
+      "sha": "63b785adfcce492876433a33dc1dd370c6734dcd13f6ce85deb2d504fdc49e71",
+      "bytes": 24676,
+      "priorPublicPath": "/mojing-pilot/assets/teacher-account-admin-initial-batch-delete-selectall-20261228.js",
+      "priorSHA256": "383603bb8c11fbc2a486be7c006ca1e753d978e9ab31b60ef3258f32723e32d8",
+      "priorImmutableRetained": true
+    },
+    {
+      "archivePath": "teacher-account-admin-friendly-first-login-20261229-316af4dc4c80.js",
+      "publicPath": "/mojing-pilot/assets/teacher-account-admin-friendly-first-login-20261229-316af4dc4c80.js",
+      "sha": "316af4dc4c803fb4a38931e0af49e7441b92b274ef9ea196abe373e2af602d86",
+      "bytes": 26429,
+      "priorPublicPath": "/mojing-pilot/assets/teacher-account-admin-friendly-initial-batch-delete-selectall-20261228.js",
+      "priorSHA256": "d96d25b590c3ae8ef5c452caa951843af4a7b8ccf1f7f53d473f619b9e413e1a",
+      "priorImmutableRetained": true
+    },
+    {
+      "archivePath": "teacher.html",
+      "publicPath": "/mojing/teacher/",
+      "sha": "1515dc560d6452113c498536ff639bc0fda99e4c9da3a1d576b1adc873fa6aa4",
+      "bytes": 15449,
+      "priorPublicPath": "/mojing/teacher/",
+      "priorSHA256": "1cc428db089c4ba096f757a3092862f65e3191c09ff1e9acbfc42d5eddd510c9",
+      "priorImmutableRetained": false
+    },
+    {
+      "archivePath": "teacher-account-admin-25fdc702fee1.html",
+      "publicPath": "/mojing-pilot/teacher-account-admin-25fdc702fee1.html",
+      "sha": "1a99a56b295b2dace1370b884ca47fe92709959e9c85c545632520a7435b6a4f",
+      "bytes": 10563,
+      "priorPublicPath": "/mojing-pilot/teacher-account-admin-25fdc702fee1.html",
+      "priorSHA256": "98dae52f71ef1102baaf8f13c4680bdfe37f5a761a68652662e596704cb4db6e",
+      "priorImmutableRetained": false
+    },
+    {
+      "archivePath": "class-review-student-no-answer-20261229-52d359ef2926.js",
+      "publicPath": "/assets/js/class-review-student-no-answer-20261229-52d359ef2926.js",
+      "sha": "52d359ef2926ebf904c51e32e26ea18d758db5fe421cf0e7e6dfdca04085ebf1",
+      "bytes": 32131,
+      "priorPublicPath": "/assets/js/class-review-student-permission-layers-20261229-728050c4fa0d.js",
+      "priorSHA256": "728050c4fa0db7666d24f09827596585e4e2c97361a5cfb205c0cbd695a06119",
+      "priorImmutableRetained": true
+    },
+    {
+      "archivePath": "practice-review-no-answer-20261229-15c4e62218f1.js",
+      "publicPath": "/mojing-pilot/assets/practice-review-no-answer-20261229-15c4e62218f1.js",
+      "sha": "15c4e62218f1e37f7891bf4eca16f014f6e4e81969a6eae71cbb3fb0a9dbfcb3",
+      "bytes": 7818,
+      "priorPublicPath": "/mojing-pilot/assets/practice-review-d6c2d687ae29.js",
+      "priorSHA256": "d6c2d687ae2916465e5ceae4c72eee90874b4655357e08af4385e4164d01d25c",
+      "priorImmutableRetained": true
+    },
+    {
+      "archivePath": "review-units-no-answer-20261229-878f64848008.js",
+      "publicPath": "/assets/js/review-units-no-answer-20261229-878f64848008.js",
+      "sha": "878f6484800882230c1e57ce0810450456530ec9ec666ad792f7226f69693fbf",
+      "bytes": 19030,
+      "priorPublicPath": "/assets/js/review-units-permission-layers-20261229-29720b3d3cc7.js",
+      "priorSHA256": "29720b3d3cc7aa34bbff9672c28389cfffa5e401c6d28d401cdc2e42f7450d12",
+      "priorImmutableRetained": true
+    },
+    {
+      "archivePath": "student-wrong-book-20261229-04b0607e69ec.js",
+      "publicPath": "/assets/js/student-wrong-book-20261229-04b0607e69ec.js",
+      "sha": "04b0607e69ecbf38f6ea8f0adf5fef417f7c21e12eea272e764c50aa6bd2a4c0",
+      "bytes": 7159,
+      "priorPublicPath": "/assets/js/review-units-permission-layers-20261229-29720b3d3cc7.js",
+      "priorSHA256": "29720b3d3cc7aa34bbff9672c28389cfffa5e401c6d28d401cdc2e42f7450d12",
+      "priorImmutableRetained": true
+    },
+    {
+      "archivePath": "resources.html",
+      "publicPath": "/mojing/resources.html",
+      "sha": "5a42a13cb07f3809e0695d9100632923b70f7bdee4a604fea1d229fc2ce0a1d0",
+      "bytes": 9601,
+      "priorPublicPath": "/mojing/resources.html",
+      "priorSHA256": "cab3319dff2eba3812a69e91f47de760aabfcf9b4e5f7786cf064c7b5ce8a9eb",
+      "priorImmutableRetained": false
+    },
+    {
+      "archivePath": "practice-review.html",
+      "publicPath": "/mojing/practice-review.html",
+      "sha": "e98370340d91b798dfcc5edb643dabc7267c2ce0ce0ee6c8a7d8daa0d56b7d7f",
+      "bytes": 1778,
+      "priorPublicPath": "/mojing/practice-review.html",
+      "priorSHA256": "f1d7a9a8347473a23703c45cff062126b86da04b2d202833874b2d86bb266aea",
+      "priorImmutableRetained": false
+    }
+  ],
+  "archiveSHA256": "f0cbc416dc6930c44a6b0c9b4aa867705e28fa54fd117833c9ccc27220f745f5",
+  "validation": {
+    "firstLoginHTTP": 12,
+    "firstLoginEdge": 13,
+    "wrongHTTP": 12,
+    "wrongRegression": 51,
+    "wrongHints": 479,
+    "wrongEdge": 12,
+    "combinedEdge": 25,
+    "independentPublicChecks": 29,
+    "externalReceiptSHA256": "d51418af3f11132c933a784d71454890a2c579159e96b0be9863aa0d561f884f",
+    "formalReceiptSHA256": "cdbca06e0d808bf44fe086531f46e4afc30d001026a4e6c8989419e60b616854",
+    "studentApplicationRestartCount": 1,
+    "workerRestored": true,
+    "independentArcadeUnchanged": true,
+    "forcedClientRefresh": false,
+    "originalHistoryPreserved": true
+  },
+  "rollback": "Prior roots and immutable assets retained; no database restore. If new actual submission or administrator actions have occurred use compatible forward fixes; preserve authorized growth records.",
+  "excluded": "Private backends, policy/config, private data, question banks, answers, credentials, fixtures, private receipts and deployment scripts."
+}
