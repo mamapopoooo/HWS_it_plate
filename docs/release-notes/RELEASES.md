@@ -917,3 +917,12 @@ Public-only ZIP SHA 4f7a24606a009754764ae60888899d40c6c0109442aac9f72ebd031100d9
 | learning-presence-v1-20261229 | 2026-12-29 11:35 | Authenticated learning activity contributes to teacher online presence independent of game switches; visible 15s checks, scope includes current course and worksheet HTML. | Native synthetic HTTP/Edge51, local disk53/HTTPS49, independent HTTPS49/49 and protected auth3/3; one student service restart. | 8bae34556ec6c5fe4b6453e1eb5d6e503a23ffff5e338a8f925971f205bebf13 |
 
 Public-only ZIP SHA a3805eb65c408d909d4e8c84e5327a83fce6b021e8aecdb44136bdca06e39abc; 49 static HTML and JS files. No protected configurations, backend, personal data, full worksheets or question banks.
+
+
+## 2026-12-29: teacher-review-records-r2-20261229 (formal; batch 131)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| teacher-review-records-r2-20261229 | 2026-12-29 11:42 | Teacher review records management: grade/class/student lookup, safe mistaken review deletion, question correction, distinct teacher evidence and audit undo; rewards and actual student receipts preserved. | Native HTTP30, presence9, actual Edge16; disk7, independent HTTPS3/3 plus protected API4/4. One student service restart. | e90ca176b551356d2f69ecdb38111372c994550c7272edbdb27ad2c8c7b115ec |
+
+Public-only ZIP SHA 3f8cd8ac8babffa1bbfc1bcc4976fb575047051226f40c2183e0ae5c62e299b6; 3 static HTML/JS files. No actual student data, answers, backend, configuration or audit data.

@@ -1,0 +1,38 @@
+{
+  "version": "teacher-review-records-r2-20261229",
+  "publishedBeijing": "2026-12-29 11:42",
+  "scope": "Owner-only review history and audited correction/undo, source-backed manual evidence, safe mistaken-account/batch cleanup, reward protection; no live student records edited at release.",
+  "public": [
+    {
+      "archivePath": "candidate-v2.html",
+      "publicPath": "/mojing/teacher/",
+      "sha": "61254ebfa9c19a11ea8d942fec994acfb61152840a997fb707f145ca2c550bb1",
+      "bytes": 15380
+    },
+    {
+      "archivePath": "teacher-friendly-main-review-records-v2-20261229.js",
+      "publicPath": "/mojing-pilot/assets/teacher-friendly-main-review-records-v2-20261229.js",
+      "sha": "4cad98fdd3e80ee97884b74298de6adf53045bbf5b78042ea4976d15f8372f72",
+      "bytes": 44910
+    },
+    {
+      "archivePath": "teacher-review-records-ui-v2-20261229.js",
+      "publicPath": "/mojing-pilot/assets/teacher-review-records-ui-v2-20261229.js",
+      "sha": "578cd78b49e0bc40d35fdb4e9c0571668cab3d5eb63eef1451db2635f9d94cf8",
+      "bytes": 17333
+    }
+  ],
+  "archiveSHA256": "3f8cd8ac8babffa1bbfc1bcc4976fb575047051226f40c2183e0ae5c62e299b6",
+  "validation": {
+    "nativeHTTP": 30,
+    "presenceRegression": 9,
+    "actualEdge": 16,
+    "externalHTTPS": 3,
+    "anonymousAuthority": 4,
+    "externalReceiptSHA256": "a28525977fc759c828341859dab5c1f657d8e8141fa97ed7e911c8eb5f8e81df",
+    "studentServiceRestart": true,
+    "teacherServiceRestart": false
+  },
+  "rollback": "Private code/config and consistent pre-release DB backup. After actual teacher mutations, preserve or reconcile new audit authority; do not blindly restore prior DB.",
+  "excluded": "Private backend, protected configurations, student data, credentials, actual questions/answers, fixtures, private audit ledger."
+}
