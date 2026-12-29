@@ -1,0 +1,82 @@
+{
+  "version": "three-realms-stable-rank-enrollment-r2-20261230",
+  "publishedBeijing": "2026-12-30 07:18",
+  "verifiedBeijing": "2026-12-30 07:19",
+  "visibleVersions": {
+    "mojing": "V0.7.0",
+    "yunjing": "V0.6.6",
+    "arcade": "V0.5.3"
+  },
+  "scope": "Three independent visible migration version labels, Magic navigation and mobile settings layering, summon rally, realtime all-history board with unknown fields explicit; teacher student lifecycle management, default new enrollment off. No combat rebalance or class-only gating change. Historical data preserved.",
+  "public": [
+    {
+      "archivePath": "ink-index.html",
+      "publicPath": "/mojing/",
+      "sha": "0be493fba88fdfecb7ae08637452ef49d81569b4d896a67a3f13329042db280b",
+      "bytes": 14628,
+      "priorSHA256": "377110912f9860327883d2f45d862964c42fa73b4d8f584d8e168da6bdb3ca4a"
+    },
+    {
+      "archivePath": "cloud-index.html",
+      "publicPath": "/mojing-pilot/login",
+      "sha": "f337b2f1e0575815fe3b2302e2642b27508f06033cdc09f1127705593c845377",
+      "bytes": 3160,
+      "priorSHA256": "3f7b1ffbb6d0685ad9c7b7b925b02fac3dfa42d7d254afe8df093ff9bc953dd4"
+    },
+    {
+      "archivePath": "arcade-index.html",
+      "publicPath": "/mojing/arcade/",
+      "sha": "a3ecff2bb8772e9078982280c0b0b21ab9913ff266c34f3d9adb8b730920c699",
+      "bytes": 2139454,
+      "priorSHA256": "305fac9bc4cba2fcfba8c19b052f4e91f2f2c26e10d4a3cc1a04a42b3b99e327"
+    },
+    {
+      "archivePath": "platform-release-version-6434a6a72af7.css",
+      "publicPath": "/mojing-pilot/assets/platform-release-version-6434a6a72af7.css",
+      "sha": "6434a6a72af7c3439d174d9ccb35d682ed4e3efb697f659da86d2b22bbd46e36",
+      "bytes": 1289,
+      "priorSHA256": null
+    },
+    {
+      "archivePath": "platform-release-version-67b5f58af4dc.js",
+      "publicPath": "/mojing-pilot/assets/platform-release-version-67b5f58af4dc.js",
+      "sha": "67b5f58af4dc53209522c727b629684f67ed1adc8d430ea12d890f98f7f1ba48",
+      "bytes": 1945,
+      "priorSHA256": null
+    },
+    {
+      "archivePath": "teacher-friendly-main-enrollment-20261229-5dfbf166e539.js",
+      "publicPath": "/mojing-pilot/assets/teacher-friendly-main-enrollment-20261229-5dfbf166e539.js",
+      "sha": "5dfbf166e539c699b61129ca811a9c209009760441fafb71157257dca0b93a54",
+      "bytes": 47821,
+      "priorSHA256": null
+    },
+    {
+      "archivePath": "teacher-student-enrollment-r2-20261229-46eedd0ce86c.js",
+      "publicPath": "/mojing-pilot/assets/teacher-student-enrollment-r2-20261229-46eedd0ce86c.js",
+      "sha": "46eedd0ce86c65afe976af03cfd9d3bfec8e779ebb5235b08ff566fc36b937ff",
+      "bytes": 17738,
+      "priorSHA256": null
+    },
+    {
+      "archivePath": "teacher.html",
+      "publicPath": "/mojing/teacher/",
+      "sha": "25737cade558e9fabb2ff24b1a6f12d9dc6c9ce6d53cc77a7613eabf98c82455",
+      "bytes": 15622,
+      "priorSHA256": "1515dc560d6452113c498536ff639bc0fda99e4c9da3a1d576b1adc873fa6aa4"
+    }
+  ],
+  "publicArchiveSHA256": "50582f24122eafe5f3961230f76d7cfe50936ae5face36054f744966a072dbb5",
+  "validation": {
+    "backendRankHTTP": 19,
+    "rankEdge": 14,
+    "combinedArcadeEdge": 152,
+    "summonRegression": 43,
+    "versionEdge": 6,
+    "teacherBackend": 137,
+    "teacherEdge": 57,
+    "jointPublic": 20,
+    "independentPublicPins": 9
+  },
+  "exclusion": "Public static only, no private backend, configuration, credentials, student data, raw receipts, tables or tests."
+}
