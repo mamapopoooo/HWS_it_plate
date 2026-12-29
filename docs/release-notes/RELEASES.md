@@ -953,3 +953,12 @@ Public-only ZIP SHA 6ae2ecc9f831ce9ba01477bc90468478d3417f3f7c2504e0477036283e15
 | g7-nslookup-retirement-r2-20261229 | 2026-12-29 13:08:45 | Retire six G7 nslookup-specific questions and shared variants from new draws; W02/W10 study scope amended. Retain DNS/IP/URL, old issued batches, historical work/rewards and G6. | Native HTTP16 + Edge9, disk9/HTTPS3; independent public HTTPS3/3 at 13:09:06, anonymous auth4/4, 6 unchanged entrypoints and 4 unrelated services unchanged. Initial dependency-stop issue safely rolled back before final restart restored the worker. | 60a943820a34789285ecf5dd2e084c15c96e1dde9b38577f6ecaf20957e2dba4 |
 
 Public-only ZIP SHA 00313cc4c831da10f704502620514505990dfdad8cd21d082ebd3a10895290ab; 3 static HTML/JS/JSON files only, previous immutable assets retained. No private authority, deployment script, original question bank or answer sources, real student data, credentials, or machine configuration.
+
+
+## 2026-12-29: teacher-class-cancel-goal-v1-20261229 (formal; batch 135)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| teacher-class-cancel-goal-v1-20261229 | 2026-12-29 13:16:47 | Explicit selected-class review goal cancellation, confirmation/refresh and clear inactive status. Retain previous unique practice, earned rewards, old pending work and unrelated classes. | Actual native Edge10/10; independent public checks6/6 including aliases/assets4/4 and anonymous authorization2/2; no application restart. | 7db7772b5ce862bc89dc24cbe29481d693320e795dd13def720a47f0cc7a1cf0 |
+
+Public-only ZIP SHA 7b5e3aaab501422ab23c1eead2a081c2fa7a8a3cb7cf954f6540c0601db60013; 2 static HTML/JS files. Prior teacher root retained in batch 131, old shared immutable JS kept. No private backend, protected configuration, data, credentials or fixtures.

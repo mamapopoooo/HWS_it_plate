@@ -1,0 +1,39 @@
+{
+  "version": "teacher-class-cancel-goal-v1-20261229",
+  "publishedBeijing": "2026-12-29 13:16:47",
+  "verifiedBeijing": "2026-12-29 13:17:30",
+  "scope": "Teacher-only explicitly cancel selected class review target, with confirmation and authoritative refresh. Uses existing manual zero-target operation and does not erase history, pending work, rewards, unrelated classes, or change permission authority. No live student records edited at release.",
+  "public": [
+    {
+      "archivePath": "teacher.html",
+      "publicPath": "/mojing/teacher/",
+      "sha": "e04488ff2dbad693e5d0cd98d1fc3b10d7357be8b385895e4f9391171a7bddab",
+      "bytes": 15397,
+      "priorPublicPath": "/mojing/teacher/",
+      "priorSHA256": "61254ebfa9c19a11ea8d942fec994acfb61152840a997fb707f145ca2c550bb1",
+      "priorImmutableRetained": false
+    },
+    {
+      "archivePath": "class-review-ui-cancel-20261229-acf710843ad2.js",
+      "publicPath": "/mojing-pilot/assets/class-review-ui-cancel-20261229-acf710843ad2.js",
+      "sha": "acf710843ad2faefe59ba8737ee0cdb35a8b43980fda0cfea3c351854f0669a7",
+      "bytes": 23903,
+      "priorPublicPath": "/mojing-pilot/assets/class-review-ui-v1-20261228.js",
+      "priorSHA256": "914b2f612319ba89d5e83afc430c7aad06c2d5f8961b4711ab6f08f57569ee38",
+      "priorImmutableRetained": true
+    }
+  ],
+  "archiveSHA256": "7b5e3aaab501422ab23c1eead2a081c2fa7a8a3cb7cf954f6540c0601db60013",
+  "validation": {
+    "nativeEdge": 10,
+    "nativeEdgeTotal": 10,
+    "independentPublicChecks": 6,
+    "independentHTTPSAssetsAndAliases": 4,
+    "anonymousAuthorization": 2,
+    "anonymousAuthorizationTotal": 2,
+    "externalReceiptSHA256": "890a194171ac6937cbd1c79396d92744e9424180c64c84da36d4697cd6272dc5",
+    "applicationRestart": false
+  },
+  "rollback": "Previous published teacher root in batch 131, candidate-v2.html SHA256 61254ebfa9c19a11ea8d942fec994acfb61152840a997fb707f145ca2c550bb1. Retain prior shared immutable JS; restore root and exact prior protected server routing with no database change.",
+  "excluded": "Private Nginx configuration, private backend, deployment scripts, live student data, credentials and fixtures."
+}
