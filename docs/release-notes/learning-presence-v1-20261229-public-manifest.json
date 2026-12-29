@@ -1,0 +1,312 @@
+{
+  "version": "learning-presence-v1-20261229",
+  "publishedBeijing": "2026-12-29 11:35",
+  "scope": "Authenticated learning presence independent of game access; visible-page heartbeat and course/worksheet coverage. No account, permission, score or reward changes. Preserve game presence.",
+  "public": [
+    {
+      "archivePath": "index.html",
+      "publicPath": "/mojing/",
+      "sha": "377110912f9860327883d2f45d862964c42fa73b4d8f584d8e168da6bdb3ca4a",
+      "bytes": 14366
+    },
+    {
+      "archivePath": "courseware.html",
+      "publicPath": "/mojing/courseware.html",
+      "sha": "b84b25438aff8ce46a008a9374e007f7f92ddac93ab199020d5cabf68befcd95",
+      "bytes": 3199
+    },
+    {
+      "archivePath": "resources.html",
+      "publicPath": "/mojing/resources.html",
+      "sha": "94b21f96b0c209b3febab80ad0830fba4116aa40e5e3fc83e3b552a3945d1d59",
+      "bytes": 9183
+    },
+    {
+      "archivePath": "worksheets.html",
+      "publicPath": "/mojing/worksheets.html",
+      "sha": "305b0260fe4d4893d947aa62c14e96034a8d340f21e551fdc6d6953311712584",
+      "bytes": 13773
+    },
+    {
+      "archivePath": "achievements.html",
+      "publicPath": "/mojing/achievements.html",
+      "sha": "d0f69b85123d0347289d9e25be34c08d8c5e71b64a99e79ba28dc20c10fd3328",
+      "bytes": 3078
+    },
+    {
+      "archivePath": "practice-review.html",
+      "publicPath": "/mojing/practice-review.html",
+      "sha": "f1d7a9a8347473a23703c45cff062126b86da04b2d202833874b2d86bb266aea",
+      "bytes": 1677
+    },
+    {
+      "archivePath": "teacher.html",
+      "publicPath": "/mojing/teacher/",
+      "sha": "5139f0682e9d60ec672a66eb0197cfd2ebdcee7d0011fb6b6781b52418873557",
+      "bytes": 15249
+    },
+    {
+      "archivePath": "assets/teacher-friendly-main-rank-class-review-pet-growth-retired-archive-presence-v1-20261229.js",
+      "publicPath": "/mojing-pilot/assets/teacher-friendly-main-rank-class-review-pet-growth-retired-archive-presence-v1-20261229.js",
+      "sha": "69cd868e29fc27551690904953b979951833bb4f6236400dbdb10cc2396c4cb1",
+      "bytes": 44690
+    },
+    {
+      "archivePath": "assets/js/learning-presence-20261229-c81281e8e2a8.js",
+      "publicPath": "/assets/js/learning-presence-20261229-c81281e8e2a8.js",
+      "sha": "c81281e8e2a817f7804da40d81d5ef5f184dfa985471250a4af0a72f84c7878f",
+      "bytes": 724
+    },
+    {
+      "archivePath": "g6/w01/index.html",
+      "publicPath": "/mojing/g6/w01/index.html",
+      "sha": "f4da1964928f60ceed0c46c90d96586326d1b7a80baa5a10f8780c6bdc23e1a7",
+      "bytes": 22587
+    },
+    {
+      "archivePath": "g6/w02/index.html",
+      "publicPath": "/mojing/g6/w02/index.html",
+      "sha": "c6b05ff2debae6b7f44aadb3b947bc01d95596c939a22f6abb766d886907bee4",
+      "bytes": 21641
+    },
+    {
+      "archivePath": "g6/w03-current/index.html",
+      "publicPath": "/mojing/g6/w03-current/index.html",
+      "sha": "ba94970b37a638662bcdaebe712c7b4527f3039cb7a586c4176277b73bf43044",
+      "bytes": 33192
+    },
+    {
+      "archivePath": "g6/w04/index.html",
+      "publicPath": "/mojing/g6/w04/index.html",
+      "sha": "b47ce29b833aa5069e52d372442e69b97ff32c4947997ba17f15ed30efe90e5b",
+      "bytes": 25103
+    },
+    {
+      "archivePath": "g6/w05/index.html",
+      "publicPath": "/mojing/g6/w05/index.html",
+      "sha": "14f17e0289c86efd1abacbcf55087c23c4ecb4cceec76302b060b12875017c98",
+      "bytes": 31498
+    },
+    {
+      "archivePath": "g6/w06/index.html",
+      "publicPath": "/mojing/g6/w06/index.html",
+      "sha": "f17f4f1c1f120b495971b005b87320ee2793fa4073f395acbc466445514b8e88",
+      "bytes": 18020
+    },
+    {
+      "archivePath": "g6/w07/index.html",
+      "publicPath": "/mojing/g6/w07/index.html",
+      "sha": "030d1c17d6e4105b857ba413cdccfdb450b5b9075defab453519ed5500b8c099",
+      "bytes": 19580
+    },
+    {
+      "archivePath": "g6/w08/index.html",
+      "publicPath": "/mojing/g6/w08/index.html",
+      "sha": "3d9307b13abfd1414fa4b3a7d407bbb4154ac66f318a7a843f5e724808b097fc",
+      "bytes": 4617
+    },
+    {
+      "archivePath": "g6/w09/index.html",
+      "publicPath": "/mojing/g6/w09/index.html",
+      "sha": "2404622ef878ef4b5d4b2a6fb00d12975f9de5f6797181ddd194050b12d8d24f",
+      "bytes": 22789
+    },
+    {
+      "archivePath": "g7/w01/index.html",
+      "publicPath": "/mojing/g7/w01/index.html",
+      "sha": "5052e18228680f34ce3be528b965c7d6201d0b5ab0f688bd7fa3089edee51507",
+      "bytes": 25691
+    },
+    {
+      "archivePath": "g7/w02/index.html",
+      "publicPath": "/mojing/g7/w02/index.html",
+      "sha": "3401aa681fe3465927e29102f4cd1a6f536d56f5508fea7e0dcb808ae1e8f012",
+      "bytes": 17791
+    },
+    {
+      "archivePath": "g7/w03-current/index.html",
+      "publicPath": "/mojing/g7/w03-current/index.html",
+      "sha": "3ef297505c1a49893a5a45f0897a8455a655528b59d237d7af49568b809398d8",
+      "bytes": 19287
+    },
+    {
+      "archivePath": "g7/w04/index.html",
+      "publicPath": "/mojing/g7/w04/index.html",
+      "sha": "29e4d266ae04fd2be1e2982cbd4702b717b29a86fe935207a5a937e0cf51f485",
+      "bytes": 18588
+    },
+    {
+      "archivePath": "g7/w05/index.html",
+      "publicPath": "/mojing/g7/w05/index.html",
+      "sha": "dd20ba87b1abbcff9e0c2e38e82ec282a4dd76b8c818ac173041583e65767408",
+      "bytes": 18423
+    },
+    {
+      "archivePath": "g7/w06/index.html",
+      "publicPath": "/mojing/g7/w06/index.html",
+      "sha": "94efe6b4b6dbb42244c53d81308fcf5b7d5380351a106f7554f8dec352af3f70",
+      "bytes": 29711
+    },
+    {
+      "archivePath": "g7/w07/index.html",
+      "publicPath": "/mojing/g7/w07/index.html",
+      "sha": "8f10a48a066d9ca9b42161937a48d2442773a0270cb47c6e3a6dc79c3314a872",
+      "bytes": 35581
+    },
+    {
+      "archivePath": "g7/w08/index.html",
+      "publicPath": "/mojing/g7/w08/index.html",
+      "sha": "32bf9f543b504152c0f44166f1435c32d63099c51d4b45db0f726293d7f2a822",
+      "bytes": 28085
+    },
+    {
+      "archivePath": "g7/w09/index.html",
+      "publicPath": "/mojing/g7/w09/index.html",
+      "sha": "358f42f006d4975fa0d52981ef3e52a15f55fc2264c2490071acd18e0f0eca0d",
+      "bytes": 35573
+    },
+    {
+      "archivePath": "g7/w01/network-lab.html",
+      "publicPath": "/mojing/g7/w01/network-lab.html",
+      "sha": "5a8aa76bbac908805f195bc904be352e8c09a136860ab202c7c566e138ba8324",
+      "bytes": 1448
+    },
+    {
+      "archivePath": "g7/w02/web-lab.html",
+      "publicPath": "/mojing/g7/w02/web-lab.html",
+      "sha": "f4d37e1213e9bb539058564e032617e4dcaedbdae949df7532b5e378da420b84",
+      "bytes": 1457
+    },
+    {
+      "archivePath": "worksheet-preview/g6-w01.html",
+      "publicPath": "/mojing/worksheet-preview/g6-w01.html",
+      "sha": "78e1f53517ff6ff1eced1ed45c174a99299bad8bb522689739240c80bcb358c4",
+      "bytes": 3577
+    },
+    {
+      "archivePath": "worksheet-preview/g6-w02.html",
+      "publicPath": "/mojing/worksheet-preview/g6-w02.html",
+      "sha": "b12e3f0b8aa74a58cd8c7c23da921c3989260186d4ce5f9b3aa020bd282897bf",
+      "bytes": 3582
+    },
+    {
+      "archivePath": "worksheet-preview/g6-w03.html",
+      "publicPath": "/mojing/worksheet-preview/g6-w03.html",
+      "sha": "76b6dc31e5c3effd2c9d2e67b45dc06c6c07e280c1acdc9007544152d50238bb",
+      "bytes": 3594
+    },
+    {
+      "archivePath": "worksheet-preview/g6-w04.html",
+      "publicPath": "/mojing/worksheet-preview/g6-w04.html",
+      "sha": "a9f147ebb7f8d490411ab4dc84ddd5e528648122b449466a9f9171fa120174ca",
+      "bytes": 3598
+    },
+    {
+      "archivePath": "worksheet-preview/g6-w05.html",
+      "publicPath": "/mojing/worksheet-preview/g6-w05.html",
+      "sha": "11116e0b94e6a420bc98fa592d65194d3f8b58e4cbec3bc90bc4793beb32e321",
+      "bytes": 3389
+    },
+    {
+      "archivePath": "worksheet-preview/g6-w06.html",
+      "publicPath": "/mojing/worksheet-preview/g6-w06.html",
+      "sha": "384d49f9fda371a3a2d88abc0d8be64a4cb4f742949dff91ad35585bee312593",
+      "bytes": 3453
+    },
+    {
+      "archivePath": "worksheet-preview/g6-w07.html",
+      "publicPath": "/mojing/worksheet-preview/g6-w07.html",
+      "sha": "9fa5e28c14c11c08188aaa75ca8a0687b75629f006e452c162294b9fca5677c0",
+      "bytes": 3510
+    },
+    {
+      "archivePath": "worksheet-preview/g6-w08.html",
+      "publicPath": "/mojing/worksheet-preview/g6-w08.html",
+      "sha": "7ef866e1d8a8c9dda25118d7ede73675b4874bb88c105bee2c48b2ecf9b38de2",
+      "bytes": 3483
+    },
+    {
+      "archivePath": "worksheet-preview/g6-w09.html",
+      "publicPath": "/mojing/worksheet-preview/g6-w09.html",
+      "sha": "35ac8867459abb2acb93ebb7398752507bf6e22d15f8faa8852e149632e99667",
+      "bytes": 3607
+    },
+    {
+      "archivePath": "worksheet-preview/g6-w10.html",
+      "publicPath": "/mojing/worksheet-preview/g6-w10.html",
+      "sha": "2ed2fc560e0da2b57bd20e3d0b62f156b37e963271e0876244cd1d1838f100c7",
+      "bytes": 3563
+    },
+    {
+      "archivePath": "worksheet-preview/g7-w01.html",
+      "publicPath": "/mojing/worksheet-preview/g7-w01.html",
+      "sha": "ea71a5e5f935c1b5176834457aaa9918dc051120b3de513a8808c981cb345102",
+      "bytes": 4287
+    },
+    {
+      "archivePath": "worksheet-preview/g7-w02.html",
+      "publicPath": "/mojing/worksheet-preview/g7-w02.html",
+      "sha": "9187b42e060d66f6d364f811a648056a41c5eac3fab82b99573ea3847cc646c7",
+      "bytes": 4313
+    },
+    {
+      "archivePath": "worksheet-preview/g7-w03.html",
+      "publicPath": "/mojing/worksheet-preview/g7-w03.html",
+      "sha": "28e5adc429c192ccb003b61eb53be19045bdbb67a193769450af1c0d9dfef699",
+      "bytes": 3596
+    },
+    {
+      "archivePath": "worksheet-preview/g7-w04.html",
+      "publicPath": "/mojing/worksheet-preview/g7-w04.html",
+      "sha": "9480db51810f1a153367fd3238159b9dac72dc8d609320c4c860ee142ec5f09b",
+      "bytes": 3524
+    },
+    {
+      "archivePath": "worksheet-preview/g7-w05.html",
+      "publicPath": "/mojing/worksheet-preview/g7-w05.html",
+      "sha": "8d730f6174fa290a8ff53229797ac05cfa8c8849b65d2ebc9109867f3541f2e8",
+      "bytes": 3577
+    },
+    {
+      "archivePath": "worksheet-preview/g7-w06.html",
+      "publicPath": "/mojing/worksheet-preview/g7-w06.html",
+      "sha": "69ec4a9bf954ad341447bf5d61b859750a3846c2c23c6bb2189779e42a2fadb4",
+      "bytes": 3647
+    },
+    {
+      "archivePath": "worksheet-preview/g7-w07.html",
+      "publicPath": "/mojing/worksheet-preview/g7-w07.html",
+      "sha": "d9eba4ef4a6c5da1fca63da349e476259728942f9e2884c9fcf399992ccf83a0",
+      "bytes": 3555
+    },
+    {
+      "archivePath": "worksheet-preview/g7-w08.html",
+      "publicPath": "/mojing/worksheet-preview/g7-w08.html",
+      "sha": "59b5bac20a5fcd7bf31b8ae83c353f86f073becadba10b25ffb80b059b2ba25b",
+      "bytes": 3654
+    },
+    {
+      "archivePath": "worksheet-preview/g7-w09.html",
+      "publicPath": "/mojing/worksheet-preview/g7-w09.html",
+      "sha": "32fa5fd6ef35b6cbe44e1da38b3a659e3ce4cad5fc952479bf7e43b0c9f882fc",
+      "bytes": 3584
+    },
+    {
+      "archivePath": "worksheet-preview/g7-w10.html",
+      "publicPath": "/mojing/worksheet-preview/g7-w10.html",
+      "sha": "0ed1be31e25dbeeab21ba9935ab127c7aa41a0ee1f2e7092dbad1f24c4d09ac3",
+      "bytes": 3619
+    }
+  ],
+  "archiveSHA256": "a3805eb65c408d909d4e8c84e5327a83fce6b021e8aecdb44136bdca06e39abc",
+  "validation": {
+    "isolatedNativeHTTPAndEdge": 51,
+    "externalHTTPS": 49,
+    "anonymousAuthority": 3,
+    "externalReceiptSHA256": "768c659f33f8185b349ce9d9314ade927d862e6a4a0f00ab3a779402402b2e6c",
+    "studentServiceRestart": true,
+    "teacherServiceRestart": false
+  },
+  "rollback": "Restore pinned prior HTML and backend/config privately; preserve learning records and rewards.",
+  "excluded": "Private backend, protected server configurations, student data, credential/token material, fixtures, full worksheet Word/PDF/images, question banks."
+}

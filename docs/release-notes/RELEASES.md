@@ -908,3 +908,12 @@ Public-only ZIP SHA 38f4884cf8d200dc129f1ab9cfcc3c3ebf5cebc34d686fc1db469661b3aa
 | g7-w01-w02-supplements-20261229-v1 | 2026-12-29 02:01 | G7 W01 IP and ping; W02 URL and web interaction, two independent optional teaching simulations. Keep 20 original unit links, no learning evidence/reward/permission changes. | Actual native Edge46/46, precise Nginx route test and graceful reload, external17/17; no application restart. | 273f019cf747a7d17452a7911298692210f004a5d90aaeda9fdd228750c4e5b5 |
 
 Public-only ZIP SHA 4f7a24606a009754764ae60888899d40c6c0109442aac9f72ebd031100d9294c; 6 public course static files. No private worksheet source, answer bank, student data, credentials or server configuration.
+
+
+## 2026-12-29: learning-presence-v1-20261229 (formal; batch 130)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| learning-presence-v1-20261229 | 2026-12-29 11:35 | Authenticated learning activity contributes to teacher online presence independent of game switches; visible 15s checks, scope includes current course and worksheet HTML. | Native synthetic HTTP/Edge51, local disk53/HTTPS49, independent HTTPS49/49 and protected auth3/3; one student service restart. | 8bae34556ec6c5fe4b6453e1eb5d6e503a23ffff5e338a8f925971f205bebf13 |
+
+Public-only ZIP SHA a3805eb65c408d909d4e8c84e5327a83fce6b021e8aecdb44136bdca06e39abc; 49 static HTML and JS files. No protected configurations, backend, personal data, full worksheets or question banks.
