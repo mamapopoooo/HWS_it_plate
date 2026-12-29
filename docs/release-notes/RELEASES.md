@@ -935,3 +935,12 @@ Public-only ZIP SHA 3f8cd8ac8babffa1bbfc1bcc4976fb575047051226f40c2183e0ae5c62e2
 | yunjing-classroom-ui-v1-20261229 | 2026-12-29 11:47 | Prevent decorative texture dragging, nickname-only plaza labels with whisper identity preserved, top-positioned team save. Existing 46 clips and old gameplay unchanged. | Actual Edge21/21 plus combat/Rank40/40, independent external11/11; no service restart. | 97f7d0118cd1a113aae6fb6f4bd6c1bd1e89bd17d197be92c17b4a6a2f4ea2e9 |
 
 Public-only ZIP SHA 936c879407850cc5ca1a9cbc5ccab71857a786ea7ac52fd365af42b44dee0c0d; 10 static files. No backend, data or protected configuration.
+
+
+## 2026-12-29: yunjing-walk-continuity-v1-20261229 (formal; batch 133)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| yunjing-walk-continuity-v1-20261229 | 2026-12-29 11:54 | Retarget active walking without resetting the gait/RAF, preserve collision, position, actual stop and previous classroom fixes. | Real Edge walk25/25, classroom UI21/21, combat/Rank40/40, external11/11; no restart. Touch emulation only. | 0b52459b90d2483bdd325a6519c52fe9ebf94e9b20cfb24913145914941492d5 |
+
+Public-only ZIP SHA 6ae2ecc9f831ce9ba01477bc90468478d3417f3f7c2504e0477036283e155709; 10 static files. No backend, data or protected configuration.

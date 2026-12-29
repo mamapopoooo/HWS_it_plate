@@ -1,0 +1,78 @@
+{
+  "version": "yunjing-walk-continuity-v1-20261229",
+  "publishedBeijing": "2026-12-29 11:54",
+  "scope": "Retargeting an active walking path does not cancel animation frame or clear gait distance; true stop retains original idle behavior. Four-frame cycles in real Edge click/keyboard and touch emulation; previous classroom UI and 46 clips preserved.",
+  "public": [
+    {
+      "archivePath": "public/assets/friendly-room-display-Bd0QkMx3-walk-continuity-v1-20261229.js",
+      "publicPath": "/mojing-pilot/assets/friendly-room-display-Bd0QkMx3-walk-continuity-v1-20261229.js",
+      "sha": "0655bddd776135fb75af02fa272a0219f0f85b4d2b5026d2ece73839357e6f5d",
+      "bytes": 53607
+    },
+    {
+      "archivePath": "public/assets/gameConfig-BjwVTNPh-walk-continuity-v1-20261229.js",
+      "publicPath": "/mojing-pilot/assets/gameConfig-BjwVTNPh-walk-continuity-v1-20261229.js",
+      "sha": "94d0fefff51fef0845ec23b68ba4a3580205a60473dd9d47c06c33dbb26723ce",
+      "bytes": 27216
+    },
+    {
+      "archivePath": "public/assets/Grade6Pilot-DH9AuWfn-walk-continuity-v1-20261229.js",
+      "publicPath": "/mojing-pilot/assets/Grade6Pilot-DH9AuWfn-walk-continuity-v1-20261229.js",
+      "sha": "66731fe84788c7fd8628947ff31b8b444bb3db68f1982e8e72066cf73cdd6285",
+      "bytes": 317291
+    },
+    {
+      "archivePath": "public/assets/index-CZAOZNTY-walk-continuity-v1-20261229.js",
+      "publicPath": "/mojing-pilot/assets/index-CZAOZNTY-walk-continuity-v1-20261229.js",
+      "sha": "6b6cbcc802cf99e6547d8bdb6c1d51925fe79f1b7dd6d19c3473a0079005af0d",
+      "bytes": 132295
+    },
+    {
+      "archivePath": "public/assets/Login-JQmRx0rr-walk-continuity-v1-20261229.js",
+      "publicPath": "/mojing-pilot/assets/Login-JQmRx0rr-walk-continuity-v1-20261229.js",
+      "sha": "ffede14a8204a4cc3871c40b78cc2b61b72d3ff90db7613d64cdc54a75742bac",
+      "bytes": 23125
+    },
+    {
+      "archivePath": "public/assets/own-student-appearance-76Qr5k6u-walk-continuity-v1-20261229.js",
+      "publicPath": "/mojing-pilot/assets/own-student-appearance-76Qr5k6u-walk-continuity-v1-20261229.js",
+      "sha": "e3305c564115a4d49c19d7f30a46b55cde2ac11217ee691c6143829c7728d4ae",
+      "bytes": 4407
+    },
+    {
+      "archivePath": "public/assets/PilotQaSummon-CMOz_P9U-walk-continuity-v1-20261229.js",
+      "publicPath": "/mojing-pilot/assets/PilotQaSummon-CMOz_P9U-walk-continuity-v1-20261229.js",
+      "sha": "0a07f6edfeaf67517cf828f0603f4343f8b49c177de41f3186f034014741d270",
+      "bytes": 33441
+    },
+    {
+      "archivePath": "public/assets/PilotStudentFriendlyRoom-Dsev3qWj-walk-continuity-v1-20261229.js",
+      "publicPath": "/mojing-pilot/assets/PilotStudentFriendlyRoom-Dsev3qWj-walk-continuity-v1-20261229.js",
+      "sha": "8513a186e2ded152e4501ffafbb90c080d159ca6bf974305f95d99a7700f456f",
+      "bytes": 16829
+    },
+    {
+      "archivePath": "public/assets/ProfileScene-DhUtHmJi-walk-continuity-v1-20261229.js",
+      "publicPath": "/mojing-pilot/assets/ProfileScene-DhUtHmJi-walk-continuity-v1-20261229.js",
+      "sha": "fdfe0383d4309784c9aa1cfa91ce12271d136beab37ddf4c9921fe171f70e55c",
+      "bytes": 9201
+    },
+    {
+      "archivePath": "public/index.html",
+      "publicPath": "/mojing/yunjing/",
+      "sha": "3f7b1ffbb6d0685ad9c7b7b925b02fac3dfa42d7d254afe8df093ff9bc953dd4",
+      "bytes": 2869
+    }
+  ],
+  "archiveSHA256": "6ae2ecc9f831ce9ba01477bc90468478d3417f3f7c2504e0477036283e155709",
+  "validation": {
+    "nativeEdgeWalk": 25,
+    "nativeEdgeUI": 21,
+    "nativeEdgeCombatRankRegression": 40,
+    "externalHTTPS": 11,
+    "externalReceiptSHA256": "e4436eb5ea43385d50d23a56bec8f8d368d02d7934b846594029a447de75de63",
+    "applicationRestart": false
+  },
+  "rollback": "Restore prior root; existing immutable graph retained. No database migration.",
+  "excluded": "Private backend, student data, credentials, fixture contents, protected configurations."
+}
