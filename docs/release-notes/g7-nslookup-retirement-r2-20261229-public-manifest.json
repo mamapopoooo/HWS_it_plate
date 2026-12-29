@@ -1,0 +1,52 @@
+{
+  "version": "g7-nslookup-retirement-r2-20261229",
+  "publishedBeijing": "2026-12-29 13:08:45",
+  "verifiedBeijing": "2026-12-29 13:09:06",
+  "scope": "Retire six G7 nslookup-specific questions and their shared variant group from future draws; remove the corresponding student study-detail references from W02/W10 only, retain general DNS/IP/URL, old issued batches, student history and rewards. G6 unchanged. Online bank now 324 eligible questions; both relevant units retain ten source groups.",
+  "public": [
+    {
+      "archivePath": "public/assets/js/review-units-g7-scope-20261229-5518edd8813d.json",
+      "publicPath": "/assets/js/review-units-g7-scope-20261229-5518edd8813d.json",
+      "sha": "5518edd8813d01b3404d0fa635c7ea38f69f4bff5a4eff7220b5b8f4e4ffda73",
+      "bytes": 42289,
+      "priorPublicPath": "/assets/js/review-units-20261227-r1-7aa28b4910bd.json",
+      "priorSHA256": "7aa28b4910bdde1434822db87cf001998db4e1fd7dc905d91c180afe923e941d",
+      "priorImmutableRetained": true
+    },
+    {
+      "archivePath": "public/assets/js/review-units-workbench-g7-scope-20261229-7e18c457d08b.js",
+      "publicPath": "/assets/js/review-units-workbench-g7-scope-20261229-7e18c457d08b.js",
+      "sha": "7e18c457d08b873949e2fdce2acbab25d1c6ea49e2187d10b65a73239af6b841",
+      "bytes": 18230,
+      "priorPublicPath": "/assets/js/review-units-workbench-current-w01-w10-20261229.js",
+      "priorSHA256": "09a7ea582d041577b1e331e07e2453e58834c0aebb6374b347147883672d8602",
+      "priorImmutableRetained": true
+    },
+    {
+      "archivePath": "public/resources.html",
+      "publicPath": "/mojing/resources.html",
+      "sha": "400601fd260d48946adf4392041883867107d7c940ec42cc46ceaf9161ead0fd",
+      "bytes": 9189,
+      "priorPublicPath": "/mojing/resources.html",
+      "priorSHA256": "94b21f96b0c209b3febab80ad0830fba4116aa40e5e3fc83e3b552a3945d1d59",
+      "priorImmutableRetained": false
+    }
+  ],
+  "archiveSHA256": "00313cc4c831da10f704502620514505990dfdad8cd21d082ebd3a10895290ab",
+  "validation": {
+    "nativeHTTP": 16,
+    "nativeEdge": 9,
+    "candidateChecks": 25,
+    "formalDisk": 9,
+    "formalHTTPS": 3,
+    "independentHTTPS": 3,
+    "anonymousAuthorization": 4,
+    "unchangedEntrypoints": 6,
+    "unchangedOtherServices": 4,
+    "externalReceiptSHA256": "9b2b45a08cc4a42e6eb0123e8bd957f9d0daa0b2652984e52d3db385964727d3",
+    "applicationRestart": true
+  },
+  "releaseNote": "Initial attempt detected an existing dependent worker stop, rolled back code only after confirming zero newly issued G7 attempts, replacement draws and archive rows, restored worker. Final corrected restart restored the existing dependency chain and passed health checks.",
+  "rollback": "Public root can restore the pinned old HTML reference; old immutable static files are retained. Private authority rollback only if no newly issued G7 attempts or revised draws/archive rows, otherwise forward fix. Never restore the database.",
+  "excluded": "Private backend modules and deployment scripts; original question bank, answers and worksheets; student data, credentials, machine configuration, protected paths and logs."
+}

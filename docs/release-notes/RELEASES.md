@@ -944,3 +944,12 @@ Public-only ZIP SHA 936c879407850cc5ca1a9cbc5ccab71857a786ea7ac52fd365af42b44dee
 | yunjing-walk-continuity-v1-20261229 | 2026-12-29 11:54 | Retarget active walking without resetting the gait/RAF, preserve collision, position, actual stop and previous classroom fixes. | Real Edge walk25/25, classroom UI21/21, combat/Rank40/40, external11/11; no restart. Touch emulation only. | 0b52459b90d2483bdd325a6519c52fe9ebf94e9b20cfb24913145914941492d5 |
 
 Public-only ZIP SHA 6ae2ecc9f831ce9ba01477bc90468478d3417f3f7c2504e0477036283e155709; 10 static files. No backend, data or protected configuration.
+
+
+## 2026-12-29: g7-nslookup-retirement-r2-20261229 (formal; batch 134)
+
+| Version | Date | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| g7-nslookup-retirement-r2-20261229 | 2026-12-29 13:08:45 | Retire six G7 nslookup-specific questions and shared variants from new draws; W02/W10 study scope amended. Retain DNS/IP/URL, old issued batches, historical work/rewards and G6. | Native HTTP16 + Edge9, disk9/HTTPS3; independent public HTTPS3/3 at 13:09:06, anonymous auth4/4, 6 unchanged entrypoints and 4 unrelated services unchanged. Initial dependency-stop issue safely rolled back before final restart restored the worker. | 60a943820a34789285ecf5dd2e084c15c96e1dde9b38577f6ecaf20957e2dba4 |
+
+Public-only ZIP SHA 00313cc4c831da10f704502620514505990dfdad8cd21d082ebd3a10895290ab; 3 static HTML/JS/JSON files only, previous immutable assets retained. No private authority, deployment script, original question bank or answer sources, real student data, credentials, or machine configuration.
