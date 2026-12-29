@@ -1,0 +1,68 @@
+{
+  "version": "class-review-subject-scope-retry-stats-r4-20261229",
+  "publishedBeijing": "2026-12-29 13:47:50",
+  "verifiedBeijing": "2026-12-29 13:48:44",
+  "scope": "Teacher objective and subjective class goals independently set, append or remove; retain whole-class cancel and historic records. Student retry same batch and wrong questions with shared server-authoritative 15-second cooldown, update correctness without duplicating unique completed count or rewards, including 239/239 objective exhaustion. Teacher read-only class and grade review statistics, actual effective bank coverage and assessed accuracy, preserve prior detail CRUD.",
+  "public": [
+    {
+      "archivePath": "resources.html",
+      "publicPath": "/mojing/resources.html",
+      "sha": "91fbc96a8c45c2867b24c3dfc933e135baa4d9c4941cf4fa225325158d2f602b",
+      "bytes": 9505,
+      "priorPublicPath": "/mojing/resources.html",
+      "priorSHA256": "1b5be9c489b10056c377bae5442ad19e2303902d7fdbdc57cc5b1ad0fb409e3b",
+      "priorImmutableRetained": false
+    },
+    {
+      "archivePath": "class-review-student-retry-20261229-fceeed078167.js",
+      "publicPath": "/assets/js/class-review-student-retry-20261229-fceeed078167.js",
+      "sha": "fceeed078167bcdfbe32a3d9343da15cca361f1e939ed1f5f84bb64ab6b26b95",
+      "bytes": 30071,
+      "priorPublicPath": "/assets/js/class-review-student-priority-20261229-47a8bff920c9.js",
+      "priorSHA256": "47a8bff920c9f6feb18b7ccef873f6469cdfd872d2ddca387667f8063a96de2e",
+      "priorImmutableRetained": true
+    },
+    {
+      "archivePath": "teacher.html",
+      "publicPath": "/mojing/teacher/",
+      "sha": "8fb7dc77bc5cb256fa13ff6cf1aafc084b322404858ec17c59beb33550428084",
+      "bytes": 15417,
+      "priorPublicPath": "/mojing/teacher/",
+      "priorSHA256": "e04488ff2dbad693e5d0cd98d1fc3b10d7357be8b385895e4f9391171a7bddab",
+      "priorImmutableRetained": false
+    },
+    {
+      "archivePath": "class-review-teacher-subject-scope-20261229-56746cf587b2.js",
+      "publicPath": "/mojing-pilot/assets/class-review-teacher-subject-scope-20261229-56746cf587b2.js",
+      "sha": "56746cf587b24d4611c5100859b2f93d96313facb0108d08d60bf49585d8896f",
+      "bytes": 27750,
+      "priorPublicPath": "/mojing-pilot/assets/class-review-ui-cancel-20261229-acf710843ad2.js",
+      "priorSHA256": "acf710843ad2faefe59ba8737ee0cdb35a8b43980fda0cfea3c351854f0669a7",
+      "priorImmutableRetained": true
+    },
+    {
+      "archivePath": "teacher-review-records-ui-v3-summary-20261229.js",
+      "publicPath": "/mojing-pilot/assets/teacher-review-records-ui-v3-summary-20261229.js",
+      "sha": "26d2874e7b39a361248c4bcdb58f7801d6257a2baff176298903be2b32c59c9e",
+      "bytes": 25210,
+      "priorPublicPath": "/mojing-pilot/assets/teacher-review-records-ui-v2-20261229.js",
+      "priorSHA256": "578cd78b49e0bc40d35fdb4e9c0571668cab3d5eb63eef1451db2635f9d94cf8",
+      "priorImmutableRetained": true
+    }
+  ],
+  "archiveSHA256": "fbf5cceeeb97a0cdb54b70c19db0110e78adf1c6874933cc8837b66dd79995e8",
+  "validation": {
+    "nativeHTTP": 44,
+    "nativeEdge": 55,
+    "independentPublicChecks": 20,
+    "anonymousAuthorization": 7,
+    "externalReceiptSHA256": "d46ca781db41f92be471505d10a1ee750ae7827c11d4fbca9bcd6034fb94c2a2",
+    "studentApplicationRestartCount": 1,
+    "dependentPetGrowthRestored": true,
+    "independentArcadeRootAndServiceUnchanged": true,
+    "forcedClientRefresh": false,
+    "realDataMutation": false
+  },
+  "rollback": "Prior teacher and student roots preserved in batches135 and136 respectively; prior immutable scripts retained. Private authority requires forward-fix if new real scope actions, retry links or submitted records exist. Do not restore the database or delete additive history.",
+  "excluded": "All private backend, protected configuration, deployment scripts, credentials, question banks, answers, fixtures and student records."
+}
