@@ -1,0 +1,58 @@
+{
+  "version": "V0.6.7",
+  "notice": "Only the ten released public static artifacts; no backend, private server configuration, credentials, records, or alternate non-deployed root.",
+  "predecessorRootSHA": "3c667cdf02c9703fa766e41a1cf104c7090c6993cabfd69b7c9ea769c368cbab",
+  "rootSHA": "01f867042651ce2c2305725d709ee9180defa05c73c75390d73d5575b3acb4bb",
+  "files": [
+    {
+      "file": "public/assets/friendly-room-display-Bd0QkMx3-team-clear-v1-20261230.js",
+      "sha256": "71f81fcfdfa125528b6191131956dc4ccb1aed33855859f6c50e14db5eda1585",
+      "bytes": 53587
+    },
+    {
+      "file": "public/assets/gameConfig-BjwVTNPh-team-clear-v1-20261230.js",
+      "sha256": "96c757861d3b52f8fd0b6ad37c423b0b0b41d55d2e88f80049027e2b75468149",
+      "bytes": 27211
+    },
+    {
+      "file": "public/assets/Grade6Pilot-DH9AuWfn-team-clear-v1-20261230.js",
+      "sha256": "3f7fd409b9af103e1bd0654fc1fc6b85611a1a1c8502f8c83f36ae9bd40a0623",
+      "bytes": 317810
+    },
+    {
+      "file": "public/assets/index-CZAOZNTY-team-clear-v1-20261230.js",
+      "sha256": "8f2dfbeeea6e8bf85699f3281bac9da66d33f08f0853a97a23cc403fd52d7633",
+      "bytes": 132255
+    },
+    {
+      "file": "public/assets/Login-JQmRx0rr-team-clear-v1-20261230.js",
+      "sha256": "d0ec3030e4879632fcc0caf36fe53caaeae1e4b081492c11510573d6b9b37611",
+      "bytes": 23115
+    },
+    {
+      "file": "public/assets/own-student-appearance-76Qr5k6u-team-clear-v1-20261230.js",
+      "sha256": "3b25938478cec803b9ef53bd1cd671982593d9a79024ad5cbe62b8799bf9df84",
+      "bytes": 4402
+    },
+    {
+      "file": "public/assets/PilotQaSummon-CMOz_P9U-team-clear-v1-20261230.js",
+      "sha256": "2b88e59200d093d64e0b8401892f86493cd0bab50ac4c5a609342afc10067157",
+      "bytes": 33421
+    },
+    {
+      "file": "public/assets/PilotStudentFriendlyRoom-Dsev3qWj-team-clear-v1-20261230.js",
+      "sha256": "f72ca842d81996499eaa5a04090c77ca187b7930d8bfa2911d27a177772b8805",
+      "bytes": 16814
+    },
+    {
+      "file": "public/assets/ProfileScene-DhUtHmJi-team-clear-v1-20261230.js",
+      "sha256": "d338b7fad16958be3ca10ab72c84d057cfc697262ea39bd349ca22dc6a58e32e",
+      "bytes": 9186
+    },
+    {
+      "file": "public/index.html",
+      "sha256": "01f867042651ce2c2305725d709ee9180defa05c73c75390d73d5575b3acb4bb",
+      "bytes": 3155
+    }
+  ]
+}

@@ -1006,3 +1006,19 @@ Public-only ZIP SHA f0cbc416dc6930c44a6b0c9b4aa867705e28fa54fd117833c9ccc27220f7
 
 Public-only ZIP SHA 50582f24122eafe5f3961230f76d7cfe50936ae5face36054f744966a072dbb5; eight public HTML/JS/CSS files. Prior static history retained. Version rule documented in docs/standards/three-realms-version-policy-20261230.md. No private backends, configurations, credentials, student records, raw receipts or fixtures.
 
+
+## 2026-12-30: ink-v071-review-compensation-navigation-colors-20261230 (formal; batch 141)
+
+| Version | Date (CST) | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| 墨境 V0.7.1 | 2026-12-30 10:40 | 作业与复习默认十单元，班级/随机次级入口；订正按对错红绿、未判灰；教师授权首页去重100题且80%正确率奖励补差，活动内总额50，重新练习不重复发放，保留历史。 | Compensation52/52, navigation29/29, joint Edge20/20, correction17/17, formal 17/17 independently verified. Student service restarted once, growth worker recovered; Magic service unchanged. No automatic reward payment. | e0e5c68c51343b3acb30a150a917d699a8cb5b920e52f1377217c5d22afc51ca |
+
+Public-only ZIP SHA 66c01b1489cfb691171bc0254603f86ed9f8100687cfc5cd20bae195af63ad6f; eleven actual public HTML/JS/CSS assets plus public manifest. Historic prior roots and immutable files preserved. No private backend/configuration, protected question bank, credentials, student records, raw receipts or fixtures.
+
+## 2026-12-30: yunjing-v067-team-clear-20261230 (formal; batch 142)
+
+| Version | Date (CST) | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| 云境 V0.6.7 | 2026-12-30 10:42:55 | 灵兽对战队伍一键清空，仅清除待保存草稿；重新选择后保存，未保存刷新恢复服务器原队伍。 | Real Windows Edge45/45, structural46/46, formal static 10 targets; 8 aliases, 9 public new assets, 16 other Ink pins and all 6 service PIDs retained. No restart, reload or forced client refresh. | 59ad429210960353adce85259f91071cdaf2f1240075568bb364d2b8f8ca9c69 |
+
+Public-only ZIP SHA 91192b1c0f2b1a0c371f113efc0fbbc064f094f79d11ee037c2be446e23d92e4; ten actual deployed public files (nine immutable modules + actual shared root). Root 3c667cdf02c9703fa766e41a1cf104c7090c6993cabfd69b7c9ea769c368cbab -> 01f867042651ce2c2305725d709ee9180defa05c73c75390d73d5575b3acb4bb. Old immutable assets retained. No alternate non-deployed root, private backend/configuration, credentials, student records, raw receipts or fixtures.

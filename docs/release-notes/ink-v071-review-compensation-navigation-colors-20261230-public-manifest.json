@@ -1,0 +1,50 @@
+{
+  "files": [
+    {
+      "sha256": "0a12f70395bdb32e510dac916c178b8ee8c8742daef2cfafe4c508c17c34f201",
+      "file": "teacher-account-review-compensation-0a12f70395bd.js"
+    },
+    {
+      "sha256": "d07114b93d2bd08371a4d548b743d396615c4806540c95bbbc4f2e0913319aac",
+      "file": "review-units-alternative-d07114b93d2b.js"
+    },
+    {
+      "sha256": "f4b1397efa529ce9cccfccf2a05dc1659a546790214757f65b1cfb76a8b2a3d1",
+      "file": "teacher.html"
+    },
+    {
+      "sha256": "d8d7e5e15ea85751e1bfe815298dc755a578708606ec0fbf89c08a828c143125",
+      "file": "index.html"
+    },
+    {
+      "sha256": "3c667cdf02c9703fa766e41a1cf104c7090c6993cabfd69b7c9ea769c368cbab",
+      "file": "cloud-index.html"
+    },
+    {
+      "sha256": "995bc808d8717d8fad77187c00baa62d67644a3786fc9aa7de74262308d104ad",
+      "file": "review-default-navigation-20261230-995bc808d871.css"
+    },
+    {
+      "sha256": "2910a46663e7b5d5e43ff0ed5eac62189f46f34a0fa8530b7135e206bdfe4c0d",
+      "file": "resources.html"
+    },
+    {
+      "sha256": "ea172ade2d69424d467365638c7d420762cbb9f02ef7fa8b15b968e36f661d2e",
+      "file": "practice-review.html"
+    },
+    {
+      "sha256": "cc5d4b8f3bbbb4eb7b505d16ff0d3775fdd50f096e784c0c4fdd1169a0bba5ac",
+      "file": "review-correction-states-20261230-cc5d4b8f3bbb.css"
+    },
+    {
+      "sha256": "eac315869a69c10e44dd13453d0cc092a4100b676f8d2d706665cd63f1a2002e",
+      "file": "class-review-student-correction-20261230-eac315869a69.js"
+    },
+    {
+      "sha256": "73cdb42d5e711fd41698b348d113a2fd5694779dbda699d8015582c629b49fee",
+      "file": "practice-review-correction-20261230-73cdb42d5e71.js"
+    }
+  ],
+  "notice": "public static artifacts only; no backend, private nginx, credentials or records",
+  "version": "V0.7.1"
+}
