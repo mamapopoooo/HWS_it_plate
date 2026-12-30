@@ -1030,3 +1030,11 @@ Public-only ZIP SHA 91192b1c0f2b1a0c371f113efc0fbbc064f094f79d11ee037c2be446e23d
 | 魔境 V0.5.4 | 2026-12-30 11:43:10 | 权限核验提前、错峰、单请求、失败退避；在原15秒合法许可期内对正在玩的局显示非阻塞网络提示。未验证、许可过期和明确禁止保持原入口控制；自动云存档不变。 | Real Windows Edge152/152 plus permission scope7/7; mock-clock drop sampled block1→0 seconds, persistent failure13→7 (not a real network speed guarantee). Formal three public HTTPS aliases exact HTTP200 and six unchanged service PIDs; no restart, reload, forced refresh, or game data change. | d5759dad3b5add7d75e33544f79ffe85f09c33963bf90fd21d880dd47803241a |
 
 Public-only ZIP SHA 128d77e42f3ce5d2fa56773a1df3d5e9d4bf7e58c2dcb7ffc0b5776f2862a6a6; one actual public HTML. Magic root a3ecff2bb8772e9078982280c0b0b21ab9913ff266c34f3d9adb8b730920c699 -> 04135fe279e8ba095b2e45a7fcfcbe924da8c1c0595a6273051ea5c76118ed7e. Verified rollback backup retained privately; no private installer/configuration, credentials, logs, student records or test fixtures. Ink V0.7.1 / Cloud V0.6.7 unchanged.
+
+## 2026-12-30: ink-v072-cloud-v068-official-mail-perfect-review-20261230 (formal; batch 144)
+
+| Version | Date (CST) | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| 墨境 V0.7.2 / 云境 V0.6.8 | 2026-12-30 11:54 | 官方信箱双入口、未读与分页、教师授权发送通知和补偿、奖励直接到账且去重；100/200有效源题全对隐藏成就累计10/20灵石，旧80%补差和历史记录保留。历史隐藏资格单独受限系统结算，不在启动时隐式发奖。 | Core14/14, real teacher HTTP/Edge27/27, real student integrated Edge17/17 and isolated UI22/22, formal 20/20 independent SHA check, new anonymous mail API authorization protected. One student service restart and growth restored; Magic V0.5.4, other services and existing records retained. | fd4c884c1b468ea887511b2d435acd16804bcafbde0852ed1bc0ce8f403648b0 |
+
+Public-only ZIP SHA 95024f28dac36416d37c9e49ed163e4b0a2db37a0b2cdc90a575e9a63613859f; seven actual public HTML/JS/CSS files plus public manifest, prior roots and immutable assets retained. No private backend, protected Nginx/permit, credentials, source bank, student data, payout receipt or synthetic fixtures. Magic V0.5.4 unchanged.

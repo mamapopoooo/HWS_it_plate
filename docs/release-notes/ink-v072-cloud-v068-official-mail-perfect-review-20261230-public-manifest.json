@@ -1,0 +1,38 @@
+{
+  "note": "public static only, excludes backend and private nginx/permit/records",
+  "files": [
+    {
+      "file": "teacher-friendly-main-mail-20261230-cd39d6670082.js",
+      "sha256": "cd39d66700829262ab13684246b1416ff744c59e4865562d398c5ea0fe5c2810"
+    },
+    {
+      "file": "teacher-mail-widget-20261230-53fe1692a55c.js",
+      "sha256": "53fe1692a55cc7614e5b75d76507058ba46d77d193663025650d9f4359a5f05d"
+    },
+    {
+      "file": "teacher.html",
+      "sha256": "f6e6894f3e9bdf89c470a5b9afeb738525c0d60ca30ce519ea18eeb2b15b2c4a"
+    },
+    {
+      "file": "student-official-mail-v1-9bd7882a4761.js",
+      "sha256": "9bd7882a4761e0742fe4556edcff6568a723af79ee58d0f657a61059e4b03cb9"
+    },
+    {
+      "file": "student-official-mail-v1-99a5d8f0c124.css",
+      "sha256": "99a5d8f0c12446c4ec936523dce25353d954e858db4e4c0b04979067c6fa516c"
+    },
+    {
+      "file": "ink-index.html",
+      "sha256": "1fbf57bc03cffbcfa27ff1a4ec3d2f7d43bb0908b906ae335127421bbf0f0318"
+    },
+    {
+      "file": "cloud-index.html",
+      "sha256": "489dba6c79be2d2d7764f59650358939fc80499a590f1049c217ac66d39dbf1f"
+    }
+  ],
+  "versions": {
+    "arcade": "V0.5.4",
+    "ink": "V0.7.2",
+    "cloud": "V0.6.8"
+  }
+}
