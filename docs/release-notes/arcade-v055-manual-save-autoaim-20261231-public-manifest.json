@@ -1,0 +1,12 @@
+{
+  "version": "V0.5.5",
+  "notice": "Only actual deployed public browser HTML. No private scripts, credentials, logs, or records.",
+  "files": [
+    {
+      "file": "arcade/index.html",
+      "sha256": "50f5902d999cf9feb020e5fd43a6cac3d41b29d70c047a477cafa658a1a39b49",
+      "prior": "04135fe279e8ba095b2e45a7fcfcbe924da8c1c0595a6273051ea5c76118ed7e",
+      "bytes": 2144283
+    }
+  ]
+}

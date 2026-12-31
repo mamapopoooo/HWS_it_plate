@@ -1038,3 +1038,11 @@ Public-only ZIP SHA 128d77e42f3ce5d2fa56773a1df3d5e9d4bf7e58c2dcb7ffc0b5776f2862
 | 墨境 V0.7.2 / 云境 V0.6.8 | 2026-12-30 11:54 | 官方信箱双入口、未读与分页、教师授权发送通知和补偿、奖励直接到账且去重；100/200有效源题全对隐藏成就累计10/20灵石，旧80%补差和历史记录保留。历史隐藏资格单独受限系统结算，不在启动时隐式发奖。 | Core14/14, real teacher HTTP/Edge27/27, real student integrated Edge17/17 and isolated UI22/22, formal 20/20 independent SHA check, new anonymous mail API authorization protected. One student service restart and growth restored; Magic V0.5.4, other services and existing records retained. | fd4c884c1b468ea887511b2d435acd16804bcafbde0852ed1bc0ce8f403648b0 |
 
 Public-only ZIP SHA 95024f28dac36416d37c9e49ed163e4b0a2db37a0b2cdc90a575e9a63613859f; seven actual public HTML/JS/CSS files plus public manifest, prior roots and immutable assets retained. No private backend, protected Nginx/permit, credentials, source bank, student data, payout receipt or synthetic fixtures. Magic V0.5.4 unchanged.
+
+## 2026-12-31: arcade-v055-manual-save-autoaim-20261231 (formal; batch 145)
+
+| Version | Date (CST) | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| 魔境 V0.5.5 | 2026-12-31 08:55 | 手动保存弹窗在临时权限核验失效时可安全取消、不放宽游戏/写入权限；暂停页显示云端确认和网络未确认提示。新增普攻最近敌人自动瞄准选项，PC默认关闭、触屏默认开启，E/R不变。 | Real Windows Edge combined save13/13 + aim28/28; local synthetic save authority, touch simulation not physical phone. First static attempt automatically rolled back on transient anonymous endpoint error; original independently showed 504, two later healthy checks, unchanged full precheck and one successful retry. Three external HTTPS aliases exact 200; six service PIDs and all other roots unchanged. No restart, forced refresh or data write. | 720cd0f8d747b1579c2d065b0661321c7756a560323e5ec7dceb89025908a1f8 |
+
+Public-only ZIP SHA 1d757c5098a628a4ca3cb5588b0a928e1ad72de97f569c314446f7aa4950c622; one actual public HTML. Magic root 04135fe279e8ba095b2e45a7fcfcbe924da8c1c0595a6273051ea5c76118ed7e -> 50f5902d999cf9feb020e5fd43a6cac3d41b29d70c047a477cafa658a1a39b49. Verified rollback backup retained privately; no private installer/configuration, credentials, logs, student records or fixtures. Ink V0.7.2 / Cloud V0.6.8 unchanged.
