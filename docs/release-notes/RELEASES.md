@@ -1046,3 +1046,11 @@ Public-only ZIP SHA 95024f28dac36416d37c9e49ed163e4b0a2db37a0b2cdc90a575e9a63613
 | 魔境 V0.5.5 | 2026-12-31 08:55 | 手动保存弹窗在临时权限核验失效时可安全取消、不放宽游戏/写入权限；暂停页显示云端确认和网络未确认提示。新增普攻最近敌人自动瞄准选项，PC默认关闭、触屏默认开启，E/R不变。 | Real Windows Edge combined save13/13 + aim28/28; local synthetic save authority, touch simulation not physical phone. First static attempt automatically rolled back on transient anonymous endpoint error; original independently showed 504, two later healthy checks, unchanged full precheck and one successful retry. Three external HTTPS aliases exact 200; six service PIDs and all other roots unchanged. No restart, forced refresh or data write. | 720cd0f8d747b1579c2d065b0661321c7756a560323e5ec7dceb89025908a1f8 |
 
 Public-only ZIP SHA 1d757c5098a628a4ca3cb5588b0a928e1ad72de97f569c314446f7aa4950c622; one actual public HTML. Magic root 04135fe279e8ba095b2e45a7fcfcbe924da8c1c0595a6273051ea5c76118ed7e -> 50f5902d999cf9feb020e5fd43a6cac3d41b29d70c047a477cafa658a1a39b49. Verified rollback backup retained privately; no private installer/configuration, credentials, logs, student records or fixtures. Ink V0.7.2 / Cloud V0.6.8 unchanged.
+
+## 2026-12-31: arcade-v056-final-save-20261231 (formal; batch 146)
+
+| Version | Date (CST) | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| 魔境 V0.5.6 | 2026-12-31 | 保存并退出等待最终云端确认；失败保留暂停界面，允许重试或明确两次确认放弃；保留原自动瞄准及权限规则。 | Real Windows Edge: 22 final-save checks (1 old-version control), 13 manual-save, 28 aim (touch emulation), 5 skill/ultimate exit; 3 actual external HTTPS aliases matched exact 200 and SHA; all six existing PIDs unchanged, no server restart or forced refresh. | 015497c7a2524a7e2f064757af38d4aa7dfef92dc27213b5b80c0e3f411b043a |
+
+Public-only ZIP SHA 03bee6fa0beade024f7aee5137b27ae4ec2ed8ee79e63b3da9ef799b23702939. Magic root 50f5902d999cf9feb020e5fd43a6cac3d41b29d70c047a477cafa658a1a39b49 -> 5cb06f052008498596818a1ebd27ffd2270536254e2efcdb6b109ab4620a8821. Existing cloud storage API and account permissions unchanged; the R6 backend/three-realm classroom candidate is not deployed. Prior public HTML backed up privately. No private code, configuration, student records, or test fixtures included. Ink V0.7.2 / Cloud V0.6.8 unchanged.
