@@ -1,0 +1,12 @@
+{
+  "version": "V0.7.3",
+  "notice": "Only actual deployed public browser HTML. No private backend, question bank, credentials, logs or records.",
+  "files": [
+    {
+      "file": "ink/index.html",
+      "sha256": "5c5911444a5b6aacd94390dafa1f5343084b0486cd546a366ea76f0f4430b9e7",
+      "prior": "1fbf57bc03cffbcfa27ff1a4ec3d2f7d43bb0908b906ae335127421bbf0f0318",
+      "bytes": 14769
+    }
+  ]
+}

@@ -1054,3 +1054,11 @@ Public-only ZIP SHA 1d757c5098a628a4ca3cb5588b0a928e1ad72de97f569c314446f7aa4950
 | 魔境 V0.5.6 | 2026-12-31 | 保存并退出等待最终云端确认；失败保留暂停界面，允许重试或明确两次确认放弃；保留原自动瞄准及权限规则。 | Real Windows Edge: 22 final-save checks (1 old-version control), 13 manual-save, 28 aim (touch emulation), 5 skill/ultimate exit; 3 actual external HTTPS aliases matched exact 200 and SHA; all six existing PIDs unchanged, no server restart or forced refresh. | 015497c7a2524a7e2f064757af38d4aa7dfef92dc27213b5b80c0e3f411b043a |
 
 Public-only ZIP SHA 03bee6fa0beade024f7aee5137b27ae4ec2ed8ee79e63b3da9ef799b23702939. Magic root 50f5902d999cf9feb020e5fd43a6cac3d41b29d70c047a477cafa658a1a39b49 -> 5cb06f052008498596818a1ebd27ffd2270536254e2efcdb6b109ab4620a8821. Existing cloud storage API and account permissions unchanged; the R6 backend/three-realm classroom candidate is not deployed. Prior public HTML backed up privately. No private code, configuration, student records, or test fixtures included. Ink V0.7.2 / Cloud V0.6.8 unchanged.
+
+## 2026-12-31: ink-v073-review-option-shuffle-20261231 (formal; batch 147)
+
+| Version | Date (CST) | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| 墨境 V0.7.3 | 2026-12-31 | 重做选择题时随机重排ABCD选项，答案按新顺序判定；旧待交卷继续可用，判断题及原奖励规则不变。 | 7,176 permutation checks, 29 actual HTTP/Windows Edge checks including rollback compatibility. Five formal file pins and external HTTPS exact hash verified. Authorized student and dependent growth restart; four other service PIDs unchanged. Existing records, rewards and cloud saves retained. | 83a71363b452ffccf027c1774b43dbe8b63449c714ec28b1e6413bb41eba78ca |
+
+Public-only ZIP SHA 7437a8595d59807bdafd41491941a5beccdc6d4bd2231b64782204b7784b99d3. One actual deployed public root, version marker only. Existing backend rollback backup retained privately; no private backend, configuration, credentials, protected bank, student records or fixtures. Cloud V0.6.8 and Magic V0.5.6 unchanged.
