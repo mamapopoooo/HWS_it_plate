@@ -1,0 +1,91 @@
+{
+  "version": "V0.7.5",
+  "releasedDateCST": "2027-01-01",
+  "state": "FORMALLY_RELEASED",
+  "notice": "Only eleven actually released public browser static files. Private operational materials and data are intentionally excluded.",
+  "files": [
+    {
+      "file": "ink/g6/w05/index.html",
+      "sha256": "457a5d46ab7964430165322450897ac4fa62fdee77f17d112c9d85439f912c66",
+      "prior": "edabb42612bbfa566d0fc3cbc59c31879242011c14c8ad0090b79ea110e043ab",
+      "bytes": 35002
+    },
+    {
+      "file": "ink/g6/w06/index.html",
+      "sha256": "37aa0a70500ee8e159e8a087b5dd4079b14f773fa36de5f427c48eee4b2e7df1",
+      "prior": "3b846efd48faec2e27fe88787ef9697be6abb7775a0036ad02f89bec1d9e51fb",
+      "bytes": 21839
+    },
+    {
+      "file": "ink/g6/w09/index.html",
+      "sha256": "22df7b753b8731d1e606af6f5526d4e3a18ed5f1037e4172ad32711d17546fd1",
+      "prior": "2460ae158bad016260d3d01f58fb6b5343f2023137c959c9217f15511a416c19",
+      "bytes": 28504
+    },
+    {
+      "file": "ink/g7/w05/index.html",
+      "sha256": "0adb7c6a7b9abeebc43eca42edc2500b16686e87f42610d88681d7eca7035381",
+      "prior": "4b01fb89ee1efc9f2f1a2f1f0311d96ae54569273e4c4e1a5f2b16267f258c9d",
+      "bytes": 21603
+    },
+    {
+      "file": "ink/g7/w07/index.html",
+      "sha256": "96e0719f4fc3841c592f6d9a72e4389e6f1096eaa988098252d39a2e1712e952",
+      "prior": "6cde2ec40b6cc51a945caaeafb35c7f5da5128377f15ce7e378b32695fbed7c1",
+      "bytes": 40264
+    },
+    {
+      "file": "ink/g7/w08/index.html",
+      "sha256": "8abb992a1d9929eb5ab0f6241fdeabd344d95876db624242225aaf7cf7c1b368",
+      "prior": "5b780d3ec362c1be8b05d5bb78e9912c68069088a8bda6fa87a002b8e325a7b1",
+      "bytes": 29836
+    },
+    {
+      "file": "ink/index.html",
+      "sha256": "2e07e8d86685f6675d014af355bcce5eaa01f41a91a31427ce11efc27930e80b",
+      "prior": "a755d6bc99080b79d0e0949cc2eab0085fdd0f70a9311bbf3111a00bfe7cbfc7",
+      "bytes": 14954
+    },
+    {
+      "file": "ink/g6/w06/assets/mpython-front.webp",
+      "sha256": "87b20ebf0ff190f4f5785c58c7dba287d6e28e6595a6347037714cf3fd990746",
+      "prior": null,
+      "bytes": 210112
+    },
+    {
+      "file": "ink/g6/w06/assets/mpython-back.webp",
+      "sha256": "ccefac896fbce91f260301b018c830adc88354b816210ac723f3d7ffbfd7662c",
+      "prior": null,
+      "bytes": 191730
+    },
+    {
+      "file": "ink/g7/w05/visual-guide-9d8c43715b71.js",
+      "sha256": "9d8c43715b7179d634fe2b8dcb93a44add210c9d31d542182e0f67a0849aa426",
+      "prior": null,
+      "bytes": 2608
+    },
+    {
+      "file": "ink/assets/css/achievement-home-badge-responsive-20270101-41e3cdbb98b8.css",
+      "sha256": "41e3cdbb98b8bb69d3534d24f7b79e0caf0d7bb642743b03eccf573bdb4544f6",
+      "prior": null,
+      "bytes": 3312
+    }
+  ],
+  "verificationSummary": {
+    "source": "main formal release aggregate and independent public verification",
+    "independentPublicChecks": "15/15",
+    "publicStaticTargets": 11,
+    "homeAliasSameBytes": true,
+    "noticeInactive": true,
+    "nearPathNegativeChecks": 2,
+    "advanceNoticeWaitSeconds": 76.708,
+    "serviceProcessesUnchanged": 6,
+    "newAssetGETAndHEADVerified": 4,
+    "existingCSPUnchanged": true,
+    "priorIsolatedEdge": {
+      "sixCourses": "100/100",
+      "homeVersion": "6/6"
+    },
+    "scope": "Visual learning interactions and responsive homepage achievement-badge arrangement; no question bank, assessment, student record, or other realm changes."
+  }
+}

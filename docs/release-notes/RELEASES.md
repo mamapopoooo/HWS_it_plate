@@ -1086,3 +1086,11 @@ Public-only ZIP SHA 588c5ac986d1ec3aa5b4b5c6f57f487e163d9a8b47a04930a95f8089c200
 | 魔境 V0.5.9 | 2027-01-01 | 已有召唤素材按需就绪，1634 无人机及 1404 固定工事四相位原画，健康权限轮询节奏修正；技能数值、存档机制、排行榜、课堂权限规则不变。 | Formal aggregate: 95.354-second advance notice; independent public checks 8/8 (three HTML aliases, four art aliases, inactive notice); all six service processes unchanged. Earlier isolated actual Windows Edge evidence: 21/21 joint, 26/26 station, 6/6 final version/start. | 498c8b7349fb8d8b49ea83db66493d060025aeff920584b7bc3ce7c185d67232 |
 
 Public-only ZIP SHA 6f5baf50cc0109ee7516b5fe40122d2e6066324b2efafcf7b711dd2072b64661. Exactly three actually released static files (one HTML, two PNG). Other platform versions unchanged. No runtime notice history, backend, operator, authorization, backup paths, internal infrastructure, logs, student data, future four-class progression design or Cloud cosmetic candidates.
+
+## 2027-01-01: ink-v075-visual-course-home-20270101 (formal; batch 151)
+
+| Version | Date (CST) | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| 墨境 V0.7.5 | 2027-01-01 | 六个课件视觉交互与示意资源、主页成就徽章布局及版本显示；题库、成绩、学生记录、其他两境不变。 | Formal aggregate: 76.708-second maintenance advance notice, independent public 15/15, all 11 public static targets exact SHA/bytes, homepage alias exact, inactive announcement, two near paths still unavailable, four new public resources GET/HEAD verified, existing CSP unchanged and all six service processes unchanged. Earlier isolated actual Windows Edge: six courses 100/100, home/version 6/6. | 53338d49225fe1dc2fdfc866e6f4bc9153f292ec2f74cb89cb3126120c898d8b |
+
+Public-only ZIP SHA c28aa0214492a590abb8ecbc0fa0233fcc88d27ed5fd377bd2b5bdbf08b72cd7. Exactly eleven actually released static files (7 HTML, 2 WEBP, 1 JS, 1 CSS). Private operational materials, runtime notice history, student records, assessment data, learning-sheet candidates, question-bank changes and later cosmetic/game candidates are excluded.
