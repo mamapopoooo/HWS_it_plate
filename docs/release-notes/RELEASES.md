@@ -1062,3 +1062,11 @@ Public-only ZIP SHA 03bee6fa0beade024f7aee5137b27ae4ec2ed8ee79e63b3da9ef799b2370
 | 墨境 V0.7.3 | 2026-12-31 | 重做选择题时随机重排ABCD选项，答案按新顺序判定；旧待交卷继续可用，判断题及原奖励规则不变。 | 7,176 permutation checks, 29 actual HTTP/Windows Edge checks including rollback compatibility. Five formal file pins and external HTTPS exact hash verified. Authorized student and dependent growth restart; four other service PIDs unchanged. Existing records, rewards and cloud saves retained. | 83a71363b452ffccf027c1774b43dbe8b63449c714ec28b1e6413bb41eba78ca |
 
 Public-only ZIP SHA 7437a8595d59807bdafd41491941a5beccdc6d4bd2231b64782204b7784b99d3. One actual deployed public root, version marker only. Existing backend rollback backup retained privately; no private backend, configuration, credentials, protected bank, student records or fixtures. Cloud V0.6.8 and Magic V0.5.6 unchanged.
+
+## 2027-01-01: cloud-v069-magic-v057-rank-chat-dialog-20270101 (formal; batch 148)
+
+| Version | Date (CST) | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| 云境 V0.6.9 / 魔境 V0.5.7 | 2027-01-01 16:43 | 五榜前三领奖台、4–10角色、11后公开昵称；大厅聊天时间戳、角色气泡尖角、可安全关闭弹窗；演武场常开/定时/关闭；魔王榜实时混合生存排名、末列成绩时间。 | Joint Windows Edge48/48, separate feature checks, exact 22-target formal pre/post-check, independent 6 public HTTPS root/legacy aliases exact hash and 27 realtime Magic entries with timestamp field. Student service and dependent growth restored; other four service PIDs unchanged. Historical record/award/save counts unchanged; no database write by deployer. | 17e668099074bd21123152a2cfccf3aa2bc96dfc727b8776993a9d0d60b714d4 |
+
+Public-only ZIP SHA ba0e8c8ea56ff9a99d017736117d7f624116a81fed243a056e66cec7d472d20c. Sixteen actual public HTML/JS/CSS files (13 immutable assets + three roots). Ink V0.7.3 unchanged; official ranked access remains separate and unchanged, maintenance notice not yet installed. Missing timestamps remain unknown. Old immutable assets and privately backed-up original files retained; no private backend, configuration, credentials, source banks, student records, receipts or fixtures included.

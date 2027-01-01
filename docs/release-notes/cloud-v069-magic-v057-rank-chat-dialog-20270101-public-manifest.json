@@ -1,0 +1,107 @@
+{
+  "versions": {
+    "cloud": "V0.6.9",
+    "magic": "V0.5.7",
+    "ink": "unchanged V0.7.3"
+  },
+  "released": "2027-01-01T16:43:00+08:00",
+  "notice": "Only the 16 actual deployed public browser HTML/JS/CSS files. No private backend, question bank, credentials, logs, student records, test fixtures or maintenance candidate.",
+  "files": [
+    {
+      "file": "cloud/assets/friendly-room-display-Bd0QkMx3-rank-chat-v1-20270101.js",
+      "sha256": "3a043c6889e90bd1e39990434a337f38154d1f7eb7b8a0ed6819491862e912a5",
+      "prior": null,
+      "bytes": 53583
+    },
+    {
+      "file": "cloud/assets/gameConfig-BjwVTNPh-rank-chat-v1-20270101.js",
+      "sha256": "172127d9c95f7e684bbd49bba05d5e26a7f981c9773e777357df6358f28858b5",
+      "prior": null,
+      "bytes": 27210
+    },
+    {
+      "file": "cloud/assets/Grade6Pilot-DH9AuWfn-rank-chat-v1-20270101.js",
+      "sha256": "45e9bf30da1f34f5ca2ed872790505be248191e126a4376a7d2f5e88ea06bcb2",
+      "prior": null,
+      "bytes": 321350
+    },
+    {
+      "file": "cloud/assets/index-CZAOZNTY-rank-chat-v1-20270101.js",
+      "sha256": "c10e0f18953b43e9326565f7d7452419168b02ab711b19228c641bb23dfdf71b",
+      "prior": null,
+      "bytes": 132247
+    },
+    {
+      "file": "cloud/assets/Login-JQmRx0rr-rank-chat-v1-20270101.js",
+      "sha256": "4fa2280b147ed420142b6526400999bc4d1b2c918ecb82594e08ac31797b20a7",
+      "prior": null,
+      "bytes": 23113
+    },
+    {
+      "file": "cloud/assets/own-student-appearance-76Qr5k6u-rank-chat-v1-20270101.js",
+      "sha256": "dde75f320de92ad7fa06fd8e8f075f1bfcc861aa6a22ba7ebdd3565883439154",
+      "prior": null,
+      "bytes": 4401
+    },
+    {
+      "file": "cloud/assets/PilotQaSummon-CMOz_P9U-rank-chat-v1-20270101.js",
+      "sha256": "1ea2b58c673ebfbae84f7c1c8b563c1202dc467041109c0123b261b391c0ea91",
+      "prior": null,
+      "bytes": 33417
+    },
+    {
+      "file": "cloud/assets/PilotStudentFriendlyRoom-Dsev3qWj-rank-chat-v1-20270101.js",
+      "sha256": "77efb5044661a6848326e1d5cee20be76e1bae2547b6c41f714bb5d4ea93ea9c",
+      "prior": null,
+      "bytes": 16811
+    },
+    {
+      "file": "cloud/assets/ProfileScene-DhUtHmJi-rank-chat-v1-20270101.js",
+      "sha256": "f9bedab98b3b17db5dab66283d16f8f91e48ea9e12a42b9b0b06940fe0068c1f",
+      "prior": null,
+      "bytes": 9183
+    },
+    {
+      "file": "cloud/assets/yunjing-dialog-close-4de4b3a6009d.js",
+      "sha256": "4de4b3a6009d67d96ddf568405cd3d4cf077b0dea67d46e96dfc546a646529c9",
+      "prior": null,
+      "bytes": 2949
+    },
+    {
+      "file": "cloud/assets/yunjing-dialog-close-37171cecb522.css",
+      "sha256": "37171cecb5228e7758cbc951ecc7a3db5f9aa75aa0591a9a15b5aa34f7900c5a",
+      "prior": null,
+      "bytes": 1434
+    },
+    {
+      "file": "cloud/assets/plaza-bubble-tail-ca64f6dc1c53.css",
+      "sha256": "ca64f6dc1c53a3a12efd14d71131476b758eeec09292618ad4e0edc5d1b30eb8",
+      "prior": null,
+      "bytes": 643
+    },
+    {
+      "file": "teacher/teacher-friendly-controls-always-20270101.js",
+      "sha256": "9ca28db6ce996ac5e9acede3c3d786861406291a9badc7a117cf64570a0f48f2",
+      "prior": null,
+      "bytes": 6597
+    },
+    {
+      "file": "cloud/index.html",
+      "sha256": "d80fa5b028841208a1f4ee98b0dfd26ff7fe731d4b5de6c9d5eeff8e6aeb2246",
+      "prior": "489dba6c79be2d2d7764f59650358939fc80499a590f1049c217ac66d39dbf1f",
+      "bytes": 3600
+    },
+    {
+      "file": "teacher/teacher.html",
+      "sha256": "374bfb5214ede44190f703674a883927c87d7818015f23667360704ec3ac4b68",
+      "prior": "f6e6894f3e9bdf89c470a5b9afeb738525c0d60ca30ce519ea18eeb2b15b2c4a",
+      "bytes": 15897
+    },
+    {
+      "file": "magic/index.html",
+      "sha256": "24e8e8c5fa964a52b1770e9e3190e2bf3fad595b9c4225e0e295a452e9566b8e",
+      "prior": "5cb06f052008498596818a1ebd27ffd2270536254e2efcdb6b109ab4620a8821",
+      "bytes": 2151073
+    }
+  ]
+}
