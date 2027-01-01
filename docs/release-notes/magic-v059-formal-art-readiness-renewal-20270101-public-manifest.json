@@ -1,0 +1,40 @@
+{
+  "version": "V0.5.9",
+  "releasedDateCST": "2027-01-01",
+  "note": "Three actually released public browser static files only; current other two platform versions remain unchanged. No state or operational material is included.",
+  "files": [
+    {
+      "file": "magic/index.html",
+      "sha256": "66574eb668a220f247f90bb56943c1aa6ebd7065bc247873364335e511827c9e",
+      "prior": "4214891fe48af908dc9f2e58637a6f87fa4946c99b507cee5581815b4aaf39d4",
+      "bytes": 2156112
+    },
+    {
+      "file": "magic/assets-wave2/construct-body-v3/1634-body-fd6b32c683906a46.png",
+      "sha256": "fd6b32c683906a4666b91233dcefbee7c588cab84939be6859e03a69eefbad81",
+      "prior": null,
+      "bytes": 75720
+    },
+    {
+      "file": "magic/assets-wave2/construct-body-v3/1404-station-de455c02f3da61fd.png",
+      "sha256": "de455c02f3da61fd2dee3f9f5d3549df31745e5c386d34bfb3b7f0289e16321e",
+      "prior": null,
+      "bytes": 130568
+    }
+  ],
+  "verificationSummary": {
+    "source": "main release operator and independent public checks aggregate results",
+    "publicChecks": 8,
+    "publicHTMLAliases": 3,
+    "publicArtAliases": 4,
+    "publicNoticeInactive": true,
+    "serviceProcessesUnchanged": 6,
+    "advanceNoticeWaitSeconds": 95.354,
+    "priorIsolatedEdge": {
+      "joint": "21/21",
+      "station": "26/26",
+      "finalVersion": "6/6"
+    },
+    "formalScope": "Static renderer readiness, two authored four-phase game assets, and healthy permission-check scheduling; no permission policy, skill balance, save schema, leaderboard, user-data, or new growth-tree change."
+  }
+}

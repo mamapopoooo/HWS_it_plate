@@ -1078,3 +1078,11 @@ Public-only ZIP SHA ba0e8c8ea56ff9a99d017736117d7f624116a81fed243a056e66cec7d472
 | 墨境 V0.7.4 / 云境 V0.7.0 / 魔境 V0.5.8 | 2027-01-01 20:37 | 三境维护滚动公告（首次为未激活），20个真实课件顶部布局避开公告，云境对战公开身份昵称显示统一；现有游戏、学习记录与发布前历史保持。 | Formal operator summary: public GET60, HEAD53, 4 aliases; all six service processes unchanged. Corrected 60-static package retained; two server configuration changes are intentionally excluded from the public archive. First installation will not notify earlier open pages until refresh/navigation; future maintenance uses the reviewed notice gate. | d3cc912189c4b39b32daa09ddfaacc37b667b4fa2432e4de76454e62425e955d |
 
 Public-only ZIP SHA 588c5ac986d1ec3aa5b4b5c6f57f487e163d9a8b47a04930a95f8089c2001ed7. Exactly 60 actual public static files (48 HTML, 10 JS, 1 CSS, 1 initial inactive JSON); no private server code/configuration, credentials, authorization, logs, student records, bank, or test fixtures. This is the formal aggregate release summary, not a copy of original server receipts. Later visual-course, worksheet errata and cosmetic candidates are excluded.
+
+## 2027-01-01: magic-v059-formal-art-readiness-renewal-20270101 (formal; batch 150)
+
+| Version | Date (CST) | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| 魔境 V0.5.9 | 2027-01-01 | 已有召唤素材按需就绪，1634 无人机及 1404 固定工事四相位原画，健康权限轮询节奏修正；技能数值、存档机制、排行榜、课堂权限规则不变。 | Formal aggregate: 95.354-second advance notice; independent public checks 8/8 (three HTML aliases, four art aliases, inactive notice); all six service processes unchanged. Earlier isolated actual Windows Edge evidence: 21/21 joint, 26/26 station, 6/6 final version/start. | 498c8b7349fb8d8b49ea83db66493d060025aeff920584b7bc3ce7c185d67232 |
+
+Public-only ZIP SHA 6f5baf50cc0109ee7516b5fe40122d2e6066324b2efafcf7b711dd2072b64661. Exactly three actually released static files (one HTML, two PNG). Other platform versions unchanged. No runtime notice history, backend, operator, authorization, backup paths, internal infrastructure, logs, student data, future four-class progression design or Cloud cosmetic candidates.
