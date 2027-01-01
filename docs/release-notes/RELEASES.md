@@ -1094,3 +1094,11 @@ Public-only ZIP SHA 6f5baf50cc0109ee7516b5fe40122d2e6066324b2efafcf7b711dd2072b6
 | 墨境 V0.7.5 | 2027-01-01 | 六个课件视觉交互与示意资源、主页成就徽章布局及版本显示；题库、成绩、学生记录、其他两境不变。 | Formal aggregate: 76.708-second maintenance advance notice, independent public 15/15, all 11 public static targets exact SHA/bytes, homepage alias exact, inactive announcement, two near paths still unavailable, four new public resources GET/HEAD verified, existing CSP unchanged and all six service processes unchanged. Earlier isolated actual Windows Edge: six courses 100/100, home/version 6/6. | 53338d49225fe1dc2fdfc866e6f4bc9153f292ec2f74cb89cb3126120c898d8b |
 
 Public-only ZIP SHA c28aa0214492a590abb8ecbc0fa0233fcc88d27ed5fd377bd2b5bdbf08b72cd7. Exactly eleven actually released static files (7 HTML, 2 WEBP, 1 JS, 1 CSS). Private operational materials, runtime notice history, student records, assessment data, learning-sheet candidates, question-bank changes and later cosmetic/game candidates are excluded.
+
+## 2027-01-01: ink-v076-g7-worksheet-answers-20270101 (formal; batch 152)
+
+| Version | Date (CST) | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| Ink V0.7.6 | 2027-01-01 | G7 U05 HTML/CSS answer corrections; G7 U10 DNS/URL scope correction, nslookup overview only. Historical preview and original downloads retained. Homepage version label only. | Formal publication, 90.697-second advance notice, independent public 29/29, all 19 static targets SHA/bytes verified. Historical public files and preview policy preserved; six service processes unchanged. | 26d176cd702d9a3bc03b0ba4ffc3773c4310946ae13160e418e3cd0fafebfc2e |
+
+Public-only ZIP SHA 6f5bc04ba15a2f5be690182a74b111a1a01f7f66bf6e1ee8e53cccb697c695e0. 18 exact public payloads (6 HTML, 9 JPG, 2 PDF, 1 DOCX); the remaining published DOCX is recorded as URL/checksum only because of embedded personal-editing and account/device-associated metadata. Neither original metadata values nor private operational materials, logs, authorizations, keys, student data or question bank are archived.

@@ -1,0 +1,159 @@
+{
+  "version": "V0.7.6",
+  "releasedDateCST": "2027-01-01",
+  "state": "FORMALLY_RELEASED",
+  "notice": "18 verified public static files reproduced byte-for-byte; one other public source represented by URL/checksum only to prevent metadata re-distribution. Private operational materials, student data, and question bank excluded.",
+  "files": [
+    {
+      "file": "assets/worksheet-previews/w18-6423cb7a03150db2/page-001.jpg",
+      "sha256": "f54c7ae6584920f8c31dbb994493233131a7d74507aa04d71c92d7f7102f6992",
+      "prior": null,
+      "bytes": 285031,
+      "publicURL": "https://sherryworkspace.cn/assets/worksheet-previews/w18-6423cb7a03150db2/page-001.jpg"
+    },
+    {
+      "file": "assets/worksheet-previews/w18-6423cb7a03150db2/page-002.jpg",
+      "sha256": "84fd67c42f7d2b241b7066cefce7d335300bb4f1837930f4c106f3784eea7745",
+      "prior": null,
+      "bytes": 208051,
+      "publicURL": "https://sherryworkspace.cn/assets/worksheet-previews/w18-6423cb7a03150db2/page-002.jpg"
+    },
+    {
+      "file": "assets/worksheet-previews/w18-6423cb7a03150db2/page-003.jpg",
+      "sha256": "57757bd038a15e72a466da32bd1496cbdfc19443b9a6dc6fd1fbed7da2ba18da",
+      "prior": null,
+      "bytes": 163553,
+      "publicURL": "https://sherryworkspace.cn/assets/worksheet-previews/w18-6423cb7a03150db2/page-003.jpg"
+    },
+    {
+      "file": "assets/worksheet-previews/w18-6423cb7a03150db2/page-004.jpg",
+      "sha256": "ebe15abef7e59735ca93712c85def3e5417429dc9b24e68b9d45ec712251c07c",
+      "prior": null,
+      "bytes": 222178,
+      "publicURL": "https://sherryworkspace.cn/assets/worksheet-previews/w18-6423cb7a03150db2/page-004.jpg"
+    },
+    {
+      "file": "assets/worksheet-previews/w18-6423cb7a03150db2/preview.pdf",
+      "sha256": "2fd1a500ee45ad8e4b71ccd1df8f8480debc3f75a96f929c6aeb2d68d5c237d8",
+      "prior": null,
+      "bytes": 173087,
+      "publicURL": "https://sherryworkspace.cn/assets/worksheet-previews/w18-6423cb7a03150db2/preview.pdf"
+    },
+    {
+      "file": "mojing/worksheet-preview/g7-w05.html",
+      "sha256": "cb9afd7c39eff674f793602402310b986667dfffbf8cd58af603791b07327344",
+      "prior": "023a3482c6e96636c62a09a8759b84810a33832dd426cad4215735ee6c7db080",
+      "bytes": 3635,
+      "publicURL": "https://sherryworkspace.cn/mojing/worksheet-preview/g7-w05.html"
+    },
+    {
+      "file": "mojing/worksheet-preview/w18-6423cb7a03150db2.html",
+      "sha256": "ffc5935a487703e8389a509a561d6df5caa617cf2a6c925b0849af3944dfaf82",
+      "prior": null,
+      "bytes": 3528,
+      "publicURL": "https://sherryworkspace.cn/mojing/worksheet-preview/w18-6423cb7a03150db2.html"
+    },
+    {
+      "file": "mojing/worksheets.html",
+      "sha256": "6adb344871f4322e812f5b70aab063931f3b430ea26b1484ef8c1d49a8cb5447",
+      "prior": "d9aa31edd460d51795c53eb0923a014a30b38bee3f446cd930c7d7884e82b878",
+      "bytes": 13975,
+      "publicURL": "https://sherryworkspace.cn/mojing/worksheets.html"
+    },
+    {
+      "file": "worksheets/G7-U10-DNS-URL-answers-scope-20270101.docx",
+      "sha256": "a4354c5ce3a74f7d74f1d7b6bbf0072328d1af11191a3457c839f0d96fe1e2f8",
+      "prior": null,
+      "bytes": 361482,
+      "publicURL": "https://sherryworkspace.cn/worksheets/G7-U10-DNS-URL-answers-scope-20270101.docx"
+    },
+    {
+      "file": "mojing/worksheet-preview/g7-w10.html",
+      "sha256": "467c55335cffe2c5e43142fd6670ec4515a65beb4dbae16fd10f51fe1313f2e7",
+      "prior": "af19aab6b273c87830b923c9632c9303b973e5f211a25d91f2022fc706917ace",
+      "bytes": 3726,
+      "publicURL": "https://sherryworkspace.cn/mojing/worksheet-preview/g7-w10.html"
+    },
+    {
+      "file": "mojing/worksheet-preview/w26-a4354c5ce3a74f7d.html",
+      "sha256": "b33715f63c566a6595b0a7699f302b33a555f9c28cbec21441688e37d911ae66",
+      "prior": null,
+      "bytes": 3619,
+      "publicURL": "https://sherryworkspace.cn/mojing/worksheet-preview/w26-a4354c5ce3a74f7d.html"
+    },
+    {
+      "file": "assets/worksheet-previews/w26-a4354c5ce3a74f7d/page-001.jpg",
+      "sha256": "f92622d850101f0b49fe098f72bdc7509d07444271c07927744a6c4e99cd2023",
+      "prior": null,
+      "bytes": 315448,
+      "publicURL": "https://sherryworkspace.cn/assets/worksheet-previews/w26-a4354c5ce3a74f7d/page-001.jpg"
+    },
+    {
+      "file": "assets/worksheet-previews/w26-a4354c5ce3a74f7d/page-002.jpg",
+      "sha256": "dec243589e9a222cc5da931569ea9e85817faea5342c1bfed540d04eea568e9b",
+      "prior": null,
+      "bytes": 356489,
+      "publicURL": "https://sherryworkspace.cn/assets/worksheet-previews/w26-a4354c5ce3a74f7d/page-002.jpg"
+    },
+    {
+      "file": "assets/worksheet-previews/w26-a4354c5ce3a74f7d/page-003.jpg",
+      "sha256": "ee042c8d28af30b95d5951ac2896b24dadfd7359e77bb9bfbc32c250d25dfce3",
+      "prior": null,
+      "bytes": 246967,
+      "publicURL": "https://sherryworkspace.cn/assets/worksheet-previews/w26-a4354c5ce3a74f7d/page-003.jpg"
+    },
+    {
+      "file": "assets/worksheet-previews/w26-a4354c5ce3a74f7d/page-004.jpg",
+      "sha256": "684ae13ca4899dbf7ae5edec8b65bd05db4215fe87ea42c0c97b0890603575fb",
+      "prior": null,
+      "bytes": 251042,
+      "publicURL": "https://sherryworkspace.cn/assets/worksheet-previews/w26-a4354c5ce3a74f7d/page-004.jpg"
+    },
+    {
+      "file": "assets/worksheet-previews/w26-a4354c5ce3a74f7d/page-005.jpg",
+      "sha256": "09c10d8bd7fef1ca45b86672256acac6e33554ad702f9ad223fb7c510f049754",
+      "prior": null,
+      "bytes": 149333,
+      "publicURL": "https://sherryworkspace.cn/assets/worksheet-previews/w26-a4354c5ce3a74f7d/page-005.jpg"
+    },
+    {
+      "file": "assets/worksheet-previews/w26-a4354c5ce3a74f7d/preview.pdf",
+      "sha256": "82b03e87180a067aa358311aef85e3b3bc89293af353217cb126fcbb46050c25",
+      "prior": null,
+      "bytes": 498327,
+      "publicURL": "https://sherryworkspace.cn/assets/worksheet-previews/w26-a4354c5ce3a74f7d/preview.pdf"
+    },
+    {
+      "file": "mojing/index.html",
+      "sha256": "9bc87a77405c7cdde0ef7011f64c078f662620c945b1bada8069e30264742508",
+      "prior": "2e07e8d86685f6675d014af355bcce5eaa01f41a91a31427ce11efc27930e80b",
+      "bytes": 14954,
+      "publicURL": "https://sherryworkspace.cn/mojing/"
+    }
+  ],
+  "publicHashLinkOnly": [
+    {
+      "file": "worksheets/G7-U05-HTML-CSS-answers-errata-20270101.docx",
+      "sha256": "6423cb7a03150db2cab39c876eafc3884f87f9d586ed7c3322538762e14ad932",
+      "prior": null,
+      "bytes": 43500,
+      "publicURL": "https://sherryworkspace.cn/worksheets/G7-U05-HTML-CSS-answers-errata-20270101.docx",
+      "reason": "Office document contains personal editing and account/device-associated metadata. Public URL and exact checksum only; archive does not duplicate source bytes."
+    }
+  ],
+  "verificationSummary": {
+    "source": "main formal release aggregate and independent public verification",
+    "independentPublicChecks": "29/29",
+    "publicStaticTargets": 19,
+    "archivedPublicFiles": 18,
+    "publicHashLinkOnly": 1,
+    "advanceNoticeWaitSeconds": 90.697,
+    "serviceProcessesUnchanged": 6,
+    "homeAliasSameBytes": true,
+    "historicalDocumentsAndPreviewsRetained": true,
+    "noticeInactive": true,
+    "nearPathNegativeChecks": 4,
+    "existingCSPPreserved": true,
+    "scope": "Correct U05/U10 answer learning sheets, preserve historical versioned resources; homepage version label only. No question bank, student record or other realm change."
+  }
+}
