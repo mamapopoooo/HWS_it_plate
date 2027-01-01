@@ -1070,3 +1070,11 @@ Public-only ZIP SHA 7437a8595d59807bdafd41491941a5beccdc6d4bd2231b64782204b7784b
 | 云境 V0.6.9 / 魔境 V0.5.7 | 2027-01-01 16:43 | 五榜前三领奖台、4–10角色、11后公开昵称；大厅聊天时间戳、角色气泡尖角、可安全关闭弹窗；演武场常开/定时/关闭；魔王榜实时混合生存排名、末列成绩时间。 | Joint Windows Edge48/48, separate feature checks, exact 22-target formal pre/post-check, independent 6 public HTTPS root/legacy aliases exact hash and 27 realtime Magic entries with timestamp field. Student service and dependent growth restored; other four service PIDs unchanged. Historical record/award/save counts unchanged; no database write by deployer. | 17e668099074bd21123152a2cfccf3aa2bc96dfc727b8776993a9d0d60b714d4 |
 
 Public-only ZIP SHA ba0e8c8ea56ff9a99d017736117d7f624116a81fed243a056e66cec7d472d20c. Sixteen actual public HTML/JS/CSS files (13 immutable assets + three roots). Ink V0.7.3 unchanged; official ranked access remains separate and unchanged, maintenance notice not yet installed. Missing timestamps remain unknown. Old immutable assets and privately backed-up original files retained; no private backend, configuration, credentials, source banks, student records, receipts or fixtures included.
+
+## 2027-01-01: three-realms-v074-v070-v058-maintenance-r2-20270101 (formal; batch 149)
+
+| Version | Date (CST) | Change | Validation | Public manifest SHA256 |
+|---|---|---|---|---|
+| 墨境 V0.7.4 / 云境 V0.7.0 / 魔境 V0.5.8 | 2027-01-01 20:37 | 三境维护滚动公告（首次为未激活），20个真实课件顶部布局避开公告，云境对战公开身份昵称显示统一；现有游戏、学习记录与发布前历史保持。 | Formal operator summary: public GET60, HEAD53, 4 aliases; all six service processes unchanged. Corrected 60-static package retained; two server configuration changes are intentionally excluded from the public archive. First installation will not notify earlier open pages until refresh/navigation; future maintenance uses the reviewed notice gate. | d3cc912189c4b39b32daa09ddfaacc37b667b4fa2432e4de76454e62425e955d |
+
+Public-only ZIP SHA 588c5ac986d1ec3aa5b4b5c6f57f487e163d9a8b47a04930a95f8089c2001ed7. Exactly 60 actual public static files (48 HTML, 10 JS, 1 CSS, 1 initial inactive JSON); no private server code/configuration, credentials, authorization, logs, student records, bank, or test fixtures. This is the formal aggregate release summary, not a copy of original server receipts. Later visual-course, worksheet errata and cosmetic candidates are excluded.

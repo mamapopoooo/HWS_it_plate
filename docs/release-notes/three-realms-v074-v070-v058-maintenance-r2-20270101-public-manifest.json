@@ -1,0 +1,380 @@
+{
+  "versions": {
+    "ink": "V0.7.4",
+    "cloud": "V0.7.0",
+    "magic": "V0.5.8"
+  },
+  "released": "2027-01-01T20:37:00+08:00",
+  "notice": "Only 60 actually released public browser static payloads; the one JSON is the initial inactive announcement state, not runtime history. No private configs, operators, authorization, internal infrastructure, records, logs, keys, backend, bank, or future candidates.",
+  "files": [
+    {
+      "file": "assets/maintenance-notice-93feea3479e1.js",
+      "sha256": "93feea3479e16b89ff922d658ea0e94890e7ae07e621dc462fd962240432d18b",
+      "prior": null,
+      "bytes": 11073
+    },
+    {
+      "file": "assets/maintenance-notice-cb8c68cfc05c.css",
+      "sha256": "cb8c68cfc05c6d8b975ae611ea7e67c20df9ac9d91e4029a5c9e4758bb1f5489",
+      "prior": null,
+      "bytes": 5188
+    },
+    {
+      "file": "assets/maintenance-notice-v1.json",
+      "sha256": "36db201d293f21bb645e647a615aa9965ae0fb90df7a4b45831e36d0c5558d6b",
+      "prior": null,
+      "bytes": 27
+    },
+    {
+      "file": "assets/friendly-room-display-Bd0QkMx3-pvp-nickname-only-v1-20270101.js",
+      "sha256": "495d9cdf6450386087041e669dac06506cec64be955aa0345baffafb10e85acc",
+      "prior": null,
+      "bytes": 53615
+    },
+    {
+      "file": "assets/gameConfig-BjwVTNPh-pvp-nickname-only-v1-20270101.js",
+      "sha256": "7eda977afeeb977b1438d88051517467d1f21464fbf2de1370978cbbb7fcf3f5",
+      "prior": null,
+      "bytes": 27218
+    },
+    {
+      "file": "assets/Grade6Pilot-DH9AuWfn-pvp-nickname-only-v1-20270101.js",
+      "sha256": "e74644469925b71dd7b07acf075c0d66b7db52de8c2bdd9a1e5a375a050d6caf",
+      "prior": null,
+      "bytes": 321425
+    },
+    {
+      "file": "assets/index-CZAOZNTY-pvp-nickname-only-v1-20270101.js",
+      "sha256": "7cf619a60e122cf8f17a09aa4ba7794e8c4838897a9effe82acfe0108dc6b3d6",
+      "prior": null,
+      "bytes": 132311
+    },
+    {
+      "file": "assets/Login-JQmRx0rr-pvp-nickname-only-v1-20270101.js",
+      "sha256": "4e48d6a7cb3b3a603194c851ef9bcef646ab188536b4c465c3fe876ebd089342",
+      "prior": null,
+      "bytes": 23129
+    },
+    {
+      "file": "assets/own-student-appearance-76Qr5k6u-pvp-nickname-only-v1-20270101.js",
+      "sha256": "21485de6567d0e53caf8586c990596b9043832f88a8b2a86c8b5daaed314c71c",
+      "prior": null,
+      "bytes": 4409
+    },
+    {
+      "file": "assets/PilotQaSummon-CMOz_P9U-pvp-nickname-only-v1-20270101.js",
+      "sha256": "cf06cc8b87536154d0594c66a93b4ca802959963890292e906ba2e4585e2102b",
+      "prior": null,
+      "bytes": 33449
+    },
+    {
+      "file": "assets/PilotStudentFriendlyRoom-Dsev3qWj-pvp-nickname-only-v1-20270101.js",
+      "sha256": "e5e36ba0116540ec71e373967f2033c5e2cbf6c5a8712a2148208534f7cb608f",
+      "prior": null,
+      "bytes": 16835
+    },
+    {
+      "file": "assets/ProfileScene-DhUtHmJi-pvp-nickname-only-v1-20270101.js",
+      "sha256": "a0ded10bc0d1759de2b12cc6ae456355a724a6c0d54ab5613047d06ce086604f",
+      "prior": null,
+      "bytes": 9207
+    },
+    {
+      "file": "ink/index.html",
+      "sha256": "a755d6bc99080b79d0e0949cc2eab0085fdd0f70a9311bbf3111a00bfe7cbfc7",
+      "prior": "5c5911444a5b6aacd94390dafa1f5343084b0486cd546a366ea76f0f4430b9e7",
+      "bytes": 14943
+    },
+    {
+      "file": "ink/courseware.html",
+      "sha256": "0aa654880fb1f29b689abee2640bbf37bb7f8cbcaf3a5161c5b809771f5b117f",
+      "prior": "b84b25438aff8ce46a008a9374e007f7f92ddac93ab199020d5cabf68befcd95",
+      "bytes": 3373
+    },
+    {
+      "file": "ink/resources.html",
+      "sha256": "d28d80c78c4102466c1988c0996296f143ab1635dd1294bb2d070dc76e8f8284",
+      "prior": "2910a46663e7b5d5e43ff0ed5eac62189f46f34a0fa8530b7135e206bdfe4c0d",
+      "bytes": 10080
+    },
+    {
+      "file": "ink/worksheets.html",
+      "sha256": "d9aa31edd460d51795c53eb0923a014a30b38bee3f446cd930c7d7884e82b878",
+      "prior": "305b0260fe4d4893d947aa62c14e96034a8d340f21e551fdc6d6953311712584",
+      "bytes": 13947
+    },
+    {
+      "file": "ink/achievements.html",
+      "sha256": "0f0db2eadee05cc20b8c6e8112074d5043a8ae7cc07007ce8d5b607509877536",
+      "prior": "d0f69b85123d0347289d9e25be34c08d8c5e71b64a99e79ba28dc20c10fd3328",
+      "bytes": 3252
+    },
+    {
+      "file": "ink/practice-review.html",
+      "sha256": "8f8830244340e7d4b8f29c5567cab63a83fb92f2ad754a876e4341b1275eb4ac",
+      "prior": "ea172ade2d69424d467365638c7d420762cbb9f02ef7fa8b15b968e36f661d2e",
+      "bytes": 2046
+    },
+    {
+      "file": "ink/g6/w01/index.html",
+      "sha256": "804a9223db97402307f93b040dfae7438a2117a9014992d23dbc1cd89d8adeb8",
+      "prior": "f4da1964928f60ceed0c46c90d96586326d1b7a80baa5a10f8780c6bdc23e1a7",
+      "bytes": 22791
+    },
+    {
+      "file": "ink/g6/w02/index.html",
+      "sha256": "3876638f8a90b2478cd684762e2cafefe4e2c468becfeb14c8c4b88ad0c3b6e7",
+      "prior": "c6b05ff2debae6b7f44aadb3b947bc01d95596c939a22f6abb766d886907bee4",
+      "bytes": 21845
+    },
+    {
+      "file": "ink/g6/w03-current/index.html",
+      "sha256": "564947c51788545b48337281ed21d96389f13c7c769b5735f33c0185a948f61d",
+      "prior": "ba94970b37a638662bcdaebe712c7b4527f3039cb7a586c4176277b73bf43044",
+      "bytes": 33396
+    },
+    {
+      "file": "ink/g6/w04/index.html",
+      "sha256": "8ca15ec480d95fcee29f7da95fdcaaa0587420e70835bf78c86c165da8468e09",
+      "prior": "b47ce29b833aa5069e52d372442e69b97ff32c4947997ba17f15ed30efe90e5b",
+      "bytes": 25307
+    },
+    {
+      "file": "ink/g6/w05/index.html",
+      "sha256": "edabb42612bbfa566d0fc3cbc59c31879242011c14c8ad0090b79ea110e043ab",
+      "prior": "14f17e0289c86efd1abacbcf55087c23c4ecb4cceec76302b060b12875017c98",
+      "bytes": 31694
+    },
+    {
+      "file": "ink/g6/w06/index.html",
+      "sha256": "3b846efd48faec2e27fe88787ef9697be6abb7775a0036ad02f89bec1d9e51fb",
+      "prior": "f17f4f1c1f120b495971b005b87320ee2793fa4073f395acbc466445514b8e88",
+      "bytes": 18224
+    },
+    {
+      "file": "ink/g6/w07/index.html",
+      "sha256": "00eff523ad59cf9b99a3de22b5e2dd5d66f7ce6af686aee4e99f61175c56253a",
+      "prior": "030d1c17d6e4105b857ba413cdccfdb450b5b9075defab453519ed5500b8c099",
+      "bytes": 19784
+    },
+    {
+      "file": "ink/g6/w08/index.html",
+      "sha256": "1a083fd639b31ab27ec615561b8429f197eaf008356c3ae7eb8166f0ebf3288a",
+      "prior": "3d9307b13abfd1414fa4b3a7d407bbb4154ac66f318a7a843f5e724808b097fc",
+      "bytes": 4821
+    },
+    {
+      "file": "ink/g6/w09/index.html",
+      "sha256": "2460ae158bad016260d3d01f58fb6b5343f2023137c959c9217f15511a416c19",
+      "prior": "2404622ef878ef4b5d4b2a6fb00d12975f9de5f6797181ddd194050b12d8d24f",
+      "bytes": 22993
+    },
+    {
+      "file": "ink/g7/w01/index.html",
+      "sha256": "b654f5bfaa176941740bae1fae4a3ec580835ce8f59f450b04f31aa17f68fd8e",
+      "prior": "5052e18228680f34ce3be528b965c7d6201d0b5ab0f688bd7fa3089edee51507",
+      "bytes": 25887
+    },
+    {
+      "file": "ink/g7/w02/index.html",
+      "sha256": "267fd7786eb7f2fe91ba65b35638075941ecc5a9e11c8627b28292b19e7734a3",
+      "prior": "3401aa681fe3465927e29102f4cd1a6f536d56f5508fea7e0dcb808ae1e8f012",
+      "bytes": 17987
+    },
+    {
+      "file": "ink/g7/w03-current/index.html",
+      "sha256": "5fc32813e8abfb3a50a79b0a232d7e17e06e0028df8ca6ad4da59e7b51eddc6a",
+      "prior": "3ef297505c1a49893a5a45f0897a8455a655528b59d237d7af49568b809398d8",
+      "bytes": 19491
+    },
+    {
+      "file": "ink/g7/w04/index.html",
+      "sha256": "d5ec07f7ca3e7b3047a9fff05af3263deac05f36d5c6055c8d7f1c6f50ea49de",
+      "prior": "29e4d266ae04fd2be1e2982cbd4702b717b29a86fe935207a5a937e0cf51f485",
+      "bytes": 18792
+    },
+    {
+      "file": "ink/g7/w05/index.html",
+      "sha256": "4b01fb89ee1efc9f2f1a2f1f0311d96ae54569273e4c4e1a5f2b16267f258c9d",
+      "prior": "dd20ba87b1abbcff9e0c2e38e82ec282a4dd76b8c818ac173041583e65767408",
+      "bytes": 18627
+    },
+    {
+      "file": "ink/g7/w06/index.html",
+      "sha256": "2c3eca4f5d69511322b347772a6c52d1f731323c9a51d733fe7c96afd83c5fd9",
+      "prior": "94efe6b4b6dbb42244c53d81308fcf5b7d5380351a106f7554f8dec352af3f70",
+      "bytes": 29907
+    },
+    {
+      "file": "ink/g7/w07/index.html",
+      "sha256": "6cde2ec40b6cc51a945caaeafb35c7f5da5128377f15ce7e378b32695fbed7c1",
+      "prior": "8f10a48a066d9ca9b42161937a48d2442773a0270cb47c6e3a6dc79c3314a872",
+      "bytes": 35777
+    },
+    {
+      "file": "ink/g7/w08/index.html",
+      "sha256": "5b780d3ec362c1be8b05d5bb78e9912c68069088a8bda6fa87a002b8e325a7b1",
+      "prior": "32bf9f543b504152c0f44166f1435c32d63099c51d4b45db0f726293d7f2a822",
+      "bytes": 28289
+    },
+    {
+      "file": "ink/g7/w09/index.html",
+      "sha256": "4cbd170e33b40a57660988befd7da95f109a1e36800f4bbdefc19d61841f32ec",
+      "prior": "358f42f006d4975fa0d52981ef3e52a15f55fc2264c2490071acd18e0f0eca0d",
+      "bytes": 35777
+    },
+    {
+      "file": "ink/g7/w01/network-lab.html",
+      "sha256": "91e718dc0124bfa46df68e69b5c9648ca0397ae5d544520d27bf5a3aeb08b6a0",
+      "prior": "5a8aa76bbac908805f195bc904be352e8c09a136860ab202c7c566e138ba8324",
+      "bytes": 1652
+    },
+    {
+      "file": "ink/g7/w02/web-lab.html",
+      "sha256": "22b3fd1e7d6ffcee74d09122e597362d8fde2b33a32e238fcaa30458ab36dc1f",
+      "prior": "f4d37e1213e9bb539058564e032617e4dcaedbdae949df7532b5e378da420b84",
+      "bytes": 1661
+    },
+    {
+      "file": "ink/worksheet-preview/g6-w01.html",
+      "sha256": "a66b0dcdd2101bf35ec9d28c8480f86151bd0de35e4bd89d6639aa5f6e02ec73",
+      "prior": "78e1f53517ff6ff1eced1ed45c174a99299bad8bb522689739240c80bcb358c4",
+      "bytes": 3751
+    },
+    {
+      "file": "ink/worksheet-preview/g6-w02.html",
+      "sha256": "f42d77c9ece0d778b4190abeb6b497e7b5d68354f255ab5eca0233fe69accffe",
+      "prior": "b12e3f0b8aa74a58cd8c7c23da921c3989260186d4ce5f9b3aa020bd282897bf",
+      "bytes": 3756
+    },
+    {
+      "file": "ink/worksheet-preview/g6-w03.html",
+      "sha256": "4c0a5d10ed3ec5187b48af9d1d26e78d287d43ebba095d63325c322f75f949d8",
+      "prior": "76b6dc31e5c3effd2c9d2e67b45dc06c6c07e280c1acdc9007544152d50238bb",
+      "bytes": 3768
+    },
+    {
+      "file": "ink/worksheet-preview/g6-w04.html",
+      "sha256": "287d39083283ed94816843bbe26fd28df4151e830c17f69aa75d9216533aaac3",
+      "prior": "a9f147ebb7f8d490411ab4dc84ddd5e528648122b449466a9f9171fa120174ca",
+      "bytes": 3772
+    },
+    {
+      "file": "ink/worksheet-preview/g6-w05.html",
+      "sha256": "5f1f18ad0bbfc73b9d78e0da8c1435e81fd9e34249dd1d1a7154245c9f91240d",
+      "prior": "11116e0b94e6a420bc98fa592d65194d3f8b58e4cbec3bc90bc4793beb32e321",
+      "bytes": 3563
+    },
+    {
+      "file": "ink/worksheet-preview/g6-w06.html",
+      "sha256": "2e8eb5c8c46a8e008046106a6e0147597fab20418922cd79068c6132893625dd",
+      "prior": "384d49f9fda371a3a2d88abc0d8be64a4cb4f742949dff91ad35585bee312593",
+      "bytes": 3627
+    },
+    {
+      "file": "ink/worksheet-preview/g6-w07.html",
+      "sha256": "f0026185c8a8b3b6cd17e70e62779ed85ca6afc407dbe304d5ac5c6ba44ed1a8",
+      "prior": "9fa5e28c14c11c08188aaa75ca8a0687b75629f006e452c162294b9fca5677c0",
+      "bytes": 3684
+    },
+    {
+      "file": "ink/worksheet-preview/g6-w08.html",
+      "sha256": "719e70aeebb35a93d1a84e6f36a98d2fcb573147924fc7f7474cbb8fb94a3d8f",
+      "prior": "7ef866e1d8a8c9dda25118d7ede73675b4874bb88c105bee2c48b2ecf9b38de2",
+      "bytes": 3657
+    },
+    {
+      "file": "ink/worksheet-preview/g6-w09.html",
+      "sha256": "cb37da2c342f898bab88281597eefcf0c974abeaf3b1864feeb73201fd20dfc7",
+      "prior": "35ac8867459abb2acb93ebb7398752507bf6e22d15f8faa8852e149632e99667",
+      "bytes": 3781
+    },
+    {
+      "file": "ink/worksheet-preview/g6-w10.html",
+      "sha256": "04eeef6044f4083a85168d3cb677e76d0f697e6f526b52538125ddfee247ad99",
+      "prior": "2ed2fc560e0da2b57bd20e3d0b62f156b37e963271e0876244cd1d1838f100c7",
+      "bytes": 3737
+    },
+    {
+      "file": "ink/worksheet-preview/g7-w01.html",
+      "sha256": "daff6c92edaa5767bb325bb74cb5c62cfe0fe48f3ab82229a6062c38c5d0b5d8",
+      "prior": "ea71a5e5f935c1b5176834457aaa9918dc051120b3de513a8808c981cb345102",
+      "bytes": 4461
+    },
+    {
+      "file": "ink/worksheet-preview/g7-w02.html",
+      "sha256": "ea12ab49893ea12efb1a2af5cc61daf3853afd085685c31e7b59cc815244895c",
+      "prior": "9187b42e060d66f6d364f811a648056a41c5eac3fab82b99573ea3847cc646c7",
+      "bytes": 4487
+    },
+    {
+      "file": "ink/worksheet-preview/g7-w03.html",
+      "sha256": "ebd58c0fa23fbe02a9ca1a7605c7015cc6139cf03d84db07cd3595e7b0d3ed9e",
+      "prior": "28e5adc429c192ccb003b61eb53be19045bdbb67a193769450af1c0d9dfef699",
+      "bytes": 3770
+    },
+    {
+      "file": "ink/worksheet-preview/g7-w04.html",
+      "sha256": "138a92c89cc811374ae2892367091f15eef3a7104528c49f518706ddf72c0b5a",
+      "prior": "9480db51810f1a153367fd3238159b9dac72dc8d609320c4c860ee142ec5f09b",
+      "bytes": 3698
+    },
+    {
+      "file": "ink/worksheet-preview/g7-w05.html",
+      "sha256": "023a3482c6e96636c62a09a8759b84810a33832dd426cad4215735ee6c7db080",
+      "prior": "8d730f6174fa290a8ff53229797ac05cfa8c8849b65d2ebc9109867f3541f2e8",
+      "bytes": 3751
+    },
+    {
+      "file": "ink/worksheet-preview/g7-w06.html",
+      "sha256": "064bdf442a351f2221940efe10037ec164fa5c07bcce2132053b2c5e6b2daff4",
+      "prior": "69ec4a9bf954ad341447bf5d61b859750a3846c2c23c6bb2189779e42a2fadb4",
+      "bytes": 3821
+    },
+    {
+      "file": "ink/worksheet-preview/g7-w07.html",
+      "sha256": "ddafa8e5b8a5a1b8adbf9400f8f784171aa91d6702182d9ac852a500a3ba90bd",
+      "prior": "d9eba4ef4a6c5da1fca63da349e476259728942f9e2884c9fcf399992ccf83a0",
+      "bytes": 3729
+    },
+    {
+      "file": "ink/worksheet-preview/g7-w08.html",
+      "sha256": "a0504d4cbe97bba35f5dabff1b05153469cab1a2b1dbf5d3a9fc804669137b64",
+      "prior": "59b5bac20a5fcd7bf31b8ae83c353f86f073becadba10b25ffb80b059b2ba25b",
+      "bytes": 3828
+    },
+    {
+      "file": "ink/worksheet-preview/g7-w09.html",
+      "sha256": "7b2dbac50d81208aee660e27690cffb904189e4197c628a8e77e63c26141a8d6",
+      "prior": "32fa5fd6ef35b6cbe44e1da38b3a659e3ce4cad5fc952479bf7e43b0c9f882fc",
+      "bytes": 3758
+    },
+    {
+      "file": "ink/worksheet-preview/g7-w10.html",
+      "sha256": "af19aab6b273c87830b923c9632c9303b973e5f211a25d91f2022fc706917ace",
+      "prior": "0ed1be31e25dbeeab21ba9935ab127c7aa41a0ee1f2e7092dbad1f24c4d09ac3",
+      "bytes": 3793
+    },
+    {
+      "file": "cloud/index.html",
+      "sha256": "8714c17be78944cd61cef4d361a8c6860bc9a461af76a031a8e0b056581d83b6",
+      "prior": "d80fa5b028841208a1f4ee98b0dfd26ff7fe731d4b5de6c9d5eeff8e6aeb2246",
+      "bytes": 3782
+    },
+    {
+      "file": "magic/index.html",
+      "sha256": "4214891fe48af908dc9f2e58637a6f87fa4946c99b507cee5581815b4aaf39d4",
+      "prior": "24e8e8c5fa964a52b1770e9e3190e2bf3fad595b9c4225e0e295a452e9566b8e",
+      "bytes": 2151247
+    }
+  ],
+  "verificationSummary": {
+    "source": "main release operator verified aggregate result, not complete original server receipt",
+    "publicGET": 60,
+    "publicHEAD": 53,
+    "publicAliases": 4,
+    "staticTargets": 60,
+    "serviceProcessesUnchanged": 6,
+    "initialNoticeInactive": true
+  }
+}
