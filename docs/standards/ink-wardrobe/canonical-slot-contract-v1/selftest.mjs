@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {validateManifest,planPreview} from './validate-contract.mjs';
+const c=JSON.parse(fs.readFileSync(new URL('./example.synthetic.json',import.meta.url),'utf8').replace(/^\uFEFF/,'')),o={model:'example-model',direction:'down',phase:1,scale:80,items:['example-rear']};
+const v=validateManifest(c);assert.equal(v.exampleOnly,true);assert.equal(v.assetBytesVerified,false);assert.equal(v.renderAllowed,false);assert.equal(v.officialAuthorityVerified,false);assert.equal(planPreview(c,o).renderAllowed,false);
+const bad=(label,mut)=>{const x=structuredClone(c);mut(x);assert.throws(()=>validateManifest(x),undefined,label)};
+bad('example cannot claim candidate',x=>x.mode='candidate');bad('mirrored art',x=>x.items[0].directions.left.mirrored=true);bad('partial model profile',x=>delete x.models[0].frames[0].slots['rear.projected-center.v1']);bad('unsafe relative ref',x=>x.items[0].directions.left.art.ref='../outside.png');bad('real rendering cannot be enabled',x=>x.previewOnly=false);
+assert.throws(()=>planPreview(c,{...o,model:'unknown'}));assert.throws(()=>planPreview(c,{...o,items:['example-rear','example-rear']}));assert.throws(()=>planPreview(c,{...o,phase:'unknown'}));
+const out=structuredClone(c);out.models[0].frames.find(f=>f.direction==='down'&&f.phase===1).slots['rear.projected-center.v1'].anchor=[830,300];assert.throws(()=>planPreview(out,o));
+console.log('14 metadata-only checks passed; no asset bytes, renderer, or official authority verified');

@@ -1,0 +1,133 @@
+{
+  "textFiles": [
+    {
+      "file": "contract.schema.json",
+      "bytes": 4572,
+      "findings": {
+        "windows_or_private_path": 0,
+        "email": 0,
+        "private_id": 0,
+        "ipv4": 0,
+        "personal_number": 0,
+        "actual_sha": 0,
+        "other_url": 0,
+        "credential_assignment": 0
+      }
+    },
+    {
+      "file": "example.synthetic.json",
+      "bytes": 9381,
+      "findings": {
+        "windows_or_private_path": 0,
+        "email": 0,
+        "private_id": 0,
+        "ipv4": 0,
+        "personal_number": 0,
+        "actual_sha": 0,
+        "other_url": 0,
+        "credential_assignment": 0
+      }
+    },
+    {
+      "file": "INTAKE.md",
+      "bytes": 3747,
+      "findings": {
+        "windows_or_private_path": 0,
+        "email": 0,
+        "private_id": 0,
+        "ipv4": 0,
+        "personal_number": 0,
+        "actual_sha": 0,
+        "other_url": 0,
+        "credential_assignment": 0
+      }
+    },
+    {
+      "file": "MIGRATION.md",
+      "bytes": 1593,
+      "findings": {
+        "windows_or_private_path": 0,
+        "email": 0,
+        "private_id": 0,
+        "ipv4": 0,
+        "personal_number": 0,
+        "actual_sha": 0,
+        "other_url": 0,
+        "credential_assignment": 0
+      }
+    },
+    {
+      "file": "PRIVACY-AUDIT.md",
+      "bytes": 1352,
+      "findings": {
+        "windows_or_private_path": 0,
+        "email": 0,
+        "private_id": 0,
+        "ipv4": 0,
+        "personal_number": 0,
+        "actual_sha": 0,
+        "other_url": 0,
+        "credential_assignment": 0
+      }
+    },
+    {
+      "file": "README.md",
+      "bytes": 796,
+      "findings": {
+        "windows_or_private_path": 0,
+        "email": 0,
+        "private_id": 0,
+        "ipv4": 0,
+        "personal_number": 0,
+        "actual_sha": 0,
+        "other_url": 0,
+        "credential_assignment": 0
+      }
+    },
+    {
+      "file": "selftest.mjs",
+      "bytes": 1540,
+      "findings": {
+        "windows_or_private_path": 0,
+        "email": 0,
+        "private_id": 0,
+        "ipv4": 0,
+        "personal_number": 0,
+        "actual_sha": 0,
+        "other_url": 0,
+        "credential_assignment": 0
+      }
+    },
+    {
+      "file": "STANDARD.md",
+      "bytes": 4986,
+      "findings": {
+        "windows_or_private_path": 0,
+        "email": 0,
+        "private_id": 0,
+        "ipv4": 0,
+        "personal_number": 0,
+        "actual_sha": 0,
+        "other_url": 0,
+        "credential_assignment": 0
+      }
+    },
+    {
+      "file": "validate-contract.mjs",
+      "bytes": 6178,
+      "findings": {
+        "windows_or_private_path": 0,
+        "email": 0,
+        "private_id": 0,
+        "ipv4": 0,
+        "personal_number": 0,
+        "actual_sha": 0,
+        "other_url": 0,
+        "credential_assignment": 0
+      }
+    }
+  ],
+  "binaryOrArtFiles": 0,
+  "expectedPublicUrl": "https://json-schema.org/draft/2020-12/schema",
+  "scope": "lexical screen plus explicit generated content scope; no real source assets included"
+}

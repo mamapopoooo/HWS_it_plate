@@ -1,0 +1,55 @@
+{
+  "scope": "clean text-only standards candidate; no production or official authority",
+  "files": [
+    {
+      "path": "contract.schema.json",
+      "sha256": "b8805f1b3fbdb27e58d5c9023bfa3cbbb1511e1898db16e10261a073347fda63",
+      "bytes": 4572
+    },
+    {
+      "path": "example.synthetic.json",
+      "sha256": "33ebe21d6a44526c6dedaf124005cf1f5ca7731d91749d8be427b45f0695a3da",
+      "bytes": 9381
+    },
+    {
+      "path": "INTAKE.md",
+      "sha256": "1ed9b22ab750cf5cb184db5c4a184c131308aeb53ec31b4be1d442d3cfcba331",
+      "bytes": 3747
+    },
+    {
+      "path": "MIGRATION.md",
+      "sha256": "ab9e7d1da3bf8bee954e708eabfab65c43d083421974945427182b180ac1e484",
+      "bytes": 1593
+    },
+    {
+      "path": "PRIVACY-AUDIT.md",
+      "sha256": "3a41b18699b148eca13abf81f8af6feff58aa10638cb9d96da04d348d0a3fb2b",
+      "bytes": 1352
+    },
+    {
+      "path": "PRIVACY-RECEIPT.json",
+      "sha256": "7d6ae199600bf570c26485fd50384ba1396f4ec7c1582d5fa3db6f0ab5d855c7",
+      "bytes": 3145
+    },
+    {
+      "path": "README.md",
+      "sha256": "411a0db48f2b5ee6676c54ef079dec461ffc109a74a7fdfd46b11be66d840b6a",
+      "bytes": 796
+    },
+    {
+      "path": "selftest.mjs",
+      "sha256": "a97f9f2a5060bb6189b78736645cbb867dba44e25cad7f9e1a4704e0f5c67eb6",
+      "bytes": 1540
+    },
+    {
+      "path": "STANDARD.md",
+      "sha256": "3684cc2882dbce0de9fbb188d7387c93fbfa78563f497bf60f0c4c5e70a5e089",
+      "bytes": 4986
+    },
+    {
+      "path": "validate-contract.mjs",
+      "sha256": "74b6e7b2599876f48c272e532b6f443923098ef23310ceb3e4824995d4193567",
+      "bytes": 6178
+    }
+  ]
+}
